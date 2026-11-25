@@ -42,6 +42,7 @@ targets:
       base:
         PRODUCT_NAME: LittleBloom
         PRODUCT_BUNDLE_IDENTIFIER: io.github.smellouk.littlebloom
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_FILE: iosApp/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_ENTITLEMENTS: iosApp/iosApp.entitlements
