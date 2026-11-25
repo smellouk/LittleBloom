@@ -173,9 +173,20 @@ internal class BackupServiceImpl(
         }
     }
 
+    /**
+     * Makes the pending snapshot the undo snapshot. If that fails after the swap committed, any
+     * snapshot left would be from an older state, so none is kept rather than a misleading one.
+     */
     private fun commitPendingSnapshot() {
-        Files.move(pendingSnapshotPath, snapshotPath)
-        Files.sink(snapshotMetaPath).buffered().use { it.writeString(clock.now().toEpochMilliseconds().toString()) }
+        try {
+            Files.move(pendingSnapshotPath, snapshotPath)
+            Files.sink(snapshotMetaPath).buffered().use { it.writeString(clock.now().toEpochMilliseconds().toString()) }
+        } catch (
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            // Meta first: without it no snapshot is advertised even if a file can't be removed.
+            listOf(snapshotMetaPath, snapshotPath, pendingSnapshotPath).forEach { runCatching { Files.delete(it) } }
+        }
     }
 
     /**
@@ -319,7 +330,7 @@ internal class BackupServiceImpl(
                 val snapshot = if (takeSnapshot) writePendingSnapshot() else null
                 beforeSwap()
                 swap(staged, expectedCurrent = snapshot).also {
-                    if (takeSnapshot) runCatching { commitPendingSnapshot() }
+                    if (takeSnapshot) commitPendingSnapshot()
                 }
             } catch (e: CancellationException) {
                 discardFailedSwap(stagedFiles)
