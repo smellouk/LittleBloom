@@ -48,6 +48,7 @@ internal class SqlReminderRepository(
             q.upsertState(
                 last_fired_anchor = state.lastFiredAt?.toMillis(),
                 snooze_until = state.snoozeUntil?.toMillis(),
+                last_fixed_fired_at = state.lastFixedFiredAt?.toMillis(),
                 now = clock.now().toMillis(),
             )
         }
