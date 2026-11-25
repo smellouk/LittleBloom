@@ -188,7 +188,11 @@ magic "LBBK" | format_version u16 | kdf u8 | iterations u32 | salt_len u8 | salt
   2. *Recovery snapshot:* the current data is written as a `.lbbackup` keyed with the
      `recovery` master key to `files/recovery/last-restore.lbsnap` (kept 7 days,
      `RestoreRecovery.undoLastRestore()`).
-  3. *Swap:* all record rows are replaced in **one transaction**.
+  3. *Swap:* all record rows are replaced in **one transaction**. Other writers (e.g. a feeding
+     started from a reminder notification) don't share the backup lock, so the transaction first
+     re-checks: a running feeding/sleep aborts with `TIMER_RUNNING`, any change since the
+     snapshot with `DATA_CHANGED`; nothing is replaced and the previous snapshot is kept (the new
+     one only replaces it after commit).
   4. Only after commit are the old attachment files (and decrypted caches) deleted. Any failure
      before commit deletes the staged files and leaves current data untouched.
 

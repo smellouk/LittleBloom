@@ -88,6 +88,7 @@ import io.github.smellouk.littlebloom.resources.backup_password_title
 import io.github.smellouk.littlebloom.resources.backup_password_too_short
 import io.github.smellouk.littlebloom.resources.backup_password_warning
 import io.github.smellouk.littlebloom.resources.backup_problem_backup
+import io.github.smellouk.littlebloom.resources.backup_problem_changed_during_restore
 import io.github.smellouk.littlebloom.resources.backup_problem_corrupt
 import io.github.smellouk.littlebloom.resources.backup_problem_newer
 import io.github.smellouk.littlebloom.resources.backup_problem_read
@@ -650,6 +651,7 @@ private val BackupProblem.message: StringResource
             BackupProblem.READ_FAILED -> Res.string.backup_problem_read
             BackupProblem.UNDO_FAILED -> Res.string.backup_problem_undo
             BackupProblem.TIMER_RUNNING -> Res.string.backup_restore_timer_running
+            BackupProblem.CHANGED_DURING_RESTORE -> Res.string.backup_problem_changed_during_restore
         }
 
 private fun reminderLabel(interval: Duration?): StringResource =
