@@ -13,6 +13,16 @@ Status legend: ☐ not started · ◐ in progress · ☑ done
 | **5b. What's new** | In-app What's new sheet + history | Maestro `whats_new` | ☐ |
 | **6. Release** | Clinical review of safety copy, privacy policy published, store listings (DE/EN), Play internal → production, F-Droid submission, App Store | [RELEASING.md](RELEASING.md) checklist | ☐ |
 
+## After MVP (planned)
+
+| Release | Scope | Why |
+|---|---|---|
+| **v1.1** | FR-17 breathing-episode capture, FR-18 feed quick-tags, FR-19 visit report | Parents struggle to show intermittent stridor and feeding issues to doctors; clinicians ask for recordings |
+| **v1.2** | FR-20 medication log & reminders, FR-21 "When to call" card, FR-22 widgets / lock-screen / Live Activity | Reflux medication routines; anxiety; 3 am friction |
+| **v2** | Shared parent access (device-to-device sync) | #1 complaint about baby trackers |
+
+Evidence: [research/PARENT_PAIN_POINTS.md](research/PARENT_PAIN_POINTS.md).
+
 ## Later (not planned)
 
 See PRD §9 — shared parent access via device-to-device sync, multiple babies, widgets,
