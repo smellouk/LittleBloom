@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diaper_log_title">Log diaper</string>
+    <string name="diaper_now_time">Now · %1$s</string>
+    <string name="diaper_wet">Wet</string>
+    <string name="diaper_dirty">Dirty</string>
+    <string name="diaper_both">Both</string>
+    <string name="diaper_change_time_or_note">Change time or add a note</string>
+    <string name="diaper_time_now">Now</string>
+    <string name="diaper_time_minus_15">−15 min</string>
+    <string name="diaper_time_minus_30">−30 min</string>
+    <string name="diaper_time_pick">Choose time…</string>
+    <string name="diaper_tap_type_to_save">Tap a type to save.</string>
+    <string name="diaper_saved">Diaper saved · %1$s · %2$s</string>
+    <string name="diaper_kind_wet">wet</string>
+    <string name="diaper_kind_dirty">dirty</string>
+    <string name="diaper_kind_both">wet and dirty</string>
+
+    <string name="diaper_history_title">Diapers</string>
+    <string name="diaper_history_day">%1$s · %2$s wet · %3$s dirty</string>
+    <string name="diaper_history_empty">No diapers recorded yet.</string>
+    <string name="diaper_history_empty_body">Log a diaper from Home in two taps.</string>
+    <string name="diaper_add_past">Add diaper</string>
+    <string name="diaper_deleted">Diaper deleted</string>
+    <string name="diaper_row_wet">Wet</string>
+    <string name="diaper_row_dirty">Dirty</string>
+    <string name="diaper_row_both">Wet and dirty</string>
+
+    <string name="diaper_edit_title">Edit diaper</string>
+    <string name="diaper_add_title">Add diaper</string>
+    <string name="diaper_edit_type">Type</string>
+    <string name="diaper_edit_error_future">The time can\'t be in the future.</string>
+    <string name="diaper_edited">Diaper updated</string>
+</resources>

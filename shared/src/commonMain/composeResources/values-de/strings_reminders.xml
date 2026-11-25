@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Reminder card (DESIGN_SYSTEM §8.7) -->
+    <string name="reminders_line_scheduled">Nächste Still-Erinnerung · %1$s</string>
+    <string name="reminders_line_not_set_up">Erinnerungen nicht eingerichtet</string>
+    <string name="reminders_line_off">Erinnerungen sind aus</string>
+    <string name="reminders_line_paused">Pausiert bis %1$s</string>
+    <string name="reminders_line_no_feeding_yet">Die Erinnerung startet nach dem ersten eingetragenen Stillen</string>
+    <string name="reminders_line_after_this_feeding">Die nächste Erinnerung wird nach diesem Stillen gesetzt</string>
+    <string name="reminders_line_none_scheduled">Keine Erinnerung geplant · wird nach dem nächsten Stillen gesetzt</string>
+    <string name="reminders_line_no_times">Keine Erinnerung geplant · keine Uhrzeiten eingetragen</string>
+    <string name="reminders_line_snoozed">Schlummer-Erinnerung · %1$s</string>
+    <string name="reminders_action_set_up">Einrichten</string>
+    <string name="reminders_action_turn_on">Einschalten</string>
+    <string name="reminders_action_resume">Fortsetzen</string>
+    <string name="reminders_action_add_time">Uhrzeit hinzufügen</string>
+
+    <!-- Delivery banner -->
+    <string name="reminders_banner_title">Erinnerungen klingeln eventuell nicht</string>
+    <plurals name="reminders_banner_summary">
+        <item quantity="one">%1$d Einstellung prüfen</item>
+        <item quantity="other">%1$d Einstellungen prüfen</item>
+    </plurals>
+    <string name="reminders_banner_check">Prüfen</string>
+    <string name="reminders_banner_open_settings">Einstellungen öffnen</string>
+    <string name="reminders_banner_footnote">Lautlos-Modus, „Bitte nicht stören“ und manche Energiesparfunktionen können Erinnerungen trotzdem verzögern.</string>
+    <string name="reminders_issue_notifications">Benachrichtigungen sind aus.</string>
+    <string name="reminders_issue_exact_alarms">Genaue Wecker sind nicht erlaubt.</string>
+    <string name="reminders_issue_channel_muted">Die Kategorie für Erinnerungen ist stummgeschaltet.</string>
+    <string name="reminders_issue_full_screen">Wecker erscheinen eventuell als Benachrichtigung statt im Vollbild.</string>
+    <string name="reminders_issue_battery">Die Akku-Optimierung kann Erinnerungen verzögern.</string>
+
+    <!-- Settings screen -->
+    <string name="reminders_title">Still-Erinnerungen</string>
+    <string name="reminders_enable">Erinnerungen</string>
+    <string name="reminders_enable_helper">Lege zuerst einen Abstand oder eine Uhrzeit fest und schalte dann die Erinnerungen ein.</string>
+    <string name="reminders_enable_error">Füge einen Abstand oder mindestens eine Uhrzeit hinzu, um die Erinnerungen einzuschalten.</string>
+    <string name="reminders_mode">Art</string>
+    <string name="reminders_mode_interval">Abstand</string>
+    <string name="reminders_mode_fixed">Feste Uhrzeiten</string>
+    <string name="reminders_interval">Abstand</string>
+    <string name="reminders_interval_hours">Stunden</string>
+    <string name="reminders_interval_minutes">Minuten</string>
+    <string name="reminders_interval_helper">Nutze den Abstand, den dir deine Ärztin, dein Arzt oder deine Hebamme genannt hat.</string>
+    <string name="reminders_interval_words">Alle %1$s</string>
+    <string name="reminders_interval_error">Gib Stunden (0–24) und Minuten (0–59) ein, insgesamt mehr als 0.</string>
+    <string name="reminders_anchor">Zählen ab</string>
+    <string name="reminders_anchor_start">Beginn des Stillens</string>
+    <string name="reminders_anchor_end">Ende des Stillens</string>
+    <string name="reminders_fixed_title">Uhrzeiten</string>
+    <string name="reminders_fixed_empty">Noch keine Uhrzeiten eingetragen.</string>
+    <string name="reminders_fixed_add">Uhrzeit hinzufügen</string>
+    <string name="reminders_fixed_remove">%1$s entfernen</string>
+    <string name="reminders_pause_title">Erinnerungen pausieren</string>
+    <string name="reminders_pause_1h">1 Std.</string>
+    <string name="reminders_pause_until_6">Bis 06:00</string>
+    <string name="reminders_pause_until_tomorrow">Bis morgen</string>
+    <string name="reminders_pause_pick">Uhrzeit wählen…</string>
+    <string name="reminders_paused_chip">Pausiert bis %1$s</string>
+    <string name="reminders_next_title">Nächste Erinnerung</string>
+    <string name="reminders_snooze_helper">Schlummern ändert spätere Erinnerungen nicht.</string>
+    <string name="reminders_notifications_title">Benachrichtigungen</string>
+    <string name="reminders_notifications_off">Benachrichtigungen sind noch nicht erlaubt.</string>
+    <string name="reminders_notifications_allow">Erlauben</string>
+    <string name="reminders_pick_time">Uhrzeit wählen</string>
+    <string name="reminders_saved">Erinnerungen gespeichert</string>
+
+    <!-- Alarm screen (SCREENS §6) -->
+    <string name="reminders_alarm_title">Still-Erinnerung</string>
+    <string name="reminders_alarm_last_feeding">Letztes Stillen begann vor %1$s · %2$s</string>
+    <string name="reminders_alarm_last_feeding_no_side">Letztes Stillen begann vor %1$s</string>
+    <string name="reminders_alarm_no_feeding">Noch kein Stillen eingetragen</string>
+    <string name="reminders_alarm_start_suggested">Stillen starten · %1$s</string>
+    <string name="reminders_alarm_start_left">Links starten</string>
+    <string name="reminders_alarm_start_right">Rechts starten</string>
+    <string name="reminders_alarm_snooze">10 Min. schlummern</string>
+    <string name="reminders_alarm_dismiss">Schließen</string>
+    <string name="reminders_alarm_snoozed">Für 10 Min. geschlummert. Spätere Erinnerungen bleiben unverändert.</string>
+</resources>

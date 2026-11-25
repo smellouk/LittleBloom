@@ -1,0 +1,197 @@
+package io.github.smellouk.littlebloom.feature.feeding
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import io.github.smellouk.littlebloom.core.designsystem.component.LbQuickActionTile
+import io.github.smellouk.littlebloom.core.designsystem.component.LbRunningChip
+import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
+import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
+import io.github.smellouk.littlebloom.core.designsystem.component.LbTimerDisplay
+import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
+import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
+import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.feature.reminders.ReminderDeliveryBanner
+import io.github.smellouk.littlebloom.feature.reminders.ReminderStatusCard
+import io.github.smellouk.littlebloom.resources.Res
+import io.github.smellouk.littlebloom.resources.feeding_common_note
+import io.github.smellouk.littlebloom.resources.feeding_long_running
+import io.github.smellouk.littlebloom.resources.feeding_note_saved_hint
+import io.github.smellouk.littlebloom.resources.feeding_open_history
+import io.github.smellouk.littlebloom.resources.feeding_open_reminders
+import io.github.smellouk.littlebloom.resources.feeding_started_at
+import io.github.smellouk.littlebloom.resources.feeding_status_paused
+import io.github.smellouk.littlebloom.resources.feeding_status_running
+import io.github.smellouk.littlebloom.resources.feeding_status_running_no_side
+import io.github.smellouk.littlebloom.resources.feeding_summary_today
+import io.github.smellouk.littlebloom.resources.feeding_timer_description
+import io.github.smellouk.littlebloom.resources.feeding_timer_description_paused
+import io.github.smellouk.littlebloom.resources.feeding_title
+import io.github.smellouk.littlebloom.resources.feeding_total_time
+import org.jetbrains.compose.resources.stringResource
+
+/** Feeding tab: the running timer while a feeding runs, otherwise the idle overview (SCREENS.md §3). */
+@Composable
+fun FeedingScreen(
+    state: FeedingUiState,
+    onAction: (FeedingAction) -> Unit,
+    modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+) {
+    val running = state.running
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            FeatureTopBar(
+                title = stringResource(Res.string.feeding_title),
+                onEmergency = { onAction(FeedingAction.OpenEmergency) },
+            )
+        },
+        bottomBar = {
+            if (running != null) {
+                FeedingControlsBar(
+                    paused = running.paused,
+                    canPause = running.side != null,
+                    onPauseResume = { onAction(FeedingAction.PauseResume) },
+                    onStop = { onAction(FeedingAction.Stop) },
+                )
+            } else {
+                FeedingStartBar(state.suggestedSide, onStart = { onAction(FeedingAction.Start(it)) })
+            }
+        },
+        snackbarHost = { LbSnackbarHost(snackbarHostState) },
+    ) { padding ->
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = LbSpacing.screenPaddingCompact, vertical = LbSpacing.s4),
+            verticalArrangement = Arrangement.spacedBy(LbSpacing.cardGap),
+        ) {
+            if (running != null) {
+                RunningTimerContent(running, state.note, onAction)
+            } else {
+                IdleContent(state, onAction)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RunningTimerContent(
+    running: RunningFeedingUi,
+    note: String,
+    onAction: (FeedingAction) -> Unit,
+) {
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(LbSpacing.s4),
+    ) {
+        val side = running.side
+        val status =
+            when {
+                running.paused -> stringResource(Res.string.feeding_status_paused)
+                side == null -> stringResource(Res.string.feeding_status_running_no_side)
+                else -> stringResource(Res.string.feeding_status_running, sideText(side))
+            }
+        LbRunningChip(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        val totalText = durationText(running.total)
+        LbTimerDisplay(
+            elapsed = running.total,
+            contentDescription =
+                when {
+                    running.paused || side == null ->
+                        stringResource(Res.string.feeding_timer_description_paused, totalText)
+                    else -> stringResource(Res.string.feeding_timer_description, sideText(side), totalText)
+                },
+        )
+        Text(
+            stringResource(Res.string.feeding_total_time),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FeedingSideButtons(running, onSelectSide = { onAction(FeedingAction.SelectSide(it)) })
+        Text(
+            stringResource(Res.string.feeding_started_at, timeText(running.startedAt)),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (running.longRunning) {
+            Text(
+                stringResource(Res.string.feeding_long_running),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        LbTextField(
+            value = note,
+            onValueChange = { onAction(FeedingAction.NoteChanged(it)) },
+            label = stringResource(Res.string.feeding_common_note),
+            supportingText = stringResource(Res.string.feeding_note_saved_hint),
+            singleLine = false,
+            modifier = Modifier.testTag(FeedingTestTags.NOTE),
+        )
+    }
+}
+
+@Composable
+private fun IdleContent(
+    state: FeedingUiState,
+    onAction: (FeedingAction) -> Unit,
+) {
+    if (state.reminder.showDeliveryProblems) {
+        ReminderDeliveryBanner(
+            issues = state.reminder.issues,
+            onOpenSettings = { onAction(FeedingAction.OpenIssueSettings(it)) },
+        )
+    }
+    ReminderStatusCard(
+        status = state.reminder,
+        today = state.today,
+        onAction = { onAction(FeedingAction.Reminder(it)) },
+        onOpenSettings = { onAction(FeedingAction.OpenReminderSettings) },
+    )
+    FeedingSummaryCard(
+        title = stringResource(Res.string.feeding_summary_today),
+        count = state.summary.count,
+        total = state.summary.total,
+        average = state.summary.average,
+        lastAt = state.summary.lastAt,
+        suggestedSide = state.suggestedSide,
+    )
+    LbQuickActionTile(
+        label = stringResource(Res.string.feeding_open_history),
+        type = LbRecordType.Feeding,
+        onClick = { onAction(FeedingAction.OpenHistory) },
+        modifier = Modifier.fillMaxWidth().testTag(FeedingTestTags.OPEN_HISTORY),
+        icon = LbIcons.Timer,
+    )
+    LbQuickActionTile(
+        label = stringResource(Res.string.feeding_open_reminders),
+        type = LbRecordType.Feeding,
+        onClick = { onAction(FeedingAction.OpenReminderSettings) },
+        modifier = Modifier.fillMaxWidth().testTag(FeedingTestTags.OPEN_REMINDERS),
+        icon = LbIcons.Reminder,
+    )
+}
