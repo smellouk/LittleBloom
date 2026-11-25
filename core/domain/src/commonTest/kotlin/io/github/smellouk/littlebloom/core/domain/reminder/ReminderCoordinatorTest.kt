@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.core.domain.reminder
 
+import app.cash.turbine.test
 import io.github.smellouk.littlebloom.core.model.AlarmSlot
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.IntervalAnchor
@@ -555,6 +556,24 @@ class ReminderCoordinatorTest {
                 ReminderOutlook.Scheduled(berlin("2026-05-10T11:00"), ReminderSource.INTERVAL),
                 c.observeOutlook().first(),
             )
+        }
+
+    @Test
+    fun observeOutlook_timeZoneChangeThenReconcile_matchesScheduledAlarm() =
+        runTest {
+            reminders.plan.value = ReminderPlan(enabled = true, fixedTimes = listOf(LocalTime(14, 0)))
+            val c = subject()
+
+            c.observeOutlook().test {
+                assertEquals(Instant.parse("2026-05-10T12:00:00Z"), (awaitItem() as ReminderOutlook.Scheduled).at)
+                zone.zone = TimeZone.of("Europe/London")
+                c.reconcile()
+
+                val updated = awaitItem() as ReminderOutlook.Scheduled
+                assertEquals(alarms.scheduledAt(AlarmSlot.PLANNED), updated.at)
+                assertEquals(Instant.parse("2026-05-10T13:00:00Z"), updated.at)
+                cancelAndIgnoreRemainingEvents()
+            }
         }
 
     @Test
