@@ -58,6 +58,9 @@ enum class BackupProblem {
     READ_FAILED,
     UNDO_FAILED,
     TIMER_RUNNING,
+
+    /** Something was recorded while the restore was running (e.g. a feeding from a reminder). */
+    CHANGED_DURING_RESTORE,
 }
 
 enum class BackupBusy { CREATING, RESTORING, UNDOING }
@@ -383,7 +386,16 @@ class BackupViewModel(
             local.update {
                 when (result) {
                     RestoreResult.Success -> it.copy(busy = null, outcome = BackupOutcome.Undone)
-                    is RestoreResult.Failure -> it.copy(busy = null, problem = BackupProblem.UNDO_FAILED)
+                    is RestoreResult.Failure ->
+                        it.copy(
+                            busy = null,
+                            problem =
+                                when (result.reason) {
+                                    BackupError.TIMER_RUNNING, BackupError.DATA_CHANGED ->
+                                        BackupProblem.CHANGED_DURING_RESTORE
+                                    else -> BackupProblem.UNDO_FAILED
+                                },
+                        )
                 }
             }
             refreshSnapshot()
@@ -415,6 +427,7 @@ internal fun BackupError.toProblem(): BackupProblem =
         BackupError.CORRUPT_FILE -> BackupProblem.CORRUPT_FILE
         BackupError.UNSUPPORTED_VERSION -> BackupProblem.NEWER_VERSION
         BackupError.IO_ERROR -> BackupProblem.RESTORE_FAILED
+        BackupError.TIMER_RUNNING, BackupError.DATA_CHANGED -> BackupProblem.CHANGED_DURING_RESTORE
     }
 
 /**

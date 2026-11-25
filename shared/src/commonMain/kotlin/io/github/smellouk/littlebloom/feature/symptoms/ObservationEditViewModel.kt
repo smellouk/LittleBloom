@@ -6,13 +6,13 @@ import co.touchlab.kermit.Logger
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.repository.AttachmentStore
 import io.github.smellouk.littlebloom.core.domain.repository.ObservationRepository
-import io.github.smellouk.littlebloom.core.domain.time.atTimeIn
 import io.github.smellouk.littlebloom.core.model.Attachment
 import io.github.smellouk.littlebloom.core.model.AttachmentKind
 import io.github.smellouk.littlebloom.core.model.Observation
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.feature.growth.common.TempFiles
+import io.github.smellouk.littlebloom.feature.growth.common.keptOrEntered
 import io.github.smellouk.littlebloom.feature.growth.common.ticker
 import io.github.smellouk.littlebloom.feature.symptoms.media.AudioRecorder
 import io.github.smellouk.littlebloom.feature.symptoms.media.RECORDING_EXTENSION
@@ -136,6 +136,9 @@ class ObservationEditViewModel(
     val events: Flow<ObservationEditEvent> = _events.receiveAsFlow()
 
     private var initial: ObservationEditUiState? = null
+
+    /** The saved time of an existing observation, kept on save unless date/time were changed. */
+    private var originalAt: Instant? = null
     private val addedThisSession = mutableListOf<RecordId>()
     private val removedExisting = mutableListOf<RecordId>()
     private var recordingPath: String? = null
@@ -151,6 +154,7 @@ class ObservationEditViewModel(
         val existing = observationId?.let { repository.get(it) }
         val loaded =
             if (existing != null) {
+                originalAt = existing.at
                 val at = existing.at.toLocalDateTime(zone)
                 ObservationEditUiState(
                     isNew = false,
@@ -314,7 +318,7 @@ class ObservationEditViewModel(
         val s = _state.value
         // Wait for a running encryption: closing now would cancel it and drop the attachment.
         if (s.saving || s.loading || s.attachmentBusy) return
-        val at: Instant = s.date.atTimeIn(s.time, timeZoneProvider.current())
+        val at: Instant = keptOrEntered(originalAt, s.date, s.time, timeZoneProvider.current())
         val errors = mutableSetOf<ObservationFormError>()
         if (s.category == null) errors += ObservationFormError.CATEGORY_MISSING
         if (s.description.isBlank()) errors += ObservationFormError.DESCRIPTION_MISSING

@@ -1,6 +1,7 @@
 package io.github.smellouk.littlebloom.core.data.repository
 
 import app.cash.turbine.test
+import io.github.smellouk.littlebloom.core.data.TempDirs
 import io.github.smellouk.littlebloom.core.data.TestDispatchers
 import io.github.smellouk.littlebloom.core.data.inMemoryDatabase
 import io.github.smellouk.littlebloom.core.data.maintenance.SqlDataPurger
@@ -23,6 +24,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -33,9 +35,13 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class RecordRepositoriesTest {
+    private val temp = TempDirs()
     private val db = inMemoryDatabase()
     private val clock = TestClock()
     private val t0 = Instant.parse("2026-01-15T08:00:00Z")
+
+    @AfterTest
+    fun tearDown() = temp.close()
 
     private fun TestScope.dispatchers() = TestDispatchers(UnconfinedTestDispatcher(testScheduler))
 
@@ -252,7 +258,7 @@ class RecordRepositoriesTest {
             repo.delete(RecordId("recent"))
             clock.advanceBy(11.days)
 
-            val purged = SqlDataPurger(db, clock, d).purgeDeleted()
+            val purged = SqlDataPurger(db, AttachmentFiles(temp.dirs), clock, d).purgeDeleted()
 
             assertEquals(1L, purged)
             // "recent" is still there (soft-deleted), "old" is gone for good.

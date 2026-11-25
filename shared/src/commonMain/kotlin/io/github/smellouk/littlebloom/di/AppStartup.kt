@@ -7,6 +7,7 @@ import io.github.smellouk.littlebloom.core.domain.platform.CrashReporter
 import io.github.smellouk.littlebloom.core.domain.reminder.ReminderCoordinator
 import io.github.smellouk.littlebloom.core.domain.repository.AttachmentStore
 import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
+import io.github.smellouk.littlebloom.feature.growth.common.TempFiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -26,6 +27,9 @@ object AppStartup {
         val koin = KoinPlatform.getKoin()
         val scope = koin.get<CoroutineScope>(AppScope)
         val crashReporter = koin.get<CrashReporter>()
+        // Synchronously, before any UI: creating TempFiles deletes plaintext imports left by a
+        // previous process (see CacheTempFiles); doing it later could delete a new recording.
+        koin.get<TempFiles>()
 
         scope.launch {
             koin
@@ -38,7 +42,14 @@ object AppStartup {
         koin.get<ReminderCoordinator>().start()
         scope.launch {
             runCatching {
+                // First and on its own: plaintext exports and decrypted attachments of a
+                // previous process must never outlive a restart.
                 koin.get<AttachmentStore>().clearCache()
+            }.onFailure {
+                Logger.w { "Startup cache cleanup failed: ${it::class.simpleName}" }
+                crashReporter.recordNonFatal(it)
+            }
+            runCatching {
                 koin.get<RestoreRecovery>().deleteExpiredSnapshot()
                 koin.get<DataPurger>().purgeDeleted()
             }.onFailure {

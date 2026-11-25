@@ -87,4 +87,51 @@ internal class SqlObservationRepository(
                 files.deleteDecryptedFor(it.id)
             }
         }
+
+    override suspend fun deleteWithUndo(id: RecordId): Unit =
+        withContext(dispatchers.io) {
+            val now = clock.now().toMillis()
+            val attachments =
+                db.transactionWithResult {
+                    val rows = db.attachmentQueries.selectLiveForObservation(id.value).executeAsList()
+                    // One timestamp for both, so undo knows which attachments went with this delete.
+                    q.softDelete(now, id.value)
+                    db.attachmentQueries.softDeleteForObservation(now, id.value)
+                    rows
+                }
+            // The encrypted files stay for undo; plaintext copies never outlive viewing.
+            attachments.forEach { files.deleteDecryptedFor(it.id) }
+        }
+
+    override suspend fun undoDelete(id: RecordId): Unit =
+        withContext(dispatchers.io) {
+            val now = clock.now().toMillis()
+            db.transaction {
+                val deletedAt = q.selectDeletedAt(id.value).executeAsOneOrNull() ?: return@transaction
+                db.attachmentQueries
+                    .selectDeletedWithObservation(id.value, deletedAt)
+                    .executeAsList()
+                    // Never bring back a row whose file is already gone.
+                    .filter { files.exists(it.file_name) }
+                    .forEach { db.attachmentQueries.undoSoftDelete(now, it.id) }
+                q.undoSoftDelete(now, id.value)
+            }
+        }
+
+    override suspend fun finishDelete(id: RecordId): Unit =
+        withContext(dispatchers.io) {
+            val attachments =
+                db.transactionWithResult {
+                    if (q.selectDeletedAt(id.value).executeAsOneOrNull() ==
+                        null
+                    ) {
+                        return@transactionWithResult emptyList()
+                    }
+                    db.attachmentQueries.selectDeletedForObservation(id.value).executeAsList()
+                }
+            attachments.forEach {
+                files.deleteEncrypted(it.file_name)
+                files.deleteDecryptedFor(it.id)
+            }
+        }
 }

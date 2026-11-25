@@ -49,6 +49,7 @@ internal class ExportServiceImpl(
         strings: ReportStrings,
     ): BackupResult =
         withContext(dispatchers.io) {
+            var temp: Path? = null
             try {
                 if (sections.isEmpty() || to < from) return@withContext BackupResult.Failure(BackupError.IO_ERROR)
                 val tz = timeZone.current()
@@ -65,15 +66,19 @@ internal class ExportServiceImpl(
                 val dir = Files.ensureDir(dirs.exportOut)
                 val fileName = "littlebloom-export-${from}_$to.$extension"
                 val target = Path(dir, fileName)
-                val temp = Path(dir, "$fileName.tmp")
-                Files.sink(temp).buffered().use { it.write(bytes) }
-                Files.move(temp, target)
+                val partial = Path(dir, "$fileName.tmp").also { temp = it }
+                Files.sink(partial).buffered().use { it.write(bytes) }
+                Files.move(partial, target)
+                temp = null
                 BackupResult.Success(target.toString(), fileName)
             } catch (e: CancellationException) {
+                temp?.let { runCatching { Files.delete(it) } }
                 throw e
             } catch (
                 @Suppress("TooGenericExceptionCaught") e: Exception,
             ) {
+                // Never leave a half-written plaintext report behind.
+                temp?.let { runCatching { Files.delete(it) } }
                 BackupResult.Failure(BackupError.IO_ERROR)
             }
         }

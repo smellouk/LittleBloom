@@ -47,6 +47,7 @@
     <string name="backup_undo_restore">Undo last restore</string>
     <string name="backup_undo_confirm_title">Undo the last restore?</string>
     <string name="backup_undo_confirm_text">This replaces the current data with the data from before the last restore.</string>
+    <string name="backup_problem_changed_during_restore">Something was recorded while restoring, for example a feeding started from a reminder. Nothing was replaced. Stop any running timer, then try again.</string>
     <string name="backup_problem_backup">The backup couldn’t be created. Check the free storage and try again.</string>
     <string name="backup_problem_save">The backup couldn’t be saved there. Try another location.</string>
     <string name="backup_problem_wrong_password">That password doesn’t match this backup. Your current data is unchanged. Try again.</string>

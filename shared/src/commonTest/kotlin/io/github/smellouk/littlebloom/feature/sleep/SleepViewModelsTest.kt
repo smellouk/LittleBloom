@@ -31,6 +31,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -173,6 +174,41 @@ class SleepEditViewModelTest : ViewModelTest() {
             val saved = repository.current.single()
             assertThat(saved.endedAt).isNull()
             assertThat(saved.startedAt).isEqualTo(FixtureNow - 20.minutes)
+        }
+
+    @Test
+    fun editNoteOnly_keepsRecordedInstantsWithSeconds() =
+        runTest(dispatcher) {
+            val start = FixtureNow - 2.hours + 17.seconds + 250.milliseconds
+            val sleep = aSleep(id = RecordId("s"), startedAt = start, endedAt = start + 61.minutes + 42.seconds)
+            repository.setAll(listOf(sleep))
+            val vm = viewModel(sleep.id)
+            advanceUntilIdle()
+            vm.events.test {
+                vm.onAction(SleepEditAction.SetNote("woke up once"))
+                vm.onAction(SleepEditAction.Save)
+                awaitItem()
+            }
+            assertThat(repository.current.single()).isEqualTo(sleep.copy(note = "woke up once"))
+        }
+
+    @Test
+    fun editStartTimeOnly_keepsRecordedEnd() =
+        runTest(dispatcher) {
+            val start = FixtureNow - 2.hours + 17.seconds
+            val sleep = aSleep(id = RecordId("s"), startedAt = start, endedAt = start + 61.minutes + 42.seconds)
+            repository.setAll(listOf(sleep))
+            val vm = viewModel(sleep.id)
+            advanceUntilIdle()
+            vm.events.test {
+                // 08:00 UTC = 09:00 Berlin; move the start to 08:30 UTC.
+                vm.onAction(SleepEditAction.SetStartTime(LocalTime(9, 30)))
+                vm.onAction(SleepEditAction.Save)
+                awaitItem()
+            }
+            val saved = repository.current.single()
+            assertThat(saved.startedAt).isEqualTo(FixtureNow - 90.minutes)
+            assertThat(saved.endedAt).isEqualTo(sleep.endedAt)
         }
 
     @Test

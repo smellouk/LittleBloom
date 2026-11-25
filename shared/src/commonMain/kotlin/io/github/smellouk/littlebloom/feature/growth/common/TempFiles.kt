@@ -1,8 +1,14 @@
 package io.github.smellouk.littlebloom.feature.growth.common
 
+import io.github.smellouk.littlebloom.core.domain.time.atTimeIn
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 
 /*
  * Small pieces shared by the team-C features (symptoms, growth, sleep, backup).
@@ -18,6 +24,22 @@ interface TempFiles {
 
     /** Deletes [path] if it lies inside the app cache; other paths are ignored. */
     fun delete(path: String)
+}
+
+/**
+ * The instant to save for a date + time form field. Forms show minutes only, so [original] is kept
+ * unless the user changed the date or the hour/minute; otherwise the entered time is used. Keeps
+ * e.g. a note edit from silently truncating recorded timestamps.
+ */
+internal fun keptOrEntered(
+    original: Instant?,
+    date: LocalDate,
+    time: LocalTime,
+    zone: TimeZone,
+): Instant {
+    val local = original?.toLocalDateTime(zone)
+    val unchanged = local != null && local.date == date && local.hour == time.hour && local.minute == time.minute
+    return if (unchanged) original else date.atTimeIn(time, zone)
 }
 
 /** Emits immediately and then every [periodMillis]; runs on the collector's (test) dispatcher. */

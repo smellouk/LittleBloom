@@ -33,7 +33,9 @@ import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.ReminderPlan
 import io.github.smellouk.littlebloom.core.model.Sleep
 import io.github.smellouk.littlebloom.core.testing.TestClock
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -68,19 +70,22 @@ class BackupServiceTest {
 
     private fun TestScope.dispatchers() = TestDispatchers(UnconfinedTestDispatcher(testScheduler))
 
-    private fun TestScope.service(database: LittleBloomDatabase = db) =
-        BackupServiceImpl(
-            db = database,
-            cipher = cipher,
-            files = files,
-            dirs = temp.dirs,
-            keyStore = keyStore,
-            clock = clock,
-            timeZone = berlin,
-            dispatchers = dispatchers(),
-            appVersion = "0.1.0",
-            iterations = 1_000,
-        )
+    private fun TestScope.service(
+        database: LittleBloomDatabase = db,
+        beforeSwap: () -> Unit = {},
+    ) = BackupServiceImpl(
+        db = database,
+        cipher = cipher,
+        files = files,
+        dirs = temp.dirs,
+        keyStore = keyStore,
+        clock = clock,
+        timeZone = berlin,
+        dispatchers = dispatchers(),
+        appVersion = "0.1.0",
+        iterations = 1_000,
+        beforeSwap = beforeSwap,
+    )
 
     private fun TestScope.store() = EncryptedAttachmentStore(db, cipher, files, temp.dirs, clock, dispatchers())
 
@@ -294,6 +299,101 @@ class BackupServiceTest {
             assertEquals(RestoreResult.Success, service().undoLastRestore())
             assertEquals(beforeRestore, contentFingerprint())
             assertNull(service().lastSnapshotAt())
+        }
+
+    @Test
+    fun restore_feedingStartedDuringRestore_abortsAndKeepsTheFeeding() =
+        runTest {
+            seed()
+            val backup = backupFile()
+            val running = Feeding(RecordId("from-notification"), clock.now())
+            // A reminder notification starts a feeding after the snapshot, before the swap.
+            val service =
+                service(beforeSwap = {
+                    runBlocking {
+                        SqlFeedingRepository(
+                            db,
+                            clock,
+                            TestDispatchers(Dispatchers.Unconfined),
+                        ).upsert(running)
+                    }
+                })
+
+            assertEquals(RestoreResult.Failure(BackupError.TIMER_RUNNING), service.restore(backup.path, password))
+
+            assertNotNull(db.feedingQueries.selectById("from-notification").executeAsOneOrNull())
+            assertEquals(
+                2,
+                db.feedingQueries
+                    .selectAll()
+                    .executeAsList()
+                    .size,
+            )
+            // No undo is offered for a restore that didn't happen, and nothing staged is left.
+            assertNull(service().lastSnapshotAt())
+            assertTrue(File(temp.dirs.filesDir, "recovery").list().orEmpty().isEmpty())
+            assertEquals(2, File(temp.dirs.filesDir, "attachments").listFiles()!!.size)
+        }
+
+    @Test
+    fun restore_recordAddedDuringRestore_abortsAsDataChangedAndKeepsIt() =
+        runTest {
+            seed()
+            val backup = backupFile()
+            val before = contentFingerprint()
+            val service =
+                service(beforeSwap = {
+                    runBlocking {
+                        SqlDiaperRepository(db, clock, TestDispatchers(Dispatchers.Unconfined))
+                            .upsert(Diaper(RecordId("during"), t0, DiaperKind.WET))
+                    }
+                })
+
+            assertEquals(RestoreResult.Failure(BackupError.DATA_CHANGED), service.restore(backup.path, password))
+
+            assertNotNull(db.diaperQueries.selectById("during").executeAsOneOrNull())
+            SqlDiaperRepository(db, clock, dispatchers()).delete(RecordId("during"))
+            assertEquals(before, contentFingerprint())
+            assertNull(service().lastSnapshotAt())
+        }
+
+    @Test
+    fun restore_failedSwap_keepsPreviousUndoSnapshot() =
+        runTest {
+            seed()
+            val backup = backupFile()
+            assertEquals(RestoreResult.Success, service().restore(backup.path, password))
+            val firstSnapshotAt = service().lastSnapshotAt()
+            clock.advanceBy(1.hours)
+            val service =
+                service(beforeSwap = {
+                    runBlocking {
+                        SqlDiaperRepository(db, clock, TestDispatchers(Dispatchers.Unconfined))
+                            .upsert(Diaper(RecordId("during"), t0, DiaperKind.WET))
+                    }
+                })
+
+            assertIs<RestoreResult.Failure>(service.restore(backup.path, password))
+            assertEquals(firstSnapshotAt, service().lastSnapshotAt())
+        }
+
+    @Test
+    fun restore_snapshotCannotBePromoted_offersNoStaleUndo() =
+        runTest {
+            seed()
+            val backup = backupFile()
+            assertEquals(RestoreResult.Success, service().restore(backup.path, password))
+            assertNotNull(service().lastSnapshotAt())
+            // Block promotion of the next snapshot: its target is now a non-empty directory.
+            val target = File(temp.dirs.filesDir, "recovery/last-restore.lbsnap")
+            target.delete()
+            File(target, "blocker").apply { parentFile!!.mkdirs() }.writeText("x")
+
+            assertEquals(RestoreResult.Success, service().restore(backup.path, password))
+
+            // The older snapshot's time must not be advertised as "before this restore".
+            assertNull(service().lastSnapshotAt())
+            assertFalse(File(temp.dirs.filesDir, "recovery/pending-restore.lbsnap").exists())
         }
 
     @Test

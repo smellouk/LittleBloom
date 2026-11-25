@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toLocalDateTime
@@ -53,7 +55,11 @@ data class SymptomsListUiState(
 sealed interface SymptomsListAction {
     data class SelectFilter(val category: ObservationCategory?) : SymptomsListAction
 
-    /** Hides the record now; it is deleted (with its attachments) when the undo window ends. */
+    /**
+     * Soft-deletes the record now (so the delete survives process death). Its encrypted
+     * attachment files are kept for undo and removed when the undo window ends (or by the purge
+     * on the next app start).
+     */
     data class Delete(val id: RecordId) : SymptomsListAction
 
     data object UndoDelete : SymptomsListAction
@@ -68,6 +74,9 @@ class SymptomsListViewModel(
 ) : ViewModel() {
     private val local = MutableStateFlow(Local())
     private var deleteJob: Job? = null
+
+    /** Delete, undo and finish run in the order they were requested. */
+    private val writes = Mutex()
 
     val state: StateFlow<SymptomsListUiState> =
         combine(repository.observeAll(), local) { all, l ->
@@ -93,27 +102,37 @@ class SymptomsListViewModel(
         when (action) {
             is SymptomsListAction.SelectFilter -> local.value = local.value.copy(filter = action.category)
             is SymptomsListAction.Delete -> scheduleDelete(action.id)
-            SymptomsListAction.UndoDelete -> {
-                deleteJob?.cancel()
-                deleteJob = null
-                local.value = local.value.copy(pendingDelete = null)
-            }
+            SymptomsListAction.UndoDelete -> undoDelete()
             SymptomsListAction.DismissInfo -> local.value = local.value.copy(infoVisible = false)
         }
     }
 
     private fun scheduleDelete(id: RecordId) {
-        // A second delete commits the first one right away (one undo at a time).
+        // A second delete ends the first one's undo window right away (one undo at a time).
         val previous = local.value.pendingDelete
         deleteJob?.cancel()
         local.value = local.value.copy(pendingDelete = id)
-        if (previous != null && previous != id) viewModelScope.launch { repository.delete(previous) }
+        viewModelScope.launch {
+            writes.withLock {
+                if (previous != null && previous != id) repository.finishDelete(previous)
+                repository.deleteWithUndo(id)
+            }
+        }
         deleteJob =
             viewModelScope.launch {
                 delay(UNDO_WINDOW_MILLIS)
-                repository.delete(id)
+                // From here on undo is no longer offered, so the kept files can go.
                 local.value = local.value.copy(pendingDelete = null)
+                writes.withLock { repository.finishDelete(id) }
             }
+    }
+
+    private fun undoDelete() {
+        val id = local.value.pendingDelete ?: return
+        deleteJob?.cancel()
+        deleteJob = null
+        local.value = local.value.copy(pendingDelete = null)
+        viewModelScope.launch { writes.withLock { repository.undoDelete(id) } }
     }
 
     private data class Local(

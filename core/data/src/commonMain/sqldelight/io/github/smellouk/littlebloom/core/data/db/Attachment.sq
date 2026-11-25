@@ -50,6 +50,20 @@ WHERE observation_id = :observation_id AND deleted_at IS NULL;
 selectLiveFileNamesForObservation:
 SELECT file_name FROM attachment WHERE observation_id = :observation_id AND deleted_at IS NULL;
 
+-- Attachments soft-deleted together with their observation (same deleted_at).
+selectDeletedWithObservation:
+SELECT * FROM attachment WHERE observation_id = :observation_id AND deleted_at = :deleted_at;
+
+undoSoftDelete:
+UPDATE attachment SET deleted_at = NULL, updated_at = :now WHERE id = :id AND deleted_at IS NOT NULL;
+
+selectDeletedForObservation:
+SELECT * FROM attachment WHERE observation_id = :observation_id AND deleted_at IS NOT NULL;
+
+-- Soft-deleted attachments; their files may still exist while an undo was possible.
+selectAllDeleted:
+SELECT * FROM attachment WHERE deleted_at IS NOT NULL;
+
 purgeDeletedBefore:
 DELETE FROM attachment WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff;
 
