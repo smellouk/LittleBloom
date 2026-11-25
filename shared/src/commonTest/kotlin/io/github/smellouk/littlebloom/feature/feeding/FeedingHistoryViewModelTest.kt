@@ -117,4 +117,17 @@ class FeedingHistoryViewModelTest {
             assertThat(env.feedings.current.map { it.id.value }).containsExactly("c", "b", "a")
             assertThat(env.feedings.deletedIds).isEmpty()
         }
+
+    @Test
+    fun todayFilter_followsTheDateAfterMidnight() =
+        vmTest {
+            val (env, viewModel) = setup()
+            env.clock.advanceBy(14.hours) // 01:00 Berlin on Jan 16
+            env.ticks.tick()
+            runCurrent()
+
+            val state = viewModel.state.value
+            assertThat(state.from).isEqualTo(LocalDate(2026, 1, 16))
+            assertThat(state.days).isEmpty()
+        }
 }

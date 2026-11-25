@@ -72,6 +72,8 @@ data class LastFeedingUi(
     val left: Duration,
     val right: Duration,
     val total: Duration,
+    /** The side the feeding ended on, if known. */
+    val finishingSide: BreastSide? = null,
 )
 
 data class TodayStatsUi(
@@ -234,6 +236,7 @@ class HomeViewModel(
                             left = it.durationOn(BreastSide.LEFT, now),
                             right = it.durationOn(BreastSide.RIGHT, now),
                             total = it.recordedDuration(now),
+                            finishingSide = it.finishingSide,
                         )
                     },
                 running = running?.let { RunningFeedingUi.of(it, now, timeZone) },

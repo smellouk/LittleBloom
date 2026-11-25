@@ -59,6 +59,7 @@ data class DiaperEditUiState(
     val kind: DiaperKind = DiaperKind.WET,
     val note: String = "",
     val loading: Boolean = false,
+    val saving: Boolean = false,
     val futureError: Boolean = false,
     val notFound: Boolean = false,
 )
@@ -140,7 +141,7 @@ class DiaperEditViewModel(
 
     private fun save() {
         val current = _state.value
-        if (current.loading || current.notFound) return
+        if (current.loading || current.notFound || current.saving) return
         val timeZone = timeZoneProvider.current()
         val previous = original
         val previousLocal = previous?.at?.toLocalDateTime(timeZone)
@@ -154,6 +155,7 @@ class DiaperEditViewModel(
             _state.update { it.copy(futureError = true) }
             return
         }
+        _state.update { it.copy(saving = true) }
         viewModelScope.launch {
             repository.upsert(
                 Diaper(
@@ -198,7 +200,7 @@ fun DiaperEditScreen(
                 LbPrimaryButton(
                     stringResource(Res.string.feeding_common_save),
                     onClick = { onAction(DiaperEditAction.Save) },
-                    enabled = !state.loading && !state.notFound,
+                    enabled = !state.loading && !state.notFound && !state.saving,
                     modifier = Modifier.testTag(DiaperTestTags.EDIT_SAVE),
                 )
             }

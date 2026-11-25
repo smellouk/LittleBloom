@@ -21,6 +21,7 @@
     <string name="home_feeding_started_ago">Started %1$s ago</string>
     <string name="home_feeding_started_just_now">Started just now</string>
     <string name="home_feeding_details">%1$s · %2$s</string>
+    <string name="home_feeding_last_side">Last side: %1$s</string>
     <string name="home_feeding_in_progress">In progress</string>
 
     <string name="home_tile_diaper">Diaper</string>

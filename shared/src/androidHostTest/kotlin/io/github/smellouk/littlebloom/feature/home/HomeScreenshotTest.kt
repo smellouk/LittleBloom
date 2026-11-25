@@ -36,6 +36,7 @@ object HomeFixtures {
                     left = 12.minutes,
                     right = 8.minutes,
                     total = 20.minutes,
+                    finishingSide = BreastSide.LEFT,
                 ),
             suggestedSide = BreastSide.RIGHT,
             reminder =

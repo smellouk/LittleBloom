@@ -216,4 +216,32 @@ class ReminderSettingsViewModelTest {
             assertThat(env.reminders.plan.value.enabled).isFalse()
             assertThat(viewModel.state.value.status.line).isEqualTo(ReminderLine.Off)
         }
+
+    @Test
+    fun selectMode_alreadyActive_keepsSavedTimes() =
+        vmTest {
+            val (env, viewModel) = setup(plan = ReminderPlan(enabled = true, fixedTimes = listOf(LocalTime(6, 0))))
+            viewModel.onAction(ReminderSettingsAction.AddFixedTime(LocalTime(14, 0)))
+            runCurrent()
+
+            viewModel.onAction(ReminderSettingsAction.SelectMode(ReminderMode.FIXED))
+            runCurrent()
+
+            assertThat(env.reminders.plan.value.fixedTimes).containsExactly(LocalTime(6, 0), LocalTime(14, 0))
+        }
+
+    @Test
+    fun notificationsDenied_bannerKeepsSettingsLink() =
+        vmTest {
+            val (env, viewModel) =
+                setup(
+                    plan = ReminderPlan(enabled = true, interval = 2.hours),
+                    permission = FakeNotificationPermissionRequester(granted = false, grantOnRequest = false),
+                )
+            env.health.issues.value = listOf(ReminderIssue.NOTIFICATIONS_DISABLED)
+            runCurrent()
+
+            assertThat(viewModel.state.value.notificationsGranted).isFalse()
+            assertThat(viewModel.state.value.bannerIssues).containsExactly(ReminderIssue.NOTIFICATIONS_DISABLED)
+        }
 }

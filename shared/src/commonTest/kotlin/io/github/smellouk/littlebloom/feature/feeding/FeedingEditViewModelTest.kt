@@ -130,4 +130,19 @@ class FeedingEditViewModelTest {
             assertThat(viewModel.state.value.loading).isFalse()
             assertThat(env.feedings.current.firstOrNull()).isNull()
         }
+
+    @Test
+    fun save_tappedTwice_addsOneFeeding() =
+        vmTest {
+            val env = TeamBEnv(backgroundScope)
+            val viewModel = viewModel(env, null)
+            viewModel.onAction(FeedingEditAction.TimeChanged(LocalTime(9, 0)))
+            viewModel.onAction(FeedingEditAction.LeftChanged("10"))
+
+            viewModel.onAction(FeedingEditAction.Save)
+            viewModel.onAction(FeedingEditAction.Save)
+            runCurrent()
+
+            assertThat(env.feedings.current).hasSize(1)
+        }
 }
