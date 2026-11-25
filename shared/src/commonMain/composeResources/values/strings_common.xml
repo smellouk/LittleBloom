@@ -14,6 +14,9 @@
     <string name="common_on">On</string>
     <string name="common_off">Off</string>
     <string name="common_night_mode">Night mode</string>
+    <!-- Moon/sun toggle, named by action and state (UX review 2026-11-25). -->
+    <string name="common_night_theme_turn_on">Turn on Night theme</string>
+    <string name="common_night_theme_turn_off">Turn off Night theme</string>
     <!-- Emergency action in every top bar (DESIGN_SYSTEM.md §8.1). -->
     <string name="common_emergency">Emergency</string>
     <string name="common_emergency_description">Emergency information</string>

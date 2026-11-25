@@ -14,10 +14,13 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbEmergencyAct
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTopAppBar
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
+import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.common_back
 import io.github.smellouk.littlebloom.resources.common_emergency
 import io.github.smellouk.littlebloom.resources.common_emergency_description
+import io.github.smellouk.littlebloom.resources.common_night_theme_turn_off
+import io.github.smellouk.littlebloom.resources.common_night_theme_turn_on
 import org.jetbrains.compose.resources.stringResource
 
 /** Test tag of the emergency action in every top bar / flow header (Maestro). */
@@ -38,8 +41,19 @@ fun EmergencyTopBarAction(
         contentDescription = stringResource(Res.string.common_emergency_description),
         onClick = onClick,
         modifier = modifier.testTag(EMERGENCY_BUTTON_TAG),
+        // Slimmer than the DS default so it doesn't compete with the title (UX review 2026-11-25);
+        // label, one-tap access and the 48 dp height stay.
+        contentPadding = EmergencyPillPadding,
     )
 }
+
+private val EmergencyPillPadding =
+    PaddingValues(start = LbSpacing.s2, end = LbSpacing.s2, top = LbSpacing.s2, bottom = LbSpacing.s2)
+
+/** Spoken name of the moon/sun toggle, by action and state: "Turn on Night theme" / "Turn off …". */
+@Composable
+fun nightThemeToggleLabel(isNight: Boolean): String =
+    stringResource(if (isNight) Res.string.common_night_theme_turn_off else Res.string.common_night_theme_turn_on)
 
 /** 48 dp back arrow for [MainScreenScaffold.onBack] and custom top bars. */
 @Composable
