@@ -17,6 +17,9 @@ public class DataDirectories(
     internal val decryptedCache: Path get() = Path(cacheDir, "attachments-plain")
     internal val backupOut: Path get() = Path(cacheDir, "backup")
     internal val exportOut: Path get() = Path(cacheDir, "export")
+
+    /** Plaintext scratch files (camera output, recordings, picked media and backups) until consumed. */
+    public val importCache: Path get() = Path(cacheDir, "import")
 }
 
 internal object Files {

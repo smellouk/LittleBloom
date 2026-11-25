@@ -5,6 +5,7 @@ import io.github.smellouk.littlebloom.core.data.db.LittleBloomDatabase
 import io.github.smellouk.littlebloom.core.data.db.toMillis
 import io.github.smellouk.littlebloom.core.data.io.DataDirectories
 import io.github.smellouk.littlebloom.core.data.io.Files
+import io.github.smellouk.littlebloom.core.data.maintenance.deletePlaintextCaches
 import io.github.smellouk.littlebloom.core.domain.common.DispatcherProvider
 import io.github.smellouk.littlebloom.core.domain.repository.AttachmentStore
 import io.github.smellouk.littlebloom.core.model.Attachment
@@ -144,9 +145,7 @@ internal class EncryptedAttachmentStore(
 
     override suspend fun clearCache(): Unit =
         withContext(dispatchers.io) {
-            files.clearDecrypted()
-            // Exports are unencrypted too; they only need to live until the share sheet is done.
-            Files.deleteRecursively(dirs.exportOut)
+            dirs.deletePlaintextCaches()
         }
 
     private fun extensionFor(mime: String): String =

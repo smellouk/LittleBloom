@@ -38,7 +38,14 @@ object AppStartup {
         koin.get<ReminderCoordinator>().start()
         scope.launch {
             runCatching {
+                // First and on its own: plaintext leftovers (imports, recordings, exports,
+                // decrypted attachments) of a previous process must never outlive a restart.
                 koin.get<AttachmentStore>().clearCache()
+            }.onFailure {
+                Logger.w { "Startup cache cleanup failed: ${it::class.simpleName}" }
+                crashReporter.recordNonFatal(it)
+            }
+            runCatching {
                 koin.get<RestoreRecovery>().deleteExpiredSnapshot()
                 koin.get<DataPurger>().purgeDeleted()
             }.onFailure {
