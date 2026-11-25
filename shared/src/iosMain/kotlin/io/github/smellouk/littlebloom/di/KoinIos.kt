@@ -3,19 +3,10 @@ package io.github.smellouk.littlebloom.di
 import io.github.smellouk.littlebloom.core.domain.common.BuildInfo
 import io.github.smellouk.littlebloom.core.domain.platform.AlarmScheduler
 import io.github.smellouk.littlebloom.core.domain.platform.CrashReporter
+import io.github.smellouk.littlebloom.core.domain.platform.NotificationPermissionRequester
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderHealthProvider
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
-
-/**
- * Asks the OS for permission to post notifications (onboarding step 5, SCREENS.md §2).
- *
- * TODO(integration): move to core:domain/platform once the port exists there and drop this copy.
- */
-interface NotificationPermissionRequester {
-    /** Shows the system prompt if the user hasn't decided yet. Returns whether alerts are allowed. */
-    suspend fun request(): Boolean
-}
 
 /**
  * iOS entry point for the DI graph. Swift implements the iOS-only ports (AlarmKit, notifications,

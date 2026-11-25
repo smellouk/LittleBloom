@@ -56,6 +56,14 @@ final class IosNotificationPermissionRequester: NSObject, NotificationPermission
         self.healthProvider = healthProvider
     }
 
+    func isGranted() async throws -> KotlinBoolean {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        let granted = settings.authorizationStatus == .authorized
+            || settings.authorizationStatus == .provisional
+            || settings.authorizationStatus == .ephemeral
+        return KotlinBoolean(bool: granted)
+    }
+
     func request() async throws -> KotlinBoolean {
         let granted = (try? await UNUserNotificationCenter.current()
             .requestAuthorization(options: [.alert, .sound, .badge])) ?? false
