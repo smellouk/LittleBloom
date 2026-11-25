@@ -1,11 +1,11 @@
 package io.github.smellouk.littlebloom.navigation
 
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -36,18 +36,24 @@ import org.jetbrains.compose.resources.stringResource
  * Main app navigation (after onboarding). Each feature contributes its own graph; the bottom bar
  * shows on the five tab destinations only and each tab keeps its own back stack.
  *
- * The bottom bar's height is consumed as window insets, so feature scaffolds (e.g.
- * [MainScreenScaffold]) don't pad for the navigation bar twice.
+ * The host pads for the system bars and the bottom bar and consumes them as window insets, so
+ * feature scaffolds (e.g. [MainScreenScaffold]) never pad twice.
  *
  * @param startOnFeeding open on the Feeding tab (re-acceptance → "Record a feeding first").
+ * @param openFeedingRequest incremented to switch to the Feeding tab (a feeding was started from
+ *   the reminder alarm).
  */
 @Composable
 internal fun LittleBloomNavHost(
     startOnFeeding: Boolean = false,
     feedingRunning: Boolean = false,
     sleepRunning: Boolean = false,
+    openFeedingRequest: Int = 0,
     navController: NavHostController = rememberNavController(),
 ) {
+    LaunchedEffect(openFeedingRequest) {
+        if (openFeedingRequest > 0) navController.navigateToTab(TopLevelDestination.FEEDING)
+    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val currentTab =
@@ -72,7 +78,6 @@ internal fun LittleBloomNavHost(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
-        contentWindowInsets = WindowInsets(0),
         bottomBar = {
             if (currentTab != null) {
                 LbNavigationBar(
