@@ -1,0 +1,85 @@
+appId: io.github.smellouk.littlebloom.debug
+name: multi_baby
+---
+# PRD FR-25: twins. Onboarding adds a second baby, the switcher changes whose data Home shows,
+# a feed runs for baby 1 while baby 2 gets a diaper, and each Home shows only its own data.
+- clearState
+- launchApp
+- tapOn:
+    id: "onboarding_next"
+- tapOn:
+    id: "onboarding_accept_disclaimer"
+- tapOn:
+    id: "onboarding_accept_terms"
+# Baby 1, then the low-key "Twins or more? Add another baby" link.
+- tapOn:
+    id: "onboarding_baby_name"
+- inputText: "Mila"
+- hideKeyboard
+- tapOn:
+    id: "onboarding_baby_birthdate"
+- tapOn:
+    id: "date_picker_confirm"
+- tapOn:
+    id: "onboarding_add_another_baby"
+- assertVisible: "Added: Mila"
+# Baby 2.
+- tapOn:
+    id: "onboarding_baby_name"
+- inputText: "Leo"
+- hideKeyboard
+- tapOn:
+    id: "onboarding_baby_birthdate"
+- tapOn:
+    id: "date_picker_confirm"
+- tapOn:
+    id: "onboarding_done"
+- assertVisible:
+    id: "nav_home"
+# Home shows baby 1 in the switcher chip.
+- assertVisible:
+    id: "baby_switcher"
+- assertVisible: ".*Mila.*"
+# Start a feed for baby 1.
+- tapOn:
+    id: "home_start_feeding"
+- tapOn:
+    id: "home_start_left"
+- assertVisible:
+    id: "feeding_stop"
+- tapOn:
+    id: "nav_home"
+- assertVisible: "Feeding · Mila · Left.*"
+# Switch to baby 2 with the switcher sheet.
+- tapOn:
+    id: "baby_switcher"
+- assertVisible:
+    id: "baby_switcher_item_2"
+- tapOn:
+    id: "baby_switcher_item_2"
+- assertVisible: "Leo · .*"
+# Baby 1's feed keeps running (tandem), shown with her name; baby 2 can start their own.
+- assertVisible: "Feeding · Mila · Left.*"
+- assertVisible:
+    id: "home_start_feeding"
+# Log a diaper for baby 2.
+- tapOn:
+    id: "home_diaper"
+- tapOn:
+    id: "diaper_wet"
+- assertVisible: "1 wet · 0 dirty"
+- takeScreenshot: multi_baby_leo
+# Back to baby 1 with the one-tap swap: her Home has no diaper and her feed is running.
+- tapOn:
+    id: "baby_switcher_swap"
+- assertVisible: "Mila · .*"
+- assertNotVisible: "1 wet · 0 dirty"
+- assertNotVisible:
+    id: "home_start_feeding"
+- assertVisible: "Feeding · Mila · Left.*"
+- takeScreenshot: multi_baby_mila
+# Clean up the running feed.
+- tapOn:
+    id: "home_running_strip"
+- tapOn:
+    id: "feeding_stop"
