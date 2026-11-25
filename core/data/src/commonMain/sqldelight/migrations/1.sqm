@@ -1,0 +1,86 @@
+-- Schema 1 -> 2: multiple babies (PRD FR-25, docs/ARCHITECTURE.md §4 "Schema history").
+--
+-- Every record gets the baby it belongs to. A schema-1 database has at most one baby, so all
+-- existing rows go to it: the newest live baby, like schema 1's "current baby" (or the newest
+-- deleted one if none is live). Rows of a database without any baby keep baby_id '' and are
+-- adopted by the first baby saved later. New columns are appended (ALTER TABLE ADD COLUMN), so
+-- migrated and freshly created tables have the same column order.
+
+ALTER TABLE baby ADD COLUMN color TEXT;
+ALTER TABLE baby ADD COLUMN archived_at INTEGER;
+ALTER TABLE baby ADD COLUMN position INTEGER NOT NULL DEFAULT 0;
+
+ALTER TABLE feeding ADD COLUMN baby_id TEXT NOT NULL DEFAULT '';
+ALTER TABLE diaper ADD COLUMN baby_id TEXT NOT NULL DEFAULT '';
+ALTER TABLE sleep ADD COLUMN baby_id TEXT NOT NULL DEFAULT '';
+ALTER TABLE measurement ADD COLUMN baby_id TEXT NOT NULL DEFAULT '';
+ALTER TABLE observation ADD COLUMN baby_id TEXT NOT NULL DEFAULT '';
+
+UPDATE feeding SET baby_id = coalesce(
+    (SELECT id FROM baby ORDER BY deleted_at IS NOT NULL, updated_at DESC, created_at DESC LIMIT 1),
+    ''
+);
+UPDATE diaper SET baby_id = coalesce(
+    (SELECT id FROM baby ORDER BY deleted_at IS NOT NULL, updated_at DESC, created_at DESC LIMIT 1),
+    ''
+);
+UPDATE sleep SET baby_id = coalesce(
+    (SELECT id FROM baby ORDER BY deleted_at IS NOT NULL, updated_at DESC, created_at DESC LIMIT 1),
+    ''
+);
+UPDATE measurement SET baby_id = coalesce(
+    (SELECT id FROM baby ORDER BY deleted_at IS NOT NULL, updated_at DESC, created_at DESC LIMIT 1),
+    ''
+);
+UPDATE observation SET baby_id = coalesce(
+    (SELECT id FROM baby ORDER BY deleted_at IS NOT NULL, updated_at DESC, created_at DESC LIMIT 1),
+    ''
+);
+
+CREATE INDEX feeding_baby_started_at ON feeding(baby_id, started_at);
+CREATE INDEX diaper_baby_at ON diaper(baby_id, at);
+CREATE INDEX sleep_baby_started_at ON sleep(baby_id, started_at);
+CREATE INDEX measurement_baby_at ON measurement(baby_id, at);
+CREATE INDEX observation_baby_at ON observation(baby_id, at);
+
+-- Reminder plan and state: one row per baby instead of the single row with id = 1. SQLite can't
+-- drop the CHECK (id = 1) constraint, so both tables are rebuilt. The old row goes to the same baby
+-- as the records; without any baby there is nothing to remind about and the row is dropped.
+
+CREATE TABLE reminder_plan_v2 (
+    baby_id TEXT NOT NULL PRIMARY KEY,
+    enabled INTEGER NOT NULL DEFAULT 0,
+    interval_min INTEGER,
+    interval_anchor TEXT NOT NULL DEFAULT 'START',
+    fixed_times TEXT NOT NULL DEFAULT '[]',
+    paused_until INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+INSERT INTO reminder_plan_v2 (baby_id, enabled, interval_min, interval_anchor, fixed_times, paused_until, created_at, updated_at)
+SELECT owner.id, plan.enabled, plan.interval_min, plan.interval_anchor, plan.fixed_times, plan.paused_until,
+       plan.created_at, plan.updated_at
+FROM reminder_plan AS plan
+JOIN (SELECT id FROM baby ORDER BY deleted_at IS NOT NULL, updated_at DESC, created_at DESC LIMIT 1) AS owner;
+
+DROP TABLE reminder_plan;
+ALTER TABLE reminder_plan_v2 RENAME TO reminder_plan;
+
+CREATE TABLE reminder_state_v2 (
+    baby_id TEXT NOT NULL PRIMARY KEY,
+    last_fired_anchor INTEGER,
+    snooze_until INTEGER,
+    last_fixed_fired_at INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+INSERT INTO reminder_state_v2 (baby_id, last_fired_anchor, snooze_until, last_fixed_fired_at, created_at, updated_at)
+SELECT owner.id, state.last_fired_anchor, state.snooze_until, state.last_fixed_fired_at, state.created_at,
+       state.updated_at
+FROM reminder_state AS state
+JOIN (SELECT id FROM baby ORDER BY deleted_at IS NOT NULL, updated_at DESC, created_at DESC LIMIT 1) AS owner;
+
+DROP TABLE reminder_state;
+ALTER TABLE reminder_state_v2 RENAME TO reminder_state;

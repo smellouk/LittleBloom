@@ -11,6 +11,7 @@ import io.github.smellouk.littlebloom.core.domain.backup.ExportSection
 import io.github.smellouk.littlebloom.core.domain.backup.ExportService
 import io.github.smellouk.littlebloom.core.domain.common.DispatcherProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
+import io.github.smellouk.littlebloom.core.model.RecordId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DatePeriod
@@ -25,6 +26,9 @@ import kotlin.time.Clock
  * Unencrypted CSV/PDF exports into the app cache. CSV: one file, sections one after another
  * (see [CsvWriter]) rather than a zip. Lists are chronological (oldest first) within the
  * inclusive local-date range.
+ *
+ * Each baby gets its own tables, titled with the baby's name ("Feeding · Mila"), in display order;
+ * a table only ever holds one baby's records.
  */
 internal class ExportServiceImpl(
     private val db: LittleBloomDatabase,
@@ -39,7 +43,8 @@ internal class ExportServiceImpl(
         sections: Set<ExportSection>,
         from: LocalDate,
         to: LocalDate,
-    ): BackupResult = export(format, sections, from, to, strings.current())
+        babyId: RecordId?,
+    ): BackupResult = export(format, sections, from, to, strings.current(), babyId)
 
     suspend fun export(
         format: ExportFormat,
@@ -47,6 +52,7 @@ internal class ExportServiceImpl(
         from: LocalDate,
         to: LocalDate,
         strings: ReportStrings,
+        babyId: RecordId? = null,
     ): BackupResult =
         withContext(dispatchers.io) {
             var temp: Path? = null
@@ -55,8 +61,19 @@ internal class ExportServiceImpl(
                 val tz = timeZone.current()
                 val start = from.atStartOfDayIn(tz).toEpochMilliseconds()
                 val end = to.plus(DatePeriod(days = 1)).atStartOfDayIn(tz).toEpochMilliseconds()
+                val babies =
+                    db.babyQueries
+                        .selectAllLive()
+                        .executeAsList()
+                        .filter { babyId == null || it.id == babyId.value }
+                if (babies.isEmpty()) return@withContext BackupResult.Failure(BackupError.IO_ERROR)
+                val builder = ReportTableBuilder(strings, tz, clock.now())
                 val tables =
-                    ReportTableBuilder(strings, tz, clock.now()).build(sections, load(sections, start, end))
+                    babies.flatMap { baby ->
+                        builder
+                            .build(sections, load(baby.id, sections, start, end))
+                            .map { it.copy(title = "${it.title} · ${baby.name}") }
+                    }
                 val period = "$from – $to"
                 val (bytes, extension) =
                     when (format) {
@@ -84,6 +101,7 @@ internal class ExportServiceImpl(
         }
 
     private fun load(
+        babyId: String,
         sections: Set<ExportSection>,
         from: Long,
         to: Long,
@@ -102,7 +120,7 @@ internal class ExportServiceImpl(
                 feedings =
                     if (ExportSection.FEEDING in sections) {
                         db.feedingQueries
-                            .selectBetween(from, to)
+                            .selectBetween(babyId, from, to)
                             .executeAsList()
                             .map { it.toModel() }
                             .reversed()
@@ -112,7 +130,7 @@ internal class ExportServiceImpl(
                 diapers =
                     if (ExportSection.DIAPERS in sections) {
                         db.diaperQueries
-                            .selectBetween(from, to)
+                            .selectBetween(babyId, from, to)
                             .executeAsList()
                             .map { it.toModel() }
                             .reversed()
@@ -123,6 +141,7 @@ internal class ExportServiceImpl(
                     if (ExportSection.SLEEP in sections) {
                         db.sleepQueries
                             .selectOverlapping(
+                                baby_id = babyId,
                                 from = from,
                                 to = to,
                             ).executeAsList()
@@ -134,7 +153,7 @@ internal class ExportServiceImpl(
                 measurements =
                     if (ExportSection.GROWTH in sections) {
                         db.measurementQueries
-                            .selectBetween(from, to)
+                            .selectBetween(babyId, from, to)
                             .executeAsList()
                             .map { it.toModel() }
                             .reversed()
@@ -144,7 +163,7 @@ internal class ExportServiceImpl(
                 observations =
                     if (ExportSection.SYMPTOMS in sections) {
                         db.observationQueries
-                            .selectBetween(from, to)
+                            .selectBetween(babyId, from, to)
                             .executeAsList()
                             .map { it.toModel(attachments[it.id].orEmpty()) }
                             .reversed()

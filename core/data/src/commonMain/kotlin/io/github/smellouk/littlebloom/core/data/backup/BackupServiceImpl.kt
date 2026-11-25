@@ -260,35 +260,35 @@ internal class BackupServiceImpl(
                                 .map { it.toDto() },
                         feedings =
                             db.feedingQueries
-                                .selectAll()
+                                .selectAllBabies()
                                 .executeAsList()
                                 .map { it.toDto() },
                         diapers =
                             db.diaperQueries
-                                .selectAll()
+                                .selectAllBabies()
                                 .executeAsList()
                                 .map { it.toDto() },
                         sleeps =
                             db.sleepQueries
-                                .selectAll()
+                                .selectAllBabies()
                                 .executeAsList()
                                 .map { it.toDto() },
                         measurements =
                             db.measurementQueries
-                                .selectAll()
+                                .selectAllBabies()
                                 .executeAsList()
                                 .map { it.toDto() },
                         observations =
                             db.observationQueries
-                                .selectAll()
+                                .selectAllBabies()
                                 .executeAsList()
                                 .map { it.toDto() },
                         attachments = attachments.map { it.toDto() },
-                        reminderPlan =
+                        reminderPlans =
                             db.reminderQueries
-                                .selectPlan()
-                                .executeAsOneOrNull()
-                                ?.toDto(),
+                                .selectAllPlans()
+                                .executeAsList()
+                                .map { it.toDto() },
                     ),
                 fileNames = attachments.associate { it.id to it.file_name },
             )
@@ -365,7 +365,7 @@ internal class BackupServiceImpl(
      *
      * Other writers (e.g. a feeding started from a reminder notification) don't take the backup
      * lock, so the rows are re-checked inside the transaction, where no other write can land:
-     * a running feeding/sleep session aborts with [BackupError.TIMER_RUNNING], and any change
+     * a running feeding/sleep session of any baby aborts with [BackupError.TIMER_RUNNING], and any change
      * since [expectedCurrent] (the recovery snapshot) aborts with [BackupError.DATA_CHANGED].
      * Either way nothing is replaced, so no record is lost or missing from the snapshot.
      */
@@ -375,8 +375,14 @@ internal class BackupServiceImpl(
     ): List<String> =
         db.transactionWithResult {
             val running =
-                db.feedingQueries.selectRunning().executeAsOneOrNull() != null ||
-                    db.sleepQueries.selectRunning().executeAsOneOrNull() != null
+                db.feedingQueries
+                    .selectRunningAllBabies()
+                    .executeAsList()
+                    .isNotEmpty() ||
+                    db.sleepQueries
+                        .selectRunningAllBabies()
+                        .executeAsList()
+                        .isNotEmpty()
             if (running) throw BackupFailure(BackupError.TIMER_RUNNING)
             if (expectedCurrent != null && readSnapshot() != expectedCurrent) {
                 throw BackupFailure(BackupError.DATA_CHANGED)
@@ -392,7 +398,7 @@ internal class BackupServiceImpl(
             staged.data.attachments.forEach {
                 db.attachmentQueries.insertRaw(it.toRow(staged.fileNames.getValue(it.id)))
             }
-            staged.data.reminderPlan?.let { db.reminderQueries.insertPlanRaw(it.toRow()) }
+            staged.data.reminderPlans.forEach { db.reminderQueries.insertPlanRaw(it.toRow()) }
             oldFileNames
         }
 
@@ -440,10 +446,11 @@ internal class BackupServiceImpl(
                     json
                         .decodeFromString<BackupData>(
                             Container.readEntryBytes(plain, MAX_DATA_JSON_BYTES).decodeToString(),
-                        ).also {
+                        ).let {
                             check(it.dataVersion == manifest.dataVersion)
                             check(it.counts() == manifest.counts)
-                            it.validate()
+                            // Older data versions are brought forward before anything is checked.
+                            it.migrated().also { data -> data.validate() }
                         }
                 }
 

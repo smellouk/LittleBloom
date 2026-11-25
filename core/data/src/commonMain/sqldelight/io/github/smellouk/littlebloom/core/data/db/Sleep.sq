@@ -5,33 +5,47 @@ CREATE TABLE sleep (
     note TEXT,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
-    deleted_at INTEGER
+    deleted_at INTEGER,
+    -- Added in schema 2: the baby the session belongs to. Always set by the app.
+    baby_id TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX sleep_started_at ON sleep(started_at);
 CREATE INDEX sleep_ended_at ON sleep(ended_at);
 CREATE INDEX sleep_deleted_at ON sleep(deleted_at);
+CREATE INDEX sleep_baby_started_at ON sleep(baby_id, started_at);
 
 selectRunning:
 SELECT * FROM sleep
-WHERE ended_at IS NULL AND deleted_at IS NULL
+WHERE baby_id = :baby_id AND ended_at IS NULL AND deleted_at IS NULL
 ORDER BY started_at DESC, created_at DESC LIMIT 1;
+
+-- Running sessions of every baby.
+selectRunningAllBabies:
+SELECT * FROM sleep
+WHERE ended_at IS NULL AND deleted_at IS NULL
+ORDER BY started_at DESC, created_at DESC;
 
 -- Sessions overlapping the half-open range [from, to). A running session is open-ended.
 selectOverlapping:
 SELECT * FROM sleep
-WHERE deleted_at IS NULL AND started_at < :to AND (ended_at IS NULL OR ended_at > :from)
+WHERE baby_id = :baby_id AND deleted_at IS NULL AND started_at < :to AND (ended_at IS NULL OR ended_at > :from)
 ORDER BY started_at DESC, created_at DESC;
 
 selectAll:
+SELECT * FROM sleep WHERE baby_id = :baby_id AND deleted_at IS NULL ORDER BY started_at DESC, created_at DESC;
+
+-- Every baby's live rows: backup and export only.
+selectAllBabies:
 SELECT * FROM sleep WHERE deleted_at IS NULL ORDER BY started_at DESC, created_at DESC;
 
 selectById:
 SELECT * FROM sleep WHERE id = :id AND deleted_at IS NULL;
 
+-- The baby of an existing row never changes.
 upsert:
-INSERT INTO sleep (id, started_at, ended_at, note, created_at, updated_at, deleted_at)
-VALUES (:id, :started_at, :ended_at, :note, :now, :now, NULL)
+INSERT INTO sleep (id, started_at, ended_at, note, created_at, updated_at, deleted_at, baby_id)
+VALUES (:id, :started_at, :ended_at, :note, :now, :now, NULL, :baby_id)
 ON CONFLICT(id) DO UPDATE SET
     started_at = excluded.started_at,
     ended_at = excluded.ended_at,
@@ -50,3 +64,9 @@ DELETE FROM sleep WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff;
 
 deleteAll:
 DELETE FROM sleep;
+
+deleteForBaby:
+DELETE FROM sleep WHERE baby_id = :baby_id;
+
+adoptOrphans:
+UPDATE sleep SET baby_id = :baby_id WHERE baby_id = '';

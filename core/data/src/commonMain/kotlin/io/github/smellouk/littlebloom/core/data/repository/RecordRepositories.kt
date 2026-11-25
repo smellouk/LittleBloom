@@ -26,29 +26,79 @@ import kotlin.time.Instant
 
 internal class SqlBabyRepository(
     private val db: LittleBloomDatabase,
+    private val files: AttachmentFiles,
     private val clock: Clock,
     private val dispatchers: DispatcherProvider,
 ) : BabyRepository {
     private val q get() = db.babyQueries
 
-    override fun observeBaby(): Flow<Baby?> =
+    override fun observeBabies(): Flow<List<Baby>> =
         q
-            .selectCurrent()
+            .selectAllLive()
             .asFlow()
-            .mapToOneOrNull(dispatchers.io)
-            .map { it?.toModel() }
+            .mapToList(dispatchers.io)
+            .map { rows -> rows.map { it.toModel() } }
+
+    override suspend fun get(id: RecordId): Baby? =
+        withContext(dispatchers.io) { q.selectById(id.value).executeAsOneOrNull()?.toModel() }
 
     override suspend fun save(baby: Baby): Unit =
         withContext(dispatchers.io) {
-            q.upsert(
-                id = baby.id.value,
-                name = baby.name,
-                birth_date = baby.birthDate.toString(),
-                birth_weight_g = baby.birthWeightGrams?.toLong(),
-                birth_length_mm = baby.birthLengthMm?.toLong(),
-                now = clock.now().toMillis(),
-            )
+            db.transaction {
+                val first = q.countLive().executeAsOne() == 0L
+                q.upsert(
+                    id = baby.id.value,
+                    name = baby.name,
+                    birth_date = baby.birthDate.toString(),
+                    birth_weight_g = baby.birthWeightGrams?.toLong(),
+                    birth_length_mm = baby.birthLengthMm?.toLong(),
+                    color = baby.color.name,
+                    archived_at = baby.archivedAt?.toMillis(),
+                    position = baby.position.toLong(),
+                    now = clock.now().toMillis(),
+                )
+                // Records migrated from a database that had no baby (see 1.sqm) belong to the first one.
+                if (first) db.adoptOrphans(baby.id)
+            }
         }
+
+    override suspend fun reorder(orderedIds: List<RecordId>): Unit =
+        withContext(dispatchers.io) {
+            val now = clock.now().toMillis()
+            db.transaction {
+                orderedIds.forEachIndexed { index, id -> q.setPosition(index.toLong(), now, id.value) }
+            }
+        }
+
+    override suspend fun deleteWithRecords(id: RecordId): Unit =
+        withContext(dispatchers.io) {
+            val attachments =
+                db.transactionWithResult {
+                    val rows = db.attachmentQueries.selectFileNamesForBaby(id.value).executeAsList()
+                    db.attachmentQueries.deleteForBaby(id.value)
+                    db.observationQueries.deleteForBaby(id.value)
+                    db.feedingQueries.deleteForBaby(id.value)
+                    db.diaperQueries.deleteForBaby(id.value)
+                    db.sleepQueries.deleteForBaby(id.value)
+                    db.measurementQueries.deleteForBaby(id.value)
+                    db.reminderQueries.deleteForBaby(id.value)
+                    q.deleteById(id.value)
+                    rows
+                }
+            // Media is the most sensitive data: remove ciphertext and any decrypted copy now.
+            attachments.forEach {
+                files.deleteEncrypted(it.file_name)
+                files.deleteDecryptedFor(it.id)
+            }
+        }
+}
+
+private fun LittleBloomDatabase.adoptOrphans(babyId: RecordId) {
+    feedingQueries.adoptOrphans(babyId.value)
+    diaperQueries.adoptOrphans(babyId.value)
+    sleepQueries.adoptOrphans(babyId.value)
+    measurementQueries.adoptOrphans(babyId.value)
+    observationQueries.adoptOrphans(babyId.value)
 }
 
 internal class SqlFeedingRepository(
@@ -58,30 +108,41 @@ internal class SqlFeedingRepository(
 ) : FeedingRepository {
     private val q get() = db.feedingQueries
 
-    override fun observeRunning(): Flow<Feeding?> =
+    override fun observeRunning(babyId: RecordId): Flow<Feeding?> =
         q
-            .selectRunning()
+            .selectRunning(babyId.value)
             .asFlow()
             .mapToOneOrNull(dispatchers.io)
             .map { it?.toModel() }
 
-    override fun observeLatest(): Flow<Feeding?> =
+    override fun observeRunningAllBabies(): Flow<List<Feeding>> =
         q
-            .selectLatest()
-            .asFlow()
-            .mapToOneOrNull(dispatchers.io)
-            .map { it?.toModel() }
-
-    override fun observeBetween(from: Instant, to: Instant): Flow<List<Feeding>> =
-        q
-            .selectBetween(from.toMillis(), to.toMillis())
+            .selectRunningAllBabies()
             .asFlow()
             .mapToList(dispatchers.io)
             .map { rows -> rows.map { it.toModel() } }
 
-    override fun observeAll(): Flow<List<Feeding>> =
+    override fun observeLatest(babyId: RecordId): Flow<Feeding?> =
         q
-            .selectAll()
+            .selectLatest(babyId.value)
+            .asFlow()
+            .mapToOneOrNull(dispatchers.io)
+            .map { it?.toModel() }
+
+    override fun observeBetween(
+        babyId: RecordId,
+        from: Instant,
+        to: Instant,
+    ): Flow<List<Feeding>> =
+        q
+            .selectBetween(babyId.value, from.toMillis(), to.toMillis())
+            .asFlow()
+            .mapToList(dispatchers.io)
+            .map { rows -> rows.map { it.toModel() } }
+
+    override fun observeAll(babyId: RecordId): Flow<List<Feeding>> =
+        q
+            .selectAll(babyId.value)
             .asFlow()
             .mapToList(dispatchers.io)
             .map { rows -> rows.map { it.toModel() } }
@@ -101,6 +162,7 @@ internal class SqlFeedingRepository(
                 side_started_at = feeding.activeSideStartedAt?.toMillis(),
                 note = feeding.note,
                 now = clock.now().toMillis(),
+                baby_id = feeding.babyId.value,
             )
         }
 
@@ -115,16 +177,20 @@ internal class SqlDiaperRepository(
 ) : DiaperRepository {
     private val q get() = db.diaperQueries
 
-    override fun observeBetween(from: Instant, to: Instant): Flow<List<Diaper>> =
+    override fun observeBetween(
+        babyId: RecordId,
+        from: Instant,
+        to: Instant,
+    ): Flow<List<Diaper>> =
         q
-            .selectBetween(from.toMillis(), to.toMillis())
+            .selectBetween(babyId.value, from.toMillis(), to.toMillis())
             .asFlow()
             .mapToList(dispatchers.io)
             .map { rows -> rows.map { it.toModel() } }
 
-    override fun observeAll(): Flow<List<Diaper>> =
+    override fun observeAll(babyId: RecordId): Flow<List<Diaper>> =
         q
-            .selectAll()
+            .selectAll(babyId.value)
             .asFlow()
             .mapToList(dispatchers.io)
             .map { rows -> rows.map { it.toModel() } }
@@ -140,6 +206,7 @@ internal class SqlDiaperRepository(
                 kind = diaper.kind.name,
                 note = diaper.note,
                 now = clock.now().toMillis(),
+                baby_id = diaper.babyId.value,
             )
         }
 
@@ -154,23 +221,34 @@ internal class SqlSleepRepository(
 ) : SleepRepository {
     private val q get() = db.sleepQueries
 
-    override fun observeRunning(): Flow<Sleep?> =
+    override fun observeRunning(babyId: RecordId): Flow<Sleep?> =
         q
-            .selectRunning()
+            .selectRunning(babyId.value)
             .asFlow()
             .mapToOneOrNull(dispatchers.io)
             .map { it?.toModel() }
 
-    override fun observeBetween(from: Instant, to: Instant): Flow<List<Sleep>> =
+    override fun observeRunningAllBabies(): Flow<List<Sleep>> =
         q
-            .selectOverlapping(from = from.toMillis(), to = to.toMillis())
+            .selectRunningAllBabies()
             .asFlow()
             .mapToList(dispatchers.io)
             .map { rows -> rows.map { it.toModel() } }
 
-    override fun observeAll(): Flow<List<Sleep>> =
+    override fun observeBetween(
+        babyId: RecordId,
+        from: Instant,
+        to: Instant,
+    ): Flow<List<Sleep>> =
         q
-            .selectAll()
+            .selectOverlapping(baby_id = babyId.value, from = from.toMillis(), to = to.toMillis())
+            .asFlow()
+            .mapToList(dispatchers.io)
+            .map { rows -> rows.map { it.toModel() } }
+
+    override fun observeAll(babyId: RecordId): Flow<List<Sleep>> =
+        q
+            .selectAll(babyId.value)
             .asFlow()
             .mapToList(dispatchers.io)
             .map { rows -> rows.map { it.toModel() } }
@@ -186,6 +264,7 @@ internal class SqlSleepRepository(
                 ended_at = sleep.endedAt?.toMillis(),
                 note = sleep.note,
                 now = clock.now().toMillis(),
+                baby_id = sleep.babyId.value,
             )
         }
 
@@ -200,16 +279,16 @@ internal class SqlMeasurementRepository(
 ) : MeasurementRepository {
     private val q get() = db.measurementQueries
 
-    override fun observeAll(): Flow<List<Measurement>> =
+    override fun observeAll(babyId: RecordId): Flow<List<Measurement>> =
         q
-            .selectAll()
+            .selectAll(babyId.value)
             .asFlow()
             .mapToList(dispatchers.io)
             .map { rows -> rows.map { it.toModel() } }
 
-    override fun observeLatestWeight(): Flow<Measurement?> =
+    override fun observeLatestWeight(babyId: RecordId): Flow<Measurement?> =
         q
-            .selectLatestWeight()
+            .selectLatestWeight(babyId.value)
             .asFlow()
             .mapToOneOrNull(dispatchers.io)
             .map { it?.toModel() }
@@ -227,6 +306,7 @@ internal class SqlMeasurementRepository(
                 head_circ_mm = measurement.headCircumferenceMm?.toLong(),
                 note = measurement.note,
                 now = clock.now().toMillis(),
+                baby_id = measurement.babyId.value,
             )
         }
 

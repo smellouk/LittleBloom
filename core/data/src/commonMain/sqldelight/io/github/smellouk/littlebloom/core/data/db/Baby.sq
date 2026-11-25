@@ -6,25 +6,42 @@ CREATE TABLE baby (
     birth_length_mm INTEGER,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
-    deleted_at INTEGER
+    deleted_at INTEGER,
+    -- Added in schema 2 (multiple babies). Appended so migrated and fresh tables match.
+    color TEXT,
+    archived_at INTEGER,
+    position INTEGER NOT NULL DEFAULT 0
 );
 
-selectCurrent:
-SELECT * FROM baby WHERE deleted_at IS NULL ORDER BY updated_at DESC, created_at DESC LIMIT 1;
-
+-- Live babies (archived ones included) in display order.
 selectAllLive:
-SELECT * FROM baby WHERE deleted_at IS NULL ORDER BY created_at;
+SELECT * FROM baby WHERE deleted_at IS NULL ORDER BY position, created_at, id;
+
+selectById:
+SELECT * FROM baby WHERE id = :id AND deleted_at IS NULL;
+
+countLive:
+SELECT count(*) FROM baby WHERE deleted_at IS NULL;
 
 upsert:
-INSERT INTO baby (id, name, birth_date, birth_weight_g, birth_length_mm, created_at, updated_at, deleted_at)
-VALUES (:id, :name, :birth_date, :birth_weight_g, :birth_length_mm, :now, :now, NULL)
+INSERT INTO baby (id, name, birth_date, birth_weight_g, birth_length_mm, created_at, updated_at, deleted_at, color, archived_at, position)
+VALUES (:id, :name, :birth_date, :birth_weight_g, :birth_length_mm, :now, :now, NULL, :color, :archived_at, :position)
 ON CONFLICT(id) DO UPDATE SET
     name = excluded.name,
     birth_date = excluded.birth_date,
     birth_weight_g = excluded.birth_weight_g,
     birth_length_mm = excluded.birth_length_mm,
+    color = excluded.color,
+    archived_at = excluded.archived_at,
+    position = excluded.position,
     updated_at = excluded.updated_at,
     deleted_at = NULL;
+
+setPosition:
+UPDATE baby SET position = :position, updated_at = :now WHERE id = :id AND deleted_at IS NULL;
+
+deleteById:
+DELETE FROM baby WHERE id = :id;
 
 insertRaw:
 INSERT INTO baby VALUES ?;
