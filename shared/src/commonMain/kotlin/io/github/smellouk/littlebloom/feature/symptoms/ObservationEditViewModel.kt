@@ -326,6 +326,8 @@ class ObservationEditViewModel(
         if (s.recording != null) stopRecording()
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
+            // Closing cancels this scope: finish encrypting the just-stopped recording first.
+            pendingAdds.toList().joinAll()
             repository.upsert(
                 Observation(
                     id = id,

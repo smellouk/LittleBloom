@@ -57,6 +57,7 @@ enum class BackupProblem {
     RESTORE_FAILED,
     READ_FAILED,
     UNDO_FAILED,
+    TIMER_RUNNING,
 }
 
 enum class BackupBusy { CREATING, RESTORING, UNDOING }
@@ -130,6 +131,9 @@ sealed interface BackupAction {
     data object ConfirmRestore : BackupAction
 
     data object CancelRestore : BackupAction
+
+    /** From the restore confirmation: keep the picked file, create a backup of the current data first. */
+    data object BackUpFirst : BackupAction
 
     data object StopTimers : BackupAction
 
@@ -253,6 +257,15 @@ class BackupViewModel(
                     local.update { it.copy(showRestoreConfirm = true, problem = null) }
                 }
             BackupAction.CancelRestore -> cancelRestore()
+            BackupAction.BackUpFirst ->
+                local.update {
+                    it.copy(
+                        showRestoreConfirm = false,
+                        showPasswordSheet = true,
+                        problem = null,
+                        outcome = null,
+                    )
+                }
             BackupAction.ConfirmRestore -> restore()
             BackupAction.StopTimers ->
                 viewModelScope.launch {
@@ -358,8 +371,14 @@ class BackupViewModel(
     }
 
     private fun undoRestore() {
-        local.update { it.copy(showUndoConfirm = false, busy = BackupBusy.UNDOING, problem = null, outcome = null) }
+        local.update { it.copy(showUndoConfirm = false, problem = null, outcome = null) }
         viewModelScope.launch {
+            // Undo also replaces all data: never under a running feeding or sleep timer.
+            if (feeding.observeRunning().first() != null || sleep.observeRunning().first() != null) {
+                local.update { it.copy(problem = BackupProblem.TIMER_RUNNING) }
+                return@launch
+            }
+            local.update { it.copy(busy = BackupBusy.UNDOING) }
             val result = restoreUndo.undoLastRestore()
             local.update {
                 when (result) {

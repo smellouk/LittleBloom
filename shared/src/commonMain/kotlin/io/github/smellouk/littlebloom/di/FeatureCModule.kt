@@ -96,6 +96,19 @@ private class CacheTempFiles(
 ) : TempFiles {
     private val dir = Path(cacheDir, "import")
 
+    init {
+        // Nothing can be in flight in a fresh process: drop leftovers (e.g. plaintext camera output
+        // or a recording) from a process that died before encrypting them.
+        runCatching {
+            if (SystemFileSystem.exists(
+                    dir,
+                )
+            ) {
+                SystemFileSystem.list(dir).forEach { SystemFileSystem.delete(it, mustExist = false) }
+            }
+        }
+    }
+
     override fun newTempPath(extension: String): String {
         if (!SystemFileSystem.exists(dir)) SystemFileSystem.createDirectories(dir)
         val safeExtension = extension.filter { it.isLetterOrDigit() }.take(MAX_EXTENSION).ifEmpty { "bin" }

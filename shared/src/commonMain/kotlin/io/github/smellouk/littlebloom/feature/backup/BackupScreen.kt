@@ -67,6 +67,7 @@ import io.github.smellouk.littlebloom.feature.growth.common.exposeTestTags
 import io.github.smellouk.littlebloom.feature.growth.common.fill
 import io.github.smellouk.littlebloom.feature.growth.common.rememberLbFormats
 import io.github.smellouk.littlebloom.resources.Res
+import io.github.smellouk.littlebloom.resources.backup_back_up_first
 import io.github.smellouk.littlebloom.resources.backup_busy_creating
 import io.github.smellouk.littlebloom.resources.backup_busy_restoring
 import io.github.smellouk.littlebloom.resources.backup_busy_undoing
@@ -247,7 +248,7 @@ internal fun BackupScreen(
         ) {
             val busy = state.busy
             if (busy != null) BusyCard(busy)
-            state.problem?.let { problem ->
+            state.problem?.takeIf { it != BackupProblem.WRONG_PASSWORD }?.let { problem ->
                 InfoNote(
                     text = stringResource(problem.message),
                     icon = LbIcons.Warning,
@@ -333,6 +334,12 @@ internal fun BackupScreen(
                     label = stringResource(Res.string.backup_password),
                     visible = state.restorePasswordVisible,
                     onToggleVisible = { onAction(BackupAction.ToggleRestorePasswordVisible) },
+                    error =
+                        if (state.problem == BackupProblem.WRONG_PASSWORD) {
+                            stringResource(Res.string.backup_problem_wrong_password)
+                        } else {
+                            null
+                        },
                     modifier = Modifier.testTag("restore_password"),
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
@@ -557,6 +564,12 @@ internal fun RestoreConfirmContent(
                 ) {
                     Text(stringResource(Res.string.c_cancel), style = MaterialTheme.typography.labelLarge)
                 }
+                TextButton(
+                    onClick = { onAction(BackupAction.BackUpFirst) },
+                    modifier = Modifier.testTag("restore_backup_first"),
+                ) {
+                    Text(stringResource(Res.string.backup_back_up_first), style = MaterialTheme.typography.labelLarge)
+                }
                 if (timerRunning) {
                     TextButton(
                         onClick = { onAction(BackupAction.StopTimers) },
@@ -636,6 +649,7 @@ private val BackupProblem.message: StringResource
             BackupProblem.RESTORE_FAILED -> Res.string.backup_problem_restore
             BackupProblem.READ_FAILED -> Res.string.backup_problem_read
             BackupProblem.UNDO_FAILED -> Res.string.backup_problem_undo
+            BackupProblem.TIMER_RUNNING -> Res.string.backup_restore_timer_running
         }
 
 private fun reminderLabel(interval: Duration?): StringResource =

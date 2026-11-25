@@ -11,8 +11,8 @@
     <string name="sleep_day_total">Total %1$s</string>
     <string name="sleep_see_all">All sleep</string>
     <string name="sleep_empty_day">No sleep recorded on this day.</string>
-    <string name="sleep_add">Add sleep</string>
-    <string name="sleep_add_title">Add sleep</string>
+    <string name="sleep_add">Add past sleep</string>
+    <string name="sleep_add_title">Add past sleep</string>
     <string name="sleep_edit_title">Edit sleep</string>
     <string name="sleep_start_date">Start date</string>
     <string name="sleep_start_time">Start time</string>

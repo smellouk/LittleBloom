@@ -227,7 +227,9 @@ private fun WeekBars(
                             .heightIn(min = 2.dp)
                             .height(BAR_MAX * fraction)
                             .clip(MaterialTheme.shapes.extraSmall)
-                            .background(if (isSelected) role.accent else role.container),
+                            .background(
+                                if (isSelected) role.accent else role.accent.copy(alpha = UNSELECTED_BAR_ALPHA),
+                            ),
                     )
                 }
                 Text(
@@ -290,3 +292,4 @@ internal fun SleepSessionRow(
 
 private val BAR_MAX = 96.dp
 private const val BAR_WIDTH_FRACTION = 0.6f
+private const val UNSELECTED_BAR_ALPHA = 0.55f

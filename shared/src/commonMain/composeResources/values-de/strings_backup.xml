@@ -49,7 +49,7 @@
     <string name="backup_undo_confirm_text">Die aktuellen Daten werden durch die Daten von vor der letzten Wiederherstellung ersetzt.</string>
     <string name="backup_problem_backup">Die Sicherung konnte nicht erstellt werden. Prüf den freien Speicher und versuch es noch einmal.</string>
     <string name="backup_problem_save">Die Sicherung konnte dort nicht gespeichert werden. Versuch einen anderen Ort.</string>
-    <string name="backup_problem_wrong_password">Dieses Passwort passt nicht zu dieser Sicherung. Versuch es noch einmal.</string>
+    <string name="backup_problem_wrong_password">Dieses Passwort passt nicht zu dieser Sicherung. Deine aktuellen Daten sind unverändert. Versuch es noch einmal.</string>
     <string name="backup_problem_corrupt">Diese Datei ist keine Little-Bloom-Sicherung oder sie ist beschädigt. Deine aktuellen Daten sind unverändert.</string>
     <string name="backup_problem_newer">Diese Sicherung stammt aus einer neueren App-Version. Aktualisiere zuerst Little Bloom.</string>
     <string name="backup_problem_restore">Die Wiederherstellung wurde nicht abgeschlossen. Deine aktuellen Daten sind unverändert.</string>
@@ -110,4 +110,5 @@
     <string name="report_diaper_wet">Nass</string>
     <string name="report_diaper_dirty">Stuhl</string>
     <string name="report_diaper_both">Nass und Stuhl</string>
+    <string name="backup_back_up_first">Erst sichern</string>
 </resources>
