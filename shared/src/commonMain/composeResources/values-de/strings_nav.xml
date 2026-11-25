@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">Start</string>
+    <string name="nav_feeding">Stillen</string>
+    <string name="nav_symptoms">Symptome</string>
+    <string name="nav_growth">Wachstum</string>
+    <string name="nav_settings">Optionen</string>
+</resources>

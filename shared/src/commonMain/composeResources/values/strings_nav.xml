@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_home">Home</string>
+    <string name="nav_feeding">Feeding</string>
+    <string name="nav_symptoms">Symptoms</string>
+    <string name="nav_growth">Growth</string>
+    <string name="nav_settings">Settings</string>
+</resources>
