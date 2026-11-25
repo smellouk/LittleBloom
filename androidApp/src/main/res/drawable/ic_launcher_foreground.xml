@@ -1,4 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from art/icon/ic_launcher_foreground.svg by art/tools/svg2vd.py. Apache-2.0. Do not edit by hand. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#E9897E" android:pathData="M54,34a20,20 0,1 1,0 40a20,20 0,1 1,0 -40z" />
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M 50.5,50 L 57.5,50 L 57.5,62 C 62,56 70,52 81,54 C 80,63 70,71 57.5,70 L 57.5,79 C 57.5,83.5 50.5,83.5 50.5,79 L 50.5,73 C 38,73 28,65 27,57 C 35,55 45,58 50.5,64.2 Z"
+        android:fillColor="#5E9A78" />
+    <path
+        android:pathData="M 55,28 C 49,26 38,25 36,35 C 34.3,43.5 42.7,50.5 50.5,55.7 L 54,58 L 57.5,55.6 C 64.9,50.2 72.2,43.4 73,35 C 74,25 63,21 55,28 Z"
+        android:fillColor="#8A6CC4" />
 </vector>

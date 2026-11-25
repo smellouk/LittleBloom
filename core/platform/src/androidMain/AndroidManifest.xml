@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Only reachable through this app's own PendingIntents. -->
+        <receiver
+            android:name="io.github.smellouk.littlebloom.core.platform.reminder.ReminderAlarmReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name="io.github.smellouk.littlebloom.core.platform.reminder.ReminderActionReceiver"
+            android:exported="false" />
+
+        <!-- System broadcasts; the system delivers these to non-exported receivers. -->
+        <receiver
+            android:name="io.github.smellouk.littlebloom.core.platform.reminder.RescheduleReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

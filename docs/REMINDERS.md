@@ -79,13 +79,20 @@ Two alarm slots only: `PLANNED` and `SNOOZE`. Scheduling is idempotent (same slo
 ### iOS
 
 - **iOS 26+:** AlarmKit (`AlarmManager.shared.schedule`) — alarm-style alert that breaks through
-  Silent/Focus, with Snooze and a custom "Start feeding" App Intent. Requires
-  `NSAlarmKitUsageDescription` and user authorization.
-- **iOS 17–25:** `UNUserNotificationCenter` with `interruptionLevel = .timeSensitive`
-  (Time Sensitive Notifications capability) + custom sound (≤ 30 s). Cannot bypass the mute switch —
-  the UI must say so.
-- Implemented in Swift in `iosApp`, injected as `AlarmScheduler` into Kotlin.
-- Recompute on app foreground and on `NSSystemClockDidChange` / `NSSystemTimeZoneDidChange`.
+  Silent/Focus. Stop dismisses (and records the slot as fired); the secondary button is Snooze,
+  implemented as a custom App Intent that calls `ReminderActions.snooze` (so the domain owns the
+  SNOOZE slot) rather than AlarmKit's built-in countdown. One stable UUID per slot, persisted in
+  `UserDefaults`. Tapping the alarm opens the app; a `StartFeedingIntent` App Intent exists for
+  Shortcuts/Siri. Requires `NSAlarmKitUsageDescription` and user authorization, requested the
+  first time a reminder is scheduled while the app is in the foreground.
+- **iOS 17–25, or iOS 26 with AlarmKit not authorized:** `UNUserNotificationCenter` with
+  `interruptionLevel = .timeSensitive` (Time Sensitive Notifications capability) and the default
+  sound; category with "Start feeding" and "Snooze". Cannot bypass the mute switch — the UI must
+  say so. A slot only ever lives in one backend.
+- Implemented in Swift in `iosApp`, injected as `AlarmScheduler` into Kotlin; actions reach
+  `ReminderActions` via `IosReminderBridge` (shared iosMain). See `iosApp/README.md`.
+- Recompute on app launch, foreground and on `NSSystemClockDidChange` /
+  `NSSystemTimeZoneDidChange`.
 
 ## 5. Permission health check
 
