@@ -5,10 +5,10 @@ import androidx.lifecycle.ViewModelStore
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.hasSize
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
-import assertk.assertions.isInstanceOf
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
@@ -32,6 +32,7 @@ import io.github.smellouk.littlebloom.feature.growth.common.FakeRestoreUndo
 import io.github.smellouk.littlebloom.feature.growth.common.FakeTempFiles
 import io.github.smellouk.littlebloom.feature.growth.common.ViewModelTest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -252,43 +253,82 @@ class ExportViewModelTest : ViewModelTest() {
 
     private fun viewModel() = ExportViewModel(export, tempFiles, TestClock(), TestTimeZoneProvider())
 
-    private suspend fun ExportViewModel.createAndAwaitDelivery(share: Boolean): ExportEvent.Deliver {
+    /** Create the report, then ask to save or share it; returns the hand-off event. */
+    private suspend fun TestScope.createAndDeliver(
+        vm: ExportViewModel,
+        share: Boolean,
+    ): ExportEvent.Deliver {
         var delivered: ExportEvent.Deliver? = null
-        events.test {
-            onAction(ExportAction.Create(share = share))
+        vm.events.test {
+            vm.onAction(ExportAction.Create)
+            advanceUntilIdle()
+            vm.onAction(if (share) ExportAction.Share else ExportAction.Save)
+            advanceUntilIdle()
             delivered = awaitItem() as ExportEvent.Deliver
         }
         return delivered!!
     }
 
     @Test
-    fun savedExport_isDeletedFromCacheRightAway() =
+    fun create_makesReportReady_withoutHandingItOff() =
         runTest(dispatcher) {
             val vm = viewModel()
-            val event = vm.createAndAwaitDelivery(share = false)
-            assertThat(tempFiles.deleted).isEmpty()
-            vm.onAction(ExportAction.Handled(event.fileName))
-            assertThat(tempFiles.deleted).containsExactly(event.path)
+            vm.events.test {
+                vm.onAction(ExportAction.Create)
+                advanceUntilIdle()
+                expectNoEvents()
+            }
+            assertThat(vm.state.value.ready).isNotNull()
+            assertThat(vm.state.value.busy).isFalse()
         }
 
     @Test
-    fun cancelledOrFailedSave_deletesExport() =
+    fun savedExport_isDeletedFromCacheRightAway() =
         runTest(dispatcher) {
             val vm = viewModel()
-            val cancelled = vm.createAndAwaitDelivery(share = false)
-            vm.onAction(ExportAction.Handled(null))
-            assertThat(tempFiles.deleted).containsExactly(cancelled.path)
+            val event = createAndDeliver(vm, share = false)
+            assertThat(event.share).isFalse()
+            assertThat(tempFiles.deleted).isEmpty()
+            vm.onAction(ExportAction.Handled(event.fileName))
+            assertThat(tempFiles.deleted).containsExactly(event.path)
+            assertThat(vm.state.value.ready).isNull()
+            assertThat(vm.state.value.done).isEqualTo(event.fileName)
+        }
 
-            val failed = vm.createAndAwaitDelivery(share = false)
+    @Test
+    fun cancelledSave_keepsReportForShare_failedSaveDeletesIt() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            val cancelled = createAndDeliver(vm, share = false)
+            vm.onAction(ExportAction.Handled(null))
+            assertThat(tempFiles.deleted).isEmpty()
+            assertThat(vm.state.value.ready).isEqualTo(cancelled.fileName)
+
+            vm.onAction(ExportAction.Save)
             vm.onAction(ExportAction.HandOffFailed)
-            assertThat(tempFiles.deleted).containsExactly(cancelled.path, failed.path)
+            assertThat(tempFiles.deleted).containsExactly(cancelled.path)
+            assertThat(vm.state.value.ready).isNull()
+            assertThat(vm.state.value.problem).isEqualTo(ExportProblem.FAILED)
+        }
+
+    @Test
+    fun changingSettings_dropsTheCreatedReport() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            vm.onAction(ExportAction.Create)
+            advanceUntilIdle()
+            val path = export.requests.size
+            assertThat(path).isEqualTo(1)
+            vm.onAction(ExportAction.SetFormat(ExportFormat.CSV))
+            assertThat(vm.state.value.ready).isNull()
+            assertThat(tempFiles.deleted).hasSize(1)
         }
 
     @Test
     fun sharedExport_isKeptForTheShareTarget_untilTheScreenCloses() =
         runTest(dispatcher) {
             val vm = viewModel()
-            val event = vm.createAndAwaitDelivery(share = true)
+            val event = createAndDeliver(vm, share = true)
             vm.onAction(ExportAction.Handled(event.fileName))
             assertThat(tempFiles.deleted).isEmpty()
 
@@ -310,27 +350,24 @@ class ExportViewModelTest : ViewModelTest() {
         runTest(dispatcher) {
             val vm = viewModel()
             ExportSection.entries.forEach { vm.onAction(ExportAction.ToggleSection(it)) }
-            vm.onAction(ExportAction.Create(share = false))
+            vm.onAction(ExportAction.Create)
             assertThat(vm.state.value.problem).isEqualTo(ExportProblem.NO_SECTION)
 
             vm.onAction(ExportAction.ToggleSection(ExportSection.SLEEP))
             vm.onAction(ExportAction.SetFrom(LocalDate(2026, 2, 1)))
-            vm.onAction(ExportAction.Create(share = false))
+            vm.onAction(ExportAction.Create)
             assertThat(vm.state.value.problem).isEqualTo(ExportProblem.RANGE_INVALID)
             assertThat(export.requests).isEmpty()
         }
 
     @Test
-    fun create_exportsAndAsksToDeliver() =
+    fun create_usesChosenFormat_andShareDelivers() =
         runTest(dispatcher) {
             val vm = viewModel()
-            vm.events.test {
-                vm.onAction(ExportAction.SetFormat(ExportFormat.CSV))
-                vm.onAction(ExportAction.Create(share = true))
-                val event = awaitItem()
-                assertThat(event).isInstanceOf<ExportEvent.Deliver>()
-                assertThat((event as ExportEvent.Deliver).share).isTrue()
-            }
+            vm.onAction(ExportAction.SetFormat(ExportFormat.CSV))
+            val event = createAndDeliver(vm, share = true)
+            assertThat(event.share).isTrue()
+            assertThat(event.format).isEqualTo(ExportFormat.CSV)
             assertThat(export.requests.single().format).isEqualTo(ExportFormat.CSV)
             vm.onAction(ExportAction.Handled("littlebloom-export.csv"))
             assertThat(vm.state.value.done).isEqualTo("littlebloom-export.csv")
@@ -342,11 +379,20 @@ class ExportViewModelTest : ViewModelTest() {
         runTest(dispatcher) {
             export.result = BackupResult.Failure(BackupError.IO_ERROR)
             val vm = viewModel()
-            vm.onAction(ExportAction.Create(share = false))
+            vm.onAction(ExportAction.Create)
             advanceUntilIdle()
             assertThat(vm.state.value.problem).isEqualTo(ExportProblem.FAILED)
             assertThat(vm.state.value.busy).isFalse()
+            assertThat(vm.state.value.ready).isNull()
         }
+
+    @Test
+    fun backupDateFromName_readsTheDateOfAppBackups() {
+        assertThat(backupDateFromName("littlebloom-2026-11-18.lbbackup")).isEqualTo(LocalDate(2026, 11, 18))
+        assertThat(backupDateFromName("littlebloom-2026-11-18 (1).lbbackup")).isEqualTo(LocalDate(2026, 11, 18))
+        assertThat(backupDateFromName("my-backup.lbbackup")).isNull()
+        assertThat(backupDateFromName("littlebloom-2026-13-40.lbbackup")).isNull()
+    }
 }
 
 /** Runs [ViewModel.onCleared] the way the framework does when the screen leaves the back stack. */
