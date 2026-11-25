@@ -14,6 +14,7 @@ import android.text.format.DateFormat
 import androidx.core.app.NotificationCompat
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderNotifier
 import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.platform.AppIntents
 import io.github.smellouk.littlebloom.core.platform.R
 import java.util.Date
@@ -23,12 +24,18 @@ import kotlin.time.Instant
  * Posts the feeding reminder alert and the ongoing "feeding in progress" notification
  * (docs/REMINDERS.md §4, SCREENS.md §3 and §6).
  *
- * Copy is neutral ("Feeding reminder") and never suggests delaying a feed. Posting silently does
- * nothing if notifications are not allowed; the health banner reports that case.
+ * Copy is neutral ("Feeding reminder · Mila") and never suggests delaying a feed. Posting silently
+ * does nothing if notifications are not allowed; the health banner reports that case.
+ *
+ * Every baby has its own reminder and running notification, with ids and PendingIntent request
+ * codes from [ReminderRequestCodes], so twins' alerts never replace each other.
  */
-public class AndroidReminderNotifier(
+public class AndroidReminderNotifier internal constructor(
     private val context: Context,
+    private val codes: ReminderRequestCodes,
 ) : ReminderNotifier {
+    public constructor(context: Context) : this(context, ReminderRequestCodes(context))
+
     private val notificationManager: NotificationManager = context.getSystemService(NotificationManager::class.java)
 
     /** Creates both channels. Idempotent; the user's later changes to a channel are kept by the OS. */
@@ -72,14 +79,24 @@ public class AndroidReminderNotifier(
     public fun canUseFullScreenIntent(): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || notificationManager.canUseFullScreenIntent()
 
-    override fun showReminder(suggestedSide: BreastSide?) {
+    override fun showReminder(
+        babyId: RecordId,
+        babyName: String,
+        suggestedSide: BreastSide?,
+    ) {
         ensureChannels()
-        val openAlarm = activityPendingIntent(RC_OPEN_ALARM, AppIntents.openAlarm(context))
+        // An alert of the single-baby version can't be handled per baby anymore.
+        notificationManager.cancel(ReminderRequestCodes.LEGACY_REMINDER_NOTIFICATION)
+        val openAlarm =
+            activityPendingIntent(
+                codes.action(babyId, ReminderRequestCodes.Action.OPEN_ALARM),
+                AppIntents.openAlarm(context, babyId.value),
+            )
         val builder =
             NotificationCompat
                 .Builder(context, REMINDER_CHANNEL_ID)
                 .setSmallIcon(R.drawable.lb_ic_notification_reminder)
-                .setContentTitle(context.getString(R.string.lb_reminder_title))
+                .setContentTitle(context.getString(R.string.lb_reminder_title_baby, babyName))
                 .setContentText(context.getString(R.string.lb_reminder_text))
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -87,45 +104,62 @@ public class AndroidReminderNotifier(
                 .setAutoCancel(true)
                 .setContentIntent(openAlarm)
         if (canUseFullScreenIntent()) {
-            builder.setFullScreenIntent(activityPendingIntent(RC_FULL_SCREEN, AppIntents.openAlarm(context)), true)
+            builder.setFullScreenIntent(
+                activityPendingIntent(
+                    codes.action(babyId, ReminderRequestCodes.Action.FULL_SCREEN),
+                    AppIntents.openAlarm(context, babyId.value),
+                ),
+                true,
+            )
         }
         if (suggestedSide != null) {
             builder.addAction(
                 0,
                 context.getString(suggestedStartLabel(suggestedSide)),
-                startFeedingIntent(suggestedSide),
+                startFeedingIntent(babyId, suggestedSide),
             )
         } else {
             builder.addAction(
                 0,
                 context.getString(R.string.lb_reminder_action_start_left),
-                startFeedingIntent(BreastSide.LEFT),
+                startFeedingIntent(babyId, BreastSide.LEFT),
             )
             builder.addAction(
                 0,
                 context.getString(R.string.lb_reminder_action_start_right),
-                startFeedingIntent(BreastSide.RIGHT),
+                startFeedingIntent(babyId, BreastSide.RIGHT),
             )
         }
         builder.addAction(
             0,
             context.getString(R.string.lb_reminder_action_snooze, ReminderActionReceiver.DEFAULT_SNOOZE_MINUTES),
-            snoozeIntent(),
+            snoozeIntent(babyId),
         )
-        notifySafely(REMINDER_NOTIFICATION_ID, builder.build())
+        notifySafely(codes.reminderNotificationId(babyId), builder.build())
     }
 
-    override fun cancelReminder() {
-        notificationManager.cancel(REMINDER_NOTIFICATION_ID)
+    override fun cancelReminder(babyId: RecordId) {
+        notificationManager.cancel(codes.reminderNotificationId(babyId))
+        notificationManager.cancel(ReminderRequestCodes.LEGACY_REMINDER_NOTIFICATION)
     }
 
-    override fun showRunningFeeding(startedAt: Instant, side: BreastSide?) {
+    override fun showRunningFeeding(
+        babyId: RecordId,
+        babyName: String?,
+        startedAt: Instant,
+        side: BreastSide?,
+    ) {
         ensureChannels()
+        notificationManager.cancel(ReminderRequestCodes.LEGACY_RUNNING_NOTIFICATION)
         val startedAtMillis = startedAt.toEpochMilliseconds()
         val title =
-            when (side) {
-                null -> context.getString(R.string.lb_running_title)
-                else -> context.getString(R.string.lb_running_title_side, context.getString(sideLabel(side)))
+            when {
+                babyName == null && side == null -> context.getString(R.string.lb_running_title)
+                babyName == null ->
+                    context.getString(R.string.lb_running_title_side, context.getString(sideLabel(side!!)))
+                side == null -> context.getString(R.string.lb_running_title_baby, babyName)
+                else ->
+                    context.getString(R.string.lb_running_title_baby_side, babyName, context.getString(sideLabel(side)))
             }
         val startedText = DateFormat.getTimeFormat(context).format(Date(startedAtMillis))
         val notification =
@@ -142,14 +176,24 @@ public class AndroidReminderNotifier(
                 .setShowWhen(true)
                 .setWhen(startedAtMillis)
                 .setUsesChronometer(true)
-                .setContentIntent(activityPendingIntent(RC_OPEN_APP, AppIntents.openApp(context)))
-                .build()
-        notifySafely(RUNNING_NOTIFICATION_ID, notification)
+                .setContentIntent(
+                    activityPendingIntent(
+                        codes.action(babyId, ReminderRequestCodes.Action.OPEN_APP),
+                        AppIntents.openApp(context),
+                    ),
+                ).build()
+        notifySafely(codes.runningNotificationId(babyId), notification)
     }
 
-    override fun hideRunningFeeding() {
-        notificationManager.cancel(RUNNING_NOTIFICATION_ID)
+    override fun hideRunningFeeding(babyId: RecordId) {
+        notificationManager.cancel(codes.runningNotificationId(babyId))
+        notificationManager.cancel(ReminderRequestCodes.LEGACY_RUNNING_NOTIFICATION)
     }
+
+    /** Notification id of [babyId]'s reminder alert (tests, receivers). */
+    internal fun reminderNotificationId(babyId: RecordId): Int = codes.reminderNotificationId(babyId)
+
+    internal fun runningNotificationId(babyId: RecordId): Int = codes.runningNotificationId(babyId)
 
     private fun notifySafely(id: Int, notification: Notification) {
         try {
@@ -167,22 +211,28 @@ public class AndroidReminderNotifier(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-    private fun startFeedingIntent(side: BreastSide): PendingIntent =
+    private fun startFeedingIntent(
+        babyId: RecordId,
+        side: BreastSide,
+    ): PendingIntent =
         PendingIntent.getBroadcast(
             context,
-            when (side) {
-                BreastSide.LEFT -> RC_START_LEFT
-                BreastSide.RIGHT -> RC_START_RIGHT
-            },
-            ReminderActionReceiver.startFeedingIntent(context, side),
+            codes.action(
+                babyId,
+                when (side) {
+                    BreastSide.LEFT -> ReminderRequestCodes.Action.START_LEFT
+                    BreastSide.RIGHT -> ReminderRequestCodes.Action.START_RIGHT
+                },
+            ),
+            ReminderActionReceiver.startFeedingIntent(context, babyId, side),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-    private fun snoozeIntent(): PendingIntent =
+    private fun snoozeIntent(babyId: RecordId): PendingIntent =
         PendingIntent.getBroadcast(
             context,
-            RC_SNOOZE,
-            ReminderActionReceiver.snoozeIntent(context, ReminderActionReceiver.DEFAULT_SNOOZE_MINUTES),
+            codes.action(babyId, ReminderRequestCodes.Action.SNOOZE),
+            ReminderActionReceiver.snoozeIntent(context, babyId, ReminderActionReceiver.DEFAULT_SNOOZE_MINUTES),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
@@ -201,16 +251,7 @@ public class AndroidReminderNotifier(
     public companion object {
         public const val REMINDER_CHANNEL_ID: String = "feeding_reminders"
         public const val RUNNING_CHANNEL_ID: String = "feeding_running"
-        public const val REMINDER_NOTIFICATION_ID: Int = 1
-        public const val RUNNING_NOTIFICATION_ID: Int = 2
 
         internal val REMINDER_VIBRATION = longArrayOf(0, 600, 400, 600, 400, 600)
-
-        private const val RC_OPEN_ALARM = 2001
-        private const val RC_FULL_SCREEN = 2002
-        private const val RC_OPEN_APP = 2003
-        private const val RC_START_LEFT = 2010
-        private const val RC_START_RIGHT = 2011
-        private const val RC_SNOOZE = 2012
     }
 }

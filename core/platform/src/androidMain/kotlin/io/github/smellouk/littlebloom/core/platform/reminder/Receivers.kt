@@ -4,12 +4,14 @@ import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.platform.CrashReporter
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderHealthProvider
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderNotifier
 import io.github.smellouk.littlebloom.core.domain.reminder.ReminderActions
 import io.github.smellouk.littlebloom.core.model.AlarmSlot
 import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.core.model.RecordId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
@@ -44,6 +46,14 @@ private fun <T> T.runAsync(block: suspend T.() -> Unit) where T : BroadcastRecei
     }
 }
 
+/**
+ * The baby an alarm or notification action belongs to. Intents from the single-baby version have
+ * no baby id; they belong to the only baby there was, which is the active one after the update.
+ */
+private suspend fun KoinComponent.babyOf(intent: Intent): RecordId? =
+    intent.getStringExtra(AndroidAlarmScheduler.EXTRA_BABY_ID)?.let(::RecordId)
+        ?: getKoin().getOrNull<ActiveBabyProvider>()?.activeBabyId()
+
 /** Fired by [AndroidAlarmScheduler]. Posts the reminder unless the domain says the alarm is stale. */
 public class ReminderAlarmReceiver :
     BroadcastReceiver(),
@@ -51,13 +61,18 @@ public class ReminderAlarmReceiver :
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != AndroidAlarmScheduler.ACTION_ALARM_FIRED) return
         val slot = intent.getStringExtra(AndroidAlarmScheduler.EXTRA_SLOT)?.let(::slotOrNull) ?: return
-        runAsync { handle(slot) }
+        runAsync { babyOf(intent)?.let { handle(it, slot) } }
     }
 
-    internal suspend fun handle(slot: AlarmSlot) {
-        if (get<ReminderActions>().onAlarmFired(slot)) {
+    internal suspend fun handle(
+        babyId: RecordId,
+        slot: AlarmSlot,
+    ) {
+        val actions = get<ReminderActions>()
+        if (actions.onAlarmFired(babyId, slot)) {
+            val name = actions.babyName(babyId) ?: return
             // ReminderActions doesn't expose a suggested side yet, so offer both (never invent one).
-            get<ReminderNotifier>().showReminder(suggestedSide = null)
+            get<ReminderNotifier>().showReminder(babyId, name, suggestedSide = null)
         }
     }
 
@@ -75,8 +90,9 @@ public class ReminderActionReceiver :
     }
 
     internal suspend fun handle(intent: Intent) {
+        val babyId = babyOf(intent) ?: return
         val actions = get<ReminderActions>()
-        get<ReminderNotifier>().cancelReminder()
+        get<ReminderNotifier>().cancelReminder(babyId)
         when (intent.action) {
             ACTION_START_FEEDING -> {
                 val side =
@@ -86,7 +102,7 @@ public class ReminderActionReceiver :
                                 name
                         }
                     }
-                actions.startFeedingFromReminder(side)
+                actions.startFeedingFromReminder(babyId, side)
             }
             ACTION_SNOOZE -> {
                 val minutes =
@@ -95,7 +111,7 @@ public class ReminderActionReceiver :
                             EXTRA_SNOOZE_MINUTES,
                             DEFAULT_SNOOZE_MINUTES,
                         ).coerceIn(1, MAX_SNOOZE_MINUTES)
-                actions.snooze(minutes.minutes)
+                actions.snooze(babyId, minutes.minutes)
             }
         }
     }
@@ -109,14 +125,16 @@ public class ReminderActionReceiver :
         internal const val EXTRA_SNOOZE_MINUTES = "io.github.smellouk.littlebloom.extra.SNOOZE_MINUTES"
 
         /** [side] null = let the app pick the suggested side. */
-        internal fun startFeedingIntent(context: Context, side: BreastSide?): Intent =
+        internal fun startFeedingIntent(context: Context, babyId: RecordId, side: BreastSide?): Intent =
             Intent(context, ReminderActionReceiver::class.java)
                 .setAction(ACTION_START_FEEDING)
+                .putExtra(AndroidAlarmScheduler.EXTRA_BABY_ID, babyId.value)
                 .apply { if (side != null) putExtra(EXTRA_SIDE, side.name) }
 
-        internal fun snoozeIntent(context: Context, minutes: Int): Intent =
+        internal fun snoozeIntent(context: Context, babyId: RecordId, minutes: Int): Intent =
             Intent(context, ReminderActionReceiver::class.java)
                 .setAction(ACTION_SNOOZE)
+                .putExtra(AndroidAlarmScheduler.EXTRA_BABY_ID, babyId.value)
                 .putExtra(EXTRA_SNOOZE_MINUTES, minutes)
     }
 }

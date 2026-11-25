@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity() {
         } else if (savedInstanceState.getBoolean(STATE_ALARM_SCREEN_OPEN)) {
             // The same intent comes back on recreation, so don't handle it again; but after process
             // death PendingAppIntent starts over at false, so restore the open alarm screen.
-            PendingAppIntent.requestAlarmScreen()
+            PendingAppIntent.requestAlarmScreen(savedInstanceState.getString(STATE_ALARM_BABY_ID))
         }
 
         lifecycleScope.launch {
@@ -76,6 +76,7 @@ class MainActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_ALARM_SCREEN_OPEN, PendingAppIntent.openAlarmScreen.value)
+        outState.putString(STATE_ALARM_BABY_ID, PendingAppIntent.alarmBabyId.value)
     }
 
     override fun onDestroy() {
@@ -86,7 +87,7 @@ class MainActivity : ComponentActivity() {
     private fun handleIntent(intent: Intent) {
         val fromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (!fromRecents && intent.getBooleanExtra(AppIntents.EXTRA_OPEN_ALARM, false)) {
-            PendingAppIntent.requestAlarmScreen()
+            PendingAppIntent.requestAlarmScreen(intent.getStringExtra(AppIntents.EXTRA_ALARM_BABY_ID))
         }
     }
 
@@ -110,5 +111,6 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val STATE_ALARM_SCREEN_OPEN = "alarm_screen_open"
+        const val STATE_ALARM_BABY_ID = "alarm_baby_id"
     }
 }
