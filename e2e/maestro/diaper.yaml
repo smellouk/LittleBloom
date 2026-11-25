@@ -1,0 +1,15 @@
+appId: io.github.smellouk.littlebloom.debug
+name: diaper
+---
+- runFlow: subflows/fresh_onboarded.yaml
+- tapOn:
+    id: "home_diaper"
+- tapOn:
+    id: "diaper_wet"
+- tapOn:
+    id: "home_diaper"
+- tapOn:
+    id: "diaper_both"
+- assertVisible:
+    id: "home_diapers_today"
+- takeScreenshot: diaper_counts

@@ -1,0 +1,38 @@
+appId: io.github.smellouk.littlebloom.debug
+name: emergency
+---
+# Emergency must be one tap away from every main tab (PRD FR-12).
+- runFlow: subflows/fresh_onboarded.yaml
+- tapOn:
+    id: "emergency_button"
+- assertVisible:
+    id: "emergency_call"
+- back
+- tapOn:
+    id: "nav_feeding"
+- tapOn:
+    id: "emergency_button"
+- assertVisible:
+    id: "emergency_call"
+- back
+- tapOn:
+    id: "nav_symptoms"
+- tapOn:
+    id: "emergency_button"
+- assertVisible:
+    id: "emergency_call"
+- back
+- tapOn:
+    id: "nav_growth"
+- tapOn:
+    id: "emergency_button"
+- assertVisible:
+    id: "emergency_call"
+- back
+- tapOn:
+    id: "nav_settings"
+- tapOn:
+    id: "emergency_button"
+- assertVisible:
+    id: "emergency_call"
+- takeScreenshot: emergency

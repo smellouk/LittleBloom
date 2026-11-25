@@ -59,6 +59,7 @@ import io.github.smellouk.littlebloom.resources.diaper_wet
 import io.github.smellouk.littlebloom.resources.feeding_common_close
 import io.github.smellouk.littlebloom.resources.feeding_common_note
 import io.github.smellouk.littlebloom.resources.feeding_common_time
+import io.github.smellouk.littlebloom.testTagsAsResourceIds
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -86,7 +87,12 @@ fun DiaperLogSheet(
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        // Sheets render in their own window; expose test tags there too (Maestro).
+        modifier = Modifier.testTagsAsResourceIds(),
+    ) {
         DiaperLogContent(state, onAction, onClose = onDismiss)
     }
 }

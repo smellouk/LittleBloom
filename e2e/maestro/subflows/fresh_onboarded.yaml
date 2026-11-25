@@ -1,0 +1,35 @@
+# Fresh install, complete onboarding with a test baby, land on Home.
+appId: io.github.smellouk.littlebloom.debug
+---
+- clearState
+- launchApp
+- tapOn:
+    id: "onboarding_next"
+- tapOn:
+    id: "onboarding_accept_disclaimer"
+- tapOn:
+    id: "onboarding_accept_terms"
+- tapOn:
+    id: "onboarding_baby_name"
+- inputText: "Mila"
+- hideKeyboard
+- tapOn:
+    id: "onboarding_baby_birthdate"
+- tapOn:
+    id: "date_picker_confirm"
+- tapOn:
+    id: "onboarding_next"
+# Notifications step: skip (permission handled in reminder flows)
+- tapOn:
+    id: "onboarding_later"
+- repeat:
+    while:
+      notVisible:
+        id: "onboarding_done"
+    commands:
+      - tapOn:
+          id: "onboarding_next"
+- tapOn:
+    id: "onboarding_done"
+- assertVisible:
+    id: "nav_home"

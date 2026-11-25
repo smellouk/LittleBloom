@@ -1,0 +1,86 @@
+appId: io.github.smellouk.littlebloom.debug
+# Full onboarding walk-through incl. resume after process death, emergency access, settings,
+# licences and delete-all-data (back to onboarding).
+name: onboarding
+---
+- clearState
+- launchApp
+- takeScreenshot: m01_welcome
+- tapOn:
+    id: "emergency_button"
+- assertVisible:
+    id: "emergency_call"
+- takeScreenshot: m02_emergency
+- back
+- tapOn:
+    id: "onboarding_next"
+- takeScreenshot: m03_disclaimer
+- tapOn:
+    id: "onboarding_accept_disclaimer"
+- tapOn:
+    id: "onboarding_read_terms"
+- assertVisible:
+    id: "legal_document"
+- takeScreenshot: m04_terms_reader
+- back
+- tapOn:
+    id: "onboarding_accept_terms"
+- tapOn:
+    id: "onboarding_baby_name"
+- inputText: "Mila"
+- hideKeyboard
+- tapOn:
+    id: "onboarding_baby_birthdate"
+- tapOn:
+    id: "date_picker_confirm"
+- takeScreenshot: m05_profile
+- tapOn:
+    id: "onboarding_next"
+- stopApp
+- launchApp
+- takeScreenshot: m06_resume_notifications
+- tapOn:
+    id: "onboarding_allow_notifications"
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"
+- takeScreenshot: m07_notifications_result
+- tapOn:
+    id: "onboarding_next"
+- tapOn:
+    id: "onboarding_done"
+- assertVisible:
+    id: "nav_home"
+- tapOn:
+    id: "nav_settings"
+- takeScreenshot: m08_settings
+- tapOn:
+    id: "emergency_button"
+- assertVisible:
+    id: "emergency_call"
+- back
+- scrollUntilVisible:
+    element:
+      id: "settings_about"
+- tapOn:
+    id: "settings_about"
+- takeScreenshot: m09_about
+- tapOn:
+    id: "about_licenses"
+- takeScreenshot: m10_licenses
+- back
+- back
+- scrollUntilVisible:
+    element:
+      id: "settings_delete_all"
+    direction: UP
+- tapOn:
+    id: "settings_delete_all"
+- takeScreenshot: m11_delete_dialog
+- tapOn:
+    id: "settings_delete_confirm"
+- assertVisible:
+    id: "onboarding_screen"
+- takeScreenshot: m12_after_delete
