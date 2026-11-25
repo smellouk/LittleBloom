@@ -1,0 +1,15 @@
+appId: io.github.smellouk.littlebloom.debug
+name: symptom
+---
+- runFlow: subflows/fresh_onboarded.yaml
+- tapOn: { id: "nav_symptoms" }
+- tapOn: { id: "symptoms_add" }
+- tapOn: { id: "observation_category_NOISY_BREATHING" }
+- tapOn: { id: "observation_description" }
+- inputText: "Noisy breathing while feeding"
+- hideKeyboard
+- scrollUntilVisible:
+    element: { id: "observation_save" }
+- tapOn: { id: "observation_save" }
+- assertVisible: "Noisy breathing while feeding"
+- takeScreenshot: symptom_list

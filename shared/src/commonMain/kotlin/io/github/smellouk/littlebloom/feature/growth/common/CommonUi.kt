@@ -33,17 +33,15 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import io.github.smellouk.littlebloom.core.designsystem.component.LbEmergencyAction
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTopAppBar
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.navigation.EmergencyTopBarAction
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.c_back
 import io.github.smellouk.littlebloom.resources.c_cancel
-import io.github.smellouk.littlebloom.resources.c_emergency
-import io.github.smellouk.littlebloom.resources.c_emergency_description
 import io.github.smellouk.littlebloom.resources.c_ok
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -61,13 +59,7 @@ internal fun FeatureTopBar(
 ) {
     LbTopAppBar(
         title = title,
-        emergencyAction = {
-            LbEmergencyAction(
-                label = stringResource(Res.string.c_emergency),
-                contentDescription = stringResource(Res.string.c_emergency_description),
-                onClick = onEmergency,
-            )
-        },
+        emergencyAction = { EmergencyTopBarAction(onClick = onEmergency) },
         navigationIcon = {
             if (onBack != null) {
                 IconButton(onClick = onBack, modifier = Modifier.size(LbSizes.minTouchTarget)) {
