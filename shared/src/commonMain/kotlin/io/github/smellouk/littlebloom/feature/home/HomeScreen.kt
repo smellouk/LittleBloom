@@ -70,6 +70,7 @@ import io.github.smellouk.littlebloom.feature.feeding.sidesText
 import io.github.smellouk.littlebloom.feature.feeding.spokenDurationText
 import io.github.smellouk.littlebloom.feature.feeding.switchToText
 import io.github.smellouk.littlebloom.feature.reminders.reminderContent
+import io.github.smellouk.littlebloom.navigation.nightThemeToggleLabel
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.feeding_common_close
 import io.github.smellouk.littlebloom.resources.feeding_running_title
@@ -91,8 +92,6 @@ import io.github.smellouk.littlebloom.resources.home_feeding_none
 import io.github.smellouk.littlebloom.resources.home_feeding_previous_title
 import io.github.smellouk.littlebloom.resources.home_feeding_started_ago
 import io.github.smellouk.littlebloom.resources.home_feeding_started_just_now
-import io.github.smellouk.littlebloom.resources.home_night_mode_off
-import io.github.smellouk.littlebloom.resources.home_night_mode_on
 import io.github.smellouk.littlebloom.resources.home_not_medical_device
 import io.github.smellouk.littlebloom.resources.home_observation_behaviour
 import io.github.smellouk.littlebloom.resources.home_observation_breathing_effort
@@ -171,10 +170,7 @@ fun HomeScreen(
                 actions = {
                     LbNightModeToggle(
                         isNight = state.isNight,
-                        contentDescription =
-                            stringResource(
-                                if (state.isNight) Res.string.home_night_mode_off else Res.string.home_night_mode_on,
-                            ),
+                        contentDescription = nightThemeToggleLabel(state.isNight),
                         onToggle = { onAction(HomeAction.ToggleNight) },
                     )
                 },

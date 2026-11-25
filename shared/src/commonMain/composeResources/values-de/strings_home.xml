@@ -56,8 +56,6 @@
 
     <string name="home_sleep_started">Schlaf gestartet</string>
     <string name="home_sleep_saved">Schlaf gespeichert · %1$s</string>
-    <string name="home_night_mode_on">Nachtmodus einschalten</string>
-    <string name="home_night_mode_off">Nachtmodus ausschalten</string>
     <string name="home_feeding_previous_title">Vorheriges Stillen</string>
     <string name="home_feeding_no_previous">Kein früheres Stillen eingetragen.</string>
     <string name="home_tile_sleep_stop">Beenden &amp; speichern</string>

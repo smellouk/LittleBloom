@@ -56,8 +56,6 @@
 
     <string name="home_sleep_started">Sleep started</string>
     <string name="home_sleep_saved">Sleep saved · %1$s</string>
-    <string name="home_night_mode_on">Turn on Night theme</string>
-    <string name="home_night_mode_off">Turn off Night theme</string>
     <string name="home_feeding_previous_title">Previous feeding</string>
     <string name="home_feeding_no_previous">No earlier feeding recorded.</string>
     <string name="home_tile_sleep_stop">Stop &amp; save</string>
