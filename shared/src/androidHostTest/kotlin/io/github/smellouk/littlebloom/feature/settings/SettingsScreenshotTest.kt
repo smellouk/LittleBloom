@@ -12,7 +12,7 @@ class SettingsScreenshotTest : LbScreenshotTest() {
     private fun settings(hasCrashReporting: Boolean) =
         SettingsUiState(
             baby = aBaby(name = "Mila", birthDate = LocalDate(2026, 10, 20)),
-            themeMode = ThemeMode.NIGHT,
+            themeMode = ThemeMode.SYSTEM,
             hasCrashReporting = hasCrashReporting,
             secureScreenEnabled = true,
             versionName = "0.1.0",

@@ -50,6 +50,6 @@
     <string name="profile_error_name">Bitte gib einen Namen ein.</string>
     <string name="profile_error_birth_date_missing">Bitte wähle das Geburtsdatum.</string>
     <string name="profile_error_birth_date_future">Das Geburtsdatum darf nicht in der Zukunft liegen.</string>
-    <string name="profile_error_weight">Bitte prüfe das Gewicht – es sieht nach einem Tippfehler aus.</string>
+    <string name="profile_error_weight">Bitte prüfe Gewicht und Einheit (kg oder g) – es sieht nach einem Tippfehler aus.</string>
     <string name="profile_error_length">Bitte prüfe die Größe – sie sieht nach einem Tippfehler aus.</string>
 </resources>

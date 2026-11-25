@@ -16,7 +16,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mikepenz.aboutlibraries.Libs
+import com.mikepenz.aboutlibraries.ui.compose.LibraryDefaults
 import com.mikepenz.aboutlibraries.ui.compose.m3.LibrariesContainer
+import com.mikepenz.aboutlibraries.ui.compose.m3.chipColors
+import com.mikepenz.aboutlibraries.ui.compose.m3.libraryColors
 import io.github.smellouk.littlebloom.core.designsystem.component.LbLegalDocumentContainer
 import io.github.smellouk.littlebloom.core.designsystem.component.lbLegalTextStyles
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
@@ -121,10 +124,29 @@ fun LicensesScreen(
             libraries = state.libs,
             modifier = Modifier.fillMaxSize().testTag("licenses_list"),
             contentPadding = padding,
+            // App tokens instead of the library's default chip colours (readable in Dark/Night).
+            colors =
+                LibraryDefaults.libraryColors(
+                    libraryBackgroundColor = MaterialTheme.colorScheme.surface,
+                    libraryContentColor = MaterialTheme.colorScheme.onSurface,
+                    versionChipColors = chipColors(),
+                    licenseChipColors = chipColors(),
+                    fundingChipColors = chipColors(),
+                    dialogBackgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    dialogContentColor = MaterialTheme.colorScheme.onSurface,
+                    dialogConfirmButtonColor = MaterialTheme.colorScheme.primary,
+                ),
             header = header,
         )
     }
 }
+
+@Composable
+private fun chipColors() =
+    LibraryDefaults.chipColors(
+        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    )
 
 @Composable
 private fun AssetRow(

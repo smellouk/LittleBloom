@@ -20,6 +20,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -122,45 +123,48 @@ fun OnboardingScreen(
     val step = state.step
     val (primaryRes, primaryTag) = primaryButton(state)
     val stepText = stringResource(Res.string.onboarding_step, state.stepNumber, state.totalSteps)
-    LbOnboardingScaffold(
-        stepText = stepText,
-        currentStep = state.stepNumber,
-        totalSteps = state.totalSteps,
-        primaryLabel = stringResource(primaryRes),
-        onPrimary = { onAction(OnboardingAction.Primary) },
-        primaryEnabled =
-            !state.isBusy && !state.isLoading && !(step == OnboardingStep.DISCLAIMER && state.disclaimer == null),
-        secondaryLabel =
-            if (step == OnboardingStep.NOTIFICATIONS && !state.notificationsRequested) {
-                stringResource(Res.string.onboarding_later)
-            } else {
-                null
+    // Keyed by step: each step starts scrolled to the top (the scaffold owns the scroll state).
+    key(step) {
+        LbOnboardingScaffold(
+            stepText = stepText,
+            currentStep = state.stepNumber,
+            totalSteps = state.totalSteps,
+            primaryLabel = stringResource(primaryRes),
+            onPrimary = { onAction(OnboardingAction.Primary) },
+            primaryEnabled =
+                !state.isBusy && !state.isLoading && !(step == OnboardingStep.DISCLAIMER && state.disclaimer == null),
+            secondaryLabel =
+                if (step == OnboardingStep.NOTIFICATIONS && !state.notificationsRequested) {
+                    stringResource(Res.string.onboarding_later)
+                } else {
+                    null
+                },
+            onSecondary = { onAction(OnboardingAction.Later) },
+            onBack = if (state.canGoBack) ({ onAction(OnboardingAction.Back) }) else null,
+            backContentDescription = stringResource(Res.string.common_back),
+            trailingActions = {
+                LbNightModeToggle(
+                    isNight = state.isNight,
+                    contentDescription = stringResource(Res.string.common_night_mode),
+                    onToggle = { onAction(OnboardingAction.ToggleNight) },
+                    modifier = Modifier.testTag(OnboardingTags.NIGHT_TOGGLE),
+                )
+                EmergencyTopBarAction(onClick = onEmergency)
             },
-        onSecondary = { onAction(OnboardingAction.Later) },
-        onBack = if (state.canGoBack) ({ onAction(OnboardingAction.Back) }) else null,
-        backContentDescription = stringResource(Res.string.common_back),
-        trailingActions = {
-            LbNightModeToggle(
-                isNight = state.isNight,
-                contentDescription = stringResource(Res.string.common_night_mode),
-                onToggle = { onAction(OnboardingAction.ToggleNight) },
-                modifier = Modifier.testTag(OnboardingTags.NIGHT_TOGGLE),
-            )
-            EmergencyTopBarAction(onClick = onEmergency)
-        },
-        primaryModifier = Modifier.testTag(primaryTag),
-        secondaryModifier = Modifier.testTag(OnboardingTags.LATER),
-        modifier = modifier.testTag(OnboardingTags.SCREEN),
-    ) {
-        if (!state.isLoading) {
-            when (step) {
-                OnboardingStep.WELCOME -> WelcomeStep()
-                OnboardingStep.DISCLAIMER -> DisclaimerStep(state, onLink)
-                OnboardingStep.TERMS_PRIVACY -> TermsStep(onReadDocument)
-                OnboardingStep.BABY_PROFILE -> ProfileStep(state, onAction)
-                OnboardingStep.NOTIFICATIONS -> NotificationsStep(state)
-                OnboardingStep.CRASH_REPORTING -> CrashStep(state, onAction, onReadDocument)
-                OnboardingStep.BACKUP_TIP, OnboardingStep.DONE -> BackupStep()
+            primaryModifier = Modifier.testTag(primaryTag),
+            secondaryModifier = Modifier.testTag(OnboardingTags.LATER),
+            modifier = modifier.testTag(OnboardingTags.SCREEN),
+        ) {
+            if (!state.isLoading) {
+                when (step) {
+                    OnboardingStep.WELCOME -> WelcomeStep()
+                    OnboardingStep.DISCLAIMER -> DisclaimerStep(state, onLink)
+                    OnboardingStep.TERMS_PRIVACY -> TermsStep(onReadDocument)
+                    OnboardingStep.BABY_PROFILE -> ProfileStep(state, onAction)
+                    OnboardingStep.NOTIFICATIONS -> NotificationsStep(state)
+                    OnboardingStep.CRASH_REPORTING -> CrashStep(state, onAction, onReadDocument)
+                    OnboardingStep.BACKUP_TIP, OnboardingStep.DONE -> BackupStep()
+                }
             }
         }
     }

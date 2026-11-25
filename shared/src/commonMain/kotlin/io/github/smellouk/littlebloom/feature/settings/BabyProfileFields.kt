@@ -52,6 +52,7 @@ import io.github.smellouk.littlebloom.resources.profile_optional
 import io.github.smellouk.littlebloom.resources.profile_unit_cm
 import io.github.smellouk.littlebloom.resources.profile_unit_g
 import io.github.smellouk.littlebloom.resources.profile_unit_kg
+import io.github.smellouk.littlebloom.testTagsAsResourceIds
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -229,7 +230,8 @@ private fun BirthDatePickerDialog(
         confirmButton = {
             TextButton(
                 onClick = { pickerState.selectedDateMillis?.let { onPick(it.toUtcDate()) } ?: onDismiss() },
-                modifier = Modifier.testTag(BabyProfileTags.DATE_CONFIRM),
+                // Dialogs are separate windows: expose the tag there too.
+                modifier = Modifier.testTagsAsResourceIds().testTag(BabyProfileTags.DATE_CONFIRM),
             ) { Text(stringResource(Res.string.common_ok)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) } },
