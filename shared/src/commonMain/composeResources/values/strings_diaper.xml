@@ -10,7 +10,7 @@
     <string name="diaper_time_minus_15">−15 min</string>
     <string name="diaper_time_minus_30">−30 min</string>
     <string name="diaper_time_pick">Choose time…</string>
-    <string name="diaper_tap_type_to_save">Tap a type to save.</string>
+    <string name="diaper_tap_type_to_save">Tap one to save. You can undo it.</string>
     <string name="diaper_saved">Diaper saved · %1$s · %2$s</string>
     <string name="diaper_kind_wet">wet</string>
     <string name="diaper_kind_dirty">dirty</string>
