@@ -7,9 +7,9 @@ import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.common.ValidationError
 import io.github.smellouk.littlebloom.core.domain.repository.SleepRepository
 import io.github.smellouk.littlebloom.core.domain.sleep.SleepSessionUseCases
-import io.github.smellouk.littlebloom.core.domain.time.atTimeIn
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.Sleep
+import io.github.smellouk.littlebloom.feature.growth.common.keptOrEntered
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -141,10 +141,10 @@ class SleepEditViewModel(
         val s = _state.value
         if (s.loading) return
         val zone = timeZoneProvider.current()
-        val start = s.startDate.atTimeIn(s.startTime, zone)
-        val end = if (s.running) null else s.endDate.atTimeIn(s.endTime, zone)
+        val previous = original
+        val start = keptOrEntered(previous?.startedAt, s.startDate, s.startTime, zone)
+        val end = if (s.running) null else keptOrEntered(previous?.endedAt, s.endDate, s.endTime, zone)
         viewModelScope.launch {
-            val previous = original
             val result =
                 if (previous == null) {
                     sessions.addManual(start, end ?: clock.now(), s.note)
