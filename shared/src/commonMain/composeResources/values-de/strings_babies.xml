@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mehrere Babys (PRD FR-25): Schnellwechsel, Einstellungen → Babys und der Onboarding-Link. Informelles „du“. -->
+<resources>
+    <!-- Wechsler (SCREENS.md §2 „Baby switcher“). -->
+    <string name="babies_switch_action">Baby wechseln</string>
+    <string name="babies_switcher_title">Baby wechseln</string>
+    <string name="babies_switcher_showing">Wird angezeigt</string>
+    <string name="babies_switcher_feeding">Stillen · %1$s</string>
+    <string name="babies_switcher_sleeping">Schläft</string>
+    <string name="babies_swap_to">Zu %1$s wechseln</string>
+    <string name="babies_add">Baby hinzufügen</string>
+    <string name="babies_switched">Jetzt angezeigt: %1$s</string>
+
+    <!-- Einstellungen → Babys (SCREENS.md §10a). -->
+    <string name="babies_title">Babys</string>
+    <string name="babies_intro">Jedes Baby hat eigene Einträge und eigene Still-Erinnerungen. Tippe auf ein Baby, um das Profil zu bearbeiten.</string>
+    <string name="babies_archived_header">Archiviert</string>
+    <string name="babies_archived_hint">Archivierte Babys sind im Wechsler ausgeblendet und bekommen keine Erinnerungen. Ihre Einträge bleiben erhalten und sind in Sicherungen und Exporten enthalten.</string>
+    <string name="babies_more">Weitere Optionen für %1$s</string>
+    <string name="babies_edit">Profil bearbeiten</string>
+    <string name="babies_move_up">Nach oben</string>
+    <string name="babies_move_down">Nach unten</string>
+    <string name="babies_archive">Archivieren</string>
+    <string name="babies_unarchive">Wieder anzeigen</string>
+    <string name="babies_delete">Baby löschen …</string>
+    <string name="babies_last_active">Mindestens ein Baby muss angezeigt bleiben. Füge zuerst ein anderes Baby hinzu oder zeige es wieder an.</string>
+    <string name="babies_archived_done">%1$s archiviert</string>
+    <string name="babies_delete_title">%1$s und alle Einträge löschen?</string>
+    <string name="babies_delete_body">Damit löschst du das Profil von %1$s und alle Stillmahlzeiten, Windeln, Schlafzeiten, Wachstumswerte, Tagebucheinträge mit Fotos, Audio und Video sowie die Still-Erinnerungen dauerhaft von diesem Handy. Andere Babys sind nicht betroffen. Das kann nicht rückgängig gemacht werden. Wenn du %1$s nur ausblenden möchtest, nutze stattdessen „Archivieren“.</string>
+    <string name="babies_delete_type_name">Tippe %1$s ein, um zu bestätigen</string>
+    <string name="babies_delete_confirm">Endgültig löschen</string>
+    <string name="babies_cancel">Abbrechen</string>
+    <string name="babies_deleted">%1$s gelöscht</string>
+
+    <!-- Einstellungszeilen. -->
+    <string name="settings_group_babies">Babys</string>
+    <string name="settings_babies">Babys</string>
+    <string name="settings_babies_add_another">Zwillinge oder mehr? Baby hinzufügen</string>
+
+    <!-- Profilformular: Farbe und Titel „Baby hinzufügen“. -->
+    <string name="profile_add_title">Baby hinzufügen</string>
+    <string name="profile_color">Farbe</string>
+    <string name="profile_color_hint">Wird neben dem Namen angezeigt, damit du deine Babys auf einen Blick unterscheidest.</string>
+    <string name="profile_color_lavender">Lavendel</string>
+    <string name="profile_color_peach">Pfirsich</string>
+    <string name="profile_color_mint">Mint</string>
+    <string name="profile_color_sky">Himmelblau</string>
+    <string name="profile_color_rose">Rosa</string>
+    <string name="profile_color_sun">Sonnengelb</string>
+
+    <!-- Onboarding: optionaler, unauffälliger Link im Babyprofil-Schritt. -->
+    <string name="onboarding_add_another_baby">Zwillinge oder mehr? Weiteres Baby hinzufügen</string>
+    <string name="onboarding_babies_added">Hinzugefügt: %1$s</string>
+    <string name="onboarding_next_baby_title">Nächstes Baby</string>
+
+    <!-- Laufende Leiste mit Namen (nur ab zwei Babys). -->
+    <string name="home_running_strip_baby">Stillen · %1$s · %2$s %3$s</string>
+    <string name="home_running_strip_baby_no_side">Stillen · %1$s · %2$s</string>
+    <string name="home_running_strip_baby_paused">Stillen pausiert · %1$s · %2$s</string>
+
+    <!-- Erinnerungseinstellungen und Alarmbildschirm nennen das Baby. -->
+    <string name="reminders_for_baby">Erinnerungen für %1$s</string>
+    <string name="reminders_alarm_title_baby">Still-Erinnerung · %1$s</string>
+
+    <!-- Export: welches Baby. -->
+    <string name="export_baby">Baby</string>
+    <string name="export_baby_all">Alle Babys</string>
+</resources>

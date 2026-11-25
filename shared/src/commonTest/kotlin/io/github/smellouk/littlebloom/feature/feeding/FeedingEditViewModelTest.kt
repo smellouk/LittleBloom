@@ -25,7 +25,8 @@ class FeedingEditViewModelTest {
         env: TeamBEnv,
         id: String?,
     ): FeedingEditViewModel {
-        val viewModel = FeedingEditViewModel(id, env.feedingSession, env.feedings, env.clock, env.timeZone)
+        val viewModel =
+            FeedingEditViewModel(id, env.activeBaby, env.feedingSession, env.feedings, env.clock, env.timeZone)
         runCurrent()
         return viewModel
     }

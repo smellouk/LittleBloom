@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.feature.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.smellouk.littlebloom.core.domain.baby.BabyManager
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.legal.RequiredConsentsUseCase
 import io.github.smellouk.littlebloom.core.domain.repository.BabyRepository
@@ -37,6 +38,8 @@ data class OnboardingUiState(
     val isNight: Boolean = false,
     val isLoading: Boolean = true,
     val isBusy: Boolean = false,
+    /** Names of the babies already saved in this step ("Twins or more?"), in order. */
+    val addedBabies: List<String> = emptyList(),
 ) {
     /** 1-based position for "Step 2 of 4". */
     val stepNumber: Int get() = OnboardingSteps.visible.indexOf(step).coerceAtLeast(0) + 1
@@ -55,6 +58,9 @@ sealed interface OnboardingAction {
     ) : OnboardingAction
 
     data object ToggleNight : OnboardingAction
+
+    /** "Twins or more? Add another baby": saves this baby and starts a blank form for the next. */
+    data object AddAnotherBaby : OnboardingAction
 }
 
 /**
@@ -79,6 +85,7 @@ object OnboardingSteps {
 class OnboardingViewModel(
     private val settingsRepository: SettingsRepository,
     private val babyRepository: BabyRepository,
+    private val babyManager: BabyManager,
     private val requiredConsents: RequiredConsentsUseCase,
     private val whatsNew: WhatsNewUseCase,
     private val legalLoader: LegalTextLoader,
@@ -100,12 +107,15 @@ class OnboardingViewModel(
     init {
         viewModelScope.launch {
             val settings = settingsRepository.observeSettings().first()
-            val baby = babyRepository.observeBaby().first()
+            // After process death the last saved baby is the one being edited; earlier ones are done.
+            val babies = babyRepository.observeBabies().first()
+            val baby = babies.lastOrNull()
             babyId = baby?.id
             _state.update {
                 it.copy(
                     step = settings.onboardingStep,
                     profile = BabyProfileFormState.from(baby, it.language.decimalSeparator()),
+                    addedBabies = babies.dropLast(1).map { b -> b.name },
                     isLoading = false,
                 )
             }
@@ -127,6 +137,7 @@ class OnboardingViewModel(
             OnboardingAction.Back -> back()
             is OnboardingAction.UpdateProfile -> _state.update { it.copy(profile = action.form) }
             OnboardingAction.ToggleNight -> toggleNight()
+            OnboardingAction.AddAnotherBaby -> addAnotherBaby()
         }
     }
 
@@ -145,15 +156,43 @@ class OnboardingViewModel(
     }
 
     private fun saveProfile() {
+        val current = _state.value
+        // After "Add another baby" an untouched blank form just finishes.
+        if (current.addedBabies.isNotEmpty() && babyId == null && current.profile.isBlank()) {
+            busy { whatsNew.markSeen() }
+            return
+        }
         val today = clock.today(timeZoneProvider)
-        val form = _state.value.profile.copy(showAllErrors = true)
+        val form = current.profile.copy(showAllErrors = true)
         _state.update { it.copy(profile = form, today = today) }
         val baby = form.toBaby(babyId ?: RecordId.random(), today) ?: return
         busy {
-            babyRepository.save(baby)
+            babyManager.save(baby)
             babyId = baby.id
             // Completing onboarding on a fresh install: nothing is "new" yet (FR-16).
             whatsNew.markSeen()
+        }
+    }
+
+    private fun addAnotherBaby() {
+        val current = _state.value
+        if (current.isBusy || current.isLoading || current.step != OnboardingStep.BABY_PROFILE) return
+        val today = clock.today(timeZoneProvider)
+        val form = current.profile.copy(showAllErrors = true)
+        _state.update { it.copy(profile = form, today = today) }
+        val baby = form.toBaby(babyId ?: RecordId.random(), today) ?: return
+        _state.update { it.copy(isBusy = true) }
+        viewModelScope.launch {
+            babyManager.save(baby)
+            babyId = null
+            val nextColor = babyManager.suggestedColor()
+            _state.update {
+                it.copy(
+                    isBusy = false,
+                    addedBabies = it.addedBabies + baby.name,
+                    profile = BabyProfileFormState(color = nextColor),
+                )
+            }
         }
     }
 

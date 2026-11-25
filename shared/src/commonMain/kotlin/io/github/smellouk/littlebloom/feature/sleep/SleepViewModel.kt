@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.feature.sleep
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.repository.SleepRepository
 import io.github.smellouk.littlebloom.core.domain.sleep.SleepSessionUseCases
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
@@ -80,6 +82,7 @@ sealed interface SleepAction {
  * every tick, so it survives process death.
  */
 class SleepViewModel(
+    private val activeBaby: ActiveBabyProvider,
     private val sessions: SleepSessionUseCases,
     private val repository: SleepRepository,
     observeWeeklyOverview: ObserveWeeklyOverview,
@@ -96,23 +99,36 @@ class SleepViewModel(
     private val todayFlow: Flow<LocalDate> = minutes.map { clock.today(timeZoneProvider) }.distinctUntilChanged()
 
     private val week: Flow<List<SleepDayTotal>> =
-        todayFlow.flatMapLatest { today ->
-            observeWeeklyOverview(today, minutes).map { overview ->
-                overview.days.map { SleepDayTotal(it.date, it.sleepDuration) }
+        combine(activeBaby.observeActiveBabyId(), todayFlow) { babyId, today -> babyId to today }
+            .flatMapLatest { (babyId, today) ->
+                if (babyId == null) {
+                    flowOf(emptyList())
+                } else {
+                    observeWeeklyOverview(babyId, today, minutes).map { overview ->
+                        overview.days.map { SleepDayTotal(it.date, it.sleepDuration) }
+                    }
+                }
             }
-        }
 
     private val daySessions: Flow<Pair<LocalDate, List<Sleep>>> =
-        combine(todayFlow, selected) { today, day -> day ?: today }
+        combine(
+            activeBaby.observeActiveBabyId(),
+            todayFlow,
+            selected,
+        ) { babyId, today, day -> babyId to (day ?: today) }
             .distinctUntilChanged()
-            .flatMapLatest { day ->
+            .flatMapLatest { (babyId, day) ->
                 val range = day.dayRange(timeZoneProvider.current())
-                repository.observeBetween(range.start, range.endExclusive).map { day to it }
+                if (babyId == null) {
+                    flowOf(day to emptyList())
+                } else {
+                    repository.observeBetween(babyId, range.start, range.endExclusive).map { day to it }
+                }
             }
 
     val state: StateFlow<SleepUiState> =
         combine(
-            sessions.observeRunning(),
+            activeBaby.flatMapActive(null) { sessions.observeRunning(it) },
             week,
             daySessions,
             lastDeleted,
@@ -134,8 +150,8 @@ class SleepViewModel(
 
     fun onAction(action: SleepAction) {
         when (action) {
-            SleepAction.Start -> viewModelScope.launch { sessions.start() }
-            SleepAction.Stop -> viewModelScope.launch { sessions.stop() }
+            SleepAction.Start -> viewModelScope.launch { activeBaby.activeBabyId()?.let { sessions.start(it) } }
+            SleepAction.Stop -> viewModelScope.launch { activeBaby.activeBabyId()?.let { sessions.stop(it) } }
             is SleepAction.SelectDay -> selected.value = action.date
             is SleepAction.Delete ->
                 viewModelScope.launch {
@@ -148,9 +164,9 @@ class SleepViewModel(
                 viewModelScope.launch {
                     val deleted = lastDeleted.value ?: return@launch
                     lastDeleted.value = null
-                    val anotherRunning = sessions.observeRunning().first()
-                    // Only one session may run: if a new one was started meanwhile, the restored
-                    // one ends when it was deleted.
+                    val anotherRunning = sessions.observeRunning(deleted.babyId).first()
+                    // Only one session per baby may run: if a new one was started meanwhile, the
+                    // restored one ends when it was deleted.
                     val restored =
                         if (deleted.isRunning && anotherRunning != null) {
                             deleted.copy(endedAt = maxOf(deletedAt ?: clock.now(), deleted.startedAt))

@@ -13,10 +13,11 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.navigation.MainScreenScaffold
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.common_save
+import io.github.smellouk.littlebloom.resources.profile_add_title
 import io.github.smellouk.littlebloom.resources.profile_title
 import org.jetbrains.compose.resources.stringResource
 
-/** Settings → Baby profile: the shared profile fields with a pinned Save button. */
+/** Settings → Baby profile / Add baby: the shared profile fields with a pinned Save button. */
 @Composable
 fun BabyProfileScreen(
     state: BabyProfileUiState,
@@ -26,7 +27,7 @@ fun BabyProfileScreen(
     modifier: Modifier = Modifier,
 ) {
     MainScreenScaffold(
-        title = stringResource(Res.string.profile_title),
+        title = stringResource(if (state.isNew) Res.string.profile_add_title else Res.string.profile_title),
         onEmergency = onEmergency,
         onBack = onBack,
         modifier = modifier,
@@ -47,6 +48,7 @@ fun BabyProfileScreen(
                 today = state.today,
                 language = state.language,
                 onChange = { onAction(BabyProfileAction.Update(it)) },
+                showColor = state.showColor,
                 modifier =
                     Modifier
                         .fillMaxSize()

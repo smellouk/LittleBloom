@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.feature.diaper
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.repository.DiaperRepository
 import io.github.smellouk.littlebloom.core.domain.time.atTimeIn
@@ -98,6 +99,7 @@ internal fun DiaperKind.shortLabel(): StringResource =
 
 /** The diaper quick-log sheet (SCREENS.md §7): a type tap saves immediately with the time shown. */
 class DiaperLogViewModel(
+    private val activeBaby: ActiveBabyProvider,
     private val repository: DiaperRepository,
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
@@ -143,10 +145,12 @@ class DiaperLogViewModel(
         val current = draft.value
         draft.value = Draft()
         viewModelScope.launch {
+            val babyId = activeBaby.activeBabyId() ?: return@launch
             val now = clock.now()
             val diaper =
                 Diaper(
                     id = RecordId.random(),
+                    babyId = babyId,
                     at = minOf(current.at ?: now, now),
                     kind = kind,
                     note = current.note.takeIf { it.isNotBlank() },

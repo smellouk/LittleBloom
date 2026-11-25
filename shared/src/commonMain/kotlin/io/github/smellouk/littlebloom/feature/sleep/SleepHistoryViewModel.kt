@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.feature.sleep
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.repository.SleepRepository
 import io.github.smellouk.littlebloom.core.domain.time.splitByLocalDay
@@ -31,12 +32,13 @@ data class SleepHistoryUiState(
 
 /** Every recorded sleep, grouped by day with daily totals. */
 class SleepHistoryViewModel(
+    activeBaby: ActiveBabyProvider,
     repository: SleepRepository,
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
 ) : ViewModel() {
     val state: StateFlow<SleepHistoryUiState> =
-        combine(repository.observeAll(), ticker(MINUTE_MILLIS)) { all, _ ->
+        combine(activeBaby.flatMapActive(emptyList()) { repository.observeAll(it) }, ticker(MINUTE_MILLIS)) { all, _ ->
             val zone = timeZoneProvider.current()
             val now = clock.now()
             val totals = mutableMapOf<LocalDate, Duration>()

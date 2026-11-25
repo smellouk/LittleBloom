@@ -2,9 +2,9 @@ package io.github.smellouk.littlebloom.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.BuildInfo
 import io.github.smellouk.littlebloom.core.domain.platform.ScreenSecurity
-import io.github.smellouk.littlebloom.core.domain.repository.BabyRepository
 import io.github.smellouk.littlebloom.core.domain.repository.DataWiper
 import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.model.AppSettings
@@ -24,7 +24,10 @@ import kotlinx.coroutines.launch
 enum class SettingsDialog { NONE, THEME, START_PAGE, CRASH_REPORTS_EXPLAINER, DELETE_ALL }
 
 data class SettingsUiState(
+    /** The active baby. */
     val baby: Baby? = null,
+    /** Non-archived babies; with two or more Settings shows a "Babies" row instead. */
+    val babies: List<Baby> = listOfNotNull(baby),
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     /** Where a fresh launch opens; applied on the next fresh launch, never navigates from here. */
     val startPage: StartPage = StartPage.HOME,
@@ -82,7 +85,7 @@ sealed interface SettingsAction {
  * reset with it, so the app root returns to onboarding by itself.
  */
 class SettingsViewModel(
-    babyRepository: BabyRepository,
+    activeBaby: ActiveBabyProvider,
     private val settingsRepository: SettingsRepository,
     private val dataWiper: DataWiper,
     private val screenSecurity: ScreenSecurity,
@@ -104,13 +107,14 @@ class SettingsViewModel(
 
     val state: StateFlow<SettingsUiState> =
         combine(
-            babyRepository.observeBaby(),
+            combine(activeBaby.observeActiveBaby(), activeBaby.observeBabies()) { baby, babies -> baby to babies },
             settingsRepository.observeSettings(),
             reminderSummarySource.observe(),
             ui,
-        ) { baby, settings, reminders, ui ->
+        ) { (baby, babies), settings, reminders, ui ->
             initial.copy(
                 baby = baby,
+                babies = babies,
                 themeMode = settings.themeMode,
                 startPage = settings.startPage,
                 reminderSummary = reminders,

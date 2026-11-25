@@ -19,6 +19,7 @@ import io.github.smellouk.littlebloom.core.testing.FakeObservationRepository
 import io.github.smellouk.littlebloom.core.testing.FixtureNow
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.TestTimeZoneProvider
+import io.github.smellouk.littlebloom.core.testing.activeBabyOf
 import io.github.smellouk.littlebloom.core.testing.anObservation
 import io.github.smellouk.littlebloom.feature.growth.common.FakeAudioRecorder
 import io.github.smellouk.littlebloom.feature.growth.common.FakeTempFiles
@@ -44,7 +45,16 @@ class ObservationEditViewModelTest : ViewModelTest() {
     private fun viewModel(
         id: RecordId? = null,
         attachments: AttachmentStore = store,
-    ) = ObservationEditViewModel(id, repository, attachments, recorder, tempFiles, clock, TestTimeZoneProvider())
+    ) = ObservationEditViewModel(
+        id,
+        activeBabyOf(),
+        repository,
+        attachments,
+        recorder,
+        tempFiles,
+        clock,
+        TestTimeZoneProvider(),
+    )
 
     @Test
     fun dismissInfo_hidesItForTheRestOfTheSession_inFormAndList() =
@@ -53,6 +63,7 @@ class ObservationEditViewModelTest : ViewModelTest() {
             val form =
                 ObservationEditViewModel(
                     null,
+                    activeBabyOf(),
                     repository,
                     store,
                     recorder,
@@ -69,6 +80,7 @@ class ObservationEditViewModelTest : ViewModelTest() {
             val next =
                 ObservationEditViewModel(
                     null,
+                    activeBabyOf(),
                     repository,
                     store,
                     recorder,
@@ -79,7 +91,7 @@ class ObservationEditViewModelTest : ViewModelTest() {
                 )
             advanceUntilIdle()
             assertThat(next.state.value.infoVisible).isEqualTo(false)
-            val list = SymptomsListViewModel(repository, clock, TestTimeZoneProvider(), notice)
+            val list = SymptomsListViewModel(activeBabyOf(), repository, clock, TestTimeZoneProvider(), notice)
             backgroundScope.launch { list.state.collect {} }
             advanceUntilIdle()
             assertThat(list.state.value.infoVisible).isEqualTo(false)
@@ -188,7 +200,17 @@ class ObservationEditViewModelTest : ViewModelTest() {
             val attachment = Attachment(RecordId("att"), id, AttachmentKind.PHOTO, "image/jpeg", 5, FixtureNow)
             val repo =
                 FakeObservationRepository(listOf(anObservation(id = id, attachments = listOf(attachment))), store)
-            val vm = ObservationEditViewModel(id, repo, store, recorder, tempFiles, clock, TestTimeZoneProvider())
+            val vm =
+                ObservationEditViewModel(
+                    id,
+                    activeBabyOf(),
+                    repo,
+                    store,
+                    recorder,
+                    tempFiles,
+                    clock,
+                    TestTimeZoneProvider(),
+                )
             advanceUntilIdle()
             vm.onAction(ObservationEditAction.RemoveAttachment(attachment.id))
             advanceUntilIdle()
@@ -293,7 +315,17 @@ class ObservationEditViewModelTest : ViewModelTest() {
                     listOf(anObservation(id = id, at = FixtureNow - 2.hours, description = "Loud", note = "n")),
                     store,
                 )
-            val vm = ObservationEditViewModel(id, repo, store, recorder, tempFiles, clock, TestTimeZoneProvider())
+            val vm =
+                ObservationEditViewModel(
+                    id,
+                    activeBabyOf(),
+                    repo,
+                    store,
+                    recorder,
+                    tempFiles,
+                    clock,
+                    TestTimeZoneProvider(),
+                )
             advanceUntilIdle()
             val s = vm.state.value
             assertThat(s.isNew).isEqualTo(false)
@@ -308,7 +340,17 @@ class ObservationEditViewModelTest : ViewModelTest() {
             val id = RecordId("obs")
             val original = anObservation(id = id, at = FixtureNow - 2.hours + 37.seconds, description = "Loud")
             val repo = FakeObservationRepository(listOf(original), store)
-            val vm = ObservationEditViewModel(id, repo, store, recorder, tempFiles, clock, TestTimeZoneProvider())
+            val vm =
+                ObservationEditViewModel(
+                    id,
+                    activeBabyOf(),
+                    repo,
+                    store,
+                    recorder,
+                    tempFiles,
+                    clock,
+                    TestTimeZoneProvider(),
+                )
             advanceUntilIdle()
             vm.events.test {
                 vm.onAction(ObservationEditAction.SetNote("after the bottle"))

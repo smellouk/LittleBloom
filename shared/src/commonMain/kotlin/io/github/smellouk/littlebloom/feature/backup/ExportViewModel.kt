@@ -2,12 +2,16 @@ package io.github.smellouk.littlebloom.feature.backup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.backup.BackupResult
 import io.github.smellouk.littlebloom.core.domain.backup.ExportFormat
 import io.github.smellouk.littlebloom.core.domain.backup.ExportSection
 import io.github.smellouk.littlebloom.core.domain.backup.ExportService
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
+import io.github.smellouk.littlebloom.core.domain.repository.BabyRepository
 import io.github.smellouk.littlebloom.core.domain.time.today
+import io.github.smellouk.littlebloom.core.model.BabyColor
+import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.feature.growth.common.TempFiles
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -24,7 +28,18 @@ import kotlin.time.Clock
 
 enum class ExportProblem { NO_SECTION, RANGE_INVALID, FAILED }
 
+/** A baby the export can be limited to (archived babies too: their data is kept). */
+data class ExportBaby(
+    val id: String,
+    val name: String,
+    val color: BabyColor,
+)
+
 data class ExportUiState(
+    /** Every baby; the chooser is shown only with two or more. */
+    val babies: List<ExportBaby> = emptyList(),
+    /** The baby to export, or null for all babies. */
+    val babyId: String? = null,
     val from: LocalDate = LocalDate(1970, 1, 1),
     val to: LocalDate = LocalDate(1970, 1, 1),
     val sections: Set<ExportSection> = ExportSection.entries.toSet(),
@@ -38,6 +53,9 @@ data class ExportUiState(
 )
 
 sealed interface ExportAction {
+    /** [id] null = all babies. */
+    data class SelectBaby(val id: String?) : ExportAction
+
     data class SetFrom(val date: LocalDate) : ExportAction
 
     data class SetTo(val date: LocalDate) : ExportAction
@@ -82,6 +100,8 @@ class ExportViewModel(
     private val tempFiles: TempFiles,
     clock: Clock,
     timeZoneProvider: TimeZoneProvider,
+    babies: BabyRepository,
+    activeBaby: ActiveBabyProvider,
 ) : ViewModel() {
     private val _state: MutableStateFlow<ExportUiState>
     val state: StateFlow<ExportUiState>
@@ -100,6 +120,24 @@ class ExportViewModel(
         val today = clock.today(timeZoneProvider)
         _state = MutableStateFlow(ExportUiState(from = today.minus(DEFAULT_DAYS - 1, DateTimeUnit.DAY), to = today))
         state = _state.asStateFlow()
+        viewModelScope.launch {
+            // Preselect the baby the parent is looking at; "All babies" is one tap away.
+            val activeId = activeBaby.activeBabyId()?.value
+            babies.observeBabies().collect { list ->
+                _state.update { s ->
+                    val ids = list.map { it.id.value }
+                    s.copy(
+                        babies = list.map { ExportBaby(it.id.value, it.name, it.color) },
+                        babyId =
+                            when {
+                                s.babies.isEmpty() -> activeId?.takeIf { it in ids } ?: ids.firstOrNull()
+                                s.babyId == null || s.babyId in ids -> s.babyId
+                                else -> ids.firstOrNull()
+                            },
+                    )
+                }
+            }
+        }
     }
 
     fun onAction(action: ExportAction) {
@@ -119,6 +157,7 @@ class ExportViewModel(
                     it.copy(sections = sections)
                 }
             is ExportAction.SetFormat -> changeSettings { it.copy(format = action.format) }
+            is ExportAction.SelectBaby -> changeSettings { it.copy(babyId = action.id) }
             ExportAction.Create -> create()
             ExportAction.Save -> deliver(share = false)
             ExportAction.Share -> deliver(share = true)
@@ -154,7 +193,9 @@ class ExportViewModel(
         _state.update { it.copy(busy = true, problem = null, done = null, ready = null) }
         deleteExport()
         viewModelScope.launch {
-            when (val result = exportService.export(s.format, s.sections, s.from, s.to)) {
+            // With a single baby "all" and "this baby" are the same report.
+            val babyId = s.babyId?.takeIf { s.babies.size > 1 }?.let(::RecordId)
+            when (val result = exportService.export(s.format, s.sections, s.from, s.to, babyId)) {
                 is BackupResult.Success -> {
                     exportedPath = result.path
                     exportedFormat = s.format

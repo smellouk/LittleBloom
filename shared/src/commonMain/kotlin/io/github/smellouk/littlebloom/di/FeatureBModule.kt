@@ -1,6 +1,7 @@
 package io.github.smellouk.littlebloom.di
 
 import io.github.smellouk.littlebloom.core.platform.PendingAppIntent
+import io.github.smellouk.littlebloom.feature.babies.BabySwitcherViewModel
 import io.github.smellouk.littlebloom.feature.diaper.DiaperEditViewModel
 import io.github.smellouk.littlebloom.feature.diaper.DiaperHistoryViewModel
 import io.github.smellouk.littlebloom.feature.diaper.DiaperLogViewModel
@@ -21,6 +22,7 @@ import org.koin.dsl.module
 /** Adapter: core:platform's hand-over point, exposed to feature code through a feature-owned port. */
 internal object PendingAppIntentAlarmRequests : AlarmScreenRequests {
     override val openAlarmScreen: StateFlow<Boolean> get() = PendingAppIntent.openAlarmScreen
+    override val alarmBabyId: StateFlow<String?> get() = PendingAppIntent.alarmBabyId
 
     override fun alarmScreenClosed() {
         PendingAppIntent.alarmScreenClosed()
@@ -31,12 +33,12 @@ internal object PendingAppIntentAlarmRequests : AlarmScreenRequests {
 internal val featureBModule: Module =
     module {
         single<AlarmScreenRequests> { PendingAppIntentAlarmRequests }
-        single { RunningFeedingNotificationSync(get(), get(), get(AppScope)) }
-        factory { ReminderStatusProvider(get(), get(), get(), get(), get()) }
+        single { RunningFeedingNotificationSync(get(), get(), get(), get(AppScope)) }
+        factory { ReminderStatusProvider(get(), get(), get(), get(), get(), get()) }
 
         viewModel {
             HomeViewModel(
-                babyRepository = get(),
+                activeBaby = get(),
                 settingsRepository = get(),
                 feedingSession = get(),
                 feedingRepository = get(),
@@ -50,12 +52,13 @@ internal val featureBModule: Module =
                 timeZoneProvider = get(),
             )
         }
-        viewModel { FeedingViewModel(get(), get(), get(), get(), get(), get()) }
-        viewModel { FeedingHistoryViewModel(get(), get(), get(), get(), get()) }
-        viewModel { params -> FeedingEditViewModel(params.getOrNull(), get(), get(), get(), get()) }
-        viewModel { ReminderSettingsViewModel(get(), get(), get(), get(), get()) }
-        viewModel { ReminderAlarmViewModel(get(), get(), get(), get(), get(), get(), get()) }
-        viewModel { DiaperLogViewModel(get(), get(), get()) }
-        viewModel { DiaperHistoryViewModel(get(), get(), get()) }
-        viewModel { params -> DiaperEditViewModel(params.getOrNull(), get(), get(), get()) }
+        viewModel { FeedingViewModel(get(), get(), get(), get(), get(), get(), get()) }
+        viewModel { FeedingHistoryViewModel(get(), get(), get(), get(), get(), get()) }
+        viewModel { params -> FeedingEditViewModel(params.getOrNull(), get(), get(), get(), get(), get()) }
+        viewModel { ReminderSettingsViewModel(get(), get(), get(), get(), get(), get()) }
+        viewModel { ReminderAlarmViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+        viewModel { BabySwitcherViewModel(get(), get(), get(), get(), get()) }
+        viewModel { DiaperLogViewModel(get(), get(), get(), get()) }
+        viewModel { DiaperHistoryViewModel(get(), get(), get(), get()) }
+        viewModel { params -> DiaperEditViewModel(params.getOrNull(), get(), get(), get(), get()) }
     }

@@ -33,7 +33,19 @@ import kotlinx.serialization.Serializable
 @Serializable data object ExportRoute
 
 // --- Settings, legal, onboarding (feature.settings / feature.legal / feature.onboarding / feature.emergency)
-@Serializable data object BabyProfileRoute
+
+/**
+ * Baby profile form. [babyId] edits that baby; null edits the active baby unless [addNew] is set
+ * (Settings → Babies / switcher "Add baby"). [makeActive]: show the new baby once saved.
+ */
+@Serializable data class BabyProfileRoute(
+    val babyId: String? = null,
+    val addNew: Boolean = false,
+    val makeActive: Boolean = false,
+)
+
+/** Settings → Babies (PRD FR-25). */
+@Serializable data object BabiesRoute
 
 @Serializable data object AboutLegalRoute
 

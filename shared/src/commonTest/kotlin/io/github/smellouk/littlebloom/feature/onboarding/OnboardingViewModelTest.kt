@@ -9,6 +9,7 @@ import assertk.assertions.isFalse
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import io.github.smellouk.littlebloom.core.domain.baby.BabyManager
 import io.github.smellouk.littlebloom.core.domain.legal.RequiredConsentsUseCase
 import io.github.smellouk.littlebloom.core.domain.whatsnew.WhatsNewUseCase
 import io.github.smellouk.littlebloom.core.model.AppSettings
@@ -21,6 +22,7 @@ import io.github.smellouk.littlebloom.core.testing.FakeSettingsRepository
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.TestTimeZoneProvider
 import io.github.smellouk.littlebloom.core.testing.aBaby
+import io.github.smellouk.littlebloom.core.testing.activeBabyOf
 import io.github.smellouk.littlebloom.feature.legal.FakeBundledContent
 import io.github.smellouk.littlebloom.feature.legal.FixedLanguageProvider
 import io.github.smellouk.littlebloom.feature.legal.LegalTextLoader
@@ -58,6 +60,7 @@ class OnboardingViewModelTest {
         OnboardingViewModel(
             settingsRepository = settings,
             babyRepository = babies,
+            babyManager = BabyManager(babies, activeBabyOf(babies, settings), TestClock()),
             requiredConsents = requiredConsents,
             whatsNew = WhatsNewUseCase(currentVersionCode = 100, entryVersionCodes = setOf(100), settings = settings),
             legalLoader = LegalTextLoader(content),
@@ -188,7 +191,7 @@ class OnboardingViewModelTest {
             assertThat(state.step).isEqualTo(OnboardingStep.BABY_PROFILE)
             assertThat(state.profile.visibleErrors(state.today))
                 .containsExactlyInAnyOrder(BabyFormError.NAME_BLANK, BabyFormError.BIRTH_DATE_MISSING)
-            assertThat(babies.baby.value).isNull()
+            assertThat(babies.baby).isNull()
         }
 
     @Test
@@ -207,7 +210,7 @@ class OnboardingViewModelTest {
             vm.onAction(OnboardingAction.UpdateProfile(form))
             vm.onAction(OnboardingAction.Primary)
 
-            val baby = babies.baby.value!!
+            val baby = babies.baby!!
             assertThat(baby.name).isEqualTo("Mila")
             assertThat(baby.birthWeightGrams).isEqualTo(3_400)
             assertThat(baby.birthLengthMm).isEqualTo(510)
@@ -230,14 +233,14 @@ class OnboardingViewModelTest {
             )
             vm.onAction(OnboardingAction.Primary)
 
-            assertThat(babies.baby.value?.birthWeightGrams).isNull()
+            assertThat(babies.baby?.birthWeightGrams).isNull()
             assertThat(persistedStep).isEqualTo(OnboardingStep.DONE)
         }
 
     @Test
     fun profile_resume_prefillsSavedBaby() =
         runTest {
-            babies.baby.value = aBaby(name = "Mila", birthWeightGrams = 3_450)
+            babies.babies.value = listOf(aBaby(name = "Mila", birthWeightGrams = 3_450))
             settings.settings.value = AppSettings(onboardingStep = OnboardingStep.BABY_PROFILE)
 
             val form = viewModel().state.value.profile
@@ -277,5 +280,69 @@ class OnboardingViewModelTest {
             assertThat(persistedStep).isEqualTo(OnboardingStep.DONE)
             assertThat(consents.consents.value.map { it.document })
                 .containsExactlyInAnyOrder(*LegalDocument.entries.toTypedArray())
+        }
+
+    @Test
+    fun addAnotherBaby_savesFirstAndStartsBlankFormThenDoneSavesSecond() =
+        runTest {
+            settings.settings.value = AppSettings(onboardingStep = OnboardingStep.BABY_PROFILE)
+            val vm = viewModel()
+            vm.onAction(
+                OnboardingAction.UpdateProfile(
+                    vm.state.value.profile
+                        .copy(name = "Mila", birthDate = LocalDate(2026, 1, 2)),
+                ),
+            )
+
+            vm.onAction(OnboardingAction.AddAnotherBaby)
+
+            assertThat(vm.state.value.step).isEqualTo(OnboardingStep.BABY_PROFILE)
+            assertThat(vm.state.value.addedBabies).isEqualTo(listOf("Mila"))
+            assertThat(vm.state.value.profile.name).isEqualTo("")
+            assertThat(babies.babies.value.map { it.name }).isEqualTo(listOf("Mila"))
+
+            vm.onAction(
+                OnboardingAction.UpdateProfile(
+                    vm.state.value.profile
+                        .copy(name = "Leo", birthDate = LocalDate(2026, 1, 2)),
+                ),
+            )
+            vm.onAction(OnboardingAction.Primary)
+
+            assertThat(babies.babies.value.map { it.name }).isEqualTo(listOf("Mila", "Leo"))
+            // The second baby gets another colour by default.
+            assertThat(babies.babies.value[0].color == babies.babies.value[1].color).isEqualTo(false)
+            assertThat(persistedStep).isEqualTo(OnboardingStep.DONE)
+        }
+
+    @Test
+    fun addAnotherBaby_thenDoneWithBlankForm_finishesWithOneBaby() =
+        runTest {
+            settings.settings.value = AppSettings(onboardingStep = OnboardingStep.BABY_PROFILE)
+            val vm = viewModel()
+            vm.onAction(
+                OnboardingAction.UpdateProfile(
+                    vm.state.value.profile
+                        .copy(name = "Mila", birthDate = LocalDate(2026, 1, 2)),
+                ),
+            )
+            vm.onAction(OnboardingAction.AddAnotherBaby)
+
+            vm.onAction(OnboardingAction.Primary)
+
+            assertThat(babies.babies.value.map { it.name }).isEqualTo(listOf("Mila"))
+            assertThat(persistedStep).isEqualTo(OnboardingStep.DONE)
+        }
+
+    @Test
+    fun addAnotherBaby_invalidForm_staysAndSavesNothing() =
+        runTest {
+            settings.settings.value = AppSettings(onboardingStep = OnboardingStep.BABY_PROFILE)
+            val vm = viewModel()
+
+            vm.onAction(OnboardingAction.AddAnotherBaby)
+
+            assertThat(vm.state.value.addedBabies).isEqualTo(emptyList<String>())
+            assertThat(babies.baby).isNull()
         }
 }

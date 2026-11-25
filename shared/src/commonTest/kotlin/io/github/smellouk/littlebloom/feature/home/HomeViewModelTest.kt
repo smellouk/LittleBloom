@@ -15,6 +15,7 @@ import io.github.smellouk.littlebloom.core.model.OnboardingStep
 import io.github.smellouk.littlebloom.core.model.ReminderIssue
 import io.github.smellouk.littlebloom.core.model.ReminderPlan
 import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.aBaby
 import io.github.smellouk.littlebloom.core.testing.aDiaper
 import io.github.smellouk.littlebloom.core.testing.aFeeding
@@ -49,7 +50,7 @@ class HomeViewModelTest {
         env.prepare()
         val viewModel =
             HomeViewModel(
-                babyRepository = env.babies,
+                activeBaby = env.activeBaby,
                 settingsRepository = env.settings,
                 feedingSession = env.feedingSession,
                 feedingRepository = env.feedings,
@@ -89,7 +90,7 @@ class HomeViewModelTest {
         vmTest {
             val s =
                 setup {
-                    babies.baby.value = aBaby(birthDate = LocalDate(2025, 12, 10))
+                    babies.babies.value = listOf(aBaby(birthDate = LocalDate(2025, 12, 10)))
                     val now = clock.now()
                     feedings.setAll(
                         listOf(
@@ -126,7 +127,7 @@ class HomeViewModelTest {
             val finished = aFeeding(startedAt = Instant.parse("2026-11-25T09:00:00Z"))
             val s = setup { feedings.setAll(listOf(finished)) }
 
-            s.env.feedingSession.start(BreastSide.LEFT)
+            s.env.feedingSession.start(FixtureBabyId, BreastSide.LEFT)
             runCurrent()
 
             val state = s.viewModel.state.value

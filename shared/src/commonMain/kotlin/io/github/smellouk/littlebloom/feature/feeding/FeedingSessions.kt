@@ -5,6 +5,7 @@ import io.github.smellouk.littlebloom.core.domain.feeding.FeedingSessionUseCases
 import io.github.smellouk.littlebloom.core.domain.feeding.recordedDuration
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.Feeding
+import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.feeding_saved
 import kotlinx.coroutines.flow.first
@@ -66,10 +67,16 @@ data class FeedingSaved(
         )
 }
 
-/** Stops and saves the running session (every session is saved). [note] replaces the stored note. */
-internal suspend fun FeedingSessionUseCases.stopAndSave(note: String? = null): FeedingSaved? {
-    val before = observeRunning().first() ?: return null
-    val stopped = stop() ?: return null
+/**
+ * Stops and saves [babyId]'s running session (every session is saved). [note] replaces the stored
+ * note.
+ */
+internal suspend fun FeedingSessionUseCases.stopAndSave(
+    babyId: RecordId,
+    note: String? = null,
+): FeedingSaved? {
+    val before = observeRunning(babyId).first() ?: return null
+    val stopped = stop(babyId) ?: return null
     val wanted = note?.takeIf { it.isNotBlank() }
     val final =
         if (note != null && wanted != stopped.note) {
@@ -86,7 +93,10 @@ internal suspend fun FeedingSessionUseCases.undoStop(saved: FeedingSaved) {
 }
 
 /** Switches to the other side, or picks [fallback] when no side was chosen yet. */
-internal suspend fun FeedingSessionUseCases.switchOrSelect(fallback: BreastSide = BreastSide.LEFT) {
-    val side = observeRunning().first()?.let { it.activeSide ?: fallback.opposite } ?: return
-    selectSide(side.opposite)
+internal suspend fun FeedingSessionUseCases.switchOrSelect(
+    babyId: RecordId,
+    fallback: BreastSide = BreastSide.LEFT,
+) {
+    val side = observeRunning(babyId).first()?.let { it.activeSide ?: fallback.opposite } ?: return
+    selectSide(babyId, side.opposite)
 }

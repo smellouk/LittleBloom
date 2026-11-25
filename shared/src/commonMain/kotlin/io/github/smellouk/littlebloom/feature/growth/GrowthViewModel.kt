@@ -2,8 +2,8 @@ package io.github.smellouk.littlebloom.feature.growth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
-import io.github.smellouk.littlebloom.core.domain.repository.BabyRepository
 import io.github.smellouk.littlebloom.core.domain.repository.MeasurementRepository
 import io.github.smellouk.littlebloom.core.model.Measurement
 import io.github.smellouk.littlebloom.core.model.RecordId
@@ -63,14 +63,19 @@ sealed interface GrowthAction {
 /** Measurement list and the chart of the baby's own values. No reference curves, no judgement. */
 class GrowthViewModel(
     private val measurements: MeasurementRepository,
-    babies: BabyRepository,
+    activeBaby: ActiveBabyProvider,
     private val timeZoneProvider: TimeZoneProvider,
 ) : ViewModel() {
     private val metric = MutableStateFlow(GrowthMetric.WEIGHT)
     private val lastDeleted = MutableStateFlow<Measurement?>(null)
 
     val state: StateFlow<GrowthUiState> =
-        combine(measurements.observeAll(), babies.observeBaby(), metric, lastDeleted) { all, baby, m, deleted ->
+        combine(
+            activeBaby.flatMapActive(emptyList()) { measurements.observeAll(it) },
+            activeBaby.observeActiveBaby(),
+            metric,
+            lastDeleted,
+        ) { all, baby, m, deleted ->
             val zone = timeZoneProvider.current()
             val dated = all.map { it to it.at.toLocalDateTime(zone).date }
             val ascending = dated.sortedBy { it.first.at }

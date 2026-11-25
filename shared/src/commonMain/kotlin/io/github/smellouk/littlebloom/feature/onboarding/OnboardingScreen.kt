@@ -41,10 +41,13 @@ import io.github.smellouk.littlebloom.navigation.EmergencyTopBarAction
 import io.github.smellouk.littlebloom.navigation.nightThemeToggleLabel
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.common_back
+import io.github.smellouk.littlebloom.resources.onboarding_add_another_baby
+import io.github.smellouk.littlebloom.resources.onboarding_babies_added
 import io.github.smellouk.littlebloom.resources.onboarding_disclaimer_title
 import io.github.smellouk.littlebloom.resources.onboarding_disclaimer_understand
 import io.github.smellouk.littlebloom.resources.onboarding_finish
 import io.github.smellouk.littlebloom.resources.onboarding_get_started
+import io.github.smellouk.littlebloom.resources.onboarding_next_baby_title
 import io.github.smellouk.littlebloom.resources.onboarding_privacy_bullets
 import io.github.smellouk.littlebloom.resources.onboarding_privacy_title
 import io.github.smellouk.littlebloom.resources.onboarding_profile_body
@@ -77,6 +80,7 @@ object OnboardingTags {
     const val READ_TERMS = "onboarding_read_terms"
     const val READ_PRIVACY = "onboarding_read_privacy"
     const val DONE = "onboarding_done"
+    const val ADD_ANOTHER_BABY = "onboarding_add_another_baby"
     const val NIGHT_TOGGLE = "onboarding_night_toggle"
 }
 
@@ -237,14 +241,28 @@ private fun ProfileStep(
     state: OnboardingUiState,
     onAction: (OnboardingAction) -> Unit,
 ) {
-    StepTitle(stringResource(Res.string.onboarding_profile_title))
-    BodyText(stringResource(Res.string.onboarding_profile_body))
+    val adding = state.addedBabies.isNotEmpty()
+    StepTitle(
+        stringResource(if (adding) Res.string.onboarding_next_baby_title else Res.string.onboarding_profile_title),
+    )
+    if (adding) {
+        BodyText(stringResource(Res.string.onboarding_babies_added, state.addedBabies.joinToString(", ")))
+    } else {
+        BodyText(stringResource(Res.string.onboarding_profile_body))
+    }
     BabyProfileFields(
         form = state.profile,
         today = state.today,
         language = state.language,
         onChange = { onAction(OnboardingAction.UpdateProfile(it)) },
         collapseMeasurements = true,
+        showColor = adding,
+    )
+    // Optional and low-key (PRD FR-25): single-baby families just tap Done.
+    LbTextButton(
+        text = stringResource(Res.string.onboarding_add_another_baby),
+        onClick = { onAction(OnboardingAction.AddAnotherBaby) },
+        modifier = Modifier.testTag(OnboardingTags.ADD_ANOTHER_BABY),
     )
 }
 

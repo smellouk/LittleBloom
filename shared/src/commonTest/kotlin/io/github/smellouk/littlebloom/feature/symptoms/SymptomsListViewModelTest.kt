@@ -15,6 +15,7 @@ import io.github.smellouk.littlebloom.core.testing.FakeObservationRepository
 import io.github.smellouk.littlebloom.core.testing.FixtureNow
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.TestTimeZoneProvider
+import io.github.smellouk.littlebloom.core.testing.activeBabyOf
 import io.github.smellouk.littlebloom.core.testing.anObservation
 import io.github.smellouk.littlebloom.feature.growth.common.UNDO_WINDOW_MILLIS
 import io.github.smellouk.littlebloom.feature.growth.common.ViewModelTest
@@ -45,7 +46,7 @@ class SymptomsListViewModelTest : ViewModelTest() {
             ),
         )
 
-    private fun viewModel() = SymptomsListViewModel(repository, TestClock(), TestTimeZoneProvider())
+    private fun viewModel() = SymptomsListViewModel(activeBabyOf(), repository, TestClock(), TestTimeZoneProvider())
 
     @Test
     fun state_groupsByLocalDayNewestFirst() =

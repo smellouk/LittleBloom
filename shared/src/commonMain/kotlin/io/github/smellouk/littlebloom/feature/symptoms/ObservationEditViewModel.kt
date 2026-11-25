@@ -3,6 +3,7 @@ package io.github.smellouk.littlebloom.feature.symptoms
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.repository.AttachmentStore
 import io.github.smellouk.littlebloom.core.domain.repository.ObservationRepository
@@ -125,6 +126,7 @@ sealed interface ObservationEditEvent {
  */
 class ObservationEditViewModel(
     private val observationId: RecordId?,
+    private val activeBaby: ActiveBabyProvider,
     private val repository: ObservationRepository,
     private val attachmentStore: AttachmentStore,
     private val recorder: AudioRecorder,
@@ -144,6 +146,9 @@ class ObservationEditViewModel(
 
     /** The saved time of an existing observation, kept on save unless date/time were changed. */
     private var originalAt: Instant? = null
+
+    /** The baby the observation belongs to: kept on edit, the active baby for a new one. */
+    private var babyId: RecordId? = null
     private val addedThisSession = mutableListOf<RecordId>()
     private val removedExisting = mutableListOf<RecordId>()
     private var recordingPath: String? = null
@@ -157,6 +162,7 @@ class ObservationEditViewModel(
     private suspend fun load() {
         val zone = timeZoneProvider.current()
         val existing = observationId?.let { repository.get(it) }
+        babyId = existing?.babyId ?: activeBaby.activeBabyId()
         val loaded =
             if (existing != null) {
                 originalAt = existing.at
@@ -350,9 +356,15 @@ class ObservationEditViewModel(
                 _state.update { it.copy(saving = false) }
                 return@launch
             }
+            val owner = babyId ?: activeBaby.activeBabyId()
+            if (owner == null) {
+                _state.update { it.copy(saving = false) }
+                return@launch
+            }
             repository.upsert(
                 Observation(
                     id = id,
+                    babyId = owner,
                     at = at,
                     category = s.category,
                     description = s.description.trim(),

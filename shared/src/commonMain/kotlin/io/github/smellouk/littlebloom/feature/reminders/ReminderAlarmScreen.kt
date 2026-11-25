@@ -44,6 +44,7 @@ import io.github.smellouk.littlebloom.resources.reminders_alarm_snooze
 import io.github.smellouk.littlebloom.resources.reminders_alarm_start_left
 import io.github.smellouk.littlebloom.resources.reminders_alarm_start_right
 import io.github.smellouk.littlebloom.resources.reminders_alarm_title
+import io.github.smellouk.littlebloom.resources.reminders_alarm_title_baby
 import org.jetbrains.compose.resources.stringResource
 
 private val PrimaryAlarmButtonHeight = 72.dp
@@ -89,7 +90,8 @@ private fun AlarmHeader(state: ReminderAlarmUiState) {
     ) {
         Icon(LbIcons.Reminder, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Text(
-            stringResource(Res.string.reminders_alarm_title),
+            state.babyName?.let { stringResource(Res.string.reminders_alarm_title_baby, it) }
+                ?: stringResource(Res.string.reminders_alarm_title),
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
