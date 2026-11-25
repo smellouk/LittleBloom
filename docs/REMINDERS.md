@@ -66,7 +66,7 @@ Two alarm slots only: `PLANNED` and `SNOOZE`. Scheduling is idempotent (same slo
   (Play policy restricts it to alarm-clock apps).
   If not granted → fall back to `setAndAllowWhileIdle` (inexact) **and** show the dashboard
   warning banner.
-- `ReminderReceiver` posts a notification on channel `feeding_reminders`
+- `ReminderAlarmReceiver` calls `ReminderActions.onAlarmFired` and, if not stale, posts a notification on channel `feeding_reminders`
   (importance HIGH, alarm audio attributes, vibration) with actions *Start feeding* / *Snooze*.
 - Full-screen intent (lock-screen alert) when `NotificationManager.canUseFullScreenIntent()`;
   otherwise heads-up notification only + banner explaining how to enable.
