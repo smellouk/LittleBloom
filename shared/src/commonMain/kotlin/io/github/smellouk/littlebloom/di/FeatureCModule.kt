@@ -84,7 +84,7 @@ internal val featureCModule: Module =
         viewModel { SleepHistoryViewModel(get(), get(), get()) }
 
         viewModel { BackupViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
-        viewModel { ExportViewModel(get(), get(), get()) }
+        viewModel { ExportViewModel(get(), get(), get(), get()) }
     }
 
 /**

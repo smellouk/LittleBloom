@@ -121,8 +121,9 @@ internal fun ExportDestination(
             when (event) {
                 is ExportEvent.Deliver ->
                     if (event.share) {
-                        // The unencrypted file stays in cache/export/ until the next app start
-                        // clears it (the share target may still be reading it).
+                        // The share sheet reports no result and the target may still read the
+                        // file, so the ViewModel keeps it until the screen closes (or the next
+                        // app start clears cache/export/ after a crash).
                         share.launch(PlatformFile(event.path))
                         viewModel.onAction(ExportAction.Handled(event.fileName))
                     } else {
