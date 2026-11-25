@@ -13,9 +13,11 @@ import io.github.smellouk.littlebloom.core.model.ReminderState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -38,6 +40,7 @@ public class ReminderCoordinator(
     private val mutex = Mutex()
     private val feedingSession = FeedingSessionUseCases(feedingRepository, clock)
     private var observeJob: Job? = null
+    private val reconcileCount = MutableStateFlow(0L)
 
     /**
      * Starts observing plan and feedings; every change triggers [reconcile]. Calling it again while
@@ -59,14 +62,18 @@ public class ReminderCoordinator(
         return job
     }
 
-    /** The next-reminder state for the UI, recomputed whenever plan, feedings or reminder state change. */
+    /**
+     * The next-reminder state for the UI, recomputed whenever plan, feedings or reminder state change,
+     * and after every reconcile (so a time or time-zone change shows the same instant as the alarm).
+     */
     public fun observeOutlook(): Flow<ReminderOutlook> =
         combine(
             reminderRepository.observePlan(),
             feedingRepository.observeLatest(),
             feedingRepository.observeRunning(),
             reminderRepository.observeState(),
-        ) { plan, latest, running, state ->
+            reconcileCount,
+        ) { plan, latest, running, state, _ ->
             ReminderPlanner.outlook(
                 plan = plan,
                 lastFeeding = latest,
@@ -75,7 +82,7 @@ public class ReminderCoordinator(
                 timeZone = timeZoneProvider.current(),
                 lastFiredAnchor = state.lastFiredAt,
             )
-        }
+        }.distinctUntilChanged()
 
     override suspend fun reconcile() {
         mutex.withLock { reconcileLocked() }
@@ -163,6 +170,7 @@ public class ReminderCoordinator(
             snoozeUntil != null -> alarmScheduler.schedule(AlarmSlot.SNOOZE, maxOf(snoozeUntil, snapshot.now))
             else -> alarmScheduler.cancel(AlarmSlot.SNOOZE)
         }
+        reconcileCount.update { it + 1 }
     }
 
     private suspend fun snapshot(): Snapshot =
