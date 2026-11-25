@@ -9,6 +9,7 @@ import io.github.smellouk.littlebloom.core.domain.repository.DataWiper
 import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.model.AppSettings
 import io.github.smellouk.littlebloom.core.model.Baby
+import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.feature.legal.AppLanguage
 import io.github.smellouk.littlebloom.feature.legal.AppLanguageProvider
@@ -20,11 +21,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class SettingsDialog { NONE, THEME, CRASH_REPORTS_EXPLAINER, DELETE_ALL }
+enum class SettingsDialog { NONE, THEME, START_PAGE, CRASH_REPORTS_EXPLAINER, DELETE_ALL }
 
 data class SettingsUiState(
     val baby: Baby? = null,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    /** Where a fresh launch opens; applied on the next fresh launch, never navigates from here. */
+    val startPage: StartPage = StartPage.HOME,
     /** Null while unknown; the row then shows no status. */
     val reminderSummary: ReminderSummary? = null,
     val hasCrashReporting: Boolean = false,
@@ -44,6 +47,13 @@ data class SettingsUiState(
 sealed interface SettingsAction {
     /** "Theme: System" row → the four choices. */
     data object OpenTheme : SettingsAction
+
+    /** "Start page: Home" row → Home / Feeding. */
+    data object OpenStartPage : SettingsAction
+
+    data class SetStartPage(
+        val page: StartPage,
+    ) : SettingsAction
 
     data class SetThemeMode(
         val mode: ThemeMode,
@@ -102,6 +112,7 @@ class SettingsViewModel(
             initial.copy(
                 baby = baby,
                 themeMode = settings.themeMode,
+                startPage = settings.startPage,
                 reminderSummary = reminders,
                 crashReportingEnabled = settings.crashReportingEnabled,
                 secureScreenEnabled = settings.secureScreenEnabled,
@@ -117,6 +128,11 @@ class SettingsViewModel(
             is SettingsAction.SetThemeMode -> {
                 ui.update { it.copy(dialog = SettingsDialog.NONE) }
                 updateSettings { it.copy(themeMode = action.mode) }
+            }
+            SettingsAction.OpenStartPage -> ui.update { it.copy(dialog = SettingsDialog.START_PAGE) }
+            is SettingsAction.SetStartPage -> {
+                ui.update { it.copy(dialog = SettingsDialog.NONE) }
+                updateSettings { it.copy(startPage = action.page) }
             }
             is SettingsAction.SetSecureScreen -> {
                 screenSecurity.setSecure(action.enabled)

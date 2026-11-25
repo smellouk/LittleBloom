@@ -7,7 +7,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -18,10 +18,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNavItem
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationBar
+import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.feature.about.aboutGraph
 import io.github.smellouk.littlebloom.feature.emergency.emergencyGraph
 import io.github.smellouk.littlebloom.feature.feeding.FeedingRoute
 import io.github.smellouk.littlebloom.feature.feeding.feedingGraph
+import io.github.smellouk.littlebloom.feature.feeding.navigateToFeedingStart
 import io.github.smellouk.littlebloom.feature.growth.growthGraph
 import io.github.smellouk.littlebloom.feature.home.HomeRoute
 import io.github.smellouk.littlebloom.feature.home.homeGraph
@@ -39,20 +41,22 @@ import org.jetbrains.compose.resources.stringResource
  * The host pads for the system bars and the bottom bar and consumes them as window insets, so
  * feature scaffolds (e.g. [MainScreenScaffold]) never pad twice.
  *
- * @param startOnFeeding open on the Feeding tab (re-acceptance → "Record a feeding first").
- * @param openFeedingRequest incremented to switch to the Feeding tab (a feeding was started from
- *   the reminder alarm).
+ * @param startPage the tab a fresh launch opens on (AppGateViewModel's routing). It is read once
+ *   and saved with the navigation state: returning to the app or restoring after process death
+ *   keeps the current place, and changing the setting applies only to the next fresh launch.
+ * @param openFeedingRequest incremented to open the Feeding root (a feeding was started from the
+ *   reminder alarm).
  */
 @Composable
 internal fun LittleBloomNavHost(
-    startOnFeeding: Boolean = false,
+    startPage: StartPage = StartPage.HOME,
     feedingRunning: Boolean = false,
     sleepRunning: Boolean = false,
     openFeedingRequest: Int = 0,
     navController: NavHostController = rememberNavController(),
 ) {
     LaunchedEffect(openFeedingRequest) {
-        if (openFeedingRequest > 0) navController.navigateToTab(TopLevelDestination.FEEDING)
+        if (openFeedingRequest > 0) navController.navigateToFeedingStart()
     }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
@@ -60,7 +64,8 @@ internal fun LittleBloomNavHost(
         TopLevelDestination.entries.firstOrNull { dest ->
             currentDestination?.hierarchy?.any { it.hasRoute(dest.route::class) } == true
         }
-    val startDestination: Any = remember { if (startOnFeeding) FeedingRoute else HomeRoute }
+    val initialPage = rememberSaveable { startPage.name }
+    val startDestination: Any = if (initialPage == StartPage.FEEDING.name) FeedingRoute else HomeRoute
     val timerRunning = stringResource(Res.string.nav_timer_running)
     val items =
         TopLevelDestination.entries.map { dest ->

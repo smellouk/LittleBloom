@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.feature.settings
 
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotTest
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.captureThemed
+import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.core.testing.aBaby
 import io.github.smellouk.littlebloom.feature.legal.ScreenshotFixtures
@@ -42,6 +43,22 @@ class SettingsScreenshotTest : LbScreenshotTest() {
     fun themeDialog() =
         captureThemed("settings/theme_dialog") {
             ThemeDialogContent(selected = ThemeMode.SYSTEM, onSelect = {}, onDismiss = {})
+        }
+
+    @Test
+    fun settings_startPageFeeding() =
+        captureThemed("settings/settings_start_page", padding = 0, fontScales = listOf(1f, 2f)) {
+            SettingsScreen(
+                settings(hasCrashReporting = false).copy(startPage = StartPage.FEEDING),
+                onAction = {},
+                navigation = SettingsNavigation(),
+            )
+        }
+
+    @Test
+    fun startPageDialog() =
+        captureThemed("settings/start_page_dialog") {
+            StartPageDialogContent(selected = StartPage.HOME, onSelect = {}, onDismiss = {})
         }
 
     @Test

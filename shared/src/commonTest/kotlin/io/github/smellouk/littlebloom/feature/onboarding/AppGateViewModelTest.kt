@@ -2,13 +2,13 @@ package io.github.smellouk.littlebloom.feature.onboarding
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
-import assertk.assertions.isFalse
 import assertk.assertions.isTrue
 import io.github.smellouk.littlebloom.core.domain.legal.RequiredConsentsUseCase
 import io.github.smellouk.littlebloom.core.model.AppSettings
 import io.github.smellouk.littlebloom.core.model.LegalConsent
 import io.github.smellouk.littlebloom.core.model.LegalDocument
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
+import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.core.testing.FakeFeedingRepository
 import io.github.smellouk.littlebloom.core.testing.FakeLegalConsentRepository
@@ -34,6 +34,7 @@ class AppGateViewModelTest {
     private val feedings = FakeFeedingRepository()
     private val screenSecurity = FakeScreenSecurity()
     private val bundled = LegalDocument.entries.associateWith { 2 }
+    private val clock = TestClock()
 
     @BeforeTest
     fun setUp() {
@@ -52,6 +53,7 @@ class AppGateViewModelTest {
             feedingRepository = feedings,
             sleepRepository = FakeSleepRepository(),
             screenSecurity = screenSecurity,
+            clock = clock,
         )
 
     private fun onboarded() {
@@ -119,7 +121,7 @@ class AppGateViewModelTest {
 
             vm.onAction(AppAction.RecordFeedingFirst)
             assertThat(vm.state.value.gate).isEqualTo(AppGate.MAIN)
-            assertThat(vm.state.value.startOnFeeding).isTrue()
+            assertThat(vm.state.value.startPage).isEqualTo(StartPage.FEEDING)
 
             val running = aRunningFeeding()
             feedings.setAll(listOf(running))
@@ -128,7 +130,88 @@ class AppGateViewModelTest {
 
             feedings.setAll(listOf(aFeeding(id = running.id)))
             assertThat(vm.state.value.gate).isEqualTo(AppGate.REACCEPTANCE)
-            assertThat(vm.state.value.startOnFeeding).isFalse()
+            assertThat(vm.state.value.startPage).isEqualTo(StartPage.HOME)
+        }
+
+    @Test
+    fun startPage_freshLaunch_opensSelectedTab() =
+        runTest {
+            settings.settings.value = AppSettings(onboardingStep = OnboardingStep.DONE, startPage = StartPage.FEEDING)
+            acceptAll(version = 2)
+
+            assertThat(viewModel().state.value.startPage).isEqualTo(StartPage.FEEDING)
+        }
+
+    @Test
+    fun startPage_default_opensHome() =
+        runTest {
+            onboarded()
+            acceptAll(version = 2)
+
+            assertThat(viewModel().state.value.startPage).isEqualTo(StartPage.HOME)
+        }
+
+    @Test
+    fun startPage_firstOnboardingCompletion_landsOnHome() =
+        runTest {
+            settings.settings.value =
+                AppSettings(onboardingStep = OnboardingStep.BABY_PROFILE, startPage = StartPage.FEEDING)
+            acceptAll(version = 2)
+            val vm = viewModel()
+            assertThat(vm.state.value.gate).isEqualTo(AppGate.ONBOARDING)
+
+            settings.update { it.copy(onboardingStep = OnboardingStep.DONE) }
+
+            assertThat(vm.state.value.gate).isEqualTo(AppGate.MAIN)
+            assertThat(vm.state.value.startPage).isEqualTo(StartPage.HOME)
+        }
+
+    @Test
+    fun startPage_cannotBypassReacceptance() =
+        runTest {
+            settings.settings.value = AppSettings(onboardingStep = OnboardingStep.DONE, startPage = StartPage.FEEDING)
+            acceptAll(version = 1)
+
+            assertThat(viewModel().state.value.gate).isEqualTo(AppGate.REACCEPTANCE)
+        }
+
+    @Test
+    fun mainStartPage_precedence() {
+        val feeding = AppSettings(startPage = StartPage.FEEDING)
+        val home = AppSettings()
+        assertThat(
+            mainStartPage(home, deferredForFeeding = false, onboardedThisLaunch = false),
+        ).isEqualTo(StartPage.HOME)
+        assertThat(mainStartPage(feeding, deferredForFeeding = false, onboardedThisLaunch = false))
+            .isEqualTo(StartPage.FEEDING)
+        // First onboarding completion lands on Home whatever the setting.
+        assertThat(
+            mainStartPage(feeding, deferredForFeeding = false, onboardedThisLaunch = true),
+        ).isEqualTo(StartPage.HOME)
+        // "Record a feeding first" from re-acceptance always opens Feeding.
+        assertThat(
+            mainStartPage(home, deferredForFeeding = true, onboardedThisLaunch = false),
+        ).isEqualTo(StartPage.FEEDING)
+        assertThat(
+            mainStartPage(home, deferredForFeeding = true, onboardedThisLaunch = true),
+        ).isEqualTo(StartPage.FEEDING)
+    }
+
+    @Test
+    fun firstUse_recordedOnceOnboardingIsDone_whateverTheStartPage() =
+        runTest {
+            settings.settings.value =
+                AppSettings(onboardingStep = OnboardingStep.BABY_PROFILE, startPage = StartPage.FEEDING)
+            viewModel()
+            assertThat(settings.settings.value.firstUseAt).isEqualTo(null)
+
+            settings.update { it.copy(onboardingStep = OnboardingStep.DONE) }
+            assertThat(settings.settings.value.firstUseAt).isEqualTo(clock.now())
+
+            val first = clock.now()
+            clock.advanceBy(kotlin.time.Duration.parse("1d"))
+            viewModel()
+            assertThat(settings.settings.value.firstUseAt).isEqualTo(first)
         }
 
     @Test
