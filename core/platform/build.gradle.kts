@@ -24,6 +24,7 @@ kotlin {
             implementation(libs.koin.core)
         }
         getByName("androidHostTest").dependencies {
+            implementation(projects.core.testing)
             implementation(libs.junit)
             implementation(libs.robolectric)
             implementation(project.dependencies.platform(libs.koin.bom))

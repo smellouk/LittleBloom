@@ -12,6 +12,9 @@ public object AppIntents {
     /** Boolean extra: the app was opened from a reminder alert and should show the alarm screen. */
     public const val EXTRA_OPEN_ALARM: String = "io.github.smellouk.littlebloom.extra.OPEN_ALARM"
 
+    /** String extra: the baby whose reminder opened the alarm screen. */
+    public const val EXTRA_ALARM_BABY_ID: String = "io.github.smellouk.littlebloom.extra.ALARM_BABY_ID"
+
     /**
      * Non-exported `<activity-alias>` targeting MainActivity. Only this app can start it, so the
      * activity can trust it before showing itself over the lock screen.
@@ -25,13 +28,16 @@ public object AppIntents {
                 ?: Intent().setPackage(context.packageName)
         ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
-    /** Opens the alarm screen (full-screen intent and reminder notification tap). */
-    public fun openAlarm(context: Context): Intent {
+    /** Opens [babyId]'s alarm screen (full-screen intent and reminder notification tap). */
+    public fun openAlarm(
+        context: Context,
+        babyId: String,
+    ): Intent {
         val alias =
             Intent()
                 .setClassName(context.packageName, ALARM_ENTRY_ACTIVITY)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val target = if (alias.resolveActivity(context.packageManager) != null) alias else openApp(context)
-        return target.putExtra(EXTRA_OPEN_ALARM, true)
+        return target.putExtra(EXTRA_OPEN_ALARM, true).putExtra(EXTRA_ALARM_BABY_ID, babyId)
     }
 }
