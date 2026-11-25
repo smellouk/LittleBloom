@@ -17,7 +17,7 @@
 > **v1.3:** onboarding shortened to 4 steps after UX review; notifications, crash-report opt-in
 > and backup tip moved to the moment they matter.
 > **v1.4:** Home redesign (FR-02: one Start feeding shortcut, running status strip, no duplicated
-> feeding controls), explicit start opens the Feeding root (FR-03), start page setting (FR-17),
+> feeding controls), explicit start opens the Feeding root (FR-03), start page setting (FR-24),
 > app-wide first use (FR-14).
 
 ---
@@ -91,7 +91,7 @@ and stopping live on the Feeding tab only.
 Quick actions ("Record something"):
 - **Start feeding** — the primary action; opens the Feeding tab's start controls. Starting takes
   **2 taps** from Home (Start feeding → Start left/right), and **1 tap** when the start page is
-  Feeding (see Settings, FR-17). Hidden while a feeding runs.
+  Feeding (see Settings, FR-24). Hidden while a feeding runs.
 - Log diaper.
 - Start / stop sleep tracking (stop is a separate control from the running state).
 - Add symptom observation.
@@ -299,7 +299,7 @@ and Home (small "Not a medical device" link).
   `CHANGELOG.md`).
 - Last-seen version is stored locally.
 
-### FR-17: Start page
+### FR-24: Start page
 
 Settings → Appearance → **Start page: Home / Feeding** (default Home). Copy: "Used when opening
 the app afresh. Returning to the app keeps your place." Two choices only: no "last used" option

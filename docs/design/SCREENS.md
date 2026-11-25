@@ -701,7 +701,7 @@ Growth tab with a segmented control at top: `( Growth )( Sleep )` (DE: Wachstum 
 └────────────────────────────────────┘
 ```
 - Grouped list, 56 dp rows, switches with text state for screen readers.
-- **Start page** (PRD FR-17): dialog with `Home` / `Feeding` radio rows and the same explanation.
+- **Start page** (PRD FR-24): dialog with `Home` / `Feeding` radio rows and the same explanation.
   Picking one saves at once and closes the dialog; it applies on the next fresh launch and never
   navigates away from Settings (routing table §2a). Not asked during onboarding.
 - "About & legal" → hub (§16). Disclaimer, terms, privacy, licences and What's new all live there.
