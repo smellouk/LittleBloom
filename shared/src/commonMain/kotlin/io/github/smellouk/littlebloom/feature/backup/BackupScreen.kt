@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -18,6 +20,7 @@ import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -35,6 +38,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -77,6 +81,7 @@ import io.github.smellouk.littlebloom.resources.backup_create_hint
 import io.github.smellouk.littlebloom.resources.backup_dismiss
 import io.github.smellouk.littlebloom.resources.backup_export
 import io.github.smellouk.littlebloom.resources.backup_export_hint
+import io.github.smellouk.littlebloom.resources.backup_export_open
 import io.github.smellouk.littlebloom.resources.backup_last
 import io.github.smellouk.littlebloom.resources.backup_never
 import io.github.smellouk.littlebloom.resources.backup_password
@@ -105,10 +110,10 @@ import io.github.smellouk.littlebloom.resources.backup_restore_back_up_first
 import io.github.smellouk.littlebloom.resources.backup_restore_cancel
 import io.github.smellouk.littlebloom.resources.backup_restore_confirm_text
 import io.github.smellouk.littlebloom.resources.backup_restore_confirm_title
-import io.github.smellouk.littlebloom.resources.backup_restore_file
 import io.github.smellouk.littlebloom.resources.backup_restore_hint
 import io.github.smellouk.littlebloom.resources.backup_restore_pick
 import io.github.smellouk.littlebloom.resources.backup_restore_replace
+import io.github.smellouk.littlebloom.resources.backup_restore_selected
 import io.github.smellouk.littlebloom.resources.backup_restore_start
 import io.github.smellouk.littlebloom.resources.backup_restore_timer_running
 import io.github.smellouk.littlebloom.resources.backup_restore_title
@@ -135,6 +140,7 @@ import io.github.vinceglb.filekit.dialogs.compose.rememberFileSaverLauncher
 import io.github.vinceglb.filekit.name
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -232,8 +238,13 @@ internal fun BackupScreen(
 ) {
     val scroll = rememberScrollState()
     // Results and problems are shown at the top: bring them into view.
+    val passwordRequester = remember { BringIntoViewRequester() }
     LaunchedEffect(state.outcome, state.problem, state.busy) {
-        if (state.outcome != null || state.problem != null || state.busy != null) scroll.animateScrollTo(0)
+        when {
+            // A wrong password is shown at the field itself: keep the field and its error in view.
+            state.problem == BackupProblem.WRONG_PASSWORD -> passwordRequester.bringIntoView()
+            state.outcome != null || state.problem != null || state.busy != null -> scroll.animateScrollTo(0)
+        }
     }
     Scaffold(
         modifier = Modifier.exposeTestTags(),
@@ -280,21 +291,19 @@ internal fun BackupScreen(
                 )
             }
 
+            // 1. Backup: the main, everyday action.
             LbSectionHeader(stringResource(Res.string.backup_section_backup))
+            Text(stringResource(Res.string.backup_create_hint), style = MaterialTheme.typography.bodyLarge)
             val last = state.lastBackupAt
             if (last == null) {
                 InfoNote(stringResource(Res.string.backup_never), icon = LbIcons.Backup, warning = true)
             } else {
                 Text(
                     fill(stringResource(Res.string.backup_last), formats.dateLong(last.date), formats.time(last.time)),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text(
-                stringResource(Res.string.backup_create_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             LbPrimaryButton(
                 stringResource(Res.string.backup_create),
                 onClick = { onAction(BackupAction.CreateBackup) },
@@ -309,6 +318,22 @@ internal fun BackupScreen(
                 onToggle = { onAction(BackupAction.SetReminder(it)) },
             )
 
+            // 2. Export: the one entry to the report screen.
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            LbSectionHeader(stringResource(Res.string.backup_export))
+            Text(
+                stringResource(Res.string.backup_export_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            LbSecondaryButton(
+                stringResource(Res.string.backup_export_open),
+                onClick = onExport,
+                modifier = Modifier.testTag("export_open"),
+            )
+
+            // 3. Restore: rare and replaces data, so it comes last and is never the primary button.
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             LbSectionHeader(stringResource(Res.string.backup_restore_title))
             Text(
                 stringResource(Res.string.backup_restore_hint),
@@ -325,10 +350,7 @@ internal fun BackupScreen(
                     modifier = Modifier.testTag("restore_pick"),
                 )
             } else {
-                Text(
-                    fill(stringResource(Res.string.backup_restore_file), fileName),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
+                SelectedBackup(fileName, state.restoreFileDate, formats)
                 PasswordField(
                     value = state.restorePassword,
                     onValueChange = { onAction(BackupAction.SetRestorePassword(it)) },
@@ -341,19 +363,17 @@ internal fun BackupScreen(
                         } else {
                             null
                         },
-                    modifier = Modifier.testTag("restore_password"),
+                    modifier = Modifier.bringIntoViewRequester(passwordRequester).testTag("restore_password"),
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
-                    LbTextButton(
-                        stringResource(Res.string.backup_restore_cancel),
-                        onClick = { onAction(BackupAction.CancelRestore) },
-                    )
-                }
                 LbSecondaryButton(
                     stringResource(Res.string.backup_restore_start),
                     onClick = { onAction(BackupAction.RequestRestore) },
                     enabled = state.restorePassword.isNotEmpty() && busy == null,
                     modifier = Modifier.testTag("restore_continue"),
+                )
+                LbTextButton(
+                    stringResource(Res.string.backup_restore_cancel),
+                    onClick = { onAction(BackupAction.CancelRestore) },
                 )
             }
             val undoSince = state.undoAvailableSince
@@ -374,18 +394,6 @@ internal fun BackupScreen(
                     modifier = Modifier.testTag("restore_undo"),
                 )
             }
-
-            LbSectionHeader(stringResource(Res.string.backup_export))
-            Text(
-                stringResource(Res.string.backup_export_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            LbSecondaryButton(
-                stringResource(Res.string.backup_export),
-                onClick = onExport,
-                modifier = Modifier.testTag("export_open"),
-            )
         }
     }
 
@@ -399,7 +407,7 @@ internal fun BackupScreen(
     }
     if (state.showRestoreConfirm) {
         BasicAlertDialog(onDismissRequest = { onAction(BackupAction.CancelRestore) }) {
-            RestoreConfirmContent(state.timerRunning, onAction)
+            RestoreConfirmContent(state.timerRunning, onAction, state.restoreFileName, state.restoreFileDate, formats)
         }
     }
     if (state.showUndoConfirm) {
@@ -509,15 +517,47 @@ internal fun BackupPasswordContent(
     }
 }
 
+/** "Backup from 18 Nov 2026" plus the file name, so the parent knows which file is used. */
+@Composable
+private fun SelectedBackup(
+    fileName: String,
+    date: LocalDate?,
+    formats: LbFormats,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        modifier = Modifier.fillMaxWidth().testTag("restore_selected"),
+    ) {
+        Column(Modifier.padding(LbSpacing.s3), verticalArrangement = Arrangement.spacedBy(LbSpacing.s1)) {
+            if (date != null) {
+                Text(
+                    fill(stringResource(Res.string.backup_restore_selected), formats.dateLong(date)),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            Text(
+                fileName,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
 /**
- * The strong confirmation before a restore (also screenshot-tested on its own). While a timer runs
- * the restore is blocked and the parent can stop the timer here.
+ * The strong confirmation before a restore (also screenshot-tested on its own): which backup, the
+ * consequence, the 7-day undo, then Cancel / Replace data. While a timer runs the restore is
+ * blocked and the parent can stop the timer here.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun RestoreConfirmContent(
     timerRunning: Boolean,
     onAction: (BackupAction) -> Unit,
+    fileName: String? = null,
+    fileDate: LocalDate? = null,
+    formats: LbFormats = rememberLbFormats(),
 ) {
     Surface(
         modifier = Modifier.widthIn(min = 280.dp, max = 560.dp).exposeTestTags(),
@@ -529,15 +569,8 @@ internal fun RestoreConfirmContent(
             // The text scrolls at large font scales; the buttons always stay visible.
             Column(
                 Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(LbSpacing.s4),
+                verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
             ) {
-                if (timerRunning) {
-                    InfoNote(
-                        stringResource(Res.string.backup_restore_timer_running),
-                        icon = LbIcons.Timer,
-                        warning = true,
-                    )
-                }
                 Text(
                     stringResource(Res.string.backup_restore_confirm_title),
                     style = MaterialTheme.typography.headlineSmall,
@@ -546,12 +579,24 @@ internal fun RestoreConfirmContent(
                 Text(
                     stringResource(Res.string.backup_restore_confirm_text),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (fileName != null) SelectedBackup(fileName, fileDate, formats)
                 Text(
                     stringResource(Res.string.backup_restore_back_up_first),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (timerRunning) {
+                    InfoNote(
+                        stringResource(Res.string.backup_restore_timer_running),
+                        icon = LbIcons.Timer,
+                        warning = true,
+                    )
+                }
+                LbTextButton(
+                    stringResource(Res.string.backup_back_up_first),
+                    onClick = { onAction(BackupAction.BackUpFirst) },
+                    modifier = Modifier.testTag("restore_backup_first"),
                 )
             }
             FlowRow(
@@ -564,12 +609,6 @@ internal fun RestoreConfirmContent(
                     modifier = Modifier.testTag("restore_cancel"),
                 ) {
                     Text(stringResource(Res.string.c_cancel), style = MaterialTheme.typography.labelLarge)
-                }
-                TextButton(
-                    onClick = { onAction(BackupAction.BackUpFirst) },
-                    modifier = Modifier.testTag("restore_backup_first"),
-                ) {
-                    Text(stringResource(Res.string.backup_back_up_first), style = MaterialTheme.typography.labelLarge)
                 }
                 if (timerRunning) {
                     TextButton(

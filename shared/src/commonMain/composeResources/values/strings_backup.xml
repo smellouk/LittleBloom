@@ -4,7 +4,7 @@
     <string name="backup_section_backup">Backup</string>
     <string name="backup_last">Last backup: %1$s, %2$s</string>
     <string name="backup_never">Never backed up. A backup keeps your records safe if this phone is lost or replaced.</string>
-    <string name="backup_create_hint">Creates one encrypted file with all records and attachments. You choose where to save it.</string>
+    <string name="backup_create_hint">Save a password-protected copy of all records and attachments. You choose where to keep it.</string>
     <string name="backup_create">Create backup</string>
     <string name="backup_reminder">Backup reminder</string>
     <string name="backup_reminder_off">Off</string>
@@ -32,14 +32,14 @@
     <string name="backup_undone">Restore undone. Your previous data is back.</string>
     <string name="backup_dismiss">OK</string>
     <string name="backup_restore_title">Restore</string>
-    <string name="backup_restore_hint">Use a backup from this or another phone. Restoring replaces all current data on this phone.</string>
-    <string name="backup_restore_pick">Restore from backup</string>
+    <string name="backup_restore_hint">Replace the records on this phone using a saved backup, for example from your old phone.</string>
+    <string name="backup_restore_pick">Choose backup file</string>
     <string name="backup_restore_file">File: %1$s</string>
     <string name="backup_restore_start">Continue</string>
     <string name="backup_restore_cancel">Cancel</string>
-    <string name="backup_restore_confirm_title">Replace all data?</string>
-    <string name="backup_restore_confirm_text">Restoring replaces all current data on this phone with the backup. The backup is checked first; if anything is wrong, nothing changes.</string>
-    <string name="backup_restore_back_up_first">Tip: back up the current data first if you might need it. For 7 days you can also undo the restore here.</string>
+    <string name="backup_restore_confirm_title">Replace all records?</string>
+    <string name="backup_restore_confirm_text">All records on this phone will be replaced by this backup.</string>
+    <string name="backup_restore_back_up_first">You can undo this restore for 7 days.</string>
     <string name="backup_restore_timer_running">A feeding or sleep timer is running. Stop and save it before restoring.</string>
     <string name="backup_stop_timer">Stop and save timer</string>
     <string name="backup_restore_replace">Replace data</string>
@@ -56,11 +56,11 @@
     <string name="backup_problem_restore">Restore didn’t complete. Your current data is unchanged.</string>
     <string name="backup_problem_read">The file couldn’t be read. Try choosing it again.</string>
     <string name="backup_problem_undo">The previous data couldn’t be put back. Your current data is unchanged.</string>
-    <string name="backup_export">Export (PDF / CSV)</string>
-    <string name="backup_export_hint">A readable report for your doctor. Unlike a backup, it is not encrypted.</string>
+    <string name="backup_export">Export</string>
+    <string name="backup_export_hint">Create a report to share, for example with your doctor.</string>
 
-    <string name="export_title">Export</string>
-    <string name="export_warning">The exported file is NOT encrypted. Anyone who gets it can read it. Share it only with people you trust, e.g. your doctor.</string>
+    <string name="export_title">Export report</string>
+    <string name="export_warning">This report isn’t password-protected. Anyone with the file can read it.</string>
     <string name="export_from">From</string>
     <string name="export_to">To</string>
     <string name="export_sections">Include</string>
@@ -68,11 +68,11 @@
     <string name="export_section_diapers">Diapers</string>
     <string name="export_section_sleep">Sleep</string>
     <string name="export_section_growth">Growth</string>
-    <string name="export_section_symptoms">Symptoms</string>
+    <string name="export_section_symptoms">Observations</string>
     <string name="export_format">Format</string>
-    <string name="export_format_pdf">PDF report</string>
-    <string name="export_format_csv">CSV table</string>
-    <string name="export_save">Save file</string>
+    <string name="export_format_pdf">PDF report – easy to read</string>
+    <string name="export_format_csv">CSV – spreadsheet file</string>
+    <string name="export_save">Save</string>
     <string name="export_share">Share</string>
     <string name="export_busy">Creating the file…</string>
     <string name="export_done">Done: %1$s</string>
@@ -91,7 +91,7 @@
     <string name="report_section_diapers">Diapers</string>
     <string name="report_section_sleep">Sleep</string>
     <string name="report_section_growth">Growth</string>
-    <string name="report_section_symptoms">Symptom journal</string>
+    <string name="report_section_symptoms">Observations</string>
     <string name="report_col_date">Date</string>
     <string name="report_col_time">Time</string>
     <string name="report_col_start">Start</string>
@@ -111,5 +111,10 @@
     <string name="report_diaper_wet">Wet</string>
     <string name="report_diaper_dirty">Dirty</string>
     <string name="report_diaper_both">Wet and dirty</string>
-    <string name="backup_back_up_first">Back up first</string>
+    <string name="backup_back_up_first">Back up current records first</string>
+    <string name="backup_export_open">Create report</string>
+    <string name="backup_restore_selected">Backup from %1$s</string>
+    <string name="export_format_change">Change format</string>
+    <string name="export_create">Create report</string>
+    <string name="export_ready">Report ready. Save it or share it.</string>
 </resources>

@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sleep_start">Schlaf starten</string>
-    <string name="sleep_stop">Schlaf beenden</string>
+    <string name="sleep_stop">Beenden &amp; speichern</string>
     <string name="sleep_sleeping_now">Schläft gerade</string>
     <string name="sleep_running_since">seit %1$s</string>
     <string name="sleep_timer_description">Schläft seit %1$s</string>
-    <string name="sleep_summary">Heute %1$s · Letzte 7 Tage %2$s</string>
     <string name="sleep_last_7_days">Letzte 7 Tage</string>
     <string name="sleep_week_bar_description">%1$s, %2$s: %3$s</string>
     <string name="sleep_day_total">Gesamt %1$s</string>
@@ -30,4 +29,9 @@
     <string name="sleep_history_title">Schlafverlauf</string>
     <string name="sleep_history_empty">Noch kein Schlaf eingetragen.</string>
     <string name="sleep_bars_caption">Geschlafene Stunden pro Tag (Std.:Min.)</string>
+    <string name="sleep_title">Schlaf</string>
+    <string name="sleep_today">Heute: %1$s</string>
+    <string name="sleep_today_running">Heute, inklusive dieses Schlafs: %1$s</string>
+    <string name="sleep_elapsed_hms">%1$s Std. %2$s Min. %3$s Sek.</string>
+    <string name="sleep_elapsed_ms">%1$s Min. %2$s Sek.</string>
 </resources>

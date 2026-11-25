@@ -64,6 +64,8 @@ data class ObservationEditUiState(
     val errors: Set<ObservationFormError> = emptySet(),
     val showDiscardDialog: Boolean = false,
     val saving: Boolean = false,
+    /** The short "your own notes" info line; hidden for the session once dismissed. */
+    val infoVisible: Boolean = true,
 )
 
 sealed interface ObservationEditAction {
@@ -108,6 +110,8 @@ sealed interface ObservationEditAction {
     data object KeepEditing : ObservationEditAction
 
     data object Discard : ObservationEditAction
+
+    data object DismissInfo : ObservationEditAction
 }
 
 sealed interface ObservationEditEvent {
@@ -127,6 +131,7 @@ class ObservationEditViewModel(
     private val tempFiles: TempFiles,
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
+    private val infoNotice: ObservationInfoNotice = ObservationInfoNotice(),
 ) : ViewModel() {
     private val id: RecordId = observationId ?: RecordId.random()
     private val _state = MutableStateFlow(ObservationEditUiState(isNew = observationId == null))
@@ -177,7 +182,7 @@ class ObservationEditViewModel(
                 )
             }
         initial = loaded
-        _state.value = loaded
+        _state.value = loaded.copy(infoVisible = !infoNotice.dismissed.value)
     }
 
     fun onAction(action: ObservationEditAction) {
@@ -213,6 +218,10 @@ class ObservationEditViewModel(
                 if (isDirty()) _state.update { it.copy(showDiscardDialog = true) } else discard()
             ObservationEditAction.KeepEditing -> _state.update { it.copy(showDiscardDialog = false) }
             ObservationEditAction.Discard -> discard()
+            ObservationEditAction.DismissInfo -> {
+                infoNotice.dismiss()
+                _state.update { it.copy(infoVisible = false) }
+            }
         }
     }
 
@@ -327,11 +336,20 @@ class ObservationEditViewModel(
             _state.update { it.copy(errors = errors) }
             return
         }
-        if (s.recording != null) stopRecording()
+        if (s.recording != null) {
+            stopRecording()
+            // The recording couldn't be kept: stay on the form and show why. Save again keeps the
+            // observation without audio.
+            if (_state.value.attachmentProblem == AttachmentProblem.AUDIO_FAILED) return
+        }
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
             // Closing cancels this scope: finish encrypting the just-stopped recording first.
             pendingAdds.toList().joinAll()
+            if (s.recording != null && _state.value.attachmentProblem == AttachmentProblem.AUDIO_FAILED) {
+                _state.update { it.copy(saving = false) }
+                return@launch
+            }
             repository.upsert(
                 Observation(
                     id = id,

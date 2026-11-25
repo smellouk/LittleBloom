@@ -19,6 +19,7 @@ import io.github.smellouk.littlebloom.feature.sleep.SleepHistoryViewModel
 import io.github.smellouk.littlebloom.feature.sleep.SleepViewModel
 import io.github.smellouk.littlebloom.feature.symptoms.ObservationDetailViewModel
 import io.github.smellouk.littlebloom.feature.symptoms.ObservationEditViewModel
+import io.github.smellouk.littlebloom.feature.symptoms.ObservationInfoNotice
 import io.github.smellouk.littlebloom.feature.symptoms.SymptomsListViewModel
 import io.github.smellouk.littlebloom.feature.symptoms.label
 import io.github.smellouk.littlebloom.feature.symptoms.media.symptomsMediaModule
@@ -72,8 +73,9 @@ internal val featureCModule: Module =
         single<RestoreUndo> { RecoveryRestoreUndo(get()) }
         single<ReportStringsProvider> { ResourceReportStrings }
 
-        viewModel { SymptomsListViewModel(get(), get(), get()) }
-        viewModel { (id: RecordId?) -> ObservationEditViewModel(id, get(), get(), get(), get(), get(), get()) }
+        single { ObservationInfoNotice() }
+        viewModel { SymptomsListViewModel(get(), get(), get(), get()) }
+        viewModel { (id: RecordId?) -> ObservationEditViewModel(id, get(), get(), get(), get(), get(), get(), get()) }
         viewModel { (id: RecordId) -> ObservationDetailViewModel(id, get(), get(), get(), get(), get()) }
 
         viewModel { GrowthViewModel(get(), get(), get()) }

@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -37,7 +38,6 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButto
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSectionHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimelineRow
-import io.github.smellouk.littlebloom.core.designsystem.component.LbTimerDisplay
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
@@ -48,9 +48,11 @@ import io.github.smellouk.littlebloom.feature.growth.common.fill
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.c_delete
 import io.github.smellouk.littlebloom.resources.c_edit
-import io.github.smellouk.littlebloom.resources.c_more_options
+import io.github.smellouk.littlebloom.resources.c_more_options_for
 import io.github.smellouk.littlebloom.resources.sleep_bars_caption
 import io.github.smellouk.littlebloom.resources.sleep_day_total
+import io.github.smellouk.littlebloom.resources.sleep_elapsed_hms
+import io.github.smellouk.littlebloom.resources.sleep_elapsed_ms
 import io.github.smellouk.littlebloom.resources.sleep_empty_day
 import io.github.smellouk.littlebloom.resources.sleep_last_7_days
 import io.github.smellouk.littlebloom.resources.sleep_running_since
@@ -58,8 +60,9 @@ import io.github.smellouk.littlebloom.resources.sleep_see_all
 import io.github.smellouk.littlebloom.resources.sleep_sleeping_now
 import io.github.smellouk.littlebloom.resources.sleep_start
 import io.github.smellouk.littlebloom.resources.sleep_stop
-import io.github.smellouk.littlebloom.resources.sleep_summary
 import io.github.smellouk.littlebloom.resources.sleep_timer_description
+import io.github.smellouk.littlebloom.resources.sleep_today
+import io.github.smellouk.littlebloom.resources.sleep_today_running
 import io.github.smellouk.littlebloom.resources.sleep_week_bar_description
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
@@ -77,9 +80,10 @@ internal fun LazyListScope.sleepContent(
     item(key = "sleep-summary") {
         Text(
             fill(
-                stringResource(Res.string.sleep_summary),
+                stringResource(
+                    if (state.runningSince != null) Res.string.sleep_today_running else Res.string.sleep_today,
+                ),
                 formats.duration(state.todayTotal),
-                formats.duration(state.weekTotal),
             ),
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(vertical = LbSpacing.s2),
@@ -138,6 +142,7 @@ private fun SleepTimerCard(
 ) {
     val role = LittleBloomTheme.colors.sleep
     val since = state.runningSince
+    val sleepingFor = stringResource(Res.string.sleep_timer_description)
     Surface(
         shape = MaterialTheme.shapes.large,
         color = if (since != null) role.container else MaterialTheme.colorScheme.surfaceContainerLow,
@@ -151,13 +156,16 @@ private fun SleepTimerCard(
         ) {
             if (since != null) {
                 Text(stringResource(Res.string.sleep_sleeping_now), style = MaterialTheme.typography.titleMedium)
-                LbTimerDisplay(
-                    elapsed = state.runningElapsed,
-                    contentDescription =
-                        fill(
-                            stringResource(Res.string.sleep_timer_description),
-                            formats.duration(state.runningElapsed),
-                        ),
+                // Units in words ("42 min 10 sec"), never a bare "42:10" that could mean hours.
+                val elapsed = elapsedWithUnits(state.runningElapsed)
+                Text(
+                    elapsed,
+                    style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
+                    textAlign = TextAlign.Center,
+                    modifier =
+                        Modifier.testTag("sleep_elapsed").clearAndSetSemantics {
+                            contentDescription = fill(sleepingFor, elapsed)
+                        },
                 )
                 Text(
                     fill(stringResource(Res.string.sleep_running_since), formats.time(since.time)),
@@ -194,6 +202,11 @@ private fun WeekBars(
     // Whole minutes, like the labels: a few seconds must not draw a full bar labelled "0:00".
     val maxMinutes = week.maxOfOrNull { it.duration.inWholeMinutes } ?: 0L
     val description = stringResource(Res.string.sleep_week_bar_description)
+    // Seven "14:20" labels must fit one line each: cap their growth at large font sizes. The full
+    // value is in each bar's description and in the selected day's total below.
+    val fontScale = LocalDensity.current.fontScale
+    val small = MaterialTheme.typography.labelSmall
+    val barLabelStyle = small.copy(fontSize = small.fontSize * (minOf(fontScale, MAX_BAR_LABEL_SCALE) / fontScale))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LbSpacing.s1)) {
         week.forEach { day ->
             val isSelected = day.date == selected
@@ -219,7 +232,13 @@ private fun WeekBars(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(LbSpacing.s1),
             ) {
-                Text(compact(day.duration), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+                Text(
+                    compact(day.duration),
+                    style = barLabelStyle,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    softWrap = false,
+                )
                 Box(Modifier.height(BAR_MAX), contentAlignment = Alignment.BottomCenter) {
                     Box(
                         Modifier
@@ -239,6 +258,20 @@ private fun WeekBars(
                 )
             }
         }
+    }
+}
+
+/** "42 min 10 sec" or "1 h 02 min 10 sec" for the running timer. */
+@Composable
+private fun elapsedWithUnits(elapsed: Duration): String {
+    val total = elapsed.inWholeSeconds.coerceAtLeast(0)
+    val h = total / 3600
+    val m = (total % 3600) / 60
+    val s = (total % 60).toString().padStart(2, '0')
+    return if (h > 0) {
+        fill(stringResource(Res.string.sleep_elapsed_hms), h.toString(), m.toString().padStart(2, '0'), s)
+    } else {
+        fill(stringResource(Res.string.sleep_elapsed_ms), m.toString(), s)
     }
 }
 
@@ -271,7 +304,8 @@ internal fun SleepSessionRow(
             onClick = onClick,
             supporting = row.note,
             onMoreClick = onDelete?.let { { menu = true } },
-            moreContentDescription = stringResource(Res.string.c_more_options),
+            moreContentDescription =
+                fill(stringResource(Res.string.c_more_options_for), "${formats.duration(row.duration)}, $range"),
         )
         if (onDelete != null) {
             Box(Modifier.align(Alignment.TopEnd)) {
@@ -291,5 +325,6 @@ internal fun SleepSessionRow(
 }
 
 private val BAR_MAX = 96.dp
+private const val MAX_BAR_LABEL_SCALE = 1.3f
 private const val BAR_WIDTH_FRACTION = 0.6f
 private const val UNSELECTED_BAR_ALPHA = 0.55f

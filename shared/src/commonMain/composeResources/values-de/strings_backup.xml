@@ -4,7 +4,7 @@
     <string name="backup_section_backup">Sicherung</string>
     <string name="backup_last">Letzte Sicherung: %1$s, %2$s</string>
     <string name="backup_never">Noch nie gesichert. Eine Sicherung schützt deine Einträge, falls dieses Handy verloren geht oder ersetzt wird.</string>
-    <string name="backup_create_hint">Erstellt eine verschlüsselte Datei mit allen Einträgen und Anhängen. Du wählst, wo sie gespeichert wird.</string>
+    <string name="backup_create_hint">Speichere eine passwortgeschützte Kopie aller Einträge und Anhänge. Du wählst, wo sie liegt.</string>
     <string name="backup_create">Sicherung erstellen</string>
     <string name="backup_reminder">Erinnerung an die Sicherung</string>
     <string name="backup_reminder_off">Aus</string>
@@ -32,14 +32,14 @@
     <string name="backup_undone">Wiederherstellung rückgängig gemacht. Deine vorherigen Daten sind zurück.</string>
     <string name="backup_dismiss">OK</string>
     <string name="backup_restore_title">Wiederherstellen</string>
-    <string name="backup_restore_hint">Nutze eine Sicherung von diesem oder einem anderen Handy. Das Wiederherstellen ersetzt alle aktuellen Daten auf diesem Handy.</string>
-    <string name="backup_restore_pick">Aus Sicherung wiederherstellen</string>
+    <string name="backup_restore_hint">Ersetze die Einträge auf diesem Handy durch eine gespeicherte Sicherung, zum Beispiel von deinem alten Handy.</string>
+    <string name="backup_restore_pick">Sicherungsdatei wählen</string>
     <string name="backup_restore_file">Datei: %1$s</string>
     <string name="backup_restore_start">Weiter</string>
     <string name="backup_restore_cancel">Abbrechen</string>
-    <string name="backup_restore_confirm_title">Alle Daten ersetzen?</string>
-    <string name="backup_restore_confirm_text">Beim Wiederherstellen werden alle aktuellen Daten auf diesem Handy durch die Sicherung ersetzt. Die Sicherung wird vorher geprüft; ist etwas nicht in Ordnung, ändert sich nichts.</string>
-    <string name="backup_restore_back_up_first">Tipp: Sichere die aktuellen Daten vorher, falls du sie noch brauchst. 7 Tage lang kannst du das Wiederherstellen hier auch rückgängig machen.</string>
+    <string name="backup_restore_confirm_title">Alle Einträge ersetzen?</string>
+    <string name="backup_restore_confirm_text">Alle Einträge auf diesem Handy werden durch diese Sicherung ersetzt.</string>
+    <string name="backup_restore_back_up_first">Du kannst das Wiederherstellen 7 Tage lang rückgängig machen.</string>
     <string name="backup_restore_timer_running">Ein Still- oder Schlaf-Timer läuft. Beende und speichere ihn vor dem Wiederherstellen.</string>
     <string name="backup_stop_timer">Timer beenden und speichern</string>
     <string name="backup_restore_replace">Daten ersetzen</string>
@@ -56,11 +56,11 @@
     <string name="backup_problem_restore">Die Wiederherstellung wurde nicht abgeschlossen. Deine aktuellen Daten sind unverändert.</string>
     <string name="backup_problem_read">Die Datei konnte nicht gelesen werden. Wähl sie bitte noch einmal aus.</string>
     <string name="backup_problem_undo">Die vorherigen Daten konnten nicht zurückgeholt werden. Deine aktuellen Daten sind unverändert.</string>
-    <string name="backup_export">Export (PDF / CSV)</string>
-    <string name="backup_export_hint">Ein lesbarer Bericht für deine Ärztin oder deinen Arzt. Anders als eine Sicherung ist er nicht verschlüsselt.</string>
+    <string name="backup_export">Export</string>
+    <string name="backup_export_hint">Erstelle einen Bericht zum Teilen, zum Beispiel mit deiner Ärztin oder deinem Arzt.</string>
 
-    <string name="export_title">Export</string>
-    <string name="export_warning">Die exportierte Datei ist NICHT verschlüsselt. Wer sie bekommt, kann sie lesen. Teile sie nur mit Menschen, denen du vertraust, z. B. deiner Ärztin oder deinem Arzt.</string>
+    <string name="export_title">Bericht exportieren</string>
+    <string name="export_warning">Dieser Bericht ist nicht passwortgeschützt. Wer die Datei hat, kann sie lesen.</string>
     <string name="export_from">Von</string>
     <string name="export_to">Bis</string>
     <string name="export_sections">Enthalten</string>
@@ -68,11 +68,11 @@
     <string name="export_section_diapers">Windeln</string>
     <string name="export_section_sleep">Schlaf</string>
     <string name="export_section_growth">Wachstum</string>
-    <string name="export_section_symptoms">Symptome</string>
+    <string name="export_section_symptoms">Beobachtungen</string>
     <string name="export_format">Format</string>
-    <string name="export_format_pdf">PDF-Bericht</string>
-    <string name="export_format_csv">CSV-Tabelle</string>
-    <string name="export_save">Datei speichern</string>
+    <string name="export_format_pdf">PDF-Bericht – gut lesbar</string>
+    <string name="export_format_csv">CSV – Tabellendatei</string>
+    <string name="export_save">Speichern</string>
     <string name="export_share">Teilen</string>
     <string name="export_busy">Datei wird erstellt…</string>
     <string name="export_done">Fertig: %1$s</string>
@@ -91,7 +91,7 @@
     <string name="report_section_diapers">Windeln</string>
     <string name="report_section_sleep">Schlaf</string>
     <string name="report_section_growth">Wachstum</string>
-    <string name="report_section_symptoms">Symptom-Tagebuch</string>
+    <string name="report_section_symptoms">Beobachtungen</string>
     <string name="report_col_date">Datum</string>
     <string name="report_col_time">Uhrzeit</string>
     <string name="report_col_start">Beginn</string>
@@ -111,5 +111,10 @@
     <string name="report_diaper_wet">Nass</string>
     <string name="report_diaper_dirty">Stuhl</string>
     <string name="report_diaper_both">Nass und Stuhl</string>
-    <string name="backup_back_up_first">Erst sichern</string>
+    <string name="backup_back_up_first">Erst aktuelle Einträge sichern</string>
+    <string name="backup_export_open">Bericht erstellen</string>
+    <string name="backup_restore_selected">Sicherung vom %1$s</string>
+    <string name="export_format_change">Format ändern</string>
+    <string name="export_create">Bericht erstellen</string>
+    <string name="export_ready">Bericht ist fertig. Speichere oder teile ihn.</string>
 </resources>
