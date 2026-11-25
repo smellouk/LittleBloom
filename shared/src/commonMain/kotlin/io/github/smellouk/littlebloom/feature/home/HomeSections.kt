@@ -181,7 +181,7 @@ private class ActionCell(
 )
 
 /** Padding + icon + gap inside an action tile: what is left of half the width for the label. */
-private val ACTION_CHROME = 68.dp
+private val ACTION_CHROME = 60.dp
 
 /**
  * Start feeding (primary; hidden while a feed runs, without leaving a gap), Log diaper, Start sleep
@@ -251,8 +251,8 @@ internal fun RecordSomething(
 }
 
 /**
- * Two cells per row, or one per row when a label would need more than two lines or break a word
- * at half width, or at large font scale. A last cell on its own takes the full width.
+ * Two cells per row, or one per row as soon as any label would wrap at half width (so tiles never
+ * grow unevenly), or at large font scale. A last cell on its own takes the full width.
  */
 @Composable
 private fun ActionGrid(cells: List<ActionCell>) {
@@ -264,8 +264,7 @@ private fun ActionGrid(cells: List<ActionCell>) {
             with(density) { ((maxWidth - LbSpacing.s2) / 2 - ACTION_CHROME).roundToPx() }.coerceAtLeast(1)
         val tooWide =
             cells.any { cell ->
-                measurer.measure(cell.label, style, constraints = Constraints(maxWidth = slotPx)).lineCount > 2 ||
-                    cell.label.split(' ', '-').any { word -> measurer.measure(word, style).size.width > slotPx }
+                measurer.measure(cell.label, style, constraints = Constraints(maxWidth = slotPx)).lineCount > 1
             }
         val perRow = if (tooWide || lbIsLargeFontScale()) 1 else 2
         Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
@@ -290,16 +289,16 @@ private fun ActionTile(
     val feeding = LittleBloomTheme.colors.feeding
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = LbSizes.primaryButtonHeight),
+        modifier = modifier.heightIn(min = if (primary) LbSizes.primaryButtonHeight else LbSizes.minTouchTarget),
         shape = MaterialTheme.shapes.medium,
         color = if (primary) feeding.container else MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = if (primary) feeding.onContainer else MaterialTheme.colorScheme.onSurface,
         border = if (primary) null else lbInteractiveBorder(),
     ) {
         Row(
-            Modifier.padding(horizontal = LbSpacing.s4, vertical = LbSpacing.s3),
+            Modifier.padding(horizontal = LbSpacing.s3 + LbSpacing.s1, vertical = LbSpacing.s2),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+            horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
         ) {
             Icon(
                 icon,
