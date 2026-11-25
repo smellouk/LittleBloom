@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from art/illus_empty_feeding_dark.svg by art/tools/svg2vd.py. Apache-2.0. Do not edit by hand. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="90dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path
+        android:pathData="M19,65a61,43 0,1 1,122,0a61,43 0,1 1,-122,0Z"
+        android:fillColor="#2A2436" />
+    <path
+        android:pathData="M95 27C67 14 43 39 44 64C45 89 65 103 88 99C106 96 117 83 118 68C104 83 81 82 71 65C61 48 74 29 95 27Z"
+        android:fillColor="#9C8BC4" />
+    <path
+        android:pathData="M95 70C72 57 83 42 95 52C108 40 120 56 95 70Z"
+        android:fillColor="#C78AA3" />
+    <path
+        android:pathData="M120,39a3,3 0,1 1,6,0a3,3 0,1 1,-6,0Z"
+        android:fillColor="#9C8BC4" />
+    <path
+        android:pathData="M30.5,75a2.5,2.5 0,1 1,5,0a2.5,2.5 0,1 1,-5,0Z"
+        android:fillColor="#7FA88D" />
+</vector>
