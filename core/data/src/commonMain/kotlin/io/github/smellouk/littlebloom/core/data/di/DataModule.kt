@@ -84,6 +84,6 @@ public val dataModule: Module =
             )
         } binds arrayOf(BackupService::class, RestoreRecovery::class)
         single<ExportService> { ExportServiceImpl(get(), get(), get(), get(), get(), get()) }
-        single<DataPurger> { SqlDataPurger(get(), get(), get()) }
+        single<DataPurger> { SqlDataPurger(get(), get(), get(), get()) }
         single<DataWiper> { DataWiperImpl(get(), get(), get(), get()) }
     }

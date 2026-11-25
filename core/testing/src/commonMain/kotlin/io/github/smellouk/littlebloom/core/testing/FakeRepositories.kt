@@ -70,6 +70,10 @@ open class InMemoryRecords<T : Any>(
         records.update { map -> map[id]?.let { map + (id to it.copy(deleted = true)) } ?: map }
     }
 
+    protected fun revive(id: RecordId) {
+        records.update { map -> map[id]?.let { map + (id to it.copy(deleted = false)) } ?: map }
+    }
+
     private fun visible(map: Map<RecordId, Stored<T>>): List<T> =
         map.values
             .filter { !it.deleted }
@@ -202,6 +206,22 @@ class FakeObservationRepository(
 
     override suspend fun delete(id: RecordId) {
         softDelete(id)
+        attachmentStore.attachments.value
+            .filter { it.observationId == id }
+            .forEach { attachmentStore.remove(it.id) }
+    }
+
+    /** Ids whose kept attachment files were removed by [finishDelete]. */
+    val finishedDeletes: MutableList<RecordId> = mutableListOf()
+
+    /** Attachments stay in [attachmentStore] (their files are kept) until [finishDelete]. */
+    override suspend fun deleteWithUndo(id: RecordId) = softDelete(id)
+
+    override suspend fun undoDelete(id: RecordId) = revive(id)
+
+    override suspend fun finishDelete(id: RecordId) {
+        if (id !in deletedIds) return
+        finishedDeletes += id
         attachmentStore.attachments.value
             .filter { it.observationId == id }
             .forEach { attachmentStore.remove(it.id) }
