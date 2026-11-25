@@ -1,0 +1,45 @@
+CREATE TABLE diaper (
+    id TEXT NOT NULL PRIMARY KEY,
+    at INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    note TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+);
+
+CREATE INDEX diaper_at ON diaper(at);
+CREATE INDEX diaper_deleted_at ON diaper(deleted_at);
+
+selectBetween:
+SELECT * FROM diaper
+WHERE deleted_at IS NULL AND at >= :from AND at < :to
+ORDER BY at DESC, created_at DESC;
+
+selectAll:
+SELECT * FROM diaper WHERE deleted_at IS NULL ORDER BY at DESC, created_at DESC;
+
+selectById:
+SELECT * FROM diaper WHERE id = :id AND deleted_at IS NULL;
+
+upsert:
+INSERT INTO diaper (id, at, kind, note, created_at, updated_at, deleted_at)
+VALUES (:id, :at, :kind, :note, :now, :now, NULL)
+ON CONFLICT(id) DO UPDATE SET
+    at = excluded.at,
+    kind = excluded.kind,
+    note = excluded.note,
+    updated_at = excluded.updated_at,
+    deleted_at = NULL;
+
+insertRaw:
+INSERT INTO diaper VALUES ?;
+
+softDelete:
+UPDATE diaper SET deleted_at = :now, updated_at = :now WHERE id = :id AND deleted_at IS NULL;
+
+purgeDeletedBefore:
+DELETE FROM diaper WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff;
+
+deleteAll:
+DELETE FROM diaper;

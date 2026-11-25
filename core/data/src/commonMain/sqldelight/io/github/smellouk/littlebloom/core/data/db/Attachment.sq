@@ -1,0 +1,57 @@
+CREATE TABLE attachment (
+    id TEXT NOT NULL PRIMARY KEY,
+    observation_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    file_name TEXT NOT NULL,
+    mime TEXT NOT NULL,
+    size_bytes INTEGER NOT NULL,
+    sha256 TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+);
+
+CREATE INDEX attachment_observation_id ON attachment(observation_id);
+CREATE INDEX attachment_created_at ON attachment(created_at);
+CREATE INDEX attachment_deleted_at ON attachment(deleted_at);
+
+-- Live attachments of live observations.
+selectAllLive:
+SELECT attachment.* FROM attachment
+JOIN observation ON observation.id = attachment.observation_id
+WHERE attachment.deleted_at IS NULL AND observation.deleted_at IS NULL
+ORDER BY attachment.created_at, attachment.id;
+
+selectLiveForObservation:
+SELECT * FROM attachment
+WHERE observation_id = :observation_id AND deleted_at IS NULL
+ORDER BY created_at, id;
+
+selectById:
+SELECT * FROM attachment WHERE id = :id AND deleted_at IS NULL;
+
+selectAllFileNames:
+SELECT file_name FROM attachment;
+
+insert:
+INSERT INTO attachment (id, observation_id, kind, file_name, mime, size_bytes, sha256, created_at, updated_at, deleted_at)
+VALUES (:id, :observation_id, :kind, :file_name, :mime, :size_bytes, :sha256, :now, :now, NULL);
+
+insertRaw:
+INSERT INTO attachment VALUES ?;
+
+softDelete:
+UPDATE attachment SET deleted_at = :now, updated_at = :now WHERE id = :id AND deleted_at IS NULL;
+
+softDeleteForObservation:
+UPDATE attachment SET deleted_at = :now, updated_at = :now
+WHERE observation_id = :observation_id AND deleted_at IS NULL;
+
+selectLiveFileNamesForObservation:
+SELECT file_name FROM attachment WHERE observation_id = :observation_id AND deleted_at IS NULL;
+
+purgeDeletedBefore:
+DELETE FROM attachment WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff;
+
+deleteAll:
+DELETE FROM attachment;

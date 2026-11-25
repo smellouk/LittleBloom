@@ -1,0 +1,63 @@
+CREATE TABLE feeding (
+    id TEXT NOT NULL PRIMARY KEY,
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER,
+    left_sec INTEGER NOT NULL DEFAULT 0,
+    right_sec INTEGER NOT NULL DEFAULT 0,
+    active_side TEXT,
+    side_started_at INTEGER,
+    note TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+);
+
+CREATE INDEX feeding_started_at ON feeding(started_at);
+CREATE INDEX feeding_deleted_at ON feeding(deleted_at);
+
+selectRunning:
+SELECT * FROM feeding
+WHERE ended_at IS NULL AND deleted_at IS NULL
+ORDER BY started_at DESC, created_at DESC LIMIT 1;
+
+selectLatest:
+SELECT * FROM feeding
+WHERE deleted_at IS NULL
+ORDER BY started_at DESC, created_at DESC LIMIT 1;
+
+selectBetween:
+SELECT * FROM feeding
+WHERE deleted_at IS NULL AND started_at >= :from AND started_at < :to
+ORDER BY started_at DESC, created_at DESC;
+
+selectAll:
+SELECT * FROM feeding WHERE deleted_at IS NULL ORDER BY started_at DESC, created_at DESC;
+
+selectById:
+SELECT * FROM feeding WHERE id = :id AND deleted_at IS NULL;
+
+upsert:
+INSERT INTO feeding (id, started_at, ended_at, left_sec, right_sec, active_side, side_started_at, note, created_at, updated_at, deleted_at)
+VALUES (:id, :started_at, :ended_at, :left_sec, :right_sec, :active_side, :side_started_at, :note, :now, :now, NULL)
+ON CONFLICT(id) DO UPDATE SET
+    started_at = excluded.started_at,
+    ended_at = excluded.ended_at,
+    left_sec = excluded.left_sec,
+    right_sec = excluded.right_sec,
+    active_side = excluded.active_side,
+    side_started_at = excluded.side_started_at,
+    note = excluded.note,
+    updated_at = excluded.updated_at,
+    deleted_at = NULL;
+
+insertRaw:
+INSERT INTO feeding VALUES ?;
+
+softDelete:
+UPDATE feeding SET deleted_at = :now, updated_at = :now WHERE id = :id AND deleted_at IS NULL;
+
+purgeDeletedBefore:
+DELETE FROM feeding WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff;
+
+deleteAll:
+DELETE FROM feeding;
