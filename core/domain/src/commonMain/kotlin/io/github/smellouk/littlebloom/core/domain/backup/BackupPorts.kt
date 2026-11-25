@@ -36,7 +36,8 @@ public enum class ExportFormat { PDF, CSV }
 public interface ExportService {
     /**
      * Writes an unencrypted export for [from]..[to] (inclusive local dates) to the app cache and
-     * returns its path. CSV exports with several sections are zipped.
+     * returns its path. CSV exports with several sections are written as one file with a header row per
+     * section.
      */
     public suspend fun export(
         format: ExportFormat,
