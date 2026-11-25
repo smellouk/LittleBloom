@@ -14,14 +14,15 @@ public data class LegalConsent(
     val acceptedAt: Instant,
 )
 
+/**
+ * Onboarding progress (PRD FR-14, four steps since v1.3). Persisted by name; names of removed steps
+ * are migrated when settings are read (see the settings repository).
+ */
 public enum class OnboardingStep {
     WELCOME,
     DISCLAIMER,
     TERMS_PRIVACY,
     BABY_PROFILE,
-    NOTIFICATIONS,
-    CRASH_REPORTING,
-    BACKUP_TIP,
     DONE,
 }
 

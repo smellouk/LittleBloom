@@ -73,7 +73,7 @@ class EmergencyViewModelTest {
     @Test
     fun baby_hiddenBeforeOnboardingCompleted() =
         runTest {
-            settings.settings.value = AppSettings(onboardingStep = OnboardingStep.NOTIFICATIONS)
+            settings.settings.value = AppSettings(onboardingStep = OnboardingStep.BABY_PROFILE)
             viewModel().state.test { assertThat(expectMostRecentItem().babyName).isNull() }
         }
 

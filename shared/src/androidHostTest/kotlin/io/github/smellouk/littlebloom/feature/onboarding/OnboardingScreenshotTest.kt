@@ -12,16 +12,13 @@ import org.junit.Test
 class OnboardingScreenshotTest : LbScreenshotTest() {
     private val today = LocalDate(2026, 11, 25)
 
-    private fun state(
-        step: OnboardingStep,
-        hasCrashReporting: Boolean = true,
-    ) = OnboardingUiState(
-        step = step,
-        steps = OnboardingSteps.visible(hasCrashReporting),
-        today = today,
-        language = ScreenshotFixtures.language,
-        isLoading = false,
-    )
+    private fun state(step: OnboardingStep) =
+        OnboardingUiState(
+            step = step,
+            today = today,
+            language = ScreenshotFixtures.language,
+            isLoading = false,
+        )
 
     private fun capture(
         name: String,
@@ -32,7 +29,7 @@ class OnboardingScreenshotTest : LbScreenshotTest() {
     }
 
     @Test
-    fun welcome() = capture("welcome") { state(OnboardingStep.WELCOME) }
+    fun welcome() = capture("welcome", fontScales = listOf(1f, 2f)) { state(OnboardingStep.WELCOME) }
 
     @Test
     fun disclaimer() =
@@ -45,10 +42,10 @@ class OnboardingScreenshotTest : LbScreenshotTest() {
         capture("disclaimer_load_failed") { state(OnboardingStep.DISCLAIMER).copy(disclaimerLoadFailed = true) }
 
     @Test
-    fun terms() = capture("terms") { state(OnboardingStep.TERMS_PRIVACY) }
+    fun terms() = capture("terms", fontScales = listOf(1f, 2f)) { state(OnboardingStep.TERMS_PRIVACY) }
 
     @Test
-    fun profile_empty() = capture("profile_empty") { state(OnboardingStep.BABY_PROFILE) }
+    fun profile_empty() = capture("profile_empty", fontScales = listOf(1f, 2f)) { state(OnboardingStep.BABY_PROFILE) }
 
     @Test
     fun profile_errors() =
@@ -71,19 +68,4 @@ class OnboardingScreenshotTest : LbScreenshotTest() {
                     ),
             )
         }
-
-    @Test
-    fun notifications() = capture("notifications") { state(OnboardingStep.NOTIFICATIONS) }
-
-    @Test
-    fun notifications_denied() =
-        capture("notifications_denied") {
-            state(OnboardingStep.NOTIFICATIONS).copy(notificationsRequested = true, notificationsGranted = false)
-        }
-
-    @Test
-    fun crashReports() = capture("crash_reports") { state(OnboardingStep.CRASH_REPORTING) }
-
-    @Test
-    fun backupTip_foss() = capture("backup_tip_foss") { state(OnboardingStep.BACKUP_TIP, hasCrashReporting = false) }
 }
