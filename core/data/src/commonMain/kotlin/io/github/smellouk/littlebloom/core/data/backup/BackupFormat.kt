@@ -224,8 +224,11 @@ internal object Container {
     /** The content of the current entry as a stream; ends at the entry's terminating frame. */
     class EntrySource(
         private val src: Source,
+        /** Content longer than this is rejected as corrupt before it is passed on. */
+        private val maxBytes: Long = Long.MAX_VALUE,
     ) : RawSource {
         private var remainingInFrame = 0
+        private var total = 0L
         private var done = false
 
         override fun readAtMostTo(
@@ -240,6 +243,8 @@ internal object Container {
                     return -1L
                 }
                 if (len !in 1..MAX_FRAME) throw BackupFailure(BackupError.CORRUPT_FILE)
+                total += len
+                if (total > maxBytes) throw BackupFailure(BackupError.CORRUPT_FILE)
                 remainingInFrame = len
             }
             val n = minOf(byteCount, remainingInFrame.toLong())

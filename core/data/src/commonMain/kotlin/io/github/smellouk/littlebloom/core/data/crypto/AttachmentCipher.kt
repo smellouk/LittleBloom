@@ -58,7 +58,18 @@ internal class AttachmentCipher(
     }
 
     /** Returns a source of the decrypted content of an attachment file. */
-    fun decrypt(encrypted: Source): RawSource {
+    fun decrypt(encrypted: Source): RawSource =
+        try {
+            openDecrypting(encrypted)
+        } catch (
+            @Suppress("TooGenericExceptionCaught") e: Throwable,
+        ) {
+            // The returned source owns [encrypted]; on failure nobody else would close it.
+            encrypted.close()
+            throw e
+        }
+
+    private fun openDecrypting(encrypted: Source): RawSource {
         val header = encrypted.readByteArray(HEADER_SIZE)
         if (!header.copyOfRange(0, MAGIC.size).contentEquals(MAGIC) || header[MAGIC.size] != VERSION) {
             throw IntegrityException()

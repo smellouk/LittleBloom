@@ -403,7 +403,12 @@ internal class BackupServiceImpl(
                 val fileName = AttachmentFiles.fileNameFor(RecordId.random().value)
                 val target = files.encrypted(fileName)
                 stagedFiles += target
-                val result = cipher.encrypt(Container.EntrySource(plain), Files.sink(target).buffered())
+                val result =
+                    cipher.encrypt(
+                        // Abort as soon as the entry exceeds its declared size (don't fill the disk).
+                        Container.EntrySource(plain, maxBytes = dto.sizeBytes),
+                        Files.sink(target).buffered(),
+                    )
                 if (result.sizeBytes != dto.sizeBytes || result.sha256Hex != dto.sha256) {
                     throw BackupFailure(BackupError.CORRUPT_FILE)
                 }
