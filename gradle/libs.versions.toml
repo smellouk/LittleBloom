@@ -37,6 +37,7 @@ roborazzi = "1.79.0"
 junit = "4.13.2"
 kover = "0.9.11"
 ktlint-gradle = "14.2.0"
+kotlinx-io = "0.9.0"
 
 [libraries]
 # build-logic
@@ -97,6 +98,8 @@ cryptography-provider-optimal = { module = "dev.whyoleg.cryptography:cryptograph
 multiplatform-settings = { module = "com.russhwolf:multiplatform-settings", version.ref = "multiplatform-settings" }
 multiplatform-settings-coroutines = { module = "com.russhwolf:multiplatform-settings-coroutines", version.ref = "multiplatform-settings" }
 multiplatform-settings-test = { module = "com.russhwolf:multiplatform-settings-test", version.ref = "multiplatform-settings" }
+sqldelight-sqlite338-dialect = { module = "app.cash.sqldelight:sqlite-3-38-dialect", version.ref = "sqldelight" }
+kotlinx-io-core = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinx-io" }
 
 # ui extras
 aboutlibraries-core = { module = "com.mikepenz:aboutlibraries-core", version.ref = "aboutlibraries" }

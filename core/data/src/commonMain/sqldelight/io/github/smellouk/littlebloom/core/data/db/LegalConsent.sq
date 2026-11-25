@@ -1,0 +1,29 @@
+CREATE TABLE legal_consent (
+    id TEXT NOT NULL PRIMARY KEY,
+    document TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    accepted_at INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+);
+
+CREATE UNIQUE INDEX legal_consent_document_version ON legal_consent(document, version);
+CREATE INDEX legal_consent_accepted_at ON legal_consent(accepted_at);
+
+selectAll:
+SELECT * FROM legal_consent WHERE deleted_at IS NULL ORDER BY accepted_at DESC, created_at DESC;
+
+upsert:
+INSERT INTO legal_consent (id, document, version, accepted_at, created_at, updated_at, deleted_at)
+VALUES (:id, :document, :version, :accepted_at, :now, :now, NULL)
+ON CONFLICT(document, version) DO UPDATE SET
+    accepted_at = excluded.accepted_at,
+    updated_at = excluded.updated_at,
+    deleted_at = NULL;
+
+purgeDeletedBefore:
+DELETE FROM legal_consent WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff;
+
+deleteAll:
+DELETE FROM legal_consent;
