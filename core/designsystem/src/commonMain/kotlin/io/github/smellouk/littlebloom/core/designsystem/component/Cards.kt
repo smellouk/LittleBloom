@@ -272,9 +272,19 @@ public fun LbTimelineRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
             ) {
-                LbIconBubble(type, icon = icon)
+                // At large font scale the headline gets the full width: no icon bubble, and the
+                // time moves under it, so long words ("Geräuschvolle") never break mid-word.
+                val large = lbIsLargeFontScale()
+                if (!large) LbIconBubble(type, icon = icon)
                 Column(Modifier.weight(1f)) {
                     Text(headline, style = MaterialTheme.typography.titleMedium)
+                    if (large && time != null) {
+                        Text(
+                            time,
+                            style = LittleBloomTheme.typography.timeLabel,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     if (supporting != null) {
                         Text(
                             supporting,
@@ -283,7 +293,7 @@ public fun LbTimelineRow(
                         )
                     }
                 }
-                if (time != null) {
+                if (!large && time != null) {
                     Text(
                         time,
                         style = LittleBloomTheme.typography.timeLabel,
