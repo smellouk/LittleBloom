@@ -88,7 +88,7 @@ Known limits:
   interval reminder is only scheduled when the parent taps Stop/Snooze or opens the app (reconcile).
 - The snooze length is fixed at 10 min in `IosReminderBridge` until the setting exists in the model.
 - Tapping a reminder notification opens the in-app alarm screen. For AlarmKit the app can only
-  infer it: the screen opens if an alarm is still ringing when the app becomes active.
+  infer it: if an alarm is still ringing when the app becomes active, it is stopped and the screen opens.
 - AlarmKit needs a real device for a meaningful test; the simulator only checks that it builds.
 
 ## Screen security

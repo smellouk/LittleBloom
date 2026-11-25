@@ -102,7 +102,8 @@ Two alarm slots only: `PLANNED` and `SNOOZE`. Scheduling is idempotent (same slo
 - **Opening the alarm screen:** a tap on the notification body records the delivery and calls
   `IosReminderBridge.openAlarmScreen()` (→ `PendingAppIntent.requestAlarmScreen()`, as on
   Android). AlarmKit doesn't tell the app it was opened from an alarm; if one of our alarms is
-  ringing when the app becomes active, the app records it and shows the alarm screen too.
+  ringing when the app becomes active, the app stops it, records it and shows the alarm screen
+  instead.
 - Implemented in Swift in `iosApp`, injected as `AlarmScheduler` into Kotlin; actions reach
   `ReminderActions` via `IosReminderBridge` (shared iosMain). See `iosApp/README.md`.
 - Recompute on app launch, foreground and on `NSSystemClockDidChange` /
