@@ -75,36 +75,40 @@ internal class EncryptedAttachmentStore(
             val target = files.encrypted(fileName)
             val temp = Path(files.encryptedDir(), "$fileName.tmp")
             val source = Path(sourcePath)
-            try {
-                val result = cipher.encrypt(Files.source(source), Files.sink(temp).buffered())
-                Files.move(temp, target)
-                val now = clock.now()
-                db.attachmentQueries.insert(
-                    id = id.value,
-                    observation_id = observationId.value,
-                    kind = kind.name,
-                    file_name = fileName,
-                    mime = mimeType,
-                    size_bytes = result.sizeBytes,
-                    sha256 = result.sha256Hex,
-                    now = now.toMillis(),
-                )
-                Files.delete(source)
-                Attachment(
-                    id = id,
-                    observationId = observationId,
-                    kind = kind,
-                    mimeType = mimeType,
-                    sizeBytes = result.sizeBytes,
-                    createdAt = Instant.fromEpochMilliseconds(now.toMillis()),
-                )
-            } catch (
-                @Suppress("TooGenericExceptionCaught") e: Throwable,
-            ) {
-                Files.delete(temp)
-                Files.delete(target)
-                throw e
-            }
+            val attachment =
+                try {
+                    val result = cipher.encrypt(Files.source(source), Files.sink(temp).buffered())
+                    Files.move(temp, target)
+                    val now = clock.now()
+                    db.attachmentQueries.insert(
+                        id = id.value,
+                        observation_id = observationId.value,
+                        kind = kind.name,
+                        file_name = fileName,
+                        mime = mimeType,
+                        size_bytes = result.sizeBytes,
+                        sha256 = result.sha256Hex,
+                        now = now.toMillis(),
+                    )
+                    Attachment(
+                        id = id,
+                        observationId = observationId,
+                        kind = kind,
+                        mimeType = mimeType,
+                        sizeBytes = result.sizeBytes,
+                        createdAt = Instant.fromEpochMilliseconds(now.toMillis()),
+                    )
+                } catch (
+                    @Suppress("TooGenericExceptionCaught") e: Throwable,
+                ) {
+                    Files.delete(temp)
+                    Files.delete(target)
+                    throw e
+                }
+            // The row is committed and references the ciphertext: failing to clean up the caller's
+            // temporary file must not undo that.
+            runCatching { Files.delete(source) }
+            attachment
         }
 
     override suspend fun decryptToCache(attachment: Attachment): String =
