@@ -26,7 +26,7 @@
     <string name="reminders_banner_footnote">Silent mode, Do Not Disturb and some battery savers can still delay reminders.</string>
     <string name="reminders_issue_notifications">Notifications are off.</string>
     <string name="reminders_issue_exact_alarms">Exact alarms are not allowed.</string>
-    <string name="reminders_issue_channel_muted">The reminder notification category is muted.</string>
+    <string name="reminders_issue_channel_muted">Reminder notifications play no sound.</string>
     <string name="reminders_issue_full_screen">Alarms may show as a notification instead of full screen.</string>
     <string name="reminders_issue_battery">Battery optimisation may delay reminders.</string>
 

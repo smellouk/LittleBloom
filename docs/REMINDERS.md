@@ -116,7 +116,7 @@ most important issue and a button to the right settings screen:
 
 1. Notifications disabled
 2. Exact alarms not allowed (Android) / AlarmKit not authorized (iOS 26+)
-3. Reminder channel muted (Android)
+3. Reminder channel muted (Android) / notification sound off while reminders use notifications (iOS)
 4. Full-screen alerts not allowed (Android 14+)
 5. Battery optimisation active (Android, informational)
 
