@@ -19,7 +19,18 @@ public sealed interface RestoreResult {
     public data class Failure(val reason: BackupError) : RestoreResult
 }
 
-public enum class BackupError { WRONG_PASSWORD, CORRUPT_FILE, UNSUPPORTED_VERSION, IO_ERROR }
+public enum class BackupError {
+    WRONG_PASSWORD,
+    CORRUPT_FILE,
+    UNSUPPORTED_VERSION,
+    IO_ERROR,
+
+    /** A feeding or sleep session was running when the data was about to be replaced. */
+    TIMER_RUNNING,
+
+    /** Records changed while the restore was preparing; nothing was replaced. */
+    DATA_CHANGED,
+}
 
 public interface BackupService {
     /** Writes an encrypted `.lbbackup` file to the app cache. */

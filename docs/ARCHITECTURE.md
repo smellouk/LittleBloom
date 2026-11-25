@@ -156,8 +156,13 @@ backup reminder, last backup, app lock, secure screen) use `multiplatform-settin
   Each file has a random file key wrapped by the `attachments` master key. Binding the chunk
   index and a "last chunk" flag into the AAD detects reordering, truncation and appended data.
 - The temporary source file is deleted after encryption. Decrypted copies go to
-  `cache/attachments-plain/` only for viewing/sharing; `clearCache()` (app start) wipes them and
-  any export files.
+  `cache/attachments-plain/` only for viewing/sharing; `clearCache()` (app start) wipes them
+  and `cache/export/`. `cache/import/` (unencrypted camera output, recordings and picked files not
+  yet consumed) is emptied synchronously in `AppStartup.run()` before any UI can create a new
+  one. `DataWiper.wipeAll()` wipes all three.
+- Deleting a symptom from the list soft-deletes it and its attachments at once but keeps the
+  encrypted files for the undo window (`deleteWithUndo` / `undoDelete`); `finishDelete` removes
+  them when the window ends, and `DataPurger.purgeDeleted()` removes any left after a restart.
 
 ### Backup format (`.lbbackup`)
 
@@ -188,13 +193,19 @@ magic "LBBK" | format_version u16 | kdf u8 | iterations u32 | salt_len u8 | salt
   2. *Recovery snapshot:* the current data is written as a `.lbbackup` keyed with the
      `recovery` master key to `files/recovery/last-restore.lbsnap` (kept 7 days,
      `RestoreRecovery.undoLastRestore()`).
-  3. *Swap:* all record rows are replaced in **one transaction**.
+  3. *Swap:* all record rows are replaced in **one transaction**. Other writers (e.g. a feeding
+     started from a reminder notification) don't share the backup lock, so the transaction first
+     re-checks: a running feeding/sleep aborts with `TIMER_RUNNING`, any change since the
+     snapshot with `DATA_CHANGED`; nothing is replaced and the previous snapshot is kept (the new
+     one only replaces it after commit).
   4. Only after commit are the old attachment files (and decrypted caches) deleted. Any failure
      before commit deletes the staged files and leaves current data untouched.
 
 ### Export
 
-- `ExportService` writes unencrypted files to `cache/export/`. Labels come from a
+- `ExportService` writes unencrypted files to `cache/export/`; the export screen deletes the file
+  as soon as the save dialog finishes (saved, cancelled or failed), and a shared file when the
+  screen closes (the share sheet reports no result). Labels come from a
   `ReportStrings` (EN/DE) supplied by the UI layer through `ReportStringsProvider`.
 - **CSV:** one UTF-8 file with BOM and CRLF; a disclaimer line, the period, then each selected
   section as a title row + header row + data rows, separated by a blank line (no zip). Local

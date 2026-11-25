@@ -68,6 +68,8 @@ internal class BackupServiceImpl(
     private val dispatchers: DispatcherProvider,
     private val appVersion: String,
     private val iterations: Int = DEFAULT_ITERATIONS,
+    /** Test hook: runs after the recovery snapshot is written, before the swap transaction. */
+    private val beforeSwap: () -> Unit = {},
 ) : BackupService,
     RestoreRecovery {
     init {
@@ -152,28 +154,50 @@ internal class BackupServiceImpl(
     private val snapshotPath: Path get() = Path(dirs.recovery, "last-restore.lbsnap")
     private val snapshotMetaPath: Path get() = Path(dirs.recovery, "last-restore.meta")
 
+    /** The snapshot of a restore in progress; it replaces [snapshotPath] only once the swap committed. */
+    private val pendingSnapshotPath: Path get() = Path(dirs.recovery, "pending-restore.lbsnap")
+
     private fun deleteSnapshot() {
         Files.delete(snapshotPath)
         Files.delete(snapshotMetaPath)
     }
 
-    private fun writeSnapshot() {
+    /** Writes the current data to [pendingSnapshotPath] and returns what it contains. */
+    private fun writePendingSnapshot(): Snapshot {
         Files.ensureDir(dirs.recovery)
         val key = keyStore.getOrCreateKey(KeyAliases.RECOVERY)
         try {
-            writeArchive(snapshotPath, BackupHeader.create(KDF_RAW_KEY, 0, ByteArray(0), key), key)
+            return writeArchive(pendingSnapshotPath, BackupHeader.create(KDF_RAW_KEY, 0, ByteArray(0), key), key)
         } finally {
             key.fill(0)
         }
-        Files.sink(snapshotMetaPath).buffered().use { it.writeString(clock.now().toEpochMilliseconds().toString()) }
     }
 
-    /** Writes the current data to [target] (via a temp file, so [target] is never half-written). */
+    /**
+     * Makes the pending snapshot the undo snapshot. If that fails after the swap committed, any
+     * snapshot left would be from an older state, so none is kept rather than a misleading one.
+     */
+    private fun commitPendingSnapshot() {
+        try {
+            Files.move(pendingSnapshotPath, snapshotPath)
+            Files.sink(snapshotMetaPath).buffered().use { it.writeString(clock.now().toEpochMilliseconds().toString()) }
+        } catch (
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            // Meta first: without it no snapshot is advertised even if a file can't be removed.
+            listOf(snapshotMetaPath, snapshotPath, pendingSnapshotPath).forEach { runCatching { Files.delete(it) } }
+        }
+    }
+
+    /**
+     * Writes the current data to [target] (via a temp file, so [target] is never half-written) and
+     * returns the snapshot that was written.
+     */
     private fun writeArchive(
         target: Path,
         header: BackupHeader,
         key: ByteArray,
-    ) {
+    ): Snapshot {
         val snapshot = readSnapshot()
         val manifest =
             BackupManifest(
@@ -209,6 +233,7 @@ internal class BackupServiceImpl(
                 Container.writeEnd(out)
             }
             Files.move(temp, target)
+            return snapshot
         } catch (
             @Suppress("TooGenericExceptionCaught") e: Throwable,
         ) {
@@ -217,7 +242,7 @@ internal class BackupServiceImpl(
         }
     }
 
-    private class Snapshot(
+    private data class Snapshot(
         val data: BackupData,
         val fileNames: Map<String, String>,
     )
@@ -302,15 +327,21 @@ internal class BackupServiceImpl(
 
         val replacedFileNames =
             try {
-                if (takeSnapshot) writeSnapshot()
-                swap(staged)
+                val snapshot = if (takeSnapshot) writePendingSnapshot() else null
+                beforeSwap()
+                swap(staged, expectedCurrent = snapshot).also {
+                    if (takeSnapshot) commitPendingSnapshot()
+                }
             } catch (e: CancellationException) {
-                stagedFiles.forEach { Files.delete(it) }
+                discardFailedSwap(stagedFiles)
                 throw e
+            } catch (e: BackupFailure) {
+                discardFailedSwap(stagedFiles)
+                return RestoreResult.Failure(e.error)
             } catch (
                 @Suppress("TooGenericExceptionCaught") e: Exception,
             ) {
-                stagedFiles.forEach { Files.delete(it) }
+                discardFailedSwap(stagedFiles)
                 return RestoreResult.Failure(BackupError.IO_ERROR)
             }
 
@@ -324,9 +355,32 @@ internal class BackupServiceImpl(
         return RestoreResult.Success
     }
 
-    /** Replaces all record rows in one transaction; returns the file names the old rows used. */
-    private fun swap(staged: Staged): List<String> =
+    private fun discardFailedSwap(stagedFiles: List<Path>) {
+        stagedFiles.forEach { Files.delete(it) }
+        Files.delete(pendingSnapshotPath)
+    }
+
+    /**
+     * Replaces all record rows in one transaction; returns the file names the old rows used.
+     *
+     * Other writers (e.g. a feeding started from a reminder notification) don't take the backup
+     * lock, so the rows are re-checked inside the transaction, where no other write can land:
+     * a running feeding/sleep session aborts with [BackupError.TIMER_RUNNING], and any change
+     * since [expectedCurrent] (the recovery snapshot) aborts with [BackupError.DATA_CHANGED].
+     * Either way nothing is replaced, so no record is lost or missing from the snapshot.
+     */
+    private fun swap(
+        staged: Staged,
+        expectedCurrent: Snapshot?,
+    ): List<String> =
         db.transactionWithResult {
+            val running =
+                db.feedingQueries.selectRunning().executeAsOneOrNull() != null ||
+                    db.sleepQueries.selectRunning().executeAsOneOrNull() != null
+            if (running) throw BackupFailure(BackupError.TIMER_RUNNING)
+            if (expectedCurrent != null && readSnapshot() != expectedCurrent) {
+                throw BackupFailure(BackupError.DATA_CHANGED)
+            }
             val oldFileNames = db.attachmentQueries.selectAllFileNames().executeAsList()
             db.deleteAllRows(includeDeviceState = false)
             staged.data.babies.forEach { db.babyQueries.insertRaw(it.toRow()) }

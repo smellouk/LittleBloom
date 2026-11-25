@@ -216,4 +216,20 @@ class ObservationEditViewModelTest : ViewModelTest() {
             assertThat(s.note).isEqualTo("n")
             assertThat(s.time).isEqualTo(LocalTime(9, 0))
         }
+
+    @Test
+    fun editNoteOnly_keepsRecordedTimeWithSeconds() =
+        runTest(dispatcher) {
+            val id = RecordId("obs")
+            val original = anObservation(id = id, at = FixtureNow - 2.hours + 37.seconds, description = "Loud")
+            val repo = FakeObservationRepository(listOf(original), store)
+            val vm = ObservationEditViewModel(id, repo, store, recorder, tempFiles, clock, TestTimeZoneProvider())
+            advanceUntilIdle()
+            vm.events.test {
+                vm.onAction(ObservationEditAction.SetNote("after the bottle"))
+                vm.onAction(ObservationEditAction.Save)
+                awaitItem()
+            }
+            assertThat(repo.current.single().at).isEqualTo(original.at)
+        }
 }

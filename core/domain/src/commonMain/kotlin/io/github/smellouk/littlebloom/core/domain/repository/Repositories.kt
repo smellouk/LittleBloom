@@ -97,6 +97,20 @@ public interface ObservationRepository {
 
     /** Soft-deletes the observation and deletes its attachment files. */
     public suspend fun delete(id: RecordId)
+
+    /**
+     * Soft-deletes the observation and its attachments right away (so the delete survives process
+     * death) but keeps the encrypted attachment files, so [undoDelete] can bring everything back.
+     * Decrypted copies are deleted immediately. The files are removed by [finishDelete] when the
+     * undo window ends, or by the next purge on app start.
+     */
+    public suspend fun deleteWithUndo(id: RecordId)
+
+    /** Reverts [deleteWithUndo]: the observation and the attachments deleted with it come back. */
+    public suspend fun undoDelete(id: RecordId)
+
+    /** Deletes the kept attachment files of an observation that is still deleted (no-op otherwise). */
+    public suspend fun finishDelete(id: RecordId)
 }
 
 /**
@@ -117,7 +131,7 @@ public interface AttachmentStore {
 
     public suspend fun remove(attachmentId: RecordId)
 
-    /** Deletes all decrypted temporary files. Called on app start. */
+    /** Deletes plaintext temporary files (decrypted attachments, exports). Called on app start. */
     public suspend fun clearCache()
 }
 

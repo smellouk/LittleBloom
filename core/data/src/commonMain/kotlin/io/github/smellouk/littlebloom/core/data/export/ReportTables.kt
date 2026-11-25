@@ -1,6 +1,7 @@
 package io.github.smellouk.littlebloom.core.data.export
 
 import io.github.smellouk.littlebloom.core.domain.backup.ExportSection
+import io.github.smellouk.littlebloom.core.domain.feeding.recordedDuration
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.Diaper
 import io.github.smellouk.littlebloom.core.model.Feeding
@@ -60,7 +61,7 @@ internal class ReportTableBuilder(
                         endLabel(start, it.endedAt),
                         duration(it.durationOn(BreastSide.LEFT, now)),
                         duration(it.durationOn(BreastSide.RIGHT, now)),
-                        duration(it.totalDuration(now)),
+                        duration(it.recordedDuration(now)),
                         it.note.orEmpty(),
                     )
                 },

@@ -3,6 +3,7 @@ package io.github.smellouk.littlebloom.core.data.maintenance
 import io.github.smellouk.littlebloom.core.data.db.LittleBloomDatabase
 import io.github.smellouk.littlebloom.core.data.io.DataDirectories
 import io.github.smellouk.littlebloom.core.data.io.Files
+import io.github.smellouk.littlebloom.core.data.repository.AttachmentFiles
 import io.github.smellouk.littlebloom.core.data.settings.SettingsRepositoryImpl
 import io.github.smellouk.littlebloom.core.domain.common.DispatcherProvider
 import io.github.smellouk.littlebloom.core.domain.repository.DataWiper
@@ -23,14 +24,20 @@ public interface DataPurger {
 
 internal class SqlDataPurger(
     private val db: LittleBloomDatabase,
+    private val files: AttachmentFiles,
     private val clock: Clock,
     private val dispatchers: DispatcherProvider,
 ) : DataPurger {
     override suspend fun purgeDeleted(retention: Duration): Long =
         withContext(dispatchers.io) {
+            // Files of attachments deleted with undo (e.g. a symptom deleted from the list) are kept
+            // during the undo window; on app start no undo is possible anymore, so remove them all.
+            db.attachmentQueries
+                .selectAllDeleted()
+                .executeAsList()
+                .forEach { files.deleteEncrypted(it.file_name) }
             val cutoff = (clock.now() - retention).toEpochMilliseconds()
             db.transactionWithResult {
-                // Attachment files are deleted together with the soft delete, so only rows remain.
                 listOf(
                     db.attachmentQueries.purgeDeletedBefore(cutoff),
                     db.observationQueries.purgeDeletedBefore(cutoff),
@@ -56,12 +63,24 @@ internal class DataWiperImpl(
             db.transaction { db.deleteAllRows(includeDeviceState = true) }
             Files.deleteRecursively(dirs.attachments)
             Files.deleteRecursively(dirs.recovery)
-            Files.deleteRecursively(dirs.decryptedCache)
             Files.deleteRecursively(dirs.backupOut)
-            Files.deleteRecursively(dirs.exportOut)
+            dirs.deletePlaintextCaches()
+            Files.deleteRecursively(dirs.importCache)
         }
         settings.clear()
     }
+}
+
+/**
+ * Deletes plaintext copies of health data in the app cache (CLAUDE.md rule 4): decrypted
+ * attachments and PDF/CSV exports. [DataDirectories.importCache] (camera output, recordings,
+ * picked files) is not included: on app start it is emptied synchronously by the `TempFiles`
+ * adapter before it hands out any path, since this cleanup runs asynchronously and could
+ * otherwise delete a recording that was just started.
+ */
+internal fun DataDirectories.deletePlaintextCaches() {
+    Files.deleteRecursively(decryptedCache)
+    Files.deleteRecursively(exportOut)
 }
 
 /**

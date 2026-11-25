@@ -6,6 +6,7 @@ import io.github.smellouk.littlebloom.core.data.TempDirs
 import io.github.smellouk.littlebloom.core.data.TestDispatchers
 import io.github.smellouk.littlebloom.core.data.crypto.AttachmentCipher
 import io.github.smellouk.littlebloom.core.data.inMemoryDatabase
+import io.github.smellouk.littlebloom.core.data.maintenance.SqlDataPurger
 import io.github.smellouk.littlebloom.core.data.randomBytes
 import io.github.smellouk.littlebloom.core.model.AttachmentKind
 import io.github.smellouk.littlebloom.core.model.Observation
@@ -205,6 +206,66 @@ class AttachmentAndObservationTest {
             assertTrue(encryptedFiles().isEmpty())
             assertEquals(null, db.attachmentQueries.selectById(attachment.id.value).executeAsOneOrNull())
             repo.observeAll().test { assertEquals(emptyList(), awaitItem()) }
+        }
+
+    @Test
+    fun deleteWithUndo_persistsDeleteButKeepsFiles_andUndoBringsEverythingBack() =
+        runTest {
+            val store = store()
+            val repo = observations()
+            repo.upsert(observation("o1", t0))
+            val removedEarlier =
+                store.add(RecordId("o1"), AttachmentKind.PHOTO, "image/jpeg", temp.file("a", randomBytes(10)).path)
+            store.remove(removedEarlier.id)
+            clock.advanceBy(1.hours)
+            val content = randomBytes(10)
+            val photo = store.add(RecordId("o1"), AttachmentKind.PHOTO, "image/jpeg", temp.file("b", content).path)
+            val decrypted = File(store.decryptToCache(photo))
+
+            repo.deleteWithUndo(RecordId("o1"))
+
+            // Persisted right away (a new repository instance = after process death).
+            assertEquals(null, observations().get(RecordId("o1")))
+            assertFalse(decrypted.exists())
+            assertEquals(1, encryptedFiles().size)
+
+            repo.undoDelete(RecordId("o1"))
+
+            assertEquals(listOf(photo), repo.get(RecordId("o1"))?.attachments)
+            assertContentEquals(content, File(store.decryptToCache(photo)).readBytes())
+            // Finishing a delete that was undone must not touch the restored files.
+            repo.finishDelete(RecordId("o1"))
+            assertEquals(1, encryptedFiles().size)
+        }
+
+    @Test
+    fun deleteWithUndo_thenFinishDelete_removesFiles() =
+        runTest {
+            val store = store()
+            val repo = observations()
+            repo.upsert(observation("o1", t0))
+            store.add(RecordId("o1"), AttachmentKind.VIDEO, "video/mp4", temp.file("v", randomBytes(10)).path)
+
+            repo.deleteWithUndo(RecordId("o1"))
+            repo.finishDelete(RecordId("o1"))
+
+            assertTrue(encryptedFiles().isEmpty())
+            assertEquals(null, repo.get(RecordId("o1")))
+        }
+
+    @Test
+    fun deleteWithUndo_processDiesInUndoWindow_nextPurgeRemovesFiles() =
+        runTest {
+            val store = store()
+            val repo = observations()
+            repo.upsert(observation("o1", t0))
+            store.add(RecordId("o1"), AttachmentKind.AUDIO, "audio/mp4", temp.file("r", randomBytes(10)).path)
+            repo.deleteWithUndo(RecordId("o1"))
+
+            SqlDataPurger(db, files, clock, TestDispatchers(UnconfinedTestDispatcher(testScheduler))).purgeDeleted()
+
+            assertTrue(encryptedFiles().isEmpty())
+            assertEquals(null, repo.get(RecordId("o1")))
         }
 
     private fun sha256Hex(bytes: ByteArray) =

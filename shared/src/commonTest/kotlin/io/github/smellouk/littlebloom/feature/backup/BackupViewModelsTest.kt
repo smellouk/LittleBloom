@@ -1,5 +1,7 @@
 package io.github.smellouk.littlebloom.feature.backup
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelStore
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
@@ -166,7 +168,21 @@ class BackupViewModelTest : ViewModelTest() {
         assertThat(BackupError.CORRUPT_FILE.toProblem()).isEqualTo(BackupProblem.CORRUPT_FILE)
         assertThat(BackupError.UNSUPPORTED_VERSION.toProblem()).isEqualTo(BackupProblem.NEWER_VERSION)
         assertThat(BackupError.IO_ERROR.toProblem()).isEqualTo(BackupProblem.RESTORE_FAILED)
+        assertThat(BackupError.TIMER_RUNNING.toProblem()).isEqualTo(BackupProblem.CHANGED_DURING_RESTORE)
+        assertThat(BackupError.DATA_CHANGED.toProblem()).isEqualTo(BackupProblem.CHANGED_DURING_RESTORE)
     }
+
+    @Test
+    fun undo_abortedBecauseTimerStartedMeanwhile_explainsNothingWasReplaced() =
+        runTest(dispatcher) {
+            undo.snapshotAt = FixtureNow
+            undo.result = RestoreResult.Failure(BackupError.TIMER_RUNNING)
+            val vm = viewModel()
+            backgroundScope.launch { vm.state.collect {} }
+            vm.onAction(BackupAction.ConfirmUndoRestore)
+            advanceUntilIdle()
+            assertThat(vm.state.value.problem).isEqualTo(BackupProblem.CHANGED_DURING_RESTORE)
+        }
 
     @Test
     fun restore_blockedWhileTimerRuns_untilStopped() =
@@ -232,8 +248,53 @@ class BackupViewModelTest : ViewModelTest() {
 
 class ExportViewModelTest : ViewModelTest() {
     private val export = FakeExportService()
+    private val tempFiles = FakeTempFiles()
 
-    private fun viewModel() = ExportViewModel(export, TestClock(), TestTimeZoneProvider())
+    private fun viewModel() = ExportViewModel(export, tempFiles, TestClock(), TestTimeZoneProvider())
+
+    private suspend fun ExportViewModel.createAndAwaitDelivery(share: Boolean): ExportEvent.Deliver {
+        var delivered: ExportEvent.Deliver? = null
+        events.test {
+            onAction(ExportAction.Create(share = share))
+            delivered = awaitItem() as ExportEvent.Deliver
+        }
+        return delivered!!
+    }
+
+    @Test
+    fun savedExport_isDeletedFromCacheRightAway() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            val event = vm.createAndAwaitDelivery(share = false)
+            assertThat(tempFiles.deleted).isEmpty()
+            vm.onAction(ExportAction.Handled(event.fileName))
+            assertThat(tempFiles.deleted).containsExactly(event.path)
+        }
+
+    @Test
+    fun cancelledOrFailedSave_deletesExport() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            val cancelled = vm.createAndAwaitDelivery(share = false)
+            vm.onAction(ExportAction.Handled(null))
+            assertThat(tempFiles.deleted).containsExactly(cancelled.path)
+
+            val failed = vm.createAndAwaitDelivery(share = false)
+            vm.onAction(ExportAction.HandOffFailed)
+            assertThat(tempFiles.deleted).containsExactly(cancelled.path, failed.path)
+        }
+
+    @Test
+    fun sharedExport_isKeptForTheShareTarget_untilTheScreenCloses() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            val event = vm.createAndAwaitDelivery(share = true)
+            vm.onAction(ExportAction.Handled(event.fileName))
+            assertThat(tempFiles.deleted).isEmpty()
+
+            vm.clearForTest()
+            assertThat(tempFiles.deleted).containsExactly(event.path)
+        }
 
     @Test
     fun defaults_lastTwoWeeks_allSections_pdf() {
@@ -286,4 +347,11 @@ class ExportViewModelTest : ViewModelTest() {
             assertThat(vm.state.value.problem).isEqualTo(ExportProblem.FAILED)
             assertThat(vm.state.value.busy).isFalse()
         }
+}
+
+/** Runs [ViewModel.onCleared] the way the framework does when the screen leaves the back stack. */
+internal fun ViewModel.clearForTest() {
+    val store = ViewModelStore()
+    store.put("vm", this)
+    store.clear()
 }

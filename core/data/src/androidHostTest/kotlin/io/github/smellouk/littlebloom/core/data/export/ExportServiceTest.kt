@@ -115,7 +115,8 @@ class ExportServiceTest {
                     "Feeding",
                     "Date,Start,End,Left,Right,Total,Note",
                     "2026-01-15,00:50,01:15,0:12:05,0:08:00,0:20:05,\"spit up, then \"\"calm\"\"\"",
-                    "2026-01-15,11:00,running,0:00:00,0:00:00,0:00:00,'=cmd()",
+                    // No side chosen yet: the total is the elapsed time, as in the summaries.
+                    "2026-01-15,11:00,running,0:00:00,0:00:00,410:00:00,'=cmd()",
                     "",
                     "Diapers",
                     "Date,Time,Type,Note",
@@ -135,6 +136,24 @@ class ExportServiceTest {
                     "",
                 ).joinToString("\r\n")
             assertEquals(expected, bytes.decodeToString().removePrefix("\uFEFF"))
+        }
+
+    @Test
+    fun csv_feedingWithoutChosenSide_totalIsTheRecordedDuration() =
+        runTest {
+            SqlFeedingRepository(db, clock, dispatchers()).upsert(
+                Feeding(RecordId("f"), Instant.parse("2026-01-15T08:00:00Z"), Instant.parse("2026-01-15T08:25:30Z")),
+            )
+            val result =
+                service().export(
+                    ExportFormat.CSV,
+                    setOf(ExportSection.FEEDING),
+                    LocalDate(2026, 1, 15),
+                    LocalDate(2026, 1, 15),
+                )
+
+            assertIs<BackupResult.Success>(result)
+            assertTrue(File(result.path).readText().contains("\r\n2026-01-15,09:00,09:25,0:00:00,0:00:00,0:25:30,\r\n"))
         }
 
     @Test
