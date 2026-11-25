@@ -121,6 +121,7 @@ public fun LbSideGlyph(
  * Primary action: filled, full width, min 56 dp tall; the label wraps (never truncated).
  *
  * @param icon decorative leading icon.
+ * @param containerColor e.g. the feeding role for the timer's Stop & save, so it matches Home.
  */
 @Composable
 public fun LbPrimaryButton(
@@ -129,11 +130,14 @@ public fun LbPrimaryButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     enabled: Boolean = true,
+    containerColor: Color = MaterialTheme.colorScheme.primary,
+    contentColor: Color = MaterialTheme.colorScheme.onPrimary,
 ) {
     Button(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().heightIn(min = LbSizes.primaryButtonHeight),
         enabled = enabled,
+        colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
         contentPadding = PaddingValues(horizontal = LbSpacing.s6, vertical = LbSpacing.s3),
     ) {
         ButtonContent(text, icon)

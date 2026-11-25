@@ -220,7 +220,7 @@ class ComponentScreenshotTest : LbScreenshotTest() {
 
     @Test
     fun timeline() =
-        captureThemed("component/timeline", locales = EN) {
+        captureThemed("component/timeline", locales = AllLocales, fontScales = KEY_SCALES) {
             Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
                 LbDayHeader("Today")
                 LbTimelineRow(
@@ -238,7 +238,7 @@ class ComponentScreenshotTest : LbScreenshotTest() {
                 }, onMoreClick = {}, moreContentDescription = "More options")
                 LbTimelineRow("Sleep", "11:00", LbRecordType.Sleep, onClick = {}, supporting = "1 h 20 min")
                 LbTimelineRow(
-                    "Noisy breathing",
+                    l("Noisy breathing", "Geräuschvolle Atmung"),
                     "10:12",
                     LbRecordType.Symptom,
                     onClick = {},
@@ -585,7 +585,7 @@ class ComponentScreenshotTest : LbScreenshotTest() {
 
     @Test
     fun whatsNewAndFab() =
-        captureThemed("component/whats_new_fab", locales = EN) {
+        captureThemed("component/whats_new_fab", locales = AllLocales, fontScales = KEY_SCALES) {
             Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.cardGap)) {
                 LbWhatsNewCard(
                     title = "What's new",
@@ -605,7 +605,7 @@ class ComponentScreenshotTest : LbScreenshotTest() {
                     closeContentDescription = "Close",
                     onClose = {},
                 )
-                LbExtendedFab("Add observation", LbIcons.Symptom, onClick = {})
+                LbExtendedFab(l("Add past feeding", "Vergangenes Stillen hinzufügen"), LbIcons.Feeding, onClick = {})
             }
         }
 
