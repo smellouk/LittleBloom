@@ -373,7 +373,12 @@ monitor displays; it does not monitor the baby.
   pointed at the monitor (never in the cot), reads the display at a fixed interval and stores
   values with timestamps plus periodic verification frames. Session stops automatically at the
   chosen end or when the parent stops it.
-- Afterwards: plain timeline/chart for review, parent can correct values, exportable (PDF/CSV).
+- Processing: each captured frame is processed on-device (OCR) into SpO2 % and pulse values with
+  timestamps; the app builds the **timeline automatically** — one point per reading, gaps where
+  the display was unreadable, session context (start/end, chips) attached.
+- Review: the session opens as a timeline/chart (SpO2 and pulse over time, zoomable), linked to
+  feedings/sleep that overlapped; parent can correct values or tap a point to see its frame;
+  sessions appear in the visit report (FR-19) and are exportable (PDF/CSV).
 - *Import:* monitor export files (CSV) where the device provides them.
 
 Hard rules (keep the app a recorder, not a monitor):
