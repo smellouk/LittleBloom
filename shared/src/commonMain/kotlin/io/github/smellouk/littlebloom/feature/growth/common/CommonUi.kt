@@ -192,6 +192,12 @@ internal fun DatePickerDialogFor(
 
 private const val MILLIS_PER_DAY = 86_400_000L
 
+/**
+ * Bottom padding for lists under an extended FAB: the last row and its menu can scroll fully
+ * above the button, also when the FAB label wraps at large font sizes.
+ */
+internal val FAB_CLEARANCE = 128.dp
+
 /** Routes system back (gesture / button) to [onBack] while [enabled]. */
 @Composable
 internal fun InterceptBack(

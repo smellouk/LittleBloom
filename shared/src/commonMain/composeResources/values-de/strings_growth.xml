@@ -11,6 +11,7 @@
     <string name="c_edit">Bearbeiten</string>
     <string name="c_undo">Rückgängig</string>
     <string name="c_more_options">Weitere Optionen</string>
+    <string name="c_more_options_for">Weitere Optionen für %1$s</string>
     <string name="c_date">Datum</string>
     <string name="c_time">Uhrzeit</string>
     <string name="c_today">Heute</string>
@@ -47,12 +48,12 @@
     <string name="growth_title">Wachstum</string>
     <string name="growth_segment_growth">Wachstum</string>
     <string name="growth_segment_sleep">Schlaf</string>
-    <string name="growth_add">Messung</string>
+    <string name="growth_add">Messung hinzufügen</string>
     <string name="growth_add_title">Neue Messung</string>
     <string name="growth_edit_title">Messung bearbeiten</string>
     <string name="growth_metric_weight">Gewicht</string>
     <string name="growth_metric_length">Länge</string>
-    <string name="growth_metric_head">Kopf</string>
+    <string name="growth_metric_head">Kopfumfang</string>
     <string name="growth_measurements">Messungen</string>
     <string name="growth_empty_title">Noch keine Messungen.</string>
     <string name="growth_empty_body">Trag die erste Messung ein, um das Diagramm zu sehen.</string>
@@ -60,7 +61,6 @@
     <string name="growth_chart_single">Bisher ein Wert. Die Linie erscheint mit dem nächsten.</string>
     <string name="growth_birth">Geburt</string>
     <string name="growth_change_since">%1$s seit %2$s</string>
-    <string name="growth_head_value">Kopf %1$s</string>
     <string name="growth_deleted">Messung gelöscht</string>
     <string name="growth_unit_kg">kg</string>
     <string name="growth_unit_g">g</string>
@@ -78,4 +78,12 @@
     <string name="growth_error_future">Dieses Datum liegt in der Zukunft.</string>
     <string name="growth_delete_title">Messung löschen?</string>
     <string name="growth_delete_text">Die Messung wird aus der Liste und dem Diagramm entfernt.</string>
+    <string name="growth_row_weight">Gewicht: %1$s</string>
+    <string name="growth_row_length">Länge: %1$s</string>
+    <string name="growth_row_head">Kopfumfang: %1$s</string>
+    <string name="growth_chart_hint">Tippe auf einen Punkt, um Datum und Wert zu sehen.</string>
+    <string name="growth_chart_point">%1$s: %2$s</string>
+    <string name="growth_table_show">Messwerte als Tabelle zeigen</string>
+    <string name="growth_table_hide">Tabelle ausblenden</string>
+    <string name="growth_table_date">Datum</string>
 </resources>

@@ -8,8 +8,11 @@ name: growth_sleep
 - inputText: "4.21"
 - hideKeyboard
 - tapOn: { id: "measurement_save" }
+- tapOn: { id: "growth_table_toggle" }
+- assertVisible: { id: "growth_table" }
 - takeScreenshot: growth_after_measurement
 - tapOn: { id: "growth_segment_sleep" }
+- assertVisible: "Sleep"
 - tapOn: { id: "sleep_start" }
 - assertVisible: { id: "sleep_stop" }
 - tapOn: { id: "sleep_stop" }
