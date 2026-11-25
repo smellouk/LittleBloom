@@ -1,5 +1,6 @@
 plugins {
     id("littlebloom.kmp.compose")
+    id("littlebloom.screenshot")
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -36,6 +37,10 @@ kotlin {
         commonTest.dependencies {
             implementation(projects.core.testing)
         }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.konsist)
+            implementation(libs.junit)
+        }
     }
 }
 
@@ -52,8 +57,11 @@ val syncLegalTexts by tasks.registering(Sync::class) {
     }
     into(layout.projectDirectory.dir("src/commonMain/composeResources/files/legal"))
 }
-tasks.matching { it.name.contains("ComposeResources", ignoreCase = true) || it.name.startsWith("copyNonXmlValueResources") }
-    .configureEach { dependsOn(syncLegalTexts) }
+tasks
+    .matching {
+        it.name.contains("ComposeResources", ignoreCase = true) ||
+            it.name.startsWith("copyNonXmlValueResources")
+    }.configureEach { dependsOn(syncLegalTexts) }
 
 // Build-time constants from bundled content: legal text versions (front matter) and the version
 // codes that have What's new entries. Fails the build if EN and DE legal versions differ.
@@ -67,19 +75,30 @@ val generateBundledContentInfo by tasks.registering {
     doLast {
         val versionRegex = Regex("""(?m)^version:\s*(\d+)\s*$""")
         val docs = listOf("disclaimer" to "DISCLAIMER", "terms" to "TERMS", "privacy" to "PRIVACY")
-        val legal = docs.map { (file, enumName) ->
-            val versions = listOf("en", "de").map { lang ->
-                val text = legalDir.file("$lang/$file.md").asFile.readText()
-                versionRegex.find(text)?.groupValues?.get(1)?.toInt()
-                    ?: error("docs/legal/$lang/$file.md has no 'version:' front matter")
+        val legal =
+            docs.map { (file, enumName) ->
+                val versions =
+                    listOf("en", "de").map { lang ->
+                        val text = legalDir.file("$lang/$file.md").asFile.readText()
+                        versionRegex
+                            .find(text)
+                            ?.groupValues
+                            ?.get(1)
+                            ?.toInt()
+                            ?: error("docs/legal/$lang/$file.md has no 'version:' front matter")
+                    }
+                check(versions.distinct().size == 1) { "docs/legal/*/$file.md: EN and DE versions differ: $versions" }
+                enumName to versions.first()
             }
-            check(versions.distinct().size == 1) { "docs/legal/*/$file.md: EN and DE versions differ: $versions" }
-            enumName to versions.first()
-        }
         val codeRegex = Regex(""""versionCode"\s*:\s*(\d+)""")
-        val codes = listOf("en", "de").map { lang ->
-            codeRegex.findAll(whatsNewDir.file("$lang.json").asFile.readText()).map { it.groupValues[1].toInt() }.toSortedSet()
-        }
+        val codes =
+            listOf("en", "de").map { lang ->
+                codeRegex
+                    .findAll(
+                        whatsNewDir.file("$lang.json").asFile.readText(),
+                    ).map { it.groupValues[1].toInt() }
+                    .toSortedSet()
+            }
         check(codes[0] == codes[1]) { "whatsnew/en.json and de.json have different versionCodes: $codes" }
         val out = outDir.get().file("io/github/smellouk/littlebloom/generated/BundledContentInfo.kt").asFile
         out.parentFile.mkdirs()

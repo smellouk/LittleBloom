@@ -30,9 +30,10 @@ internal fun LittleBloomNavHost() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
-    val showBottomBar = TopLevelDestination.entries.any { dest ->
-        currentDestination?.hierarchy?.any { it.hasRoute(dest.route::class) } == true
-    }
+    val showBottomBar =
+        TopLevelDestination.entries.any { dest ->
+            currentDestination?.hierarchy?.any { it.hasRoute(dest.route::class) } == true
+        }
 
     Scaffold(
         bottomBar = {

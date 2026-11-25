@@ -29,16 +29,17 @@ object KoinIos {
         if (started || KoinPlatform.getKoinOrNull() != null) return
         started = true
         initKoin(
-            platformModules = listOf(
-                iosPlatformModule,
-                module {
-                    single<AlarmScheduler> { alarmScheduler }
-                    single<ReminderHealthProvider> { reminderHealthProvider }
-                    single<CrashReporter> { crashReporter }
-                    single<NotificationPermissionRequester> { notificationPermissionRequester }
-                    single<BuildInfo> { buildInfo }
-                },
-            ),
+            platformModules =
+                listOf(
+                    iosPlatformModule,
+                    module {
+                        single<AlarmScheduler> { alarmScheduler }
+                        single<ReminderHealthProvider> { reminderHealthProvider }
+                        single<CrashReporter> { crashReporter }
+                        single<NotificationPermissionRequester> { notificationPermissionRequester }
+                        single<BuildInfo> { buildInfo }
+                    },
+                ),
         )
     }
 
