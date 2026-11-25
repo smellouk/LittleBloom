@@ -7,8 +7,10 @@ button, `( )` = chip/toggle, `▣` = icon bubble, `⚠` = warning icon, `✚` = 
 Global rules for every main tab (Home, Feeding, Symptoms, Growth, Settings):
 - Top app bar right-most action = **Emergency** (`LbEmergencyAction`) → Emergency screen in 1 tap.
 - Bottom `NavigationBar` with 5 tabs; tab state preserved (each tab its own back stack).
-- If a reminder delivery problem exists, `LbPermissionBanner` appears on Home (compact, *below* the
-  feeding card) and Feeding / Reminder settings (full), never on Symptoms/Growth.
+- If a reminder delivery problem exists, exactly one warning per screen: on Home a compact
+  qualifier inside the last-feed card's reminder row; on Feeding / Reminder settings the full
+  `LbPermissionBanner` (the reminder card then shows no second qualifier); never on
+  Symptoms/Growth.
 - Every save → haptic `Confirm` + snackbar with Undo (where reversible). Corrections (edit/delete)
   are always available on the record itself, independent of the snackbar.
 - **Emergency is never locked away:** the app-lock screen and every onboarding / re-acceptance step
@@ -18,11 +20,12 @@ Global rules for every main tab (Home, Feeding, Symptoms, Growth, Settings):
   launcher shortcut / reminder action "Start feeding" records the start timestamp **before** the
   lock is shown (no data is revealed by that), then the lock appears.
 
-Tap budget summary (from a cold app launch, landing on Home):
+Tap budget summary (from a cold app launch):
 
 | Task | Taps | Path |
 |---|---|---|
-| Start feeding | **1** | Home → pinned start bar `[L starten]` / `[R starten]` (visible at any font scale) |
+| Start feeding (start page Home, default) | **2** | Home → `[Start feeding]` → Feeding root `[Start left]` / `[Start right]` |
+| Start feeding (start page Feeding) | **1** | Feeding root → `[Start left]` / `[Start right]` (pinned, visible at any font scale) |
 | Start feeding (launcher) | 1 | Long-press icon → "Start feeding" shortcut (Android shortcut / iOS Home-Screen quick action) |
 | Start feeding from reminder | 1 | Notification / alarm action "Start feeding" (Android; iOS see §6) |
 | Switch side | 1 | Timer → inactive side button |
@@ -101,80 +104,157 @@ reinstall." and block.
 
 ## 2. Home
 
-**Purpose:** answer at a glance "when did baby last feed, which side, when's the next reminder",
-and start the most common actions in one tap.
+**Purpose:** see the day and record the next thing (2026-11-25 Home review). Feeding controls
+live on the Feeding tab; Home has one labelled shortcut into them and never repeats them.
 
 Content hierarchy (top → bottom):
-1. Top bar: baby name + age ("Mila · 5 Wochen"), Night toggle, Emergency.
-2. **Feeding card** (first scrolling content): last feeding ("Started 2 h 10 min ago · 11:45 ·
-   L 12 min, R 8 min"), reminder line (schedule state, DS §8.7).
-3. What's new card (only once after an update, dismissible, §14a).
-4. Compact delivery banner (only if a problem; one line + `[Check]` → Reminder settings).
-5. Secondary quick actions (2 × 2): Diaper · Sleep start/stop · Observation · Feeding history.
-6. Today stat cards: Feedings today · Diapers (wet/dirty) · Sleep today · Last weight.
-7. Recent observations (max 2 rows, "See all" → Symptoms tab).
-8. "Emergency information" tonal row (secondary entry).
-9. Footer link "ⓘ Not a medical device" / "ⓘ Keine medizinische App" (`bodyMedium`, `primary`,
-   min 48 dp target) → Legal reader (Disclaimer). Always present, never hidden by state.
-10. **Pinned feeding start bar** (outside the scroll, directly above the nav bar):
-    `[L Start left] [R Start right]` with the suggested side marked — always visible on launch,
-    at any font scale and with any number of banners (DS §8.3). Becomes running-timer controls
-    while a feeding runs.
+1. Compact top bar: baby name + age ("Mila · 5 weeks"), Night toggle, Emergency (stays visible
+   while scrolling).
+2. **Last feed + reminder card** (one surface, divider between): "Last feed started 2 h 10 min ago" /
+   "11:45 · Left 12 min · Right 8 min" / "Last finished: Left" → opens that record. Reminder as one
+   row → Reminder settings: "Next reminder: today 14:30", "Reminders not set up · Set up",
+   "Reminders off", "Reminders paused until 06:00", or the real scheduling state while a feed runs
+   ("Reminder set after this feeding ends"). At most **one** delivery warning, inside this card
+   (qualifier + `[Check settings]`), never repeated elsewhere on Home.
+3. **Record something:** `Start feeding` (primary, feeding container colour) · `Log diaper` ·
+   `Start sleep` · `Add observation` — quiet outlined tiles (48 dp; Start feeding 56 dp), two
+   columns only when every label fits on one line at half width, otherwise one column (always at
+   large font). Start feeding opens the **Feeding root** (start controls). It is removed
+   while a feed runs, without leaving a blank cell (a lone last tile takes the full width).
+4. **Today:** one surface with divider rows Feedings `6` · Diapers `4 wet · 2 dirty` · Sleep
+   `9 h 20 min` (or "Nothing recorded"); each opens its history. No feeding total on Home.
+5. **Latest weight:** "4.21 kg · Yesterday ›" → Growth; empty: "No weight recorded · Add weight ›"
+   → add measurement. Kept outside Today because the value may be older.
+6. **Recent observations** (`Journal` link): two rows with category, time and an attachment
+   marker; empty: "No observations recorded yet".
+7. Housekeeping after the care content: deferred backup tip (PRD FR-14), then a compact What's new
+   notice (§14a).
+8. Footer link "ⓘ Not a medical device" / "ⓘ Keine medizinische App" → Legal reader (Disclaimer).
 
-"Time since last feeding" counts from the **start** of the last feeding, matching the reminder
-default; the line says so: "Started 2 h 10 min ago".
+No idle feeding panel above the navigation, no "Feeding history" tile (the Feedings row opens it),
+no bottom "Emergency information" row (the header action stays). "Last finished" is a factual
+memory aid; the suggested-next-side explanation stays on the Feeding tab.
 
 ```
 ┌────────────────────────────────────┐
 │ Mila · 5 weeks          ☾  [✚ Emergency]
 ├────────────────────────────────────┤
-│ ┌ Feeding ───────────────────────┐ │  ↕ scrolling content
-│ │ ▣ Last feeding                 │ │
-│ │   Started 2 h 10 min ago       │ │
-│ │   11:45 · L 12 min · R 8 min   │ │
-│ │ ⏰ Next reminder · 14:30        │ │
+│ ┌────────────────────────────────┐ │  ↕ scrolling content
+│ │ Last feed started 2 h 10 min  ›│ │
+│ │ ago                            │ │
+│ │ 11:45 · Left 12 min · Right 8 min
+│ │ Last finished: Left            │ │
+│ │────────────────────────────────│ │
+│ │ ⏰ Next reminder: today 14:30  ›│ │
 │ └────────────────────────────────┘ │
-│ ┌──────────────┐┌──────────────┐   │
-│ │▣ Diaper      ││▣ Start sleep │   │
-│ └──────────────┘└──────────────┘   │
-│ ┌──────────────┐┌──────────────┐   │
-│ │▣ Observation ││▣ Feeding hist│   │
-│ └──────────────┘└──────────────┘   │
+│ Record something                   │
+│ [■ Start feeding                 ] │  ■ = filled primary, 56 dp
+│ [  Log diaper                    ] │  48 dp; one column because
+│ [  Start sleep                   ] │  "Add observation" would wrap
+│ [  Add observation               ] │  at half width (360 dp)
 │ Today                              │
-│ ┌──────────────┐┌──────────────┐   │
-│ │Feedings   6  ││Diapers 4 · 2 │   │
-│ └──────────────┘└──────────────┘   │
-│ ┌──────────────┐┌──────────────┐   │
-│ │Sleep 9 h 20  ││Weight 4,21 kg│   │
-│ └──────────────┘└──────────────┘   │
-│ Recent observations       See all  │
-│ ▣ Noisy breathing · 10:05          │
-│ [ ✚ Emergency information        ] │
+│ ┌────────────────────────────────┐ │
+│ │ Feedings                   6  ›│ │
+│ │ Diapers        4 wet · 2 dirty ›│ │
+│ │ Sleep               9 h 20 min ›│ │
+│ └────────────────────────────────┘ │
+│ ┌────────────────────────────────┐ │
+│ │ Latest weight 4.21 kg · Yesterday›│
+│ └────────────────────────────────┘ │
+│ Recent observations       Journal  │
+│ ┌────────────────────────────────┐ │
+│ │ Noisy breathing         10:05 ›│ │
+│ │ Reflux / vomiting  Tue 24 Nov, 21:40 📎 ›│
+│ └────────────────────────────────┘ │
+│ [backup tip / What's new, if any]  │
 │      ⓘ Not a medical device        │
 ├────────────────────────────────────┤
-│ ┌─────────────┐┌─────────────────┐ │  PINNED start bar
-│ │ L Start left││ R Start right   │ │  (min 96 dp, feedingContainer;
-│ │             ││   Suggested     │ │   suggested side bordered)
-│ └─────────────┘└─────────────────┘ │
-├────────────────────────────────────┤
-│ Home Feeding Symptoms Growth Option│
+│ Home Feeding Journal Growth Settings│
 └────────────────────────────────────┘
 ```
+
+Feed running — a small status strip above the navigation, not a control panel:
+
+```
+│ ┌────────────────────────────────┐ │
+│ │ Previous feed · 11:45         ›│ │
+│ │ Left 12 min · Right 8 min      │ │
+│ │ Last finished: Left            │ │
+│ │────────────────────────────────│ │
+│ │ ⏰ Reminder set after this feeding ends ›│
+│ └────────────────────────────────┘ │
+│ Record something                   │
+│ [ Log diaper                     ] │  Start feeding removed,
+│ [ Start sleep                    ] │  no blank cell
+│ [ Add observation                ] │
+│ Today …  Latest weight …           │
+├────────────────────────────────────┤
+│ Feeding · Left · 7:42   View timer ›│  feeding container, content-sized
+├────────────────────────────────────┤
+│ Home Feeding Journal Growth Settings│
+└────────────────────────────────────┘
+```
+
+The strip opens the Feeding timer; switch, pause, notes and stop live there. Paused: "Feeding
+paused · 7:42". At 200 % the strip grows ("View timer ›" moves under the status) and Home's
+content is inset by its measured height. It is not shown on the Feeding tab (the timer is there).
+
+First day / empty:
+
+```
+│ Mila · 3 days           ☾  [✚ Emergency]
+│ ┌────────────────────────────────┐ │
+│ │ No feedings recorded yet.      │ │
+│ │────────────────────────────────│ │
+│ │ ⏰ Reminders not set up · Set up ›│
+│ └────────────────────────────────┘ │
+│ Record something                   │
+│ [■ Start feeding                 ] │
+│ [  Log diaper                    ] │
+│ [  Start sleep                   ] │
+│ [  Add observation               ] │
+│ Today                              │
+│ │ Feedings                   0  ›│ │
+│ │ Diapers        0 wet · 0 dirty ›│ │
+│ │ Sleep         Nothing recorded ›│ │
+│ │ No weight recorded · Add weight›│ │
+│ Recent observations                │
+│ No observations recorded yet       │
+```
+
+No first-day checklist, permission prompt or backup promotion.
 
 States:
 | State | Behaviour |
 |---|---|
-| Empty (first day) | Feeding card: "No feedings recorded yet."; pinned start bar without suggested side. Stats show "0" / "—", not hidden. Observations section hidden. |
+| Empty (first day) | As above: "recorded" wording, zeros shown (not hidden). |
 | Loading | Renders from local DB instantly; no spinners. If a query is slow (> 300 ms), show skeleton blocks in `surfaceContainerHigh` (no shimmer animation). |
 | Populated | As wireframe. |
-| Feeding running | Pinned bar becomes running controls: "Feeding · Left · 07:42" + `[Switch to R]` `[Stop]`; tap the bar's text → Feeding timer. Feeding card shows "In progress". Feeding tab shows dot. |
-| Sleep running | Sleep tile shows "Sleeping · 0:42 · Stop". Sleep stat shows running total. |
-| Reminders off / paused / not set up | Reminder line per `DESIGN_SYSTEM.md §8.7`, with the action inline. |
-| Permission missing | Compact banner after the feeding card (the start bar is pinned, so it is unaffected); full details in Reminder settings. The reminder line inside the feeding card still shows the schedule state (next time / off / paused). |
+| Feeding running | Status strip above the nav ("Feeding · Left · 7:42 — View timer ›"); last-feed card shows "Previous feed · 11:45"; Start feeding tile hidden; Feeding tab shows dot. |
+| Feeding paused | Strip says "Feeding paused · 7:42". |
+| Sleep running | Full-width block "Sleeping · 42 min ›" (opens sleep log) with a separate `[Stop & save sleep]`; the other actions follow in the grid. |
+| Reminders off / paused / not set up | One row per the review: "Reminders off ›", "Reminders paused until 06:00 ›", "Reminders not set up · Set up ›" → Reminder settings (no inline buttons on Home). |
+| Permission missing | One compact warning inside the last-feed card under the reminder row ("Notifications are off, so it may not show · 2 settings to check `[Check settings]`"). |
+| Large font (200 %) | Actions one per row; summary values move under their labels; nothing truncates. |
 | Error (DB unreadable / decrypt failed) | Full-screen calm error: "Your data couldn't be opened." `[Try again]` `[Restore from backup]` + Emergency stays reachable. |
 
-Interactions: tap feeding card body → Feeding tab; tap stat → detail; pull-to-refresh not used
-(data is live).
+Interactions: last-feed text → that feeding's edit screen; reminder row → Reminder settings;
+Feedings row → feeding history; Diapers → diaper history; Sleep → sleep log; weight → Growth;
+observation → its detail; Journal → Journal tab. Pull-to-refresh not used (data is live).
+
+### 2a. Start page
+
+Settings → Start page (§10) picks the tab a **fresh launch** opens on: Home (default) or Feeding.
+
+| Situation | Behaviour |
+|---|---|
+| Ordinary fresh launch | Open the selected tab. Feeding opens its root: start controls, or the timer if a feed runs. |
+| Return from background | Keep the current screen, scroll position and unsaved work. |
+| Restore after process death | The start decision is saved with the navigation state; the restored screen is kept. |
+| Reminder alarm / notification action | Shown first, regardless of the setting. Start feeding opens the Feeding root; Snooze/Dismiss return to the interrupted screen. |
+| Onboarding incomplete | Resume the saved onboarding step; first completion lands on Home. |
+| Legal re-acceptance required | Shown first; "Record a feeding first" opens Feeding. |
+| Setting changed | Saved immediately; applies on the next fresh launch; Settings stays open. |
 
 ---
 
@@ -182,8 +262,34 @@ Interactions: tap feeding card body → Feeding tab; tap stat → detail; pull-t
 
 **Purpose:** run a breastfeeding session one-handed in the dark, switch sides, stop & save.
 
-Feeding tab layout when **idle**: pinned start bar (as Home) + reminder card + summary preview + "History"
-entry + "Reminder settings" entry. When **running**, the timer screen occupies the tab:
+Feeding tab layout when **idle** — the place to choose a side:
+
+```
+┌────────────────────────────────────┐
+│ Feeding                    [✚]     │
+├────────────────────────────────────┤
+│ ┌ Today ─────────────────────────┐ │
+│ │ Sessions 6      Total 1 h 52   │ │
+│ │ Average 18 min  Last 11:45     │ │
+│ │ Suggested next side: Right     │ │
+│ │ Last finished: Left. Just a hint.│
+│ └────────────────────────────────┘ │
+│ ⚠ Reminders may not ring           │  only if a problem: the ONE warning
+│   Notifications are off. [Open settings]
+│ [⏰ Next reminder: today 14:30   ›] │  no second qualifier
+│ [⏱ Feeding history              ›] │
+│ [✎ Add past feeding             ›] │
+├────────────────────────────────────┤
+│ Last finished: Left                │  PINNED start controls,
+│ [ L Start left ] [ R Start right ] │  visible on arrival
+├────────────────────────────────────┤
+│ nav bar                            │
+└────────────────────────────────────┘
+```
+
+An explicit start request (Home's Start feeding, the running strip, the alarm's Start feeding)
+always opens this root — never a history or edit screen left open on the tab. When **running**,
+the timer screen occupies the tab:
 
 ```
 ┌────────────────────────────────────┐
@@ -426,7 +532,7 @@ immediately** (tap 2) with time = now:
 - Expanding "Change time or add a note" first lets the parent adjust before tapping a type.
 - DE labels: "Nass" / "Stuhl" / "Beides"; title "Windel eintragen". Buttons stack vertically at font
   scale ≥ 1.5.
-- **Diaper history** (Home → Diapers stat card): day list with day headers ("Heute · 4 nass · 2 Stuhl"),
+- **Diaper history** (Home → Today → Diapers row): day list with day headers ("Heute · 4 nass · 2 Stuhl"),
   date navigation `‹ Today ›` + date picker, each row → edit sheet (type, time, note, `[Delete]`).
   There is **no combined all-records timeline in MVP**; each record type has its own history
   (Feeding history §4, Diaper history here, Symptoms §8, Growth/Sleep §9).
@@ -569,6 +675,11 @@ Growth tab with a segmented control at top: `( Growth )( Sleep )` (DE: Wachstum 
 │  Feeding reminders · On        >   │
 │ Appearance                         │
 │  Theme · System                >   │  opens 4 choices
+│  Start page                    >   │  opens Home / Feeding
+│   Home                             │
+│   Used when opening the app afresh.│
+│   Returning to the app keeps your  │
+│   place.                           │
 │  Keep screen on while feeding (○)  │
 │  Haptic feedback              (●)  │
 │ Data                               │
@@ -590,6 +701,9 @@ Growth tab with a segmented control at top: `( Growth )( Sleep )` (DE: Wachstum 
 └────────────────────────────────────┘
 ```
 - Grouped list, 56 dp rows, switches with text state for screen readers.
+- **Start page** (PRD FR-17): dialog with `Home` / `Feeding` radio rows and the same explanation.
+  Picking one saves at once and closes the dialog; it applies on the next fresh launch and never
+  navigates away from Settings (routing table §2a). Not asked during onboarding.
 - "About & legal" → hub (§16). Disclaimer, terms, privacy, licences and What's new all live there.
 - Crash reports row absent in `foss`. Turning on shows a short explainer sheet with `[Turn on]`.
 - Language: System / Deutsch / English (in-app per-app language on Android 13+ via system; else
@@ -763,9 +877,9 @@ header.
 
 ### 14a. Card after update
 - Condition: app version > `lastSeenVersion` **and** the new version has a curated entry **and** not
-  a fresh install. Shown once as a **non-modal card on Home** after the feeding card (DS §8.18) —
-  not a sheet, so Emergency and the pinned feeding start bar stay one tap away and nothing is
-  covered, even at 200 %. Never shown during onboarding/re-acceptance (queued).
+  a fresh install. Shown once as a **compact non-modal notice on Home** after the care content
+  (title, first item, `[Got it]` `[All updates]`) — not a sheet, so Emergency and Start feeding
+  stay one tap away and nothing is covered, even at 200 %. Never shown during onboarding/re-acceptance (queued).
 - Dismiss: `✕` (48) or `[Got it / Alles klar]`. `lastSeenVersion` is stored once the card has been
   dismissed **or** shown on 3 launches, whichever comes first, so it never nags and can't loop.
 
@@ -880,13 +994,14 @@ Rendering rules:
 
 | State | Where shown | Pattern |
 |---|---|---|
-| Timer running (feeding) | Home pinned bar (running controls), Feeding tab dot, Android ongoing notification | `LbRunningBar` |
-| Timer running (sleep) | Home sleep tile, Growth tab dot | tile variant |
-| Reminders off | Home + Feeding reminder card | neutral text, inline "Turn on" |
-| Reminders not set up | Home + Feeding | "Set up" link |
-| Paused | Home + Feeding | "Paused until 06:00 · Resume" |
-| Permission missing | Home, Feeding, Reminder settings | `LbPermissionBanner` (warning tokens) |
-| Backup overdue (> configured period) | Settings row + one gentle Home card (dismissible for 7 days) | warning-free tonal card |
+| Timer running (feeding) | Home status strip above the nav ("Feeding · Left · 7:42 — View timer ›", not on the Feeding tab), Feeding tab dot, Android ongoing notification | content-sized strip, feeding container |
+| Timer running (sleep) | Home "Sleeping · 42 min ›" block with separate `[Stop & save sleep]`, Growth tab dot | full-width block |
+| Reminders off | Home: one row "Reminders off ›"; Feeding: reminder card with inline "Turn on" | neutral text |
+| Reminders not set up | Home: "Reminders not set up · Set up ›"; Feeding: card with "Set up" | one row on Home |
+| Paused | Home: "Reminders paused until 06:00 ›"; Feeding: "Paused until 06:00 · Resume" | |
+| Permission missing | Home (one compact qualifier in the last-feed card), Feeding and Reminder settings (full `LbPermissionBanner` only) | one warning per screen |
+| Start page = Feeding | Fresh launch opens the Feeding root (start controls / timer); background return keeps the place | §2a |
+| Backup overdue (> configured period) | Settings row + one gentle Home notice after the care content (dismissible) | warning-free tonal card |
 | Data error | Full screen, with Restore + Emergency | calm copy |
 | Legal re-acceptance pending | Before Home on launch (§13) | one-screen accept |
 | What's new pending | Inline card on Home (§14a) | dismissible, non-modal |
