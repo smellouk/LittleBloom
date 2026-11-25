@@ -70,7 +70,7 @@ public class SleepSessionUseCases(
     }
 
     public suspend fun delete(id: RecordId) {
-        repository.delete(id)
+        sleepLock.withLock { repository.delete(id) }
     }
 
     private fun validate(

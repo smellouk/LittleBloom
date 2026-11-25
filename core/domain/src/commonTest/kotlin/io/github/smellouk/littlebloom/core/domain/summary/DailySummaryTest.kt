@@ -216,17 +216,33 @@ class DailySummaryTest {
     fun observeDailySummary_today_switchesAfterMidnightOnTick() =
         runTest {
             clock.current = berlin("2026-05-10T23:59")
-            val ticks = MutableSharedFlow<Unit>(replay = 1)
-            ticks.tryEmit(Unit)
+            // Non-replaying ticks: the midnight tick alone must produce the new day's summary.
+            val ticks = MutableSharedFlow<Unit>()
             val observe = ObserveDailySummary(feedingRepo, diaperRepo, sleepRepo, measurementRepo, clock, zone)
 
             observe.today(ticks).test {
                 assertEquals(day, awaitItem().date)
                 clock.current = berlin("2026-05-11T00:01")
                 ticks.emit(Unit)
-                var item = awaitItem()
-                while (item.date == day) item = awaitItem()
-                assertEquals(LocalDate(2026, 5, 11), item.date)
+                assertEquals(LocalDate(2026, 5, 11), awaitItem().date)
+                expectNoEvents()
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun observeDailySummary_timeZoneChangesWhileObserving_rebuildsDayRange() =
+        runTest {
+            val ticks = MutableSharedFlow<Unit>()
+            // 00:30 on May 11 in Berlin is 23:30 on May 10 in London.
+            val observe = ObserveDailySummary(feedingRepo, diaperRepo, sleepRepo, measurementRepo, clock, zone)
+            feedingRepo.setAll(listOf(aFeeding(startedAt = berlin("2026-05-11T00:30"))))
+
+            observe(day, ticks).test {
+                assertEquals(0, awaitItem().feedingCount)
+                zone.zone = TimeZone.of("Europe/London")
+                ticks.emit(Unit)
+                assertEquals(1, awaitItem().feedingCount)
                 cancelAndIgnoreRemainingEvents()
             }
         }

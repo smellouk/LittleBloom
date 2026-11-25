@@ -168,7 +168,7 @@ public class FeedingSessionUseCases(
 
     /** Soft-deletes the feeding. */
     public suspend fun delete(id: RecordId) {
-        repository.delete(id)
+        feedingLock.withLock { repository.delete(id) }
     }
 
     private suspend fun activate(
