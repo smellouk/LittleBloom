@@ -1,0 +1,16 @@
+appId: io.github.smellouk.littlebloom.debug
+name: growth_sleep
+---
+- runFlow: subflows/fresh_onboarded.yaml
+- tapOn: { id: "nav_growth" }
+- tapOn: { id: "growth_add" }
+- tapOn: { id: "measurement_weight" }
+- inputText: "4.21"
+- hideKeyboard
+- tapOn: { id: "measurement_save" }
+- takeScreenshot: growth_after_measurement
+- tapOn: { id: "growth_segment_sleep" }
+- tapOn: { id: "sleep_start" }
+- assertVisible: { id: "sleep_stop" }
+- tapOn: { id: "sleep_stop" }
+- takeScreenshot: sleep_after_stop

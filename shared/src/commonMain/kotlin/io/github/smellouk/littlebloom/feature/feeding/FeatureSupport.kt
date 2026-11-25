@@ -14,14 +14,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import io.github.smellouk.littlebloom.core.designsystem.component.LB_UNDO_SNACKBAR_MIN_MILLIS
-import io.github.smellouk.littlebloom.core.designsystem.component.LbEmergencyAction
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTopAppBar
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.navigation.EmergencyTopBarAction
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.feeding_common_back
-import io.github.smellouk.littlebloom.resources.feeding_common_emergency
-import io.github.smellouk.littlebloom.resources.feeding_common_emergency_description
 import io.github.smellouk.littlebloom.resources.feeding_common_undo
 import io.github.smellouk.littlebloom.resources.feeding_fmt_date_short
 import io.github.smellouk.littlebloom.resources.feeding_fmt_date_time
@@ -182,13 +180,7 @@ internal fun FeatureTopBar(
             }
         },
         actions = { actions() },
-        emergencyAction = {
-            LbEmergencyAction(
-                label = stringResource(Res.string.feeding_common_emergency),
-                contentDescription = stringResource(Res.string.feeding_common_emergency_description),
-                onClick = onEmergency,
-            )
-        },
+        emergencyAction = { EmergencyTopBarAction(onClick = onEmergency) },
     )
 }
 

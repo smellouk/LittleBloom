@@ -160,8 +160,7 @@ internal fun SymptomsListScreen(
                             title = stringResource(Res.string.symptoms_empty_title),
                             body = stringResource(Res.string.symptoms_empty_body),
                             illustration = vectorResource(DsRes.drawable.illus_empty_symptoms),
-                            actionLabel = stringResource(Res.string.symptoms_add),
-                            onAction = onAdd,
+                            // The FAB is the single "Add observation" action (no duplicate button).
                         )
                     }
                 state.days.isEmpty() ->

@@ -1,0 +1,17 @@
+appId: io.github.smellouk.littlebloom.debug
+name: backup
+---
+# Creating a backup up to the system save dialog (the system picker itself is out of scope).
+- runFlow: subflows/fresh_onboarded.yaml
+- tapOn: { id: "nav_settings" }
+- scrollUntilVisible:
+    element: { id: "settings_backup" }
+- tapOn: { id: "settings_backup" }
+- tapOn: { id: "backup_create" }
+- tapOn: { id: "backup_password" }
+- inputText: "correct-horse-42"
+- tapOn: { id: "backup_password_confirm" }
+- inputText: "correct-horse-42"
+- hideKeyboard
+- tapOn: { id: "backup_continue" }
+- takeScreenshot: backup_save_dialog
