@@ -96,6 +96,12 @@ Name (required), date of birth (required, not in the future), then a left-aligne
 toggle) and "Birth length (cm)". Already filled-in measurements are shown from the start. Inline
 validation only after the field was touched or the button pressed. Saving completes onboarding.
 
+Below the form, a low-key text link **"Twins or more? Add another baby"** (`onboarding_add_another_baby`,
+PRD FR-25): it validates and saves this baby and starts a blank form for the next one, titled
+"Next baby" with "Added: Mila" and the colour picker (preselected with an unused colour). The
+primary button then saves the last baby and completes onboarding; tapped on an untouched blank
+form it just completes. No extra step for single-baby families: they never need the link.
+
 States: validation errors inline; process death → resume (above); legal file missing/corrupt
 (build error, should never ship) → fallback text "The legal text couldn't be loaded. Please
 reinstall." and block.
@@ -109,7 +115,8 @@ live on the Feeding tab; Home has one labelled shortcut into them and never repe
 
 Content hierarchy (top → bottom):
 1. Compact top bar: baby name + age ("Mila · 5 weeks"), Night toggle, Emergency (stays visible
-   while scrolling).
+   while scrolling). With two or more babies the title is the **baby switcher chip** (§2b) and,
+   with exactly two, a one-tap swap avatar sits before the Night toggle.
 2. **Last feed + reminder card** (one surface, divider between): "Last feed started 2 h 10 min ago" /
    "11:45 · Left 12 min · Right 8 min" / "Last finished: Left" → opens that record. Reminder as one
    row → Reminder settings: "Next reminder: today 14:30", "Reminders not set up · Set up",
@@ -257,6 +264,46 @@ Settings → Start page (§10) picks the tab a **fresh launch** opens on: Home (
 | Setting changed | Saved immediately; applies on the next fresh launch; Settings stays open. |
 
 ---
+
+### 2b. Baby switcher (PRD FR-25)
+
+Only with **two or more** non-archived babies; with one baby nothing here appears.
+
+- **Chip** (`baby_switcher`): colour avatar with the initial + name (Home: "Mila · 5 weeks") + ▾,
+  48 dp, tonal pill. It is the title on Home; on Feeding, Journal and Growth it sits next to the
+  tab title (wraps below at large font). Spoken: "Mila, 5 weeks, Switch baby".
+- **Sheet** (one tap on the chip): "Switch baby" header with ✕; one 64 dp row per baby in display
+  order (`baby_switcher_item_1`, `_2`, …): 40 dp avatar, name, age · "Showing now", a running
+  feed's timer ("Feeding · 7:42", feeding colour) or "Sleeping"; ✓ on the active baby. One tap
+  switches and closes. Divider, then `+ Add baby` (`baby_add`) → new-baby form, which becomes the
+  shown baby once saved.
+- **Swap** (`baby_switcher_swap`, exactly two babies, Home only): a 48 dp button with the other
+  baby's avatar, spoken "Switch to Leo"; one tap swaps.
+- **Whose data it is:** sub-screens with per-baby data (feeding history/edit, diaper history/edit,
+  sleep, measurement and observation edit/detail, reminder settings) show the same chip without ▾
+  next to their title (not tappable — switching happens on the main tabs).
+- **Running strips:** Home shows one strip per running feed, the shown baby first, each naming
+  the baby: "Feeding · Mila · Left 7:42", "Feeding paused · Leo · 3:10". Tapping another baby's
+  strip switches to that baby and opens its timer. Tags: `home_running_strip`, then
+  `home_running_strip_2`, …
+
+```
+┌────────────────────────────────────┐
+│ (M) Mila · 5 weeks ▾   (L)  ☾ [✚]   │   (L) = swap to Leo
+├────────────────────────────────────┤
+│ …                                  │
+├────────────────────────────────────┤
+│ Feeding · Mila · Left 7:42  Timer › │
+│ Feeding · Leo · Right 2:05  Timer › │
+└────────────────────────────────────┘
+
+ Sheet:  Switch baby                ✕
+         (M) Mila      5 weeks · Showing now  ✓
+         (L) Leo       5 weeks
+                       Feeding · 2:05
+         ─────────────────────────────
+         +  Add baby
+```
 
 ## 3. Feeding timer (Feeding tab, top section / own screen while running)
 
@@ -671,6 +718,7 @@ Growth tab with a segmented control at top: `( Growth )( Sleep )` (DE: Wachstum 
 ├────────────────────────────────────┤
 │ Baby                               │
 │  Mila · born 20.10.2026        >   │
+│  Twins or more? Add a baby     >   │  → Babies (§10a)
 │ Reminders                          │
 │  Feeding reminders · On        >   │
 │ Appearance                         │
@@ -700,6 +748,9 @@ Growth tab with a segmented control at top: `( Growth )( Sleep )` (DE: Wachstum 
 │  Version 1.0.0 (play) · What's new │
 └────────────────────────────────────┘
 ```
+- **Babies** (PRD FR-25): with one baby the "Baby" group shows the profile row (`settings_baby`
+  → profile) and a low-key "Twins or more? Add a baby" row (`settings_babies`). With two or more
+  it becomes a single "Babies" row (`settings_babies`, supporting text "Mila, Leo") → §10a.
 - Grouped list, 56 dp rows, switches with text state for screen readers.
 - **Start page** (PRD FR-24): dialog with `Home` / `Feeding` radio rows and the same explanation.
   Picking one saves at once and closes the dialog; it applies on the next fresh launch and never
@@ -715,6 +766,40 @@ Growth tab with a segmented control at top: `( Growth )( Sleep )` (DE: Wachstum 
   safeguard.
 
 ---
+
+### 10a. Settings → Babies
+
+```
+┌────────────────────────────────────┐
+│ ← Babies                   [✚]     │
+├────────────────────────────────────┤
+│ Each baby has their own records and│
+│ feeding reminders. Tap a baby to   │
+│ edit the profile.                  │
+│ (M) Mila                      ⋮    │  babies_row_1 / babies_menu_1
+│     5 weeks · Showing now          │
+│ (L) Leo                       ⋮    │
+│     5 weeks                        │
+│ [ + Add baby ]                     │  baby_add
+│ Archived                           │
+│ Archived babies are hidden from …  │
+│ (I) Ida                       ⋮    │  Show again · Delete baby…
+└────────────────────────────────────┘
+```
+- Tap a row → profile form (name, date of birth, measurements, **Colour**: six avatar swatches as
+  a radio group with spoken names; offered once there are two babies or when adding).
+- ⋮ menu: Edit profile · Move up · Move down · Archive · Delete baby… (error colour). Archived
+  rows: Show again · Delete baby….
+- **Archive** hides the baby from the switcher and stops its reminders; data stays and is in
+  backups and exports. Refused for the last shown baby (snackbar "At least one baby must stay
+  shown…").
+- **Delete baby…** → dialog "Delete Mila and all of their records?" with the full consequence
+  text (profile, all records with photos/audio/video, reminders; other babies unaffected; can't be
+  undone; "use Archive instead" to only hide) and a "Type Mila to confirm" field; `[Delete
+  permanently]` (error colour) is enabled only when the typed name matches (case-insensitive).
+  Unlike "Delete all data" this asks for the name: it removes one baby among others and is easy
+  to confuse.
+- Export (§11) gets a "Baby" radio group (each baby, "All babies") when there are two or more.
 
 ## 11. Backup / Restore
 
