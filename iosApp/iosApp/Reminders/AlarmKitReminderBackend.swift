@@ -19,12 +19,38 @@ final class AlarmKitReminderBackend {
     // Design system primary (light), DESIGN_SYSTEM.md.
     private static let tint = Color(red: 0x65 / 255, green: 0x49 / 255, blue: 0x9C / 255)
 
+    /// AlarmKit's `alarms`, `cancel` and `stop` are synchronous XPC calls. They must never run on
+    /// the main thread: if the AlarmKit service doesn't answer (seen in the iOS Simulator) the UI
+    /// would freeze. They run on this queue with a timeout instead.
+    private static let queue = DispatchQueue(label: "io.github.smellouk.littlebloom.alarmkit")
+    private static let timeout: TimeInterval = 4
+
+    /// Set once AlarmKit failed to answer in time; the router then uses notifications for the rest
+    /// of the session so reminders still work and the app never stalls again.
+    private(set) var isUnresponsive = false
+
+    /// Runs a blocking AlarmKit call off the main thread. Returns nil on timeout.
+    private func offMain<T: Sendable>(_ body: @escaping @Sendable () -> T) async -> T? {
+        if isUnresponsive { return nil }
+        let result: T? = await withCheckedContinuation { (continuation: CheckedContinuation<T?, Never>) in
+            let gate = ResumeOnce(continuation)
+            Self.queue.async { gate.resume(body()) }
+            DispatchQueue.global().asyncAfter(deadline: .now() + Self.timeout) { gate.resume(nil) }
+        }
+        if result == nil {
+            isUnresponsive = true
+            print("LittleBloom/AlarmKit: no answer within \(Self.timeout)s, falling back to notifications")
+        }
+        return result
+    }
+
     var authorizationState: AlarmManager.AuthorizationState {
         AlarmManager.shared.authorizationState
     }
 
     /// Asks for authorization only while the app is on screen, where the prompt makes sense.
     func isAuthorized(requestIfNeeded: Bool) async -> Bool {
+        if isUnresponsive { return false }
         switch AlarmManager.shared.authorizationState {
         case .authorized:
             return true
@@ -40,7 +66,7 @@ final class AlarmKitReminderBackend {
 
     func schedule(slot: String, at date: Date) async throws {
         let id = alarmId(for: slot)
-        cancel(slot: slot)
+        guard await cancel(slot: slot) else { throw AlarmKitUnresponsive() }
         try await schedule(id: id, slot: slot, at: date)
     }
 
@@ -50,13 +76,20 @@ final class AlarmKitReminderBackend {
     /// A ringing alarm is never cancelled here; it goes away when the parent handles it.
     func syncUpcoming(_ dates: [Date]) async -> [Date] {
         let wanted = Set(dates.filter { $0.timeIntervalSinceNow >= 1 })
+        guard let existing = await upcomingAlarms() else { return dates }
         var kept = Set<Date>()
-        for alarm in upcomingAlarms() where alarm.state != .alerting {
+        var toCancel: [UUID] = []
+        for alarm in existing where alarm.state != .alerting {
             if case let .fixed(date)? = alarm.schedule, wanted.contains(date), !kept.contains(date) {
                 kept.insert(date)
             } else {
-                try? AlarmManager.shared.cancel(id: alarm.id)
+                toCancel.append(alarm.id)
             }
+        }
+        if !toCancel.isEmpty {
+            let ids = toCancel
+            guard await offMain({ () -> Bool in ids.forEach { try? AlarmManager.shared.cancel(id: $0) }; return true }) != nil
+            else { return dates }
         }
         var failed: [Date] = []
         for date in wanted.subtracting(kept).sorted() {
@@ -69,23 +102,27 @@ final class AlarmKitReminderBackend {
         return failed
     }
 
-    func cancelUpcoming() {
-        for alarm in upcomingAlarms() where alarm.state != .alerting {
-            try? AlarmManager.shared.cancel(id: alarm.id)
-        }
+    func cancelUpcoming() async {
+        guard let existing = await upcomingAlarms() else { return }
+        let ids = existing.filter { $0.state != .alerting }.map(\.id)
+        guard !ids.isEmpty else { return }
+        _ = await offMain { () -> Bool in ids.forEach { try? AlarmManager.shared.cancel(id: $0) }; return true }
     }
 
     /// Stops every alarm that is ringing right now and returns the slot of the first one, or nil.
     /// Called when the app becomes active over a ringing alarm: the in-app alarm screen takes over,
     /// and nothing else would stop an upcoming alarm (only the two slot UUIDs get rescheduled).
     /// Stopping a one-off alarm removes only that alarm; later occurrences have their own UUIDs.
-    func stopAlerting() -> String? {
-        guard AlarmManager.shared.authorizationState == .authorized else { return nil }
-        let alerting = ((try? AlarmManager.shared.alarms) ?? []).filter { $0.state == .alerting }
-        guard let first = alerting.first else { return nil }
-        alerting.forEach { try? AlarmManager.shared.stop(id: $0.id) }
-        let snooze = AlarmSlot.snooze.name
-        return first.id == alarmId(for: snooze) ? snooze : AlarmSlot.planned.name
+    func stopAlerting() async -> String? {
+        guard !isUnresponsive, AlarmManager.shared.authorizationState == .authorized else { return nil }
+        let snoozeId = alarmId(for: AlarmSlot.snooze.name)
+        let firstId: UUID?? = await offMain {
+            let alerting = ((try? AlarmManager.shared.alarms) ?? []).filter { $0.state == .alerting }
+            alerting.forEach { try? AlarmManager.shared.stop(id: $0.id) }
+            return alerting.first?.id
+        }
+        guard let first = firstId ?? nil else { return nil }
+        return first == snoozeId ? AlarmSlot.snooze.name : AlarmSlot.planned.name
     }
 
     private func schedule(id: UUID, slot: String, at date: Date) async throws {
@@ -106,18 +143,25 @@ final class AlarmKitReminderBackend {
 
     /// Every alarm of ours that isn't one of the two slots. All alarms in AlarmManager belong to
     /// this app, so anything else is an upcoming fixed-time alarm.
-    private func upcomingAlarms() -> [Alarm] {
+    /// nil = AlarmKit didn't answer in time.
+    private func upcomingAlarms() async -> [Alarm]? {
         guard AlarmManager.shared.authorizationState == .authorized else { return [] }
         let slotIds: Set<UUID> = [alarmId(for: AlarmSlot.planned.name), alarmId(for: AlarmSlot.snooze.name)]
-        return ((try? AlarmManager.shared.alarms) ?? []).filter { !slotIds.contains($0.id) }
+        return await offMain { ((try? AlarmManager.shared.alarms) ?? []).filter { !slotIds.contains($0.id) } }
     }
 
-    func cancel(slot: String) {
+    /// Returns false if AlarmKit didn't answer in time.
+    @discardableResult
+    func cancel(slot: String) async -> Bool {
         let id = alarmId(for: slot)
-        guard AlarmManager.shared.authorizationState == .authorized,
-              (try? AlarmManager.shared.alarms)?.contains(where: { $0.id == id }) == true
-        else { return }
-        try? AlarmManager.shared.cancel(id: id)
+        guard AlarmManager.shared.authorizationState == .authorized else { return true }
+        let done: Bool? = await offMain { () -> Bool in
+            if (try? AlarmManager.shared.alarms)?.contains(where: { $0.id == id }) == true {
+                try? AlarmManager.shared.cancel(id: id)
+            }
+            return true
+        }
+        return done != nil
     }
 
     /// One stable UUID per slot, so re-scheduling replaces the alarm and survives relaunches.
@@ -151,5 +195,25 @@ final class AlarmKitReminderBackend {
             secondaryButton: snooze,
             secondaryButtonBehavior: .custom
         )
+    }
+}
+
+struct AlarmKitUnresponsive: Error {}
+
+/// Resumes a continuation exactly once (result vs. timeout race).
+private final class ResumeOnce<T: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<T?, Never>?
+
+    init(_ continuation: CheckedContinuation<T?, Never>) {
+        self.continuation = continuation
+    }
+
+    func resume(_ value: T?) {
+        lock.lock()
+        let pending = continuation
+        continuation = nil
+        lock.unlock()
+        pending?.resume(returning: value)
     }
 }
