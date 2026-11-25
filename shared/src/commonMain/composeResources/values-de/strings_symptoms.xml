@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="symptoms_title">Symptome</string>
-    <string name="symptoms_add">Beobachtung</string>
+    <string name="symptoms_title">Beobachtungen</string>
+    <string name="symptoms_add">Beobachtung hinzufügen</string>
     <string name="symptoms_add_title">Neue Beobachtung</string>
     <string name="symptoms_edit_title">Beobachtung bearbeiten</string>
     <string name="symptoms_detail_title">Beobachtung</string>
     <string name="symptoms_filter_all">Alle</string>
-    <string name="symptoms_info">Dieses Tagebuch ist für deine Unterlagen und deine Ärztin oder deinen Arzt. Es bewertet keine Symptome.</string>
+    <string name="symptoms_info">Deine eigenen Notizen für dich und deine Ärztin oder deinen Arzt. Die App bewertet sie nicht.</string>
     <string name="symptoms_info_dismiss">Verstanden</string>
     <string name="symptoms_empty_title">Noch keine Beobachtungen.</string>
     <string name="symptoms_empty_body">Du kannst alles notieren, was du deiner Ärztin oder deinem Arzt zeigen möchtest.</string>
     <string name="symptoms_filtered_empty">Keine Beobachtungen in dieser Kategorie.</string>
     <string name="symptoms_deleted">Beobachtung gelöscht</string>
 
-    <string name="symptoms_category_noisy_breathing">Geräuschvolle Atmung / Stridor</string>
+    <string name="symptoms_category_noisy_breathing">Geräuschvolle Atmung</string>
     <string name="symptoms_category_feeding">Schwierigkeiten beim Trinken</string>
     <string name="symptoms_category_coughing">Husten beim Trinken</string>
     <string name="symptoms_category_choking">Verschlucken</string>
@@ -24,18 +24,18 @@
 
     <string name="symptoms_category">Kategorie</string>
     <string name="symptoms_description">Was ist dir aufgefallen?</string>
-    <string name="symptoms_note">Weitere Notizen (optional)</string>
-    <string name="symptoms_attachments">Anhänge</string>
-    <string name="symptoms_attachments_hint">Fotos, Aufnahmen und Videos werden verschlüsselt auf diesem Handy gespeichert.</string>
+    <string name="symptoms_note">Notiz (optional)</string>
+    <string name="symptoms_attachments">Fotos, Videos und Audio</string>
+    <string name="symptoms_attachments_hint">Wird verschlüsselt auf diesem Handy gespeichert.</string>
     <string name="symptoms_take_photo">Foto aufnehmen</string>
     <string name="symptoms_choose_photo">Foto wählen</string>
     <string name="symptoms_choose_video">Video wählen</string>
     <string name="symptoms_record_audio">Audio aufnehmen</string>
-    <string name="symptoms_recording">Aufnahme läuft…</string>
-    <string name="symptoms_stop_recording">Aufnahme beenden</string>
+    <string name="symptoms_recording">Audioaufnahme läuft</string>
+    <string name="symptoms_stop_recording">Beenden und anhängen</string>
     <string name="symptoms_encrypting">Anhang wird sicher gespeichert…</string>
     <string name="symptoms_attachment_photo">Foto</string>
-    <string name="symptoms_attachment_audio">Audio</string>
+    <string name="symptoms_attachment_audio">Audioaufnahme</string>
     <string name="symptoms_attachment_video">Video</string>
     <string name="symptoms_attachment_remove">Anhang entfernen</string>
     <string name="symptoms_error_category">Wähle eine Kategorie.</string>
@@ -43,7 +43,7 @@
     <string name="symptoms_error_future">Dieser Zeitpunkt liegt in der Zukunft.</string>
     <string name="symptoms_problem_photo">Das Foto konnte nicht gespeichert werden. Bitte versuch es noch einmal.</string>
     <string name="symptoms_problem_video">Das Video konnte nicht gespeichert werden. Versuch es mit einem kürzeren Clip.</string>
-    <string name="symptoms_problem_audio">Die Aufnahme konnte nicht gespeichert werden. Bitte versuch es noch einmal.</string>
+    <string name="symptoms_problem_audio">Die Audioaufnahme konnte nicht gespeichert werden. Nimm sie noch einmal auf oder tippe auf Speichern, um die Beobachtung ohne sie zu speichern.</string>
     <string name="symptoms_problem_too_large">Diese Datei ist zu groß. Versuch es mit einem kürzeren Clip.</string>
     <string name="symptoms_problem_mic">Für die Aufnahme braucht die App Zugriff auf das Mikrofon. Du kannst ihn in den Systemeinstellungen erlauben.</string>
     <string name="symptoms_problem_dismiss">OK</string>
@@ -61,14 +61,22 @@
     <string name="symptoms_not_found">Diese Beobachtung gibt es nicht mehr.</string>
     <string name="symptoms_delete_title">Beobachtung löschen?</string>
     <string name="symptoms_delete_text">Die Beobachtung und ihre Anhänge werden gelöscht. Du kannst das einige Sekunden lang rückgängig machen.</string>
+    <string name="symptoms_category_noisy_breathing_hint">Auch Stridor genannt</string>
+    <string name="symptoms_category_choose">Kategorie wählen</string>
+    <string name="symptoms_category_close">Schließen</string>
+    <string name="symptoms_filter_label">Kategorie: %1$s</string>
+    <string name="symptoms_filter_title">Beobachtungen anzeigen</string>
+    <string name="symptoms_add_note">Notiz hinzufügen</string>
+    <string name="symptoms_save_recording">Aufnahme beenden und speichern</string>
+    <string name="symptoms_save_recording_hint">Speichern beendet die Aufnahme und hängt sie an.</string>
 
     <plurals name="symptoms_attachments_photo">
         <item quantity="one">%1$d Foto</item>
         <item quantity="other">%1$d Fotos</item>
     </plurals>
     <plurals name="symptoms_attachments_audio">
-        <item quantity="one">%1$d Aufnahme</item>
-        <item quantity="other">%1$d Aufnahmen</item>
+        <item quantity="one">%1$d Audioaufnahme</item>
+        <item quantity="other">%1$d Audioaufnahmen</item>
     </plurals>
     <plurals name="symptoms_attachments_video">
         <item quantity="one">%1$d Video</item>

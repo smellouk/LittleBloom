@@ -1,16 +1,21 @@
 package io.github.smellouk.littlebloom.feature.symptoms
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -21,35 +26,34 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.smellouk.littlebloom.core.designsystem.component.LbChipOption
-import io.github.smellouk.littlebloom.core.designsystem.component.LbChipSet
 import io.github.smellouk.littlebloom.core.designsystem.component.LbDayHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbEmptyState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbExtendedFab
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
-import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimelineRow
-import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.resources.illus_empty_symptoms
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
+import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.feature.growth.common.FAB_CLEARANCE
 import io.github.smellouk.littlebloom.feature.growth.common.FeatureTopBar
-import io.github.smellouk.littlebloom.feature.growth.common.InfoNote
 import io.github.smellouk.littlebloom.feature.growth.common.LbFormats
 import io.github.smellouk.littlebloom.feature.growth.common.exposeTestTags
+import io.github.smellouk.littlebloom.feature.growth.common.fill
 import io.github.smellouk.littlebloom.feature.growth.common.rememberLbFormats
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.c_delete
 import io.github.smellouk.littlebloom.resources.c_edit
-import io.github.smellouk.littlebloom.resources.c_more_options
+import io.github.smellouk.littlebloom.resources.c_more_options_for
 import io.github.smellouk.littlebloom.resources.c_undo
 import io.github.smellouk.littlebloom.resources.symptoms_add
 import io.github.smellouk.littlebloom.resources.symptoms_attachments_audio
@@ -59,6 +63,8 @@ import io.github.smellouk.littlebloom.resources.symptoms_deleted
 import io.github.smellouk.littlebloom.resources.symptoms_empty_body
 import io.github.smellouk.littlebloom.resources.symptoms_empty_title
 import io.github.smellouk.littlebloom.resources.symptoms_filter_all
+import io.github.smellouk.littlebloom.resources.symptoms_filter_label
+import io.github.smellouk.littlebloom.resources.symptoms_filter_title
 import io.github.smellouk.littlebloom.resources.symptoms_filtered_empty
 import io.github.smellouk.littlebloom.resources.symptoms_info
 import io.github.smellouk.littlebloom.resources.symptoms_info_dismiss
@@ -120,7 +126,7 @@ internal fun SymptomsListScreen(
         floatingActionButton = {
             LbExtendedFab(
                 label = stringResource(Res.string.symptoms_add),
-                icon = LbIcons.Symptom,
+                icon = Icons.Rounded.Add,
                 onClick = onAdd,
                 modifier = Modifier.testTag("symptoms_add"),
             )
@@ -132,25 +138,22 @@ internal fun SymptomsListScreen(
                 PaddingValues(
                     start = LbSpacing.screenPaddingCompact,
                     end = LbSpacing.screenPaddingCompact,
-                    bottom = LbSpacing.fabListBottomPadding,
+                    bottom = FAB_CLEARANCE,
                 ),
             verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),
         ) {
-            if (state.hasAny) {
-                item(key = "filters") { CategoryFilter(state.filter) { onAction(SymptomsListAction.SelectFilter(it)) } }
-            }
             if (state.infoVisible) {
                 item(key = "info") {
-                    InfoNote(
+                    CompactInfoRow(
                         text = stringResource(Res.string.symptoms_info),
-                        action = {
-                            LbTextButton(
-                                stringResource(Res.string.symptoms_info_dismiss),
-                                onClick = { onAction(SymptomsListAction.DismissInfo) },
-                            )
-                        },
+                        dismissLabel = stringResource(Res.string.symptoms_info_dismiss),
+                        onDismiss = { onAction(SymptomsListAction.DismissInfo) },
+                        modifier = Modifier.padding(top = LbSpacing.s2),
                     )
                 }
+            }
+            if (state.hasAny) {
+                item(key = "filters") { CategoryFilter(state.filter) { onAction(SymptomsListAction.SelectFilter(it)) } }
             }
             when {
                 state.loading -> Unit
@@ -189,15 +192,31 @@ private fun CategoryFilter(
     selected: ObservationCategory?,
     onSelect: (ObservationCategory?) -> Unit,
 ) {
-    val options =
-        listOf(LbChipOption<ObservationCategory?>(null, stringResource(Res.string.symptoms_filter_all))) +
-            ObservationCategory.entries.map { LbChipOption<ObservationCategory?>(it, stringResource(it.label)) }
-    LbChipSet(
-        options = options,
-        selected = setOf(selected),
-        onToggle = onSelect,
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
-    )
+    var open by rememberSaveable { mutableStateOf(false) }
+    val current = stringResource(selected?.label ?: Res.string.symptoms_filter_all)
+    OutlinedButton(
+        onClick = { open = true },
+        modifier = Modifier.heightIn(min = LbSizes.minTouchTarget).testTag("symptoms_filter"),
+    ) {
+        Text(
+            fill(stringResource(Res.string.symptoms_filter_label), current),
+            style = MaterialTheme.typography.labelLarge,
+        )
+        Icon(Icons.Rounded.ArrowDropDown, contentDescription = null)
+    }
+    if (open) {
+        CategorySheet(
+            title = stringResource(Res.string.symptoms_filter_title),
+            choices = listOf(CategoryChoice(null, stringResource(Res.string.symptoms_filter_all))) + categoryChoices(),
+            selected = selected,
+            onSelect = {
+                open = false
+                onSelect(it)
+            },
+            onDismiss = { open = false },
+            tagPrefix = "symptoms_filter",
+        )
+    }
 }
 
 @Composable
@@ -234,7 +253,11 @@ private fun ObservationRow(
             onClick = onOpen,
             supporting = supporting,
             onMoreClick = { menu = true },
-            moreContentDescription = stringResource(Res.string.c_more_options),
+            moreContentDescription =
+                fill(
+                    stringResource(Res.string.c_more_options_for),
+                    "${stringResource(item.category.label)}, ${formats.time(item.at.time)}",
+                ),
         )
         Box(Modifier.align(Alignment.TopEnd)) {
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {

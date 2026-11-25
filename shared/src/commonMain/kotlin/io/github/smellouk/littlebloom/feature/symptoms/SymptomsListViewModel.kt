@@ -71,6 +71,7 @@ class SymptomsListViewModel(
     private val repository: ObservationRepository,
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
+    private val infoNotice: ObservationInfoNotice = ObservationInfoNotice(),
 ) : ViewModel() {
     private val local = MutableStateFlow(Local())
     private var deleteJob: Job? = null
@@ -79,7 +80,7 @@ class SymptomsListViewModel(
     private val writes = Mutex()
 
     val state: StateFlow<SymptomsListUiState> =
-        combine(repository.observeAll(), local) { all, l ->
+        combine(repository.observeAll(), local, infoNotice.dismissed) { all, l, infoDismissed ->
             val zone = timeZoneProvider.current()
             val visible = all.filter { it.id != l.pendingDelete }
             val filtered = visible.filter { l.filter == null || it.category == l.filter }
@@ -93,7 +94,7 @@ class SymptomsListViewModel(
                         .groupBy { it.at.date }
                         .map { (date, items) -> ObservationDay(date, items) },
                 hasAny = visible.isNotEmpty(),
-                infoVisible = l.infoVisible,
+                infoVisible = !infoDismissed,
                 pendingDelete = l.pendingDelete,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), SymptomsListUiState())
@@ -103,7 +104,7 @@ class SymptomsListViewModel(
             is SymptomsListAction.SelectFilter -> local.value = local.value.copy(filter = action.category)
             is SymptomsListAction.Delete -> scheduleDelete(action.id)
             SymptomsListAction.UndoDelete -> undoDelete()
-            SymptomsListAction.DismissInfo -> local.value = local.value.copy(infoVisible = false)
+            SymptomsListAction.DismissInfo -> infoNotice.dismiss()
         }
     }
 
@@ -137,7 +138,6 @@ class SymptomsListViewModel(
 
     private data class Local(
         val filter: ObservationCategory? = null,
-        val infoVisible: Boolean = true,
         val pendingDelete: RecordId? = null,
     )
 
