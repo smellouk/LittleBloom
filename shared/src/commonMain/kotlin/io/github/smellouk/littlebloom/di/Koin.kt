@@ -19,4 +19,4 @@ fun initKoin(
         modules(platformModules + appModules())
     }
 
-internal fun appModules(): List<Module> = emptyList()
+internal fun appModules(): List<Module> = listOf(environmentModule, domainModule)

@@ -24,3 +24,7 @@ indent_size = 2
 
 [*.md]
 trim_trailing_whitespace = false
+
+# Generated code (Compose resource accessors, build-time constants) doesn't follow ktlint rules.
+[**/build/generated/**.kt]
+ktlint_standard = disabled

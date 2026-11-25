@@ -34,7 +34,7 @@ config is generated automatically for debug builds. Real `google-services.json` 
 
 1. Branch from `main`: `feat/…`, `fix/…`, `docs/…`.
 2. Write tests for the layer you touch ([docs/TESTING.md](docs/TESTING.md) §3).
-3. UI change? Run `./gradlew recordRoborazziDebug`, **look at the diffs**, commit the goldens.
+3. UI change? Run `./gradlew recordRoborazziAndroidHostTest`, **look at the diffs**, commit the goldens.
 4. `./gradlew ktlintFormat check`
 5. Commit with [Conventional Commits](https://www.conventionalcommits.org/):
    `feat(feeding): add manual entry`. Types, scopes and format rules are listed in
