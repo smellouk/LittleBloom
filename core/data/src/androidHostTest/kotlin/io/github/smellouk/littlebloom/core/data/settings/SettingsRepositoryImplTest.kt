@@ -39,6 +39,8 @@ class SettingsRepositoryImplTest {
                     lastSeenVersionCode = 100,
                     appLockEnabled = true,
                     secureScreenEnabled = true,
+                    firstUseAt = Instant.parse("2026-01-01T08:00:00Z"),
+                    backupTipDismissed = true,
                 )
             repo.observeSettings().test {
                 assertEquals(AppSettings(), awaitItem())

@@ -46,7 +46,6 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.model.IntervalAnchor
 import io.github.smellouk.littlebloom.feature.feeding.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.feeding.TimePickerDialog
-import io.github.smellouk.littlebloom.feature.feeding.dateTimeText
 import io.github.smellouk.littlebloom.feature.feeding.durationText
 import io.github.smellouk.littlebloom.feature.feeding.timeText
 import io.github.smellouk.littlebloom.resources.Res
@@ -54,6 +53,7 @@ import io.github.smellouk.littlebloom.resources.reminders_action_resume
 import io.github.smellouk.littlebloom.resources.reminders_anchor
 import io.github.smellouk.littlebloom.resources.reminders_anchor_end
 import io.github.smellouk.littlebloom.resources.reminders_anchor_start
+import io.github.smellouk.littlebloom.resources.reminders_autosave
 import io.github.smellouk.littlebloom.resources.reminders_banner_footnote
 import io.github.smellouk.littlebloom.resources.reminders_enable
 import io.github.smellouk.littlebloom.resources.reminders_enable_error
@@ -61,27 +61,28 @@ import io.github.smellouk.littlebloom.resources.reminders_enable_helper
 import io.github.smellouk.littlebloom.resources.reminders_fixed_add
 import io.github.smellouk.littlebloom.resources.reminders_fixed_empty
 import io.github.smellouk.littlebloom.resources.reminders_fixed_remove
-import io.github.smellouk.littlebloom.resources.reminders_fixed_title
-import io.github.smellouk.littlebloom.resources.reminders_interval
 import io.github.smellouk.littlebloom.resources.reminders_interval_error
 import io.github.smellouk.littlebloom.resources.reminders_interval_helper
 import io.github.smellouk.littlebloom.resources.reminders_interval_hours
 import io.github.smellouk.littlebloom.resources.reminders_interval_minutes
+import io.github.smellouk.littlebloom.resources.reminders_interval_unsaved
 import io.github.smellouk.littlebloom.resources.reminders_interval_words
-import io.github.smellouk.littlebloom.resources.reminders_mode
 import io.github.smellouk.littlebloom.resources.reminders_mode_fixed
 import io.github.smellouk.littlebloom.resources.reminders_mode_interval
-import io.github.smellouk.littlebloom.resources.reminders_next_title
 import io.github.smellouk.littlebloom.resources.reminders_notifications_allow
 import io.github.smellouk.littlebloom.resources.reminders_notifications_off
 import io.github.smellouk.littlebloom.resources.reminders_pause_1h
+import io.github.smellouk.littlebloom.resources.reminders_pause_helper
 import io.github.smellouk.littlebloom.resources.reminders_pause_pick
 import io.github.smellouk.littlebloom.resources.reminders_pause_title
 import io.github.smellouk.littlebloom.resources.reminders_pause_until_6
 import io.github.smellouk.littlebloom.resources.reminders_pause_until_tomorrow
 import io.github.smellouk.littlebloom.resources.reminders_paused_chip
 import io.github.smellouk.littlebloom.resources.reminders_pick_time
-import io.github.smellouk.littlebloom.resources.reminders_snooze_helper
+import io.github.smellouk.littlebloom.resources.reminders_step_enable
+import io.github.smellouk.littlebloom.resources.reminders_step_interval
+import io.github.smellouk.littlebloom.resources.reminders_step_schedule
+import io.github.smellouk.littlebloom.resources.reminders_step_times
 import io.github.smellouk.littlebloom.resources.reminders_title
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
@@ -103,7 +104,6 @@ object ReminderTestTags {
     const val PAUSE_PICK = "reminder_pause_pick"
     const val RESUME = "reminder_resume"
     const val ALLOW_NOTIFICATIONS = "reminder_allow_notifications"
-    const val ALARM_START_SUGGESTED = "alarm_start_suggested"
     const val ALARM_START_LEFT = "alarm_start_left"
     const val ALARM_START_RIGHT = "alarm_start_right"
     const val ALARM_SNOOZE = "alarm_snooze"
@@ -136,21 +136,16 @@ fun ReminderSettingsScreen(
                 .padding(horizontal = LbSpacing.screenPaddingCompact, vertical = LbSpacing.s4),
             verticalArrangement = Arrangement.spacedBy(LbSpacing.s4),
         ) {
-            if (state.bannerIssues.isNotEmpty()) {
-                ReminderDeliveryBanner(
-                    state.bannerIssues,
-                    onOpenSettings = { onAction(ReminderSettingsAction.OpenIssueSettings(it)) },
-                )
-            }
-            if (!state.notificationsGranted) {
-                NotificationsRow(onAllow = { onAction(ReminderSettingsAction.RequestNotifications) })
-            }
+            // Setup reads top to bottom: choose a schedule → enter it → turn reminders on.
+            Text(
+                stringResource(Res.string.reminders_autosave),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             state.pausedUntil?.let { until ->
-                PausedRow(dateTimeText(until, state.today), onResume = { onAction(ReminderSettingsAction.Resume) })
+                PausedRow(whenText(until, state.today), onResume = { onAction(ReminderSettingsAction.Resume) })
             }
-            EnableRow(state, onAction)
-            HorizontalDivider()
-            SectionTitle(Res.string.reminders_mode)
+            SectionTitle(Res.string.reminders_step_schedule)
             Segmented(
                 options =
                     listOf(
@@ -169,9 +164,19 @@ fun ReminderSettingsScreen(
                 ReminderMode.FIXED -> FixedTimesSection(state, onAction, onAdd = { pickFixedTime = true })
             }
             HorizontalDivider()
-            PauseSection(onAction, onPick = { pickPauseTime = true })
-            HorizontalDivider()
-            SectionTitle(Res.string.reminders_next_title)
+            SectionTitle(Res.string.reminders_step_enable)
+            EnableRow(state, onAction)
+            // Permission problems sit right next to the switch they affect.
+            if (!state.notificationsGranted) {
+                NotificationsRow(onAllow = { onAction(ReminderSettingsAction.RequestNotifications) })
+            }
+            if (state.bannerIssues.isNotEmpty()) {
+                ReminderDeliveryBanner(
+                    state.bannerIssues,
+                    onOpenSettings = { onAction(ReminderSettingsAction.OpenIssueSettings(it)) },
+                )
+            }
+            // Confirms what is saved: "Next reminder: today 14:30".
             ReminderStatusCard(
                 status = state.status,
                 today = state.today,
@@ -183,13 +188,15 @@ fun ReminderSettingsScreen(
                         ReminderCardAction.SetUp -> Unit
                     }
                 },
-                onOpenSettings = {},
+                onOpenSettings = null,
+                // The full banner with per-problem links is right above: don't repeat the warning.
+                onCheckSettings = null,
+                showQualifier = false,
             )
-            Text(
-                stringResource(Res.string.reminders_snooze_helper),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (state.enabled) {
+                HorizontalDivider()
+                PauseSection(state, onAction, onPick = { pickPauseTime = true })
+            }
             Text(
                 stringResource(Res.string.reminders_banner_footnote),
                 style = MaterialTheme.typography.bodyMedium,
@@ -296,7 +303,7 @@ private fun IntervalSection(
     state: ReminderSettingsUiState,
     onAction: (ReminderSettingsAction) -> Unit,
 ) {
-    SectionTitle(Res.string.reminders_interval)
+    SectionTitle(Res.string.reminders_step_interval)
     Row(horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3)) {
         LbTextField(
             value = state.intervalHours,
@@ -325,6 +332,12 @@ private fun IntervalSection(
                 stringResource(Res.string.reminders_interval_words, durationText(state.interval)),
                 style = MaterialTheme.typography.bodyLarge,
             )
+        else ->
+            Text(
+                stringResource(Res.string.reminders_interval_unsaved),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
     }
     Text(
         stringResource(Res.string.reminders_interval_helper),
@@ -349,7 +362,7 @@ private fun FixedTimesSection(
     onAction: (ReminderSettingsAction) -> Unit,
     onAdd: () -> Unit,
 ) {
-    SectionTitle(Res.string.reminders_fixed_title)
+    SectionTitle(Res.string.reminders_step_times)
     if (state.fixedTimes.isEmpty()) {
         Text(
             stringResource(Res.string.reminders_fixed_empty),
@@ -389,35 +402,52 @@ private fun FixedTimesSection(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PauseSection(
+    state: ReminderSettingsUiState,
     onAction: (ReminderSettingsAction) -> Unit,
     onPick: () -> Unit,
 ) {
     SectionTitle(Res.string.reminders_pause_title)
+    Text(
+        stringResource(Res.string.reminders_pause_helper),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    // Every preset names its end point ("Until tomorrow 06:00"), never just "tomorrow".
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
         verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),
     ) {
-        PauseButton(Res.string.reminders_pause_1h, ReminderTestTags.PAUSE_1H) {
-            onAction(ReminderSettingsAction.Pause(PausePreset.ONE_HOUR))
+        state.pauseEnds[PausePreset.ONE_HOUR]?.let { end ->
+            PauseButton(
+                stringResource(Res.string.reminders_pause_1h, whenText(end, state.today)),
+                ReminderTestTags.PAUSE_1H,
+            ) {
+                onAction(ReminderSettingsAction.Pause(PausePreset.ONE_HOUR))
+            }
         }
-        PauseButton(Res.string.reminders_pause_until_6, ReminderTestTags.PAUSE_UNTIL_6) {
-            onAction(ReminderSettingsAction.Pause(PausePreset.UNTIL_SIX))
+        state.pauseEnds[PausePreset.UNTIL_SIX]?.let { end ->
+            PauseButton(
+                stringResource(Res.string.reminders_pause_until_6, whenText(end, state.today)),
+                ReminderTestTags.PAUSE_UNTIL_6,
+            ) {
+                onAction(ReminderSettingsAction.Pause(PausePreset.UNTIL_SIX))
+            }
         }
-        PauseButton(Res.string.reminders_pause_until_tomorrow, ReminderTestTags.PAUSE_TOMORROW) {
+        PauseButton(stringResource(Res.string.reminders_pause_until_tomorrow), ReminderTestTags.PAUSE_TOMORROW) {
             onAction(ReminderSettingsAction.Pause(PausePreset.UNTIL_TOMORROW))
         }
-        PauseButton(Res.string.reminders_pause_pick, ReminderTestTags.PAUSE_PICK, onPick)
+        PauseButton(stringResource(Res.string.reminders_pause_pick), ReminderTestTags.PAUSE_PICK, onPick)
     }
 }
 
 @Composable
 private fun PauseButton(
-    label: StringResource,
+    label: String,
     tag: String,
     onClick: () -> Unit,
 ) {
     OutlinedButton(onClick = onClick, modifier = Modifier.heightIn(min = LbSizes.minTouchTarget).testTag(tag)) {
-        Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
+        Text(label, style = MaterialTheme.typography.labelLarge)
     }
 }
 

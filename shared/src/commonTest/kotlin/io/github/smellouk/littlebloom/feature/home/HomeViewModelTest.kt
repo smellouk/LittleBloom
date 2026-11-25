@@ -4,6 +4,7 @@ import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.hasSize
 import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
@@ -32,9 +33,11 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 class HomeViewModelTest {
     private class Setup(
@@ -167,16 +170,16 @@ class HomeViewModelTest {
         }
 
     @Test
-    fun toggleSleep_startsAndStops() =
+    fun startAndStopSleep_savesWithDuration() =
         vmTest {
             val s = setup()
 
-            s.viewModel.onAction(HomeAction.ToggleSleep)
+            s.viewModel.onAction(HomeAction.StartSleep)
             runCurrent()
             assertThat(s.viewModel.state.value.sleepRunning).isEqualTo(0.seconds)
 
             s.env.clock.advanceBy(40.minutes)
-            s.viewModel.onAction(HomeAction.ToggleSleep)
+            s.viewModel.onAction(HomeAction.StopSleep)
             runCurrent()
             assertThat(s.viewModel.state.value.sleepRunning).isNull()
             assertThat(
@@ -259,5 +262,40 @@ class HomeViewModelTest {
         assertThat(whatsNewCard(entries, listOf(101))).isNull()
         assertThat(splitWhatsNewItem("Hello! World.")).isEqualTo("Hello!" to "World.")
         assertThat(splitWhatsNewItem("Only one sentence.")).isEqualTo("Only one sentence" to "")
+    }
+
+    @Test
+    fun firstHomeVisit_recordsFirstUse() =
+        vmTest {
+            val s = setup()
+            runCurrent()
+
+            assertThat(s.env.settings.settings.value.firstUseAt).isEqualTo(s.env.clock.now())
+            assertThat(s.viewModel.state.value.showBackupTip).isFalse()
+        }
+
+    @Test
+    fun dismissBackupTip_persists() =
+        vmTest {
+            val s = setup()
+            s.viewModel.onAction(HomeAction.DismissBackupTip)
+            runCurrent()
+
+            assertThat(s.env.settings.settings.value.backupTipDismissed).isTrue()
+        }
+
+    @Test
+    fun shouldShowBackupTip_afterSevenDaysWithoutRecentBackup() {
+        val now = Instant.parse("2026-11-25T12:00:00Z")
+        val week = AppSettings(firstUseAt = now - 7.days)
+        assertThat(AppSettings().shouldShowBackupTip(now)).isFalse()
+        assertThat(AppSettings(firstUseAt = now - 6.days).shouldShowBackupTip(now)).isFalse()
+        assertThat(week.shouldShowBackupTip(now)).isTrue()
+        assertThat(week.copy(backupTipDismissed = true).shouldShowBackupTip(now)).isFalse()
+        assertThat(week.copy(lastBackupAt = now - 1.days).shouldShowBackupTip(now)).isFalse()
+        assertThat(week.copy(lastBackupAt = now - 8.days).shouldShowBackupTip(now)).isTrue()
+        assertThat(
+            week.copy(lastBackupAt = now - 30.days, backupReminderInterval = null).shouldShowBackupTip(now),
+        ).isFalse()
     }
 }

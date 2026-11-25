@@ -17,6 +17,7 @@ import io.github.smellouk.littlebloom.feature.feeding.keepCollecting
 import io.github.smellouk.littlebloom.feature.feeding.vmTest
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.hours
@@ -163,6 +164,21 @@ class ReminderSettingsViewModelTest {
             runCurrent()
 
             assertThat(env.reminders.plan.value.intervalAnchor).isEqualTo(IntervalAnchor.END)
+        }
+
+    @Test
+    fun pausePresets_nameTheirEndPoints() =
+        vmTest {
+            val (_, viewModel) = setup(plan = ReminderPlan(enabled = true, interval = 2.hours))
+            // Now: 2026-01-15 11:00 Berlin.
+
+            assertThat(viewModel.state.value.pauseEnds).isEqualTo(
+                mapOf(
+                    PausePreset.ONE_HOUR to LocalDateTime(2026, 1, 15, 12, 0),
+                    PausePreset.UNTIL_SIX to LocalDateTime(2026, 1, 16, 6, 0),
+                    PausePreset.UNTIL_TOMORROW to LocalDateTime(2026, 1, 16, 0, 0),
+                ),
+            )
         }
 
     @Test

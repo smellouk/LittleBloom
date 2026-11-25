@@ -31,8 +31,12 @@ import io.github.smellouk.littlebloom.resources.feeding_fmt_months_short
 import io.github.smellouk.littlebloom.resources.feeding_fmt_today
 import io.github.smellouk.littlebloom.resources.feeding_fmt_weekdays_short
 import io.github.smellouk.littlebloom.resources.feeding_fmt_yesterday
+import io.github.smellouk.littlebloom.resources.feeding_last_finished
 import io.github.smellouk.littlebloom.resources.feeding_side_left
 import io.github.smellouk.littlebloom.resources.feeding_side_right
+import io.github.smellouk.littlebloom.resources.feeding_spoken_hours
+import io.github.smellouk.littlebloom.resources.feeding_spoken_minutes
+import io.github.smellouk.littlebloom.resources.feeding_spoken_seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
@@ -44,6 +48,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.minus
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
@@ -103,6 +108,31 @@ internal suspend fun durationTextSuspend(duration: Duration): String {
             )
     }
 }
+
+/**
+ * Elapsed time for screen readers: "7 minutes 42 seconds", "1 hour 5 minutes 12 seconds", so a
+ * timer value like "7:42" isn't read as a clock time.
+ */
+@Composable
+internal fun spokenDurationText(duration: Duration): String {
+    val total = duration.inWholeSeconds.coerceAtLeast(0)
+    val h = (total / SECONDS_PER_HOUR).toInt()
+    val m = ((total % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE).toInt()
+    val s = (total % SECONDS_PER_MINUTE).toInt()
+    return buildList {
+        if (h > 0) add(pluralStringResource(Res.plurals.feeding_spoken_hours, h, h))
+        if (h > 0 || m > 0) add(pluralStringResource(Res.plurals.feeding_spoken_minutes, m, m))
+        add(pluralStringResource(Res.plurals.feeding_spoken_seconds, s, s))
+    }.joinToString(" ")
+}
+
+private const val SECONDS_PER_HOUR = 3600L
+private const val SECONDS_PER_MINUTE = 60L
+
+/** "Last finished: Left" — neutral context beside equal start choices. */
+@Composable
+internal fun lastFinishedText(side: BreastSide): String =
+    stringResource(Res.string.feeding_last_finished, sideText(side))
 
 /** 24 h clock in both languages: "14:30". */
 internal fun timeText(time: LocalTime): String =

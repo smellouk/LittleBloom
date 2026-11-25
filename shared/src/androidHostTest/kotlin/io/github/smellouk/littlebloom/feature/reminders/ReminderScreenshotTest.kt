@@ -15,6 +15,13 @@ import kotlin.time.Duration.Companion.minutes
 object ReminderFixtures {
     val today = LocalDate(2026, 11, 25)
 
+    private val pauseEnds =
+        mapOf(
+            PausePreset.ONE_HOUR to LocalDateTime(2026, 11, 25, 13, 12),
+            PausePreset.UNTIL_SIX to LocalDateTime(2026, 11, 26, 6, 0),
+            PausePreset.UNTIL_TOMORROW to LocalDateTime(2026, 11, 26, 0, 0),
+        )
+
     val notSetUp =
         ReminderSettingsUiState(
             today = today,
@@ -33,11 +40,13 @@ object ReminderFixtures {
             intervalMinutes = "30",
             interval = 2.hours + 30.minutes,
             anchor = IntervalAnchor.START,
+            pauseEnds = pauseEnds,
             status =
                 ReminderStatus(
                     line = ReminderLine.Scheduled(LocalDateTime(2026, 11, 25, 14, 30)),
                     issues = listOf(ReminderIssue.EXACT_ALARMS_DENIED),
                     enabled = true,
+                    snoozedUntil = LocalDateTime(2026, 11, 25, 12, 40),
                 ),
         )
 
@@ -48,6 +57,7 @@ object ReminderFixtures {
             enabled = true,
             mode = ReminderMode.FIXED,
             fixedTimes = listOf(LocalTime(6, 0), LocalTime(10, 0), LocalTime(14, 0), LocalTime(18, 0)),
+            pauseEnds = pauseEnds,
             status = ReminderStatus(line = ReminderLine.Scheduled(LocalDateTime(2026, 11, 25, 14, 0)), enabled = true),
         )
 

@@ -15,6 +15,7 @@ import io.github.smellouk.littlebloom.core.domain.summary.DailySummary
 import io.github.smellouk.littlebloom.core.domain.summary.ObserveDailySummary
 import io.github.smellouk.littlebloom.core.domain.time.today
 import io.github.smellouk.littlebloom.core.domain.whatsnew.WhatsNewUseCase
+import io.github.smellouk.littlebloom.core.model.AppSettings
 import io.github.smellouk.littlebloom.core.model.Baby
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
@@ -51,12 +52,15 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.monthsUntil
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 
 enum class AgeUnit { DAYS, WEEKS, MONTHS }
 
@@ -83,6 +87,8 @@ data class TodayStatsUi(
     val dirty: Int = 0,
     val sleep: Duration = Duration.ZERO,
     val weightGrams: Int? = null,
+    /** Day of the latest weight (it may be older than today). */
+    val weightDate: LocalDate? = null,
 )
 
 data class RecentObservationUi(
@@ -106,6 +112,8 @@ data class HomeUiState(
     val recentObservations: List<RecentObservationUi> = emptyList(),
     /** Version codes with What's new entries to show (newest first); empty = no card. */
     val whatsNewVersions: List<Int> = emptyList(),
+    /** The dismissible "Keep a spare copy" card (PRD FR-14). */
+    val showBackupTip: Boolean = false,
 )
 
 sealed interface HomeAction {
@@ -117,7 +125,11 @@ sealed interface HomeAction {
 
     data object StopFeeding : HomeAction
 
-    data object ToggleSleep : HomeAction
+    data object StartSleep : HomeAction
+
+    data object StopSleep : HomeAction
+
+    data object DismissBackupTip : HomeAction
 
     data object ToggleNight : HomeAction
 
@@ -149,6 +161,8 @@ sealed interface HomeAction {
     data object OpenDiaperHistory : HomeAction
 
     data object OpenSleepHistory : HomeAction
+
+    data object OpenBackup : HomeAction
 
     data object OpenGrowth : HomeAction
 
@@ -194,7 +208,7 @@ class HomeViewModel(
 
     private val header =
         combine(babyRepository.observeBaby(), settingsRepository.observeSettings()) { baby, settings ->
-            baby to (settings.themeMode == ThemeMode.NIGHT)
+            Header(baby, settings.themeMode == ThemeMode.NIGHT, settings)
         }
 
     private val feeding =
@@ -219,7 +233,7 @@ class HomeViewModel(
             observeDailySummary.today(minuteTicks),
             extras,
             ticks.onStart { emit(Unit) },
-        ) { (baby, night), (running, last, suggested), summary, extras, _ ->
+        ) { (baby, night, settings), (running, last, suggested), summary, extras, _ ->
             val now = clock.now()
             val timeZone = timeZoneProvider.current()
             val today = clock.today(timeZone)
@@ -242,7 +256,7 @@ class HomeViewModel(
                 running = running?.let { RunningFeedingUi.of(it, now, timeZone) },
                 suggestedSide = suggested,
                 reminder = extras.reminder,
-                stats = summary.toStats(),
+                stats = summary.toStats(timeZone),
                 sleepRunning = extras.sleepStartedAt?.let { (now - it).coerceAtLeast(Duration.ZERO) },
                 recentObservations =
                     extras.observations.map {
@@ -253,6 +267,7 @@ class HomeViewModel(
                         )
                     },
                 whatsNewVersions = extras.whatsNewVersions,
+                showBackupTip = settings.shouldShowBackupTip(now),
             )
         }.stateIn(
             viewModelScope,
@@ -262,6 +277,12 @@ class HomeViewModel(
 
     init {
         notificationSync.start()
+        viewModelScope.launch {
+            // Starts the 7 days before the backup tip; set once, on the first Home visit.
+            if (settingsRepository.observeSettings().first().firstUseAt == null) {
+                settingsRepository.update { if (it.firstUseAt == null) it.copy(firstUseAt = clock.now()) else it }
+            }
+        }
     }
 
     fun onAction(action: HomeAction) {
@@ -269,7 +290,10 @@ class HomeViewModel(
             is HomeAction.StartFeeding -> launchLocked { feedingSession.start(action.side) }
             HomeAction.SwitchSide -> launchLocked { feedingSession.switchOrSelect() }
             HomeAction.StopFeeding -> launchLocked { feedingSession.stopAndSave()?.let { _events.send(it) } }
-            HomeAction.ToggleSleep -> launchLocked { toggleSleep() }
+            HomeAction.StartSleep -> launchLocked { startSleep() }
+            HomeAction.StopSleep -> launchLocked { stopSleep() }
+            HomeAction.DismissBackupTip ->
+                viewModelScope.launch { settingsRepository.update { it.copy(backupTipDismissed = true) } }
             HomeAction.ToggleNight ->
                 viewModelScope.launch {
                     settingsRepository.update {
@@ -295,20 +319,26 @@ class HomeViewModel(
     /** For the Home banner: the issue list is in [HomeUiState.reminder]. */
     fun openSettingsFor(issue: ReminderIssue) = reminderStatus.openSettingsFor(issue)
 
-    private suspend fun toggleSleep() {
-        val running = sleepSession.observeRunning().first()
-        if (running == null) {
-            sleepSession.start()
-            _events.send(SleepMessage(null))
-        } else {
-            val stopped = sleepSession.stop() ?: return
-            _events.send(SleepMessage(stopped.duration(clock.now())))
-        }
+    private suspend fun startSleep() {
+        if (sleepSession.observeRunning().first() != null) return
+        sleepSession.start()
+        _events.send(SleepMessage(null))
+    }
+
+    private suspend fun stopSleep() {
+        val stopped = sleepSession.stop() ?: return
+        _events.send(SleepMessage(stopped.duration(clock.now())))
     }
 
     private fun launchLocked(block: suspend () -> Unit) {
         viewModelScope.launch { mutex.withLock { block() } }
     }
+
+    private data class Header(
+        val baby: Baby?,
+        val night: Boolean,
+        val settings: AppSettings,
+    )
 
     private data class Extras(
         val reminder: ReminderStatus,
@@ -338,7 +368,22 @@ internal fun Baby.age(today: LocalDate): BabyAge? {
     }
 }
 
-private fun DailySummary.toStats(): TodayStatsUi =
+/** Days of use before Home suggests a first backup (PRD FR-14). */
+internal val BACKUP_TIP_AFTER: Duration = 7.days
+
+/**
+ * The backup tip shows once the app has been used for [BACKUP_TIP_AFTER] and there's no recent
+ * backup: none yet, or older than the backup reminder interval. Dismissing hides it for good.
+ */
+internal fun AppSettings.shouldShowBackupTip(now: Instant): Boolean {
+    val firstUse = firstUseAt ?: return false
+    if (backupTipDismissed || now - firstUse < BACKUP_TIP_AFTER) return false
+    val last = lastBackupAt ?: return true
+    val interval = backupReminderInterval ?: return false
+    return now - last >= interval
+}
+
+private fun DailySummary.toStats(timeZone: TimeZone): TodayStatsUi =
     TodayStatsUi(
         feedings = feedingCount,
         feedingTotal = totalFeedingDuration,
@@ -346,4 +391,5 @@ private fun DailySummary.toStats(): TodayStatsUi =
         dirty = dirtyCount,
         sleep = sleepDuration,
         weightGrams = latestWeight?.weightGrams,
+        weightDate = latestWeight?.at?.toLocalDateTime(timeZone)?.date,
     )
