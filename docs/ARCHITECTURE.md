@@ -135,7 +135,7 @@ Every record table has:
 | `observation` | at, category, description, note |
 | `attachment` | observation_id, kind (PHOTO/AUDIO/VIDEO), file_name, mime, size_bytes, sha256 (of plaintext) |
 | `reminder_plan` | single row (`id = 1`): enabled, interval_min?, interval_anchor (START/END), fixed_times (JSON `["HH:MM"]`), paused_until? |
-| `reminder_state` | single row (`id = 1`): last_fired_anchor?, snooze_until? |
+| `reminder_state` | single row (`id = 1`): last_fired_anchor?, snooze_until?, last_fixed_fired_at? |
 | `legal_consent` | document, version (unique together), accepted_at |
 
 Time columns are indexed. Settings that aren't records (theme, onboarding step, crash opt-in,

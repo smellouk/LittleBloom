@@ -213,7 +213,7 @@ class RecordRepositoriesTest {
                 repo.savePlan(plan)
                 assertEquals(plan, awaitItem())
             }
-            val state = ReminderState(lastFiredAt = t0, snoozeUntil = t0 + 10.minutes)
+            val state = ReminderState(lastFiredAt = t0, snoozeUntil = t0 + 10.minutes, lastFixedFiredAt = t0 + 1.hours)
             repo.observeState().test {
                 assertEquals(ReminderState(), awaitItem())
                 repo.saveState(state)

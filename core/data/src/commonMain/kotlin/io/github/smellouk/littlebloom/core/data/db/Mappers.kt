@@ -130,4 +130,5 @@ internal fun Reminder_state.toModel(): ReminderState =
     ReminderState(
         lastFiredAt = last_fired_anchor?.toInstant(),
         snoozeUntil = snooze_until?.toInstant(),
+        lastFixedFiredAt = last_fixed_fired_at?.toInstant(),
     )
