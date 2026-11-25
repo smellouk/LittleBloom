@@ -40,6 +40,10 @@ kotlin {
             implementation(libs.filekit.dialogs.compose)
             implementation(libs.coil.compose)
         }
+        androidMain.dependencies {
+            // Runtime permission request (microphone) for symptom recordings.
+            implementation(libs.androidx.activity.compose)
+        }
         commonTest.dependencies {
             implementation(projects.core.testing)
         }

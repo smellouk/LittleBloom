@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="symptoms_title">Symptome</string>
+    <string name="symptoms_add">Beobachtung</string>
+    <string name="symptoms_add_title">Neue Beobachtung</string>
+    <string name="symptoms_edit_title">Beobachtung bearbeiten</string>
+    <string name="symptoms_detail_title">Beobachtung</string>
+    <string name="symptoms_filter_all">Alle</string>
+    <string name="symptoms_info">Dieses Tagebuch ist für deine Unterlagen und deine Ärztin oder deinen Arzt. Es bewertet keine Symptome.</string>
+    <string name="symptoms_info_dismiss">Verstanden</string>
+    <string name="symptoms_empty_title">Noch keine Beobachtungen.</string>
+    <string name="symptoms_empty_body">Du kannst alles notieren, was du deiner Ärztin oder deinem Arzt zeigen möchtest.</string>
+    <string name="symptoms_filtered_empty">Keine Beobachtungen in dieser Kategorie.</string>
+    <string name="symptoms_deleted">Beobachtung gelöscht</string>
+
+    <string name="symptoms_category_noisy_breathing">Geräuschvolle Atmung / Stridor</string>
+    <string name="symptoms_category_feeding">Schwierigkeiten beim Trinken</string>
+    <string name="symptoms_category_coughing">Husten beim Trinken</string>
+    <string name="symptoms_category_choking">Verschlucken</string>
+    <string name="symptoms_category_reflux">Reflux oder Erbrechen</string>
+    <string name="symptoms_category_breathing_effort">Veränderte Atemanstrengung</string>
+    <string name="symptoms_category_behaviour">Verhalten und Wachheit</string>
+    <string name="symptoms_category_other">Sonstiges</string>
+
+    <string name="symptoms_category">Kategorie</string>
+    <string name="symptoms_description">Was ist dir aufgefallen?</string>
+    <string name="symptoms_note">Weitere Notizen (optional)</string>
+    <string name="symptoms_attachments">Anhänge</string>
+    <string name="symptoms_attachments_hint">Fotos, Aufnahmen und Videos werden verschlüsselt auf diesem Handy gespeichert.</string>
+    <string name="symptoms_take_photo">Foto aufnehmen</string>
+    <string name="symptoms_choose_photo">Foto wählen</string>
+    <string name="symptoms_choose_video">Video wählen</string>
+    <string name="symptoms_record_audio">Audio aufnehmen</string>
+    <string name="symptoms_recording">Aufnahme läuft…</string>
+    <string name="symptoms_stop_recording">Aufnahme beenden</string>
+    <string name="symptoms_encrypting">Anhang wird sicher gespeichert…</string>
+    <string name="symptoms_attachment_photo">Foto</string>
+    <string name="symptoms_attachment_audio">Audio</string>
+    <string name="symptoms_attachment_video">Video</string>
+    <string name="symptoms_attachment_remove">Anhang entfernen</string>
+    <string name="symptoms_error_category">Wähle eine Kategorie.</string>
+    <string name="symptoms_error_description">Schreib ein paar Worte dazu.</string>
+    <string name="symptoms_error_future">Dieser Zeitpunkt liegt in der Zukunft.</string>
+    <string name="symptoms_problem_photo">Das Foto konnte nicht gespeichert werden. Bitte versuch es noch einmal.</string>
+    <string name="symptoms_problem_video">Das Video konnte nicht gespeichert werden. Versuch es mit einem kürzeren Clip.</string>
+    <string name="symptoms_problem_audio">Die Aufnahme konnte nicht gespeichert werden. Bitte versuch es noch einmal.</string>
+    <string name="symptoms_problem_too_large">Diese Datei ist zu groß. Versuch es mit einem kürzeren Clip.</string>
+    <string name="symptoms_problem_mic">Für die Aufnahme braucht die App Zugriff auf das Mikrofon. Du kannst ihn in den Systemeinstellungen erlauben.</string>
+    <string name="symptoms_problem_dismiss">OK</string>
+    <string name="symptoms_open_settings">Einstellungen öffnen</string>
+    <string name="symptoms_discard_title">Beobachtung verwerfen?</string>
+    <string name="symptoms_discard_text">Deine Änderungen und neuen Anhänge werden nicht gespeichert.</string>
+    <string name="symptoms_discard">Verwerfen</string>
+    <string name="symptoms_keep_editing">Weiter bearbeiten</string>
+
+    <string name="symptoms_play">Abspielen</string>
+    <string name="symptoms_stop_playing">Stopp</string>
+    <string name="symptoms_open_video">Öffnen</string>
+    <string name="symptoms_photo_description">Angehängtes Foto</string>
+    <string name="symptoms_media_failed">Dieser Anhang konnte nicht geöffnet werden.</string>
+    <string name="symptoms_not_found">Diese Beobachtung gibt es nicht mehr.</string>
+    <string name="symptoms_delete_title">Beobachtung löschen?</string>
+    <string name="symptoms_delete_text">Die Beobachtung und ihre Anhänge werden gelöscht. Du kannst das einige Sekunden lang rückgängig machen.</string>
+
+    <plurals name="symptoms_attachments_photo">
+        <item quantity="one">%1$d Foto</item>
+        <item quantity="other">%1$d Fotos</item>
+    </plurals>
+    <plurals name="symptoms_attachments_audio">
+        <item quantity="one">%1$d Aufnahme</item>
+        <item quantity="other">%1$d Aufnahmen</item>
+    </plurals>
+    <plurals name="symptoms_attachments_video">
+        <item quantity="one">%1$d Video</item>
+        <item quantity="other">%1$d Videos</item>
+    </plurals>
+</resources>

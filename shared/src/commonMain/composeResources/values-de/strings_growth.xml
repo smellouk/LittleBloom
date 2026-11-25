@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared by the symptoms, growth, sleep and backup screens (prefix c_). -->
+    <string name="c_emergency">Notfall</string>
+    <string name="c_emergency_description">Notfall-Informationen</string>
+    <string name="c_back">Zurück</string>
+    <string name="c_ok">OK</string>
+    <string name="c_cancel">Abbrechen</string>
+    <string name="c_save">Speichern</string>
+    <string name="c_delete">Löschen</string>
+    <string name="c_edit">Bearbeiten</string>
+    <string name="c_undo">Rückgängig</string>
+    <string name="c_more_options">Weitere Optionen</string>
+    <string name="c_date">Datum</string>
+    <string name="c_time">Uhrzeit</string>
+    <string name="c_today">Heute</string>
+    <string name="c_yesterday">Gestern</string>
+    <string name="c_decimal_separator">,</string>
+    <string name="c_date_short">%1$s. %2$s</string>
+    <string name="c_date_long">%1$s. %2$s %3$s</string>
+    <string name="c_date_weekday">%1$s, %2$s</string>
+    <string name="c_duration_hm">%1$s Std. %2$s Min.</string>
+    <string name="c_duration_m">%1$s Min.</string>
+    <string-array name="c_months_short">
+        <item>Jan.</item>
+        <item>Feb.</item>
+        <item>März</item>
+        <item>Apr.</item>
+        <item>Mai</item>
+        <item>Juni</item>
+        <item>Juli</item>
+        <item>Aug.</item>
+        <item>Sep.</item>
+        <item>Okt.</item>
+        <item>Nov.</item>
+        <item>Dez.</item>
+    </string-array>
+    <string-array name="c_weekdays_short">
+        <item>Mo.</item>
+        <item>Di.</item>
+        <item>Mi.</item>
+        <item>Do.</item>
+        <item>Fr.</item>
+        <item>Sa.</item>
+        <item>So.</item>
+    </string-array>
+    <string name="growth_title">Wachstum</string>
+    <string name="growth_segment_growth">Wachstum</string>
+    <string name="growth_segment_sleep">Schlaf</string>
+    <string name="growth_add">Messung</string>
+    <string name="growth_add_title">Neue Messung</string>
+    <string name="growth_edit_title">Messung bearbeiten</string>
+    <string name="growth_metric_weight">Gewicht</string>
+    <string name="growth_metric_length">Länge</string>
+    <string name="growth_metric_head">Kopf</string>
+    <string name="growth_measurements">Messungen</string>
+    <string name="growth_empty_title">Noch keine Messungen.</string>
+    <string name="growth_empty_body">Trag die erste Messung ein, um das Diagramm zu sehen.</string>
+    <string name="growth_no_metric_values">Für diesen Wert gibt es noch keine Einträge.</string>
+    <string name="growth_chart_single">Bisher ein Wert. Die Linie erscheint mit dem nächsten.</string>
+    <string name="growth_birth">Geburt</string>
+    <string name="growth_change_since">%1$s seit %2$s</string>
+    <string name="growth_head_value">Kopf %1$s</string>
+    <string name="growth_deleted">Messung gelöscht</string>
+    <string name="growth_unit_kg">kg</string>
+    <string name="growth_unit_g">g</string>
+    <string name="growth_unit_cm">cm</string>
+    <string name="growth_field_weight">Gewicht</string>
+    <string name="growth_field_length">Länge</string>
+    <string name="growth_field_head">Kopfumfang</string>
+    <string name="growth_field_note">Notiz (optional)</string>
+    <string name="growth_hint_one_value">Trag mindestens einen Wert ein.</string>
+    <string name="growth_error_no_value">Bitte mindestens einen Wert eintragen.</string>
+    <string name="growth_error_number">Gib eine Zahl ein, z. B. 4,21</string>
+    <string name="growth_error_range_weight">Bitte prüf den Wert: Die App nimmt 0,3–30 kg an.</string>
+    <string name="growth_error_range_length">Bitte prüf den Wert: Die App nimmt 20–130 cm an.</string>
+    <string name="growth_error_range_head">Bitte prüf den Wert: Die App nimmt 20–70 cm an.</string>
+    <string name="growth_error_future">Dieses Datum liegt in der Zukunft.</string>
+    <string name="growth_delete_title">Messung löschen?</string>
+    <string name="growth_delete_text">Die Messung wird aus der Liste und dem Diagramm entfernt.</string>
+</resources>
