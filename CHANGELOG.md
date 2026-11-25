@@ -11,8 +11,8 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 
 ### Added
 - Android and iOS apps (Kotlin Multiplatform + Compose Multiplatform), fully offline.
-- Onboarding with disclaimer, terms and privacy acceptance, baby profile, notifications and
-  opt-in crash reports (play/iOS only); legal re-acceptance when texts change.
+- Four-step onboarding: welcome, disclaimer, terms and privacy acceptance, baby profile; legal
+  re-acceptance when texts change. Opt-in crash reports (play/iOS only) in Settings → Privacy.
 - Home dashboard with one-tap feeding start, today's stats and quick actions.
 - Breastfeeding timer (left/right, switch, pause), history with daily totals and intervals,
   manual entries, edit/delete with undo.

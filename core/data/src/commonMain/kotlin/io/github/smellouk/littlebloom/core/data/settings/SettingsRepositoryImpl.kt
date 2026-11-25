@@ -4,6 +4,7 @@ import com.russhwolf.settings.Settings
 import io.github.smellouk.littlebloom.core.domain.common.DispatcherProvider
 import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.model.AppSettings
+import io.github.smellouk.littlebloom.core.model.OnboardingStep
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -44,7 +45,7 @@ internal class SettingsRepositoryImpl(
         val defaults = AppSettings()
         return AppSettings(
             themeMode = enumOrDefault(settings.getStringOrNull(THEME), defaults.themeMode),
-            onboardingStep = enumOrDefault(settings.getStringOrNull(ONBOARDING_STEP), defaults.onboardingStep),
+            onboardingStep = onboardingStep(settings.getStringOrNull(ONBOARDING_STEP), defaults.onboardingStep),
             crashReportingEnabled = settings.getBoolean(CRASH_REPORTING, defaults.crashReportingEnabled),
             backupReminderInterval =
                 when (val seconds = settings.getLongOrNull(BACKUP_REMINDER_SEC)) {
@@ -71,6 +72,16 @@ internal class SettingsRepositoryImpl(
         settings.putBoolean(SECURE_SCREEN, value.secureScreenEnabled)
     }
 
+    /**
+     * Steps removed in PRD v1.3 (notifications, crash reports, backup tip) all came after the baby
+     * profile, which could only be left by saving it, so a parent stored on one of them is done.
+     */
+    private fun onboardingStep(
+        name: String?,
+        default: OnboardingStep,
+    ): OnboardingStep =
+        if (name in LEGACY_STEPS_AFTER_PROFILE) OnboardingStep.DONE else enumOrDefault(name, default)
+
     private inline fun <reified E : Enum<E>> enumOrDefault(
         name: String?,
         default: E,
@@ -79,6 +90,7 @@ internal class SettingsRepositoryImpl(
     private companion object {
         const val THEME = "theme_mode"
         const val ONBOARDING_STEP = "onboarding_step"
+        val LEGACY_STEPS_AFTER_PROFILE = setOf("NOTIFICATIONS", "CRASH_REPORTING", "BACKUP_TIP")
         const val CRASH_REPORTING = "crash_reporting_enabled"
         const val BACKUP_REMINDER_SEC = "backup_reminder_interval_sec"
         const val BACKUP_REMINDER_OFF = -1L

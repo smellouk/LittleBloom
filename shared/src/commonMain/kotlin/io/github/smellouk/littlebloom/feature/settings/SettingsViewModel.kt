@@ -20,11 +20,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class SettingsDialog { NONE, CRASH_REPORTS_EXPLAINER, DELETE_ALL }
+enum class SettingsDialog { NONE, THEME, CRASH_REPORTS_EXPLAINER, DELETE_ALL }
 
 data class SettingsUiState(
     val baby: Baby? = null,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    /** Null while unknown; the row then shows no status. */
+    val reminderSummary: ReminderSummary? = null,
     val hasCrashReporting: Boolean = false,
     val crashReportingEnabled: Boolean = false,
     val secureScreenEnabled: Boolean = false,
@@ -40,6 +42,9 @@ data class SettingsUiState(
 )
 
 sealed interface SettingsAction {
+    /** "Theme: System" row → the four choices. */
+    data object OpenTheme : SettingsAction
+
     data class SetThemeMode(
         val mode: ThemeMode,
     ) : SettingsAction
@@ -73,6 +78,7 @@ class SettingsViewModel(
     private val screenSecurity: ScreenSecurity,
     buildInfo: BuildInfo,
     languageProvider: AppLanguageProvider,
+    reminderSummarySource: ReminderSummarySource = ReminderSummarySource.None,
 ) : ViewModel() {
     private val ui = MutableStateFlow(UiOnly())
 
@@ -87,10 +93,16 @@ class SettingsViewModel(
         )
 
     val state: StateFlow<SettingsUiState> =
-        combine(babyRepository.observeBaby(), settingsRepository.observeSettings(), ui) { baby, settings, ui ->
+        combine(
+            babyRepository.observeBaby(),
+            settingsRepository.observeSettings(),
+            reminderSummarySource.observe(),
+            ui,
+        ) { baby, settings, reminders, ui ->
             initial.copy(
                 baby = baby,
                 themeMode = settings.themeMode,
+                reminderSummary = reminders,
                 crashReportingEnabled = settings.crashReportingEnabled,
                 secureScreenEnabled = settings.secureScreenEnabled,
                 dialog = ui.dialog,
@@ -101,7 +113,11 @@ class SettingsViewModel(
 
     fun onAction(action: SettingsAction) {
         when (action) {
-            is SettingsAction.SetThemeMode -> updateSettings { it.copy(themeMode = action.mode) }
+            SettingsAction.OpenTheme -> ui.update { it.copy(dialog = SettingsDialog.THEME) }
+            is SettingsAction.SetThemeMode -> {
+                ui.update { it.copy(dialog = SettingsDialog.NONE) }
+                updateSettings { it.copy(themeMode = action.mode) }
+            }
             is SettingsAction.SetSecureScreen -> {
                 screenSecurity.setSecure(action.enabled)
                 updateSettings { it.copy(secureScreenEnabled = action.enabled) }

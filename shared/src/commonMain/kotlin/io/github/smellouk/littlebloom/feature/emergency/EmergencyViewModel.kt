@@ -8,6 +8,7 @@ import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.model.LegalDocument
 import io.github.smellouk.littlebloom.feature.legal.AppLanguage
 import io.github.smellouk.littlebloom.feature.legal.AppLanguageProvider
+import io.github.smellouk.littlebloom.feature.legal.EmergencyGuidance
 import io.github.smellouk.littlebloom.feature.legal.LegalMarkdown
 import io.github.smellouk.littlebloom.feature.legal.LegalTextLoader
 import io.github.smellouk.littlebloom.feature.legal.MarkdownSection
@@ -22,6 +23,8 @@ import kotlinx.datetime.LocalDate
 data class EmergencyUiState(
     /** The disclaimer's "In an emergency" section (bundled, offline); null until loaded or if missing. */
     val guidance: MarkdownSection? = null,
+    /** [guidance] as warning signs for the list layout; null → show [guidance] as written. */
+    val signs: EmergencyGuidance? = null,
     val language: AppLanguage = AppLanguage.EN,
     /** Only shown once onboarding is complete (SCREENS.md §12). */
     val babyName: String? = null,
@@ -52,6 +55,7 @@ class EmergencyViewModel(
             val showBaby = settings.onboardingCompleted && baby != null
             EmergencyUiState(
                 guidance = section,
+                signs = section?.let { LegalMarkdown.emergencyGuidance(it) },
                 language = language,
                 babyName = baby?.name?.takeIf { showBaby },
                 babyBirthDate = baby?.birthDate?.takeIf { showBaby },

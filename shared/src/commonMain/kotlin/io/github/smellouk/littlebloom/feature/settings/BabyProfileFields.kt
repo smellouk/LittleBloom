@@ -1,11 +1,15 @@
 package io.github.smellouk.littlebloom.feature.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.DatePicker
@@ -25,13 +29,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChipOption
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChipSet
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
+import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.feature.legal.AppLanguage
 import io.github.smellouk.littlebloom.feature.legal.formatDate
@@ -41,15 +50,17 @@ import io.github.smellouk.littlebloom.resources.common_ok
 import io.github.smellouk.littlebloom.resources.profile_birth_date
 import io.github.smellouk.littlebloom.resources.profile_birth_date_choose
 import io.github.smellouk.littlebloom.resources.profile_birth_length
-import io.github.smellouk.littlebloom.resources.profile_birth_weight
+import io.github.smellouk.littlebloom.resources.profile_birth_weight_g
+import io.github.smellouk.littlebloom.resources.profile_birth_weight_kg
 import io.github.smellouk.littlebloom.resources.profile_error_birth_date_future
 import io.github.smellouk.littlebloom.resources.profile_error_birth_date_missing
 import io.github.smellouk.littlebloom.resources.profile_error_length
 import io.github.smellouk.littlebloom.resources.profile_error_name
 import io.github.smellouk.littlebloom.resources.profile_error_weight
+import io.github.smellouk.littlebloom.resources.profile_measurements_add
+import io.github.smellouk.littlebloom.resources.profile_measurements_title
 import io.github.smellouk.littlebloom.resources.profile_name
 import io.github.smellouk.littlebloom.resources.profile_optional
-import io.github.smellouk.littlebloom.resources.profile_unit_cm
 import io.github.smellouk.littlebloom.resources.profile_unit_g
 import io.github.smellouk.littlebloom.resources.profile_unit_kg
 import io.github.smellouk.littlebloom.testTagsAsResourceIds
@@ -67,11 +78,15 @@ object BabyProfileTags {
     const val DATE_CONFIRM = "date_picker_confirm"
     const val WEIGHT = "onboarding_baby_weight"
     const val LENGTH = "onboarding_baby_length"
+    const val MEASUREMENTS_TOGGLE = "onboarding_baby_measurements"
 }
 
 /**
  * Name (required), date of birth (required, not in the future), birth weight (optional, kg/g) and
- * birth length (optional, cm). Shared by onboarding step 4 and Settings → Baby.
+ * birth length (optional, cm). Shared by onboarding step 4 and Settings → Baby. Units are part of
+ * the labels so screen readers hear them too.
+ *
+ * @param collapseMeasurements hides the optional measurements behind "Add birth measurements".
  */
 @Composable
 fun BabyProfileFields(
@@ -80,6 +95,7 @@ fun BabyProfileFields(
     language: AppLanguage,
     onChange: (BabyProfileFormState) -> Unit,
     modifier: Modifier = Modifier,
+    collapseMeasurements: Boolean = false,
 ) {
     val errors = form.visibleErrors(today)
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
@@ -120,22 +136,53 @@ fun BabyProfileFields(
                 }
             if (dateError != null) FieldError(stringResource(dateError))
         }
-        val optional = stringResource(Res.string.profile_optional)
+        // Optional measurements stay out of the way until asked for (UX review 2026-11-25). Opening
+        // is one-way (no "hide" that would leave typed values out of sight); already filled-in
+        // values open them from the start.
+        val hasMeasurements = form.weight.isNotBlank() || form.length.isNotBlank()
+        var expanded by rememberSaveable { mutableStateOf(hasMeasurements) }
+        if (collapseMeasurements) {
+            if (!expanded && !hasMeasurements) {
+                // Left-aligned row, not a centred text button: stays scannable when it wraps at 200 %.
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = LbSizes.minTouchTarget)
+                        .clip(MaterialTheme.shapes.small)
+                        .clickable(role = Role.Button) { expanded = true }
+                        .padding(vertical = LbSpacing.s2)
+                        .testTag(BabyProfileTags.MEASUREMENTS_TOGGLE),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
+                ) {
+                    Icon(Icons.Rounded.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Text(
+                        stringResource(Res.string.profile_measurements_add),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                return@Column
+            }
+            Text(
+                stringResource(Res.string.profile_measurements_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = LbSpacing.s2).semantics { heading() },
+            )
+        }
         LbTextField(
             value = form.weight,
             onValueChange = { onChange(form.copy(weight = it)) },
-            label = stringResource(Res.string.profile_birth_weight),
-            supportingText = optional,
-            suffix =
+            label =
                 stringResource(
-                    if (form.weightUnit ==
-                        WeightUnit.KG
-                    ) {
-                        Res.string.profile_unit_kg
+                    if (form.weightUnit == WeightUnit.KG) {
+                        Res.string.profile_birth_weight_kg
                     } else {
-                        Res.string.profile_unit_g
+                        Res.string.profile_birth_weight_g
                     },
                 ),
+            supportingText = if (collapseMeasurements) null else stringResource(Res.string.profile_optional),
             keyboardType = KeyboardType.Decimal,
             errorMessage =
                 if (BabyFormError.WEIGHT_INVALID in
@@ -160,8 +207,7 @@ fun BabyProfileFields(
             value = form.length,
             onValueChange = { onChange(form.copy(length = it)) },
             label = stringResource(Res.string.profile_birth_length),
-            supportingText = optional,
-            suffix = stringResource(Res.string.profile_unit_cm),
+            supportingText = if (collapseMeasurements) null else stringResource(Res.string.profile_optional),
             keyboardType = KeyboardType.Decimal,
             errorMessage =
                 if (BabyFormError.LENGTH_INVALID in

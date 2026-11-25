@@ -2,7 +2,7 @@
 <resources>
     <string name="nav_home">Home</string>
     <string name="nav_feeding">Feeding</string>
-    <string name="nav_symptoms">Symptoms</string>
+    <string name="nav_symptoms">Journal</string>
     <string name="nav_growth">Growth</string>
     <string name="nav_settings">Settings</string>
     <string name="nav_timer_running">Timer running</string>
