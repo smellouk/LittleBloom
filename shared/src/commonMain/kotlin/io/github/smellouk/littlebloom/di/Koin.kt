@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.di
 
+import io.github.smellouk.littlebloom.core.data.di.dataModule
 import org.koin.core.KoinApplication
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
@@ -19,4 +20,4 @@ fun initKoin(
         modules(platformModules + appModules())
     }
 
-internal fun appModules(): List<Module> = listOf(environmentModule, domainModule)
+internal fun appModules(): List<Module> = listOf(environmentModule, domainModule, dataModule)

@@ -5,6 +5,7 @@ import io.github.smellouk.littlebloom.core.domain.platform.AlarmScheduler
 import io.github.smellouk.littlebloom.core.domain.platform.CrashReporter
 import io.github.smellouk.littlebloom.core.domain.platform.NotificationPermissionRequester
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderHealthProvider
+import io.github.smellouk.littlebloom.core.platform.iosPlatformModule
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 
@@ -29,6 +30,7 @@ object KoinIos {
         started = true
         initKoin(
             platformModules = listOf(
+                iosPlatformModule,
                 module {
                     single<AlarmScheduler> { alarmScheduler }
                     single<ReminderHealthProvider> { reminderHealthProvider }
