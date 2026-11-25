@@ -247,11 +247,14 @@ internal fun FeedingControlsBar(
                 },
             )
         }
+        val feeding = LittleBloomTheme.colors.feeding
         LbPrimaryButton(
             text = stringResource(Res.string.feeding_stop_and_save),
             onClick = onStop,
             icon = LbIcons.Stop,
             modifier = Modifier.testTag(FeedingTestTags.STOP),
+            containerColor = feeding.onContainer,
+            contentColor = feeding.container,
         )
     }
 }

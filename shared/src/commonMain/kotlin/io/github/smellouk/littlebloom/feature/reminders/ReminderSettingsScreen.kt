@@ -189,8 +189,9 @@ fun ReminderSettingsScreen(
                     }
                 },
                 onOpenSettings = null,
-                // No "Check settings" here: the full banner with per-problem links is right above.
+                // The full banner with per-problem links is right above: don't repeat the warning.
                 onCheckSettings = null,
+                showQualifier = false,
             )
             if (state.enabled) {
                 HorizontalDivider()

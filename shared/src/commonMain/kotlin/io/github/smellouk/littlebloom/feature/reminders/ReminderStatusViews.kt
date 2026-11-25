@@ -77,6 +77,7 @@ fun reminderContent(
     today: LocalDate,
     onAction: (ReminderCardAction) -> Unit,
     onCheckSettings: (() -> Unit)?,
+    showQualifier: Boolean = true,
 ): LbReminderContent {
     val line = status.line
     val state =
@@ -136,7 +137,7 @@ fun reminderContent(
             is ReminderLine.NoneScheduled -> if (line.fixedTimesMode) ReminderCardAction.AddTime else null
             is ReminderLine.Scheduled -> null
         }
-    val qualifier = status.issues.takeIf { status.showDeliveryProblems }?.let { qualifierFor(it) }
+    val qualifier = status.issues.takeIf { showQualifier && status.showDeliveryProblems }?.let { qualifierFor(it) }
     return LbReminderContent(
         state = state,
         lines = lines,
@@ -185,9 +186,10 @@ fun ReminderStatusCard(
     onOpenSettings: (() -> Unit)?,
     modifier: Modifier = Modifier,
     onCheckSettings: (() -> Unit)? = null,
+    showQualifier: Boolean = true,
 ) {
     LbReminderCard(
-        content = reminderContent(status, today, onAction, onCheckSettings),
+        content = reminderContent(status, today, onAction, onCheckSettings, showQualifier),
         modifier = modifier,
         onClick = onOpenSettings,
     )
