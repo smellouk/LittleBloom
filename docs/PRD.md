@@ -363,6 +363,31 @@ call; shown next to the 112 emergency signs. No app-authored medical thresholds.
 **FR-22: Faster night logging.** Home-screen widgets, lock-screen controls, iOS Live Activity for
 the running timer.
 
+**FR-23: Oximeter reading log** (for families whose doctor prescribed a pulse oximeter).
+Intended purpose: **documentation for later review** — the app records what the parent's own
+monitor displays; it does not monitor the baby.
+
+- *Snapshot:* "Log reading" → one photo → OCR suggests SpO2 % and pulse → parent confirms/edits →
+  saved with optional context chips (asleep · feeding · crying · awake · position).
+- *Recording session:* parent starts a session and chooses its length; the phone, on a stand
+  pointed at the monitor (never in the cot), reads the display at a fixed interval and stores
+  values with timestamps plus periodic verification frames. Session stops automatically at the
+  chosen end or when the parent stops it.
+- Afterwards: plain timeline/chart for review, parent can correct values, exportable (PDF/CSV).
+- *Import:* monitor export files (CSV) where the device provides them.
+
+Hard rules (keep the app a recorder, not a monitor):
+- No alerts, alarms, notifications, thresholds, "normal" ranges, colour-coded zones or analysis —
+  ever. During a session the screen shows only "Recording · ends at 06:30", not a live readout.
+- Unreadable frames are stored as gaps, never guessed. Every OCR value keeps its confidence and a
+  frame for verification.
+- Clear in-app statement before each session: "This records your monitor's display for later
+  review. It does not watch your baby — your monitor's alarms do."
+- Session warnings: keep phone charging, screen stays on, phone outside the sleep space.
+- Platform: foreground only (iOS does not allow background camera). OCR via Apple Vision (iOS)
+  and ML Kit (Android `play` flavor); the `foss` flavor records verification frames + manual entry.
+- Before release: regulatory check of the intended-purpose wording (EU MDR / MDCG 2019-11).
+
 ### v2
 
 Shared parent access (§9) — the #1 complaint about baby trackers in app reviews.

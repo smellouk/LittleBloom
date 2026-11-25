@@ -25,6 +25,7 @@ Feeds the post-MVP roadmap (PRD §9a). Not medical guidance.
 | 5 | — | FR-20 Medication log & reminders |
 | 1 | Emergency screen, calm design | FR-21 "When to call" card (parent enters own doctor's instructions) |
 | 6 | 1-tap start, no account, free, night theme | FR-22 Widgets / lock-screen start; shared access (PRD §9) |
+| 2, 4 | — | FR-23 Oximeter reading log — record a prescribed monitor's display for later review (no alerts, no analysis) |
 
 ## Sources
 
