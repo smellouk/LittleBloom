@@ -41,8 +41,9 @@ kotlin {
     }
 }
 
-configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> {
-    filter { exclude { it.file.path.contains("/build/generated/") } }
+// SQLDelight output is generated code; the extension-level filter isn't applied to format tasks.
+tasks.withType<org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask>().configureEach {
+    exclude { it.file.path.contains("/build/generated/") }
 }
 
 sqldelight {

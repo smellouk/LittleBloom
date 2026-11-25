@@ -47,9 +47,11 @@ internal class AttachmentFiles(
     companion object {
         fun fileNameFor(id: String): String = "$id.bin"
 
-        private val SAFE = Regex("[A-Za-z0-9-]+\\.bin")
+        private val SAFE_ID = Regex("[A-Za-z0-9-]{1,64}")
 
-        fun isSafeFileName(name: String): Boolean = SAFE.matches(name)
+        fun isSafeId(id: String): Boolean = SAFE_ID.matches(id)
+
+        fun isSafeFileName(name: String): Boolean = name.endsWith(".bin") && isSafeId(name.removeSuffix(".bin"))
     }
 }
 
@@ -110,6 +112,7 @@ internal class EncryptedAttachmentStore(
             val row =
                 db.attachmentQueries.selectById(attachment.id.value).executeAsOneOrNull()
                     ?: throw NoSuchElementException("Attachment not found")
+            require(AttachmentFiles.isSafeId(row.id)) { "Invalid attachment id" }
             val dir = files.decryptedDir()
             val target = Path(dir, "${row.id}.${extensionFor(row.mime)}")
             val temp = Path(dir, "${row.id}.part")

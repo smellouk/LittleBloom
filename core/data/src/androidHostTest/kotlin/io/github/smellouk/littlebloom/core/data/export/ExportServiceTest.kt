@@ -212,4 +212,32 @@ class ExportServiceTest {
         assertEquals(listOf("abcd", "efgh", "ij"), PdfWriter.wrap("abcdefghij", 4))
         assertEquals(listOf(""), PdfWriter.wrap("", 4))
     }
+
+    @Test
+    fun pdf_rowTallerThanAPage_isSplitAcrossPagesWithoutLosingText() =
+        runTest {
+            val description = (1..3000).joinToString(" ") { "w$it" } + " LASTWORD"
+            SqlObservationRepository(db, AttachmentFiles(temp.dirs), clock, dispatchers()).upsert(
+                Observation(
+                    RecordId("o1"),
+                    Instant.parse("2026-01-15T09:30:00Z"),
+                    ObservationCategory.CHOKING,
+                    description,
+                ),
+            )
+            val result =
+                service().export(
+                    ExportFormat.PDF,
+                    setOf(ExportSection.SYMPTOMS),
+                    LocalDate(2026, 1, 15),
+                    LocalDate(2026, 1, 15),
+                )
+
+            assertIs<BackupResult.Success>(result)
+            val text = String(File(result.path).readBytes(), Charsets.ISO_8859_1)
+            assertTrue(Regex("/Count (\\d+)").find(text)!!.groupValues[1].toInt() >= 2)
+            assertTrue(text.contains("LASTWORD"))
+            val ys = Regex(" (-?[0-9.]+) Td ").findAll(text).map { it.groupValues[1].toDouble() }.toList()
+            assertTrue(ys.all { it >= 36.0 }, "text below bottom margin: ${ys.filter { it < 36.0 }}")
+        }
 }

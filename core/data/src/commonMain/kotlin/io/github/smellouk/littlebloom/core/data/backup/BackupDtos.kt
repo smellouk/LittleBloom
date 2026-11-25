@@ -62,7 +62,7 @@ internal data class BackupData(
     fun validate() {
         val ids = HashSet<String>()
 
-        fun unique(id: String) = require(ids.add(id) && id.isNotBlank()) { "duplicate id" }
+        fun unique(id: String) = require(SAFE_ID.matches(id) && ids.add(id)) { "invalid or duplicate id" }
         babies.forEach {
             unique(it.id)
             LocalDate.parse(it.birthDate)
@@ -98,6 +98,9 @@ internal data class BackupData(
 }
 
 private val SHA256_HEX = Regex("[0-9a-f]{64}")
+
+// Ids end up in file names (attachments, cache copies): never allow path separators or dots.
+private val SAFE_ID = Regex("[A-Za-z0-9-]{1,64}")
 
 @Serializable
 internal data class BabyDto(

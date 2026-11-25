@@ -20,6 +20,8 @@ internal object PdfWriter {
     private const val GAP = 2
     private const val MIN_COL = 6
     private const val MAX_NATURAL_COL = 48
+    private const val TITLE_HEIGHT = 18.0
+    private const val HEADER_RULE_GAP = 3.0
 
     private val bodyCharWidth = BODY_SIZE * CHAR_WIDTH_PER_PT
     private val maxChars = ((PAGE_WIDTH - 2 * MARGIN) / bodyCharWidth).toInt()
@@ -64,20 +66,19 @@ internal object PdfWriter {
                 size = BODY_SIZE + 1,
             )
             rule(top - HEADER_SIZE - 20)
-            y = top - HEADER_SIZE - 20 - 6
+            y = bodyTop()
         }
 
-        private fun ensureSpace(height: Double): Boolean {
-            if (y - height >= MARGIN) return false
-            newPage()
-            return true
+        private fun bodyTop(): Double = PAGE_HEIGHT - MARGIN - HEADER_SIZE - 26.0
+
+        private fun ensureSpace(height: Double) {
+            if (y - height < MARGIN) newPage()
         }
 
         fun table(table: ReportTable) {
             val widths = columnWidths(table)
             val header = wrapRow(table.columns, widths)
-            val titleHeight = 18.0
-            ensureSpace(titleHeight + LINE * (header.size + 2))
+            ensureSpace(TITLE_HEIGHT + LINE * (header.size + 2) + HEADER_RULE_GAP)
             title(table.title)
             if (table.rows.isEmpty()) {
                 y -= LINE
@@ -86,13 +87,19 @@ internal object PdfWriter {
                 return
             }
             headerRow(header, widths)
+            val continuationHeight = TITLE_HEIGHT + LINE * header.size + HEADER_RULE_GAP
+            val pageBodyHeight = bodyTop() - MARGIN - continuationHeight
             table.rows.forEach { row ->
                 val lines = wrapRow(row, widths)
-                if (ensureSpace(LINE * lines.size)) {
-                    title(table.title)
-                    headerRow(header, widths)
+                // Keep a row on one page when it fits on a page at all; otherwise split it by line.
+                val rowHeight = LINE * lines.size
+                if (rowHeight <= pageBodyHeight &&
+                    y - rowHeight < MARGIN
+                ) {
+                    continueOnNewPage(table.title, header, widths)
                 }
                 lines.forEach { line ->
+                    if (y - LINE < MARGIN) continueOnNewPage(table.title, header, widths)
                     y -= LINE
                     cells(line, widths, bold = false)
                 }
@@ -100,8 +107,18 @@ internal object PdfWriter {
             y -= LINE
         }
 
+        private fun continueOnNewPage(
+            title: String,
+            header: List<List<String>>,
+            widths: List<Int>,
+        ) {
+            newPage()
+            title(title)
+            headerRow(header, widths)
+        }
+
         private fun title(value: String) {
-            y -= 14.0
+            y -= TITLE_HEIGHT - 4.0
             text(MARGIN.toDouble(), y, value, bold = true, size = HEADER_SIZE)
             y -= 4.0
         }
@@ -114,8 +131,8 @@ internal object PdfWriter {
                 y -= LINE
                 cells(line, widths, bold = true)
             }
-            rule(y - 3)
-            y -= 3
+            rule(y - HEADER_RULE_GAP)
+            y -= HEADER_RULE_GAP
         }
 
         private fun cells(
