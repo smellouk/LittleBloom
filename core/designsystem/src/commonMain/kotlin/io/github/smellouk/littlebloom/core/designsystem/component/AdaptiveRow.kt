@@ -19,15 +19,14 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 
 /**
  * Two equal-width children side by side with an 8 dp gap, or stacked vertically when any of
- * [labels] would need more than [maxLines] lines at half width (DESIGN_SYSTEM.md §8.3, §8.6).
+ * [texts] (each measured in its own style) would need more than [maxLines] lines at half width (DESIGN_SYSTEM.md §8.3, §8.6).
  *
  * @param chrome horizontal space inside each child that isn't available to the label (padding,
  *   glyphs).
  */
 @Composable
 internal fun LbAdaptivePair(
-    labels: List<String>,
-    labelStyle: TextStyle,
+    texts: List<Pair<String, TextStyle>>,
     chrome: Dp,
     modifier: Modifier = Modifier,
     maxLines: Int = 2,
@@ -40,7 +39,7 @@ internal fun LbAdaptivePair(
         val gap = LbSpacing.s2
         val labelWidthPx = with(density) { ((maxWidth - gap) / 2 - chrome).roundToPx() }.coerceAtLeast(1)
         val stack =
-            labels.any { label ->
+            texts.any { (label, labelStyle) ->
                 val tooManyLines =
                     measurer.measure(label, labelStyle, constraints = Constraints(maxWidth = labelWidthPx)).lineCount >
                         maxLines

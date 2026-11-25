@@ -105,8 +105,9 @@ public fun LbFeedingStartRow(
     suggestedLabel: String? = null,
 ) {
     LbAdaptivePair(
-        labels = listOfNotNull(startLeftLabel, startRightLabel, suggestedLabel.takeIf { suggestedSide != null }),
-        labelStyle = MaterialTheme.typography.titleMedium,
+        texts =
+            listOfNotNull(startLeftLabel, startRightLabel, suggestedLabel.takeIf { suggestedSide != null })
+                .map { it to MaterialTheme.typography.titleMedium },
         chrome = 36.dp + LbSpacing.s3 + LbSpacing.s4 * 2,
         modifier = modifier,
         first = {

@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -120,7 +120,7 @@ private fun SamplerHeading(text: String) {
 private fun Swatch(name: String, background: Color, content: Color) {
     Box(
         Modifier
-            .width(120.dp)
+            .widthIn(min = 120.dp)
             .background(background, MaterialTheme.shapes.small)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small)
             .padding(LbSpacing.s2),
@@ -133,7 +133,7 @@ private fun Swatch(name: String, background: Color, content: Color) {
 private fun RoleSwatch(name: String, role: LbColorRole) {
     Row(
         Modifier
-            .width(120.dp)
+            .widthIn(min = 120.dp)
             .background(role.container, MaterialTheme.shapes.small)
             .padding(LbSpacing.s2),
         verticalAlignment = Alignment.CenterVertically,

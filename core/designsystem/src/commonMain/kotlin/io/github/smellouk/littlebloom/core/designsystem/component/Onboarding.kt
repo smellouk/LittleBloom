@@ -166,8 +166,8 @@ public fun LbOnboardingScaffold(
         Column(
             Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .padding(padding)
+                .verticalScroll(rememberScrollState())
                 .padding(PaddingValues(horizontal = LbSpacing.s4, vertical = LbSpacing.s4)),
             verticalArrangement = Arrangement.spacedBy(LbSpacing.s4),
         ) {
