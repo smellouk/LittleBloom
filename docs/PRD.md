@@ -1,0 +1,350 @@
+# Product Requirements Document — Little Bloom
+
+**Baby Care Companion — Laryngomalacia Edition**
+
+| | |
+|---|---|
+| Version | 1.2 |
+| Status | Approved for MVP |
+| Platforms | Android, iOS (Kotlin Multiplatform + Compose Multiplatform) |
+| License | Apache-2.0 (open source) |
+| Primary users | Parents of a newborn diagnosed with laryngomalacia |
+
+> **Changes from v1.0:** shared parent access and cross-device sync removed from scope (moved to
+> Future possibilities). App is fully offline. Encrypted backup/restore promoted to *Must have*.
+> Crash reporting (opt-in) defined.
+> **v1.2:** added onboarding (FR-14), legal texts & About (FR-15), What's new (FR-16).
+
+---
+
+## 1. Product vision
+
+A simple, reliable app that helps parents manage their newborn's daily care, track breastfeeding,
+receive feeding reminders, monitor symptoms, and follow their baby's growth.
+
+It reduces the mental load of remembering daily activities and makes it easy to keep consistent
+records.
+
+**Core principle:** simple, reassuring, and easy to use — especially during sleep-deprived days and
+nights.
+
+## 2. Product objectives
+
+1. Make breastfeeding tracking effortless.
+2. Provide configurable breastfeeding reminders.
+3. Maintain a history of feeding activities.
+4. Track diapers, sleep, and growth.
+5. Record laryngomalacia-related observations.
+6. Provide a clear overview of the baby's daily activities.
+7. Work entirely without an internet connection.
+8. Never lose data: provide encrypted backup and restore.
+
+## 3. Privacy & connectivity principles
+
+- **Offline-only.** All features work without network access. There is no backend, no account, no
+  sync.
+- **No data leaves the device**, except:
+  - files the user explicitly exports or backs up to a location they choose;
+  - **opt-in** crash reports (Android `play` flavor and iOS only — see §7). Crash reports never
+    contain health data, names, notes, or record contents.
+- The Android `foss` flavor (F-Droid) contains no Google/Firebase code at all.
+- No advertising, analytics, or tracking of any kind.
+- Data at rest is encrypted (database and attachments).
+
+## 4. Functional requirements
+
+### FR-01: Baby profile
+
+Parents must be able to:
+- Create a baby profile (single baby in MVP).
+- Enter the baby's name and date of birth.
+- Record birth weight and length.
+- Update profile information.
+
+### FR-02: Home dashboard
+
+The dashboard must display:
+- Number of feedings today.
+- Last breastfeeding session (time since, side, duration).
+- Next scheduled breastfeeding reminder (or a clear "reminders off/paused" state).
+- Wet and dirty diaper counts today.
+- Sleep duration today (and a running sleep session, if any).
+- Latest recorded weight.
+- Recent symptom observations.
+- A warning banner whenever device settings would prevent reminders from firing (see FR-04).
+
+Quick actions:
+- Record breastfeeding (must start a feeding in **≤ 2 taps** from app launch).
+- Record diaper.
+- Start / stop sleep tracking.
+- Add symptom observation.
+- View feeding history.
+- Emergency information (always reachable).
+
+### FR-03: Breastfeeding tracker
+
+**Record a feeding**
+- Start and finish a feeding session with a timer.
+- Record left breast, right breast, or both; switch sides during a session.
+- Record duration for each breast.
+- Add optional notes.
+- Add a feeding manually after the fact (start time + durations).
+- Edit or delete an incorrect record.
+- A running timer must survive the app being closed or killed (state is derived from stored
+  timestamps, never from an in-memory counter).
+
+**View feeding history**
+- All feeding sessions, chronologically.
+- Feeding times and durations.
+- Daily totals.
+- Interval between consecutive sessions.
+- Filter by day or date range.
+
+**Feeding summary**
+- Total feeding sessions.
+- Total breastfeeding duration.
+- Average session duration.
+- Most recent feeding time.
+- Suggested next side (the side *not* finished last) — informational only.
+
+### FR-04: Breastfeeding alarm and reminders (core feature)
+
+Parents must be able to:
+- Configure a reminder interval (measured from the **start** of the last feeding by default;
+  configurable to "from end").
+- Configure specific daily reminder times.
+- Enable or disable reminders.
+- Receive phone notifications.
+- Receive an audible, alarm-style alert where the platform supports it.
+- Snooze an alert.
+- Mark a feeding as started directly from the alert.
+- Have the next reminder recalculated automatically after a logged feeding (interval mode).
+- See the next scheduled reminder on the dashboard.
+- Pause reminders temporarily (until a chosen time).
+- Change reminder settings at any time.
+
+Reminder behaviour rules:
+- Intervals and times come from the parents' healthcare professional. The app **must not prescribe**
+  feeding intervals and ships with **no default interval** — parents must enter one.
+- Reminder text must never suggest delaying a feed when the baby shows hunger cues
+  (e.g. "Feeding reminder" — not "Not time yet").
+- Snoozing creates a one-off alert and **never cancels or shifts** future scheduled reminders.
+- Reminders are rescheduled after device reboot, time/time-zone change, and app update.
+- If notifications, exact alarms, or full-screen alerts are disabled, or battery optimisation is
+  likely to block alarms, the app must clearly inform the parent and link to the relevant setting.
+
+### FR-05: Diaper tracking
+
+Record: wet, dirty, or both; date and time (defaults to now, editable); optional notes.
+
+Display: daily wet count, daily dirty count, historical records. Edit and delete records.
+
+### FR-06: Laryngomalacia symptom journal
+
+Observation categories:
+- Noisy breathing / stridor
+- Feeding difficulties
+- Coughing during feeding
+- Choking episodes
+- Reflux or vomiting
+- Changes in breathing effort
+- General behaviour and alertness
+- Other
+
+Each observation includes: date and time, category, description, optional photo / audio / video
+attachments (stored encrypted), optional additional notes.
+
+Observations are viewable chronologically and filterable by category. Edit and delete supported.
+
+The app **must not** diagnose symptoms, score severity, or interpret observations.
+
+### FR-07: Weight and growth tracking
+
+- Record weight, length, head circumference (each optional per entry).
+- View historical measurements; edit and delete.
+- Display growth charts of the baby's own measurements over time.
+- Optional reference curves (WHO Child Growth Standards) — display only, no percentile alerts or
+  interpretation. *Data licence must be verified before bundling.*
+
+### FR-08: Sleep tracking
+
+- Start and end a sleep session (timer survives app kill).
+- Add / edit sessions manually.
+- View sleep duration; daily and weekly history.
+- The app must not recommend sleep positions or substitute for safe-sleep guidance.
+
+### FR-09: Backup, restore and export
+
+- Create an **encrypted backup** (password-protected) of all data including attachments, saved to a
+  user-chosen location.
+- Restore from a backup (replaces current data after confirmation).
+- Periodic backup reminder (default weekly, configurable/disable).
+- Platform cloud auto-backup (Android Auto Backup, iCloud device backup) must **not** include
+  unencrypted health data.
+- Export selected records for a date range:
+  - **PDF report** for healthcare professionals (feeding, diapers, sleep, growth, symptoms).
+  - **CSV** per record type.
+
+> A backup exported on one phone can be restored on another phone. This is a manual, one-way
+> hand-over — not sync.
+
+### FR-10: Daily and historical summaries
+
+Daily feeding, diaper and sleep summaries; growth history; symptom history; weekly overview.
+
+### FR-11: Offline operation
+
+All features work without connectivity. The app requests no network permission in the `foss`
+flavor.
+
+### FR-12: Safety information
+
+- An emergency information screen reachable in **one tap from every main screen**, available
+  offline.
+- States that serious breathing difficulty, breathing pauses, or blue/grey lips require immediate
+  medical attention.
+- One-tap "Call 112" (Germany / EU emergency number) via the system dialer.
+- Clearly states the app is **not a medical monitoring device** and does not replace professional
+  medical care, and links to the full disclaimer (FR-15).
+- Safety copy (DE + EN) must be reviewed by a paediatrician or midwife before release.
+
+### FR-13: App security
+
+- Optional app lock (device biometrics / passcode).
+- Database and attachments encrypted at rest; keys in Android Keystore / iOS Keychain.
+- Sensitive screens excluded from the recent-apps preview (optional setting).
+
+### FR-14: Onboarding
+
+Shown on first launch only, short and skippable where legally possible:
+
+1. **Welcome** — app name, one-sentence purpose, "works fully offline, your data stays on your
+   phone".
+2. **Disclaimer** — full disclaimer text (FR-15). The parent must actively confirm
+   ("I understand") to continue. Not skippable.
+3. **Terms of use & privacy notice** — short summary of both with links to the full texts; the
+   parent accepts to continue. Not skippable.
+4. **Baby profile** — name and date of birth required; birth weight/length optional.
+5. **Reminders & notifications** — explains reminders and requests notification (and, on Android,
+   exact-alarm) permission. Skippable; no interval is pre-filled.
+6. **Crash reports** (Android `play` and iOS only) — opt-in toggle, **off** by default, with a link
+   to the privacy notice.
+7. **Backup tip** — explains that data lives only on this phone and how to back it up.
+
+Rules:
+- Accepted disclaimer/terms/privacy **versions** and acceptance timestamps are stored locally.
+  When a legal text's version increases materially, the parent is asked to review and accept it
+  again on next launch.
+- Onboarding progress survives process death; interrupting it resumes at the same step.
+- The Emergency screen is reachable from onboarding too.
+
+### FR-15: Legal texts and About
+
+All legal texts are bundled in the app (available offline) in German and English, rendered from
+the same source files as the repository docs (`docs/legal/`).
+
+- **Disclaimer** — states that Little Bloom offers **additional support** for organising everyday
+  care; it is **not a medical app or medical device**; it does **not** give medical advice,
+  diagnoses or treatment recommendations; and it does **not** replace the paediatrician, midwife or
+  other healthcare professionals. Includes the emergency instruction (112).
+- **Privacy notice** — what is stored, what can leave the device (exports, opt-in crash reports),
+  GDPR rights, how to delete data.
+- **Terms of use** — free open-source software provided "as is", intended use, no medical use,
+  user responsibilities, liability, governing law.
+- **Open-source licences** — list of third-party libraries, fonts and icons with their licences.
+- **About** — app version, build flavor, source-code link, contact/issue link.
+
+Accessible from Settings → About & legal. The disclaimer is also linked from the Emergency screen
+and Home (small "Not a medical device" link).
+
+### FR-16: What's new (changelog)
+
+- After an app **update** (not on fresh install), if the new version has user-facing changes, show
+  a "What's new" sheet once. Dismissable; never blocks recording a feeding.
+- Settings → About → What's new shows the full in-app history of all versions.
+- Entries are curated, user-friendly, in German and English (separate from the developer
+  `CHANGELOG.md`).
+- Last-seen version is stored locally.
+
+## 5. Main navigation
+
+Five primary sections:
+
+| Tab | Content |
+|---|---|
+| **Home** | Daily overview, quick actions, diaper logging, emergency access |
+| **Feeding** | Timer, history, summary, reminder settings |
+| **Symptoms** | Laryngomalacia journal |
+| **Growth** | Weight, length, head circumference, sleep history |
+| **Settings** | Baby profile, reminders, backup/export, privacy & crash reporting, language, About & legal (disclaimer, terms, privacy notice, licences, what's new) |
+
+## 6. Non-functional requirements
+
+| Area | Requirement |
+|---|---|
+| Usability | Minimal steps; feeding start ≤ 2 taps; large tap targets (≥ 48 dp); one-handed use |
+| Night use | Dim, warm dark "night" theme; no bright flashes; haptic confirmation on save |
+| Accessibility | WCAG 2.2 AA contrast; screen reader labels; font scaling up to 200 % |
+| Languages | German and English from day one; locale-aware 24 h time and metric units |
+| Reliability | Reminders fire on time when OS permissions allow; no data loss on crash/kill |
+| Security | Encryption at rest; no network for health data; optional app lock |
+| Privacy | GDPR-compliant; crash reporting opt-in and off by default |
+| Performance | Cold start < 1.5 s on mid-range device; dashboard renders from local DB instantly |
+| Distribution | Google Play (`play`), F-Droid (`foss`), Apple App Store |
+| Minimum OS | Android 8.0 (API 26); iOS 17 (alarm-style alerts on iOS 26+ via AlarmKit) |
+
+## 7. Crash reporting
+
+- Firebase Crashlytics in Android `play` flavor and iOS only. None in `foss`.
+- **Off by default**; enabled only after explicit opt-in; can be revoked any time.
+- No custom keys, logs, or breadcrumbs containing personal or health data. No Firebase Analytics.
+
+## 8. MVP scope
+
+| Feature | Priority |
+|---|---|
+| Baby profile | Must |
+| Home dashboard | Must |
+| Breastfeeding tracker | Must |
+| Breastfeeding reminders | Must |
+| Diaper tracker | Must |
+| Symptom journal | Must |
+| Emergency information | Must |
+| Onboarding | Must |
+| Disclaimer, terms, privacy notice, licences | Must |
+| What's new | Should |
+| Encrypted backup / restore | Must |
+| Offline operation | Must (inherent) |
+| Sleep tracker | Should |
+| Weight & growth tracker | Should |
+| Historical summaries | Should |
+| PDF / CSV export | Could |
+| App lock | Could |
+
+## 9. Future possibilities
+
+- Shared parent access / device-to-device sync (local network, end-to-end encrypted, no server).
+- Multiple babies.
+- Advanced feeding statistics; customizable reminder profiles.
+- Home-screen widgets; iOS Live Activity for running timers.
+- Bottle / pumping tracking.
+
+None of these may introduce automated medical diagnosis or claims of breathing surveillance.
+
+## 10. Success criteria
+
+- Parents consistently record breastfeeding sessions.
+- Configured reminders fire reliably when OS permissions allow.
+- Last feeding and next reminder are identifiable at a glance.
+- Daily care records are easy to maintain.
+- Laryngomalacia observations can be recorded and reviewed.
+- All features work without internet.
+- Data can be backed up and restored without loss.
+
+## 11. Product philosophy
+
+This product is not intended to replace medical professionals or become a medical monitoring device.
+Its purpose is to help parents stay organised, keep consistent records, and feel more confident with
+everyday newborn care.
+
+*A small companion for a very important job: taking care of your baby.*

@@ -1,0 +1,64 @@
+# Security & privacy model
+
+Little Bloom stores sensitive health data about a child (GDPR Art. 9 special category). With no
+server, the threat surface is the device, exported files, and crash reports.
+
+## 1. Assets
+
+| Asset | Sensitivity |
+|---|---|
+| Baby profile (name, birth date) | Personal data |
+| Feeding, diaper, sleep, growth records | Health data |
+| Symptom observations + photo/audio/video | Health data, highly sensitive |
+| Backup files (`.lbbackup`) | All of the above |
+| DB encryption key | Unlocks all of the above |
+
+## 2. Threats and mitigations
+
+| # | Threat | Mitigation |
+|---|---|---|
+| T1 | Lost / stolen unlocked phone | Optional app lock (biometric/passcode, FR-13); hide app content in recents (optional) |
+| T2 | Device file-system extraction (rooted/jailbroken, forensic) | SQLCipher DB; AES-GCM attachments; key in Keystore/Keychain (`ThisDeviceOnly`) |
+| T3 | Cloud auto-backup leaks data to Google/Apple | Android: `allowBackup="false"` + `dataExtractionRules` excluding everything. iOS: data files `isExcludedFromBackup`; key is `ThisDeviceOnly`. Users back up via `.lbbackup` instead |
+| T4 | Backup file shared / stolen | Password-based AES-256-GCM (PBKDF2-SHA256, ≥ 600k iterations, random salt); password never stored; strength hint in UI |
+| T5 | Crash reports leak data | Opt-in only (`play`/iOS); no custom keys/logs/breadcrumbs; no user data in exception messages (Konsist + review); no Analytics SDK |
+| T6 | Decrypted attachment left in cache | Temp decrypt in app cache only; shares use a `FileProvider` URI with temp grant; cache wiped on app start |
+| T7 | Malicious or tampered backup on restore | Authenticated encryption (GCM) + manifest/schema validation + size limits; restore in a transaction |
+| T8 | Exported PDF/CSV in plain text | Explicit warning before export that the file is unencrypted; saved only where the user chooses |
+| T9 | Supply chain (malicious dependency) | Small dependency set; Renovate with review; Gradle dependency verification (`verification-metadata.xml`); foss build audited for Google classes |
+| T10 | Screenshots / screen recording by other apps | `FLAG_SECURE` optional setting (off by default; it also blocks the user's own screenshots) |
+
+Out of scope: a compromised OS, a malicious accessibility service, and someone who knows the device
+passcode.
+
+## 3. Cryptography
+
+| Use | Algorithm | Library |
+|---|---|---|
+| DB | SQLCipher 4 defaults (AES-256-CBC + HMAC-SHA512) with a random 256-bit raw key (`x'…'` form, so no passphrase KDF) | SQLCipher |
+| Attachments | AES-256-GCM, 64 KiB chunks, per-file random key wrapped by master key | cryptography-kotlin |
+| Backup | PBKDF2-HMAC-SHA256 → AES-256-GCM | cryptography-kotlin |
+| Key storage | Android Keystore (AES key wrapping master key) / iOS Keychain | platform |
+
+No custom crypto primitives. Changes to this table require an ADR.
+
+## 4. Logging
+
+- Kermit with a release-build log level of `Warn`, and no user data in any message.
+- Never log entity objects, notes, names, or measurement values — log IDs and event types only.
+
+## 5. Permissions
+
+| Permission | Why | Flavor |
+|---|---|---|
+| `POST_NOTIFICATIONS` | Reminders | all |
+| `SCHEDULE_EXACT_ALARM` | On-time reminders | all |
+| `USE_FULL_SCREEN_INTENT` | Lock-screen alarm | all |
+| `RECEIVE_BOOT_COMPLETED` | Reschedule after reboot | all |
+| `VIBRATE` | Reminder vibration | all |
+| `CAMERA`, `RECORD_AUDIO` | Symptom attachments (requested in context only) | all |
+| `INTERNET`, `ACCESS_NETWORK_STATE` | Crashlytics upload | **`play` only** |
+
+## 6. Vulnerability reporting
+
+See [`SECURITY.md`](../SECURITY.md).

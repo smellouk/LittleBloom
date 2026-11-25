@@ -1,0 +1,54 @@
+package io.github.smellouk.littlebloom.core.model
+
+import kotlin.time.Duration
+import kotlin.time.Instant
+
+public enum class BreastSide { LEFT, RIGHT }
+
+/** Which breasts were used during a session (derived). */
+public enum class FeedingSides { LEFT, RIGHT, BOTH, NONE }
+
+/**
+ * A breastfeeding session.
+ *
+ * Durations already accumulated per side are stored in [leftDuration]/[rightDuration]. While a
+ * session is running, the currently active side's time since [activeSideStartedAt] is NOT yet
+ * included — use [durationOn] with the current time. This keeps timers correct across process death.
+ */
+public data class Feeding(
+    val id: RecordId,
+    val startedAt: Instant,
+    val endedAt: Instant? = null,
+    val leftDuration: Duration = Duration.ZERO,
+    val rightDuration: Duration = Duration.ZERO,
+    val activeSide: BreastSide? = null,
+    val activeSideStartedAt: Instant? = null,
+    val note: String? = null,
+) {
+    public val isRunning: Boolean get() = endedAt == null
+
+    public fun durationOn(side: BreastSide, now: Instant): Duration {
+        val stored = if (side == BreastSide.LEFT) leftDuration else rightDuration
+        val running =
+            if (isRunning && activeSide == side && activeSideStartedAt != null) {
+                (now - activeSideStartedAt).coerceAtLeast(Duration.ZERO)
+            } else {
+                Duration.ZERO
+            }
+        return stored + running
+    }
+
+    public fun totalDuration(now: Instant): Duration =
+        durationOn(BreastSide.LEFT, now) + durationOn(BreastSide.RIGHT, now)
+
+    public fun sides(now: Instant): FeedingSides {
+        val left = durationOn(BreastSide.LEFT, now) > Duration.ZERO || activeSide == BreastSide.LEFT
+        val right = durationOn(BreastSide.RIGHT, now) > Duration.ZERO || activeSide == BreastSide.RIGHT
+        return when {
+            left && right -> FeedingSides.BOTH
+            left -> FeedingSides.LEFT
+            right -> FeedingSides.RIGHT
+            else -> FeedingSides.NONE
+        }
+    }
+}
