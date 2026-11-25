@@ -5,6 +5,7 @@ import UserNotifications
 /// Wires the Swift implementations of the Kotlin ports into Koin before the first Compose frame.
 final class AppDelegate: NSObject, UIApplicationDelegate {
     private let healthProvider = IosReminderHealthProvider()
+    private let screenSecurity = IosScreenSecurity()
     private var systemTimeObserver: SystemTimeObserver?
 
     func application(
@@ -26,6 +27,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             reminderHealthProvider: healthProvider,
             crashReporter: crashReporting.reporter,
             notificationPermissionRequester: IosNotificationPermissionRequester(healthProvider: healthProvider),
+            screenSecurity: screenSecurity,
             buildInfo: koin.buildInfo(
                 versionName: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
                 versionCode: Int32(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0,

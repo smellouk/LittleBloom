@@ -18,6 +18,7 @@
     <string name="settings_group_privacy">Datenschutz &amp; Sicherheit</string>
     <string name="settings_secure_screen">Inhalt in der App-Übersicht verbergen</string>
     <string name="settings_secure_screen_supporting">Verhindert auch Screenshots</string>
+    <string name="settings_secure_screen_supporting_ios">Verdeckt die App-Vorschau. Screenshots bleiben möglich.</string>
     <string name="settings_crash_reports">Absturzberichte</string>
     <string name="settings_crash_reports_supporting">Aus, solange du sie nicht einschaltest</string>
     <string name="settings_crash_explainer_title">Absturzberichte senden?</string>

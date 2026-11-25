@@ -5,6 +5,7 @@ import io.github.smellouk.littlebloom.core.domain.platform.AlarmScheduler
 import io.github.smellouk.littlebloom.core.domain.platform.CrashReporter
 import io.github.smellouk.littlebloom.core.domain.platform.NotificationPermissionRequester
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderHealthProvider
+import io.github.smellouk.littlebloom.core.domain.platform.ScreenSecurity
 import io.github.smellouk.littlebloom.core.domain.platform.UpcomingAlarmScheduler
 import io.github.smellouk.littlebloom.core.platform.iosPlatformModule
 import org.koin.dsl.module
@@ -25,6 +26,7 @@ object KoinIos {
         reminderHealthProvider: ReminderHealthProvider,
         crashReporter: CrashReporter,
         notificationPermissionRequester: NotificationPermissionRequester,
+        screenSecurity: ScreenSecurity,
         buildInfo: BuildInfo,
     ) {
         // SwiftUI may re-create the App struct; starting Koin twice throws.
@@ -40,6 +42,7 @@ object KoinIos {
                         single<ReminderHealthProvider> { reminderHealthProvider }
                         single<CrashReporter> { crashReporter }
                         single<NotificationPermissionRequester> { notificationPermissionRequester }
+                        single<ScreenSecurity> { screenSecurity }
                         single<BuildInfo> { buildInfo }
                     },
                 ),
