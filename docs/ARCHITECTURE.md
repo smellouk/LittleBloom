@@ -210,7 +210,7 @@ Ports live in `core:domain`; implementations in `core:platform` (or in Swift for
 
 | Port | Android | iOS |
 |---|---|---|
-| `AlarmScheduler` | `AlarmManager.setAlarmClock` → `ReminderAlarmReceiver` | **Swift** `ReminderAlarmScheduler` (AlarmKit (iOS 26+) or `UNUserNotificationCenter` (time-sensitive) — injected from Swift at startup |
+| `AlarmScheduler` | `AlarmManager.setAlarmClock` → `ReminderAlarmReceiver` | **Swift** `ReminderAlarmScheduler`: AlarmKit (iOS 26+) or `UNUserNotificationCenter` (time-sensitive) — injected from Swift at startup |
 | `ReminderNotifier` | NotificationChannel `feeding_reminders` (alarm sound, full-screen intent) | Notification category with actions |
 | `ReminderHealthProvider` | notifications, `canScheduleExactAlarms`, `canUseFullScreenIntent`, battery optimisation | notification settings, AlarmKit authorization |
 | `SecureKeyStore` | Android Keystore | Keychain |
