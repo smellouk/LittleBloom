@@ -14,6 +14,7 @@ public enum class DiaperKind {
 
 public data class Diaper(
     val id: RecordId,
+    val babyId: RecordId,
     val at: Instant,
     val kind: DiaperKind,
     val note: String? = null,

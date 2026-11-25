@@ -25,44 +25,76 @@ import kotlinx.datetime.LocalDate
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** Records every call; [scheduled] holds what the OS would currently have per slot. */
+/**
+ * Records every call; [scheduledByBaby] holds what the OS would currently have per baby and slot.
+ * The single-baby helpers ([scheduled], [scheduledAt] with a slot only) read [FixtureBabyId].
+ */
 class FakeAlarmScheduler : AlarmScheduler {
     sealed interface Call {
         val slot: AlarmSlot
+        val babyId: RecordId
 
         data class Schedule(
             override val slot: AlarmSlot,
             val at: Instant,
+            override val babyId: RecordId = FixtureBabyId,
         ) : Call
 
         data class Cancel(
             override val slot: AlarmSlot,
+            override val babyId: RecordId = FixtureBabyId,
         ) : Call
     }
 
     private val _calls = mutableListOf<Call>()
     val calls: List<Call> get() = _calls.toList()
 
-    private val _scheduled = mutableMapOf<AlarmSlot, Instant>()
-    val scheduled: Map<AlarmSlot, Instant> get() = _scheduled.toMap()
+    private val _scheduled = mutableMapOf<Pair<RecordId, AlarmSlot>, Instant>()
 
-    fun scheduledAt(slot: AlarmSlot): Instant? = _scheduled[slot]
+    /** Every scheduled alarm by (baby, slot). */
+    val scheduledByBaby: Map<Pair<RecordId, AlarmSlot>, Instant> get() = _scheduled.toMap()
+
+    /** The alarms of [FixtureBabyId]. */
+    val scheduled: Map<AlarmSlot, Instant>
+        get() = _scheduled.filterKeys { it.first == FixtureBabyId }.mapKeys { it.key.second }
+
+    /** The baby name passed with the last schedule call of a baby. */
+    val names = mutableMapOf<RecordId, String>()
+
+    fun scheduledAt(slot: AlarmSlot): Instant? = scheduledAt(FixtureBabyId, slot)
+
+    fun scheduledAt(
+        babyId: RecordId,
+        slot: AlarmSlot,
+    ): Instant? = _scheduled[babyId to slot]
 
     fun clearCalls() {
         _calls.clear()
     }
 
+    /** Single-baby shortcut for test setup. */
+    suspend fun schedule(
+        slot: AlarmSlot,
+        at: Instant,
+    ) = schedule(FixtureBabyId, "Mila", slot, at)
+
     override suspend fun schedule(
+        babyId: RecordId,
+        babyName: String,
         slot: AlarmSlot,
         at: Instant,
     ) {
-        _calls += Call.Schedule(slot, at)
-        _scheduled[slot] = at
+        _calls += Call.Schedule(slot, at, babyId)
+        _scheduled[babyId to slot] = at
+        names[babyId] = babyName
     }
 
-    override suspend fun cancel(slot: AlarmSlot) {
-        _calls += Call.Cancel(slot)
-        _scheduled.remove(slot)
+    override suspend fun cancel(
+        babyId: RecordId,
+        slot: AlarmSlot,
+    ) {
+        _calls += Call.Cancel(slot, babyId)
+        _scheduled.remove(babyId to slot)
     }
 }
 
@@ -198,6 +230,7 @@ class FakeExportService(
         val sections: Set<ExportSection>,
         val from: LocalDate,
         val to: LocalDate,
+        val babyId: RecordId? = null,
     )
 
     val requests = mutableListOf<Request>()
@@ -207,8 +240,9 @@ class FakeExportService(
         sections: Set<ExportSection>,
         from: LocalDate,
         to: LocalDate,
+        babyId: RecordId?,
     ): BackupResult {
-        requests += Request(format, sections, from, to)
+        requests += Request(format, sections, from, to, babyId)
         return result
     }
 }

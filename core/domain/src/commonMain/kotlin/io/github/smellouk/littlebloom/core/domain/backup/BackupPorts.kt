@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.core.domain.backup
 
+import io.github.smellouk.littlebloom.core.model.RecordId
 import kotlinx.datetime.LocalDate
 
 /*
@@ -49,11 +50,15 @@ public interface ExportService {
      * Writes an unencrypted export for [from]..[to] (inclusive local dates) to the app cache and
      * returns its path. CSV exports with several sections are written as one file with a header row per
      * section.
+     *
+     * [babyId] limits the export to one baby; null exports every baby (archived ones included),
+     * each under its own name. Every table row belongs to exactly one named baby.
      */
     public suspend fun export(
         format: ExportFormat,
         sections: Set<ExportSection>,
         from: LocalDate,
         to: LocalDate,
+        babyId: RecordId? = null,
     ): BackupResult
 }

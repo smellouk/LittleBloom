@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.core.domain.platform
 
+import io.github.smellouk.littlebloom.core.model.RecordId
 import kotlin.time.Instant
 
 /**
@@ -8,15 +9,16 @@ import kotlin.time.Instant
  * time the app runs. The coordinator hands over the upcoming fixed-time occurrences in advance
  * (docs/REMINDERS.md §4 iOS). Android doesn't bind it: its alarm receiver reschedules on fire.
  *
- * An upcoming alarm behaves like a PLANNED alarm when it fires; its delivery is reported as
- * `ReminderActions.onAlarmFired(AlarmSlot.PLANNED)`.
+ * Upcoming alarms are kept per baby. An upcoming alarm behaves like that baby's PLANNED alarm when
+ * it fires; its delivery is reported as `ReminderActions.onAlarmFired(babyId, AlarmSlot.PLANNED)`.
  */
 public interface UpcomingAlarmScheduler {
     /**
-     * Replaces the whole set of upcoming alarms with [at] (sorted, distinct, never containing the
-     * instant of the PLANNED slot). An empty list behaves like [cancelUpcoming].
+     * Replaces the whole set of upcoming alarms of [babyId] with [at] (sorted, distinct, never
+     * containing the instant of that baby's PLANNED slot). An empty list behaves like
+     * [cancelUpcoming]. Other babies' upcoming alarms are untouched.
      */
-    public suspend fun scheduleUpcoming(at: List<Instant>)
+    public suspend fun scheduleUpcoming(babyId: RecordId, babyName: String, at: List<Instant>)
 
-    public suspend fun cancelUpcoming()
+    public suspend fun cancelUpcoming(babyId: RecordId)
 }
