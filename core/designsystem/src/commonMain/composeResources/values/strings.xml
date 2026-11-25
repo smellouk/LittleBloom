@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Unit labels of the feeding timer when it reflows into rows at large font scale. -->
+    <string name="lb_timer_unit_hours">h</string>
+    <string name="lb_timer_unit_minutes">min</string>
+    <string name="lb_timer_unit_seconds">s</string>
+    <!-- Breast side glyphs: same letters in EN and DE (DESIGN_SYSTEM.md §7). -->
+    <string name="lb_side_glyph_left">L</string>
+    <string name="lb_side_glyph_right">R</string>
+</resources>
