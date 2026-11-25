@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sleep_start">Schlaf starten</string>
+    <string name="sleep_stop">Schlaf beenden</string>
+    <string name="sleep_sleeping_now">Schläft gerade</string>
+    <string name="sleep_running_since">seit %1$s</string>
+    <string name="sleep_timer_description">Schläft seit %1$s</string>
+    <string name="sleep_summary">Heute %1$s · Letzte 7 Tage %2$s</string>
+    <string name="sleep_last_7_days">Letzte 7 Tage</string>
+    <string name="sleep_week_bar_description">%1$s, %2$s: %3$s</string>
+    <string name="sleep_day_total">Gesamt %1$s</string>
+    <string name="sleep_see_all">Alle Schlafzeiten</string>
+    <string name="sleep_empty_day">An diesem Tag ist kein Schlaf eingetragen.</string>
+    <string name="sleep_add">Schlaf</string>
+    <string name="sleep_add_title">Schlaf nachtragen</string>
+    <string name="sleep_edit_title">Schlaf bearbeiten</string>
+    <string name="sleep_start_date">Startdatum</string>
+    <string name="sleep_start_time">Startzeit</string>
+    <string name="sleep_end_date">Enddatum</string>
+    <string name="sleep_end_time">Endzeit</string>
+    <string name="sleep_note">Notiz (optional)</string>
+    <string name="sleep_running_note">Dieser Schlaf läuft noch. Beende ihn in der Schlaf-Ansicht, um die Endzeit festzulegen.</string>
+    <string name="sleep_error_future">Start und Ende dürfen nicht in der Zukunft liegen.</string>
+    <string name="sleep_error_end_before_start">Das Ende muss nach dem Start liegen.</string>
+    <string name="sleep_error_another_running">Es läuft schon ein anderer Schlaf.</string>
+    <string name="sleep_error_not_found">Diesen Schlaf gibt es nicht mehr.</string>
+    <string name="sleep_delete_title">Schlaf löschen?</string>
+    <string name="sleep_delete_text">Der Schlaf wird aus deinem Verlauf und den Summen entfernt.</string>
+    <string name="sleep_deleted">Schlaf gelöscht</string>
+    <string name="sleep_history_title">Schlafverlauf</string>
+    <string name="sleep_history_empty">Noch kein Schlaf eingetragen.</string>
+    <string name="sleep_bars_caption">Geschlafene Stunden pro Tag (Std.:Min.)</string>
+</resources>

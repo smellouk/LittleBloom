@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="symptoms_title">Symptoms</string>
+    <string name="symptoms_add">Add observation</string>
+    <string name="symptoms_add_title">New observation</string>
+    <string name="symptoms_edit_title">Edit observation</string>
+    <string name="symptoms_detail_title">Observation</string>
+    <string name="symptoms_filter_all">All</string>
+    <string name="symptoms_info">This journal is for your records and your doctor. It doesn’t assess symptoms.</string>
+    <string name="symptoms_info_dismiss">Got it</string>
+    <string name="symptoms_empty_title">No observations yet.</string>
+    <string name="symptoms_empty_body">You can note anything you’d like to show your doctor.</string>
+    <string name="symptoms_filtered_empty">No observations in this category.</string>
+    <string name="symptoms_deleted">Observation deleted</string>
+
+    <string name="symptoms_category_noisy_breathing">Noisy breathing / stridor</string>
+    <string name="symptoms_category_feeding">Feeding difficulties</string>
+    <string name="symptoms_category_coughing">Coughing during feeding</string>
+    <string name="symptoms_category_choking">Choking episode</string>
+    <string name="symptoms_category_reflux">Reflux or vomiting</string>
+    <string name="symptoms_category_breathing_effort">Changes in breathing effort</string>
+    <string name="symptoms_category_behaviour">Behaviour and alertness</string>
+    <string name="symptoms_category_other">Other</string>
+
+    <string name="symptoms_category">Category</string>
+    <string name="symptoms_description">What did you notice?</string>
+    <string name="symptoms_note">Additional notes (optional)</string>
+    <string name="symptoms_attachments">Attachments</string>
+    <string name="symptoms_attachments_hint">Photos, recordings and videos are stored encrypted on this phone.</string>
+    <string name="symptoms_take_photo">Take photo</string>
+    <string name="symptoms_choose_photo">Choose photo</string>
+    <string name="symptoms_choose_video">Choose video</string>
+    <string name="symptoms_record_audio">Record audio</string>
+    <string name="symptoms_recording">Recording…</string>
+    <string name="symptoms_stop_recording">Stop recording</string>
+    <string name="symptoms_encrypting">Saving attachment securely…</string>
+    <string name="symptoms_attachment_photo">Photo</string>
+    <string name="symptoms_attachment_audio">Audio</string>
+    <string name="symptoms_attachment_video">Video</string>
+    <string name="symptoms_attachment_remove">Remove attachment</string>
+    <string name="symptoms_error_category">Choose a category.</string>
+    <string name="symptoms_error_description">Add a few words.</string>
+    <string name="symptoms_error_future">This time is in the future.</string>
+    <string name="symptoms_problem_photo">Couldn’t save the photo. Please try again.</string>
+    <string name="symptoms_problem_video">Couldn’t save the video. Try a shorter clip.</string>
+    <string name="symptoms_problem_audio">Couldn’t save the recording. Please try again.</string>
+    <string name="symptoms_problem_too_large">This file is too large. Try a shorter clip.</string>
+    <string name="symptoms_problem_mic">Recording needs access to the microphone. You can allow it in the system settings.</string>
+    <string name="symptoms_problem_dismiss">OK</string>
+    <string name="symptoms_open_settings">Open settings</string>
+    <string name="symptoms_discard_title">Discard this observation?</string>
+    <string name="symptoms_discard_text">Your changes and new attachments will not be saved.</string>
+    <string name="symptoms_discard">Discard</string>
+    <string name="symptoms_keep_editing">Keep editing</string>
+
+    <string name="symptoms_play">Play</string>
+    <string name="symptoms_stop_playing">Stop</string>
+    <string name="symptoms_open_video">Open</string>
+    <string name="symptoms_photo_description">Attached photo</string>
+    <string name="symptoms_media_failed">This attachment couldn’t be opened.</string>
+    <string name="symptoms_not_found">This observation no longer exists.</string>
+    <string name="symptoms_delete_title">Delete this observation?</string>
+    <string name="symptoms_delete_text">The observation and its attachments will be deleted. You can undo this for a few seconds.</string>
+
+    <plurals name="symptoms_attachments_photo">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <plurals name="symptoms_attachments_audio">
+        <item quantity="one">%1$d recording</item>
+        <item quantity="other">%1$d recordings</item>
+    </plurals>
+    <plurals name="symptoms_attachments_video">
+        <item quantity="one">%1$d video</item>
+        <item quantity="other">%1$d videos</item>
+    </plurals>
+</resources>
