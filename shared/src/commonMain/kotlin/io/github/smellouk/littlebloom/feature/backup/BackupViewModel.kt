@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
@@ -90,6 +91,8 @@ data class BackupUiState(
     val passwordProblem: PasswordProblem? = null,
     // Restore
     val restoreFileName: String? = null,
+    /** The date in the picked file name ("littlebloom-2026-11-18.lbbackup"), if it has one. */
+    val restoreFileDate: LocalDate? = null,
     val restorePassword: String = "",
     val restorePasswordVisible: Boolean = false,
     val showRestoreConfirm: Boolean = false,
@@ -240,7 +243,13 @@ class BackupViewModel(
                 restorePath?.let(tempFiles::delete)
                 restorePath = action.path
                 local.update {
-                    it.copy(restoreFileName = action.displayName, restorePassword = "", problem = null, outcome = null)
+                    it.copy(
+                        restoreFileName = action.displayName,
+                        restoreFileDate = backupDateFromName(action.displayName),
+                        restorePassword = "",
+                        problem = null,
+                        outcome = null,
+                    )
                 }
             }
             BackupAction.RestoreFileUnreadable -> local.update { it.copy(problem = BackupProblem.READ_FAILED) }
@@ -354,6 +363,7 @@ class BackupViewModel(
                         it.copy(
                             busy = null,
                             restoreFileName = null,
+                            restoreFileDate = null,
                             restorePassword = "",
                             outcome = BackupOutcome.Restored,
                         )
@@ -370,7 +380,9 @@ class BackupViewModel(
     private fun cancelRestore() {
         restorePath?.let(tempFiles::delete)
         restorePath = null
-        local.update { it.copy(showRestoreConfirm = false, restoreFileName = null, restorePassword = "") }
+        local.update {
+            it.copy(showRestoreConfirm = false, restoreFileName = null, restoreFileDate = null, restorePassword = "")
+        }
     }
 
     private fun undoRestore() {
@@ -420,6 +432,18 @@ class BackupViewModel(
         private const val STOP_TIMEOUT = 5_000L
     }
 }
+
+/**
+ * The backup date from a file name like "littlebloom-2026-11-18.lbbackup" (how backups are named).
+ * The manifest is encrypted, so the name is all that can be shown before the password is checked.
+ */
+fun backupDateFromName(name: String): LocalDate? {
+    val match = BACKUP_NAME_DATE.find(name) ?: return null
+    val (y, m, d) = match.destructured
+    return runCatching { LocalDate(y.toInt(), m.toInt(), d.toInt()) }.getOrNull()
+}
+
+private val BACKUP_NAME_DATE = Regex("""littlebloom-(\d{4})-(\d{2})-(\d{2})""")
 
 internal fun BackupError.toProblem(): BackupProblem =
     when (this) {

@@ -28,6 +28,7 @@ class BackupScreenshotTest : LbScreenshotTest() {
                     lastBackupAt = LocalDateTime(LocalDate(2026, 11, 18), LocalTime(21, 3)),
                     reminderInterval = 14.days,
                     restoreFileName = "littlebloom-2026-11-18.lbbackup",
+                    restoreFileDate = LocalDate(2026, 11, 18),
                     restorePassword = "secret",
                     problem = BackupProblem.WRONG_PASSWORD,
                     undoAvailableSince = LocalDateTime(today, LocalTime(9, 12)),
@@ -59,13 +60,23 @@ class BackupScreenshotTest : LbScreenshotTest() {
     @Test
     fun restoreConfirm() =
         captureThemed("backup/restore_confirm", fontScales = listOf(1f, 2f)) {
-            RestoreConfirmContent(timerRunning = false, onAction = {})
+            RestoreConfirmContent(
+                timerRunning = false,
+                onAction = {},
+                fileName = "littlebloom-2026-11-18.lbbackup",
+                fileDate = LocalDate(2026, 11, 18),
+            )
         }
 
     @Test
     fun restoreConfirmTimerRunning() =
         captureThemed("backup/restore_confirm_timer", fontScales = listOf(1f, 2f)) {
-            RestoreConfirmContent(timerRunning = true, onAction = {})
+            RestoreConfirmContent(
+                timerRunning = true,
+                onAction = {},
+                fileName = "littlebloom-2026-11-18.lbbackup",
+                fileDate = LocalDate(2026, 11, 18),
+            )
         }
 
     @Test
@@ -78,6 +89,17 @@ class BackupScreenshotTest : LbScreenshotTest() {
                     sections = ExportSection.entries.toSet() - ExportSection.DIAPERS,
                     format = ExportFormat.PDF,
                 ),
+                {},
+                {},
+                {},
+            )
+        }
+
+    @Test
+    fun exportReady() =
+        captureThemed("backup/export_ready", padding = 0, fontScales = listOf(1f, 2f)) {
+            ExportScreen(
+                ExportUiState(from = LocalDate(2026, 11, 12), to = today, ready = "littlebloom-report.pdf"),
                 {},
                 {},
                 {},

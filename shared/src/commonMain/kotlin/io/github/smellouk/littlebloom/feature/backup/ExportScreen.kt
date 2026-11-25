@@ -2,17 +2,22 @@ package io.github.smellouk.littlebloom.feature.backup
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,12 +29,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.smellouk.littlebloom.core.designsystem.component.LbChipOption
-import io.github.smellouk.littlebloom.core.designsystem.component.LbChipSet
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
@@ -51,14 +59,17 @@ import io.github.smellouk.littlebloom.feature.growth.common.rememberLbFormats
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.backup_dismiss
 import io.github.smellouk.littlebloom.resources.export_busy
+import io.github.smellouk.littlebloom.resources.export_create
 import io.github.smellouk.littlebloom.resources.export_done
 import io.github.smellouk.littlebloom.resources.export_format
+import io.github.smellouk.littlebloom.resources.export_format_change
 import io.github.smellouk.littlebloom.resources.export_format_csv
 import io.github.smellouk.littlebloom.resources.export_format_pdf
 import io.github.smellouk.littlebloom.resources.export_from
 import io.github.smellouk.littlebloom.resources.export_problem_failed
 import io.github.smellouk.littlebloom.resources.export_problem_range
 import io.github.smellouk.littlebloom.resources.export_problem_sections
+import io.github.smellouk.littlebloom.resources.export_ready
 import io.github.smellouk.littlebloom.resources.export_save
 import io.github.smellouk.littlebloom.resources.export_section_diapers
 import io.github.smellouk.littlebloom.resources.export_section_feeding
@@ -137,6 +148,7 @@ internal fun ExportDestination(
     ExportScreen(state, viewModel::onAction, onBack, onEmergency)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ExportScreen(
     state: ExportUiState,
@@ -146,24 +158,44 @@ internal fun ExportScreen(
     formats: LbFormats = rememberLbFormats(),
 ) {
     var picking by rememberSaveable { mutableStateOf<String?>(null) }
+    var changingFormat by rememberSaveable { mutableStateOf(false) }
+    val largeText = LocalDensity.current.fontScale > LARGE_TEXT_SCALE
     Scaffold(
         modifier = Modifier.exposeTestTags(),
         topBar = { FeatureTopBar(stringResource(Res.string.export_title), onEmergency, onBack = onBack) },
         bottomBar = {
             LbPinnedBottomBar {
-                Row(horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3)) {
-                    LbSecondaryButton(
-                        stringResource(Res.string.export_share),
-                        onClick = { onAction(ExportAction.Create(share = true)) },
-                        enabled = !state.busy,
-                        modifier = Modifier.weight(1f).testTag("export_share"),
-                    )
+                if (state.ready == null) {
                     LbPrimaryButton(
-                        stringResource(Res.string.export_save),
-                        onClick = { onAction(ExportAction.Create(share = false)) },
+                        stringResource(Res.string.export_create),
+                        onClick = { onAction(ExportAction.Create) },
                         enabled = !state.busy,
-                        modifier = Modifier.weight(1f).testTag("export_create"),
+                        modifier = Modifier.testTag("export_create"),
                     )
+                } else {
+                    Text(
+                        stringResource(Res.string.export_ready),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+                        verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),
+                        maxItemsInEachRow = if (largeText) 1 else 2,
+                    ) {
+                        LbSecondaryButton(
+                            stringResource(Res.string.export_save),
+                            onClick = { onAction(ExportAction.Save) },
+                            enabled = !state.busy,
+                            modifier = Modifier.weight(1f).testTag("export_save"),
+                        )
+                        LbPrimaryButton(
+                            stringResource(Res.string.export_share),
+                            onClick = { onAction(ExportAction.Share) },
+                            enabled = !state.busy,
+                            modifier = Modifier.weight(1f).testTag("export_share"),
+                        )
+                    }
                 }
             }
         },
@@ -178,7 +210,12 @@ internal fun ExportScreen(
         ) {
             // T8: the export leaves the app's encryption; say so before anything is created.
             InfoNote(stringResource(Res.string.export_warning), icon = LbIcons.Warning, warning = true)
-            Row(horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3)) {
+            // Side by side normally; stacked at large font sizes so dates never break mid-value.
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+                verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+                maxItemsInEachRow = if (largeText) 1 else 2,
+            ) {
                 PickerButton(
                     stringResource(Res.string.export_from),
                     formats.dateLong(state.from),
@@ -192,7 +229,11 @@ internal fun ExportScreen(
                     modifier = Modifier.weight(1f),
                 )
             }
-            Text(stringResource(Res.string.export_sections), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(Res.string.export_sections),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
             Column {
                 ExportSection.entries.forEach { section ->
                     val checked = section in state.sections
@@ -210,16 +251,46 @@ internal fun ExportScreen(
                     }
                 }
             }
-            Text(stringResource(Res.string.export_format), style = MaterialTheme.typography.titleMedium)
-            LbChipSet(
-                options =
-                    listOf(
-                        LbChipOption(ExportFormat.PDF, stringResource(Res.string.export_format_pdf)),
-                        LbChipOption(ExportFormat.CSV, stringResource(Res.string.export_format_csv)),
-                    ),
-                selected = setOf(state.format),
-                onToggle = { onAction(ExportAction.SetFormat(it)) },
+            Text(
+                stringResource(Res.string.export_format),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
             )
+            if (changingFormat || state.format != ExportFormat.PDF) {
+                Column(Modifier.selectableGroup()) {
+                    listOf(
+                        ExportFormat.PDF to Res.string.export_format_pdf,
+                        ExportFormat.CSV to Res.string.export_format_csv,
+                    ).forEach { (format, label) ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp)
+                                .selectable(state.format == format, role = Role.RadioButton) {
+                                    onAction(ExportAction.SetFormat(format))
+                                }.testTag("export_format_${format.name}"),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+                        ) {
+                            RadioButton(selected = state.format == format, onClick = null)
+                            Text(stringResource(label), style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(Res.string.export_format_pdf),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    LbTextButton(
+                        stringResource(Res.string.export_format_change),
+                        onClick = { changingFormat = true },
+                        modifier = Modifier.testTag("export_format_change"),
+                    )
+                }
+            }
             if (state.busy) {
                 Text(stringResource(Res.string.export_busy), style = MaterialTheme.typography.bodyLarge)
                 LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -280,3 +351,5 @@ private val ExportSection.label: StringResource
             ExportSection.GROWTH -> Res.string.export_section_growth
             ExportSection.SYMPTOMS -> Res.string.export_section_symptoms
         }
+
+private const val LARGE_TEXT_SCALE = 1.3f
