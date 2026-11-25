@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_step">Schritt %1$d von %2$d</string>
+    <string name="onboarding_later">Später</string>
+    <string name="onboarding_read_full_text">Volltext lesen →</string>
+
+    <string name="onboarding_welcome_title">Willkommen bei Little Bloom</string>
+    <string name="onboarding_welcome_body">Little Bloom hilft dir, Stillen, Windeln, Schlaf, Wachstum und deine eigenen Beobachtungen festzuhalten.</string>
+    <string name="onboarding_welcome_offline">Funktioniert komplett offline. Deine Einträge werden nur auf diesem Handy gespeichert – nichts wird irgendwohin gesendet, außer du exportierst oder sicherst sie.</string>
+    <string name="onboarding_get_started">Los geht’s</string>
+
+    <string name="onboarding_disclaimer_title">Zusätzliche Unterstützung – keine medizinische App</string>
+    <string name="onboarding_disclaimer_understand">Ich verstehe</string>
+
+    <string name="onboarding_terms_title">Nutzungsbedingungen &amp; Datenschutzhinweise</string>
+    <string name="onboarding_terms_intro">Das Wichtigste in Kürze. Die vollständigen Texte findest du jederzeit unter Optionen → Über &amp; Rechtliches.</string>
+    <string name="onboarding_terms_title_short">Nutzungsbedingungen</string>
+    <string-array name="onboarding_terms_bullets">
+        <item>Kostenlos, Open Source, ohne Gewähr</item>
+        <item>Nicht für medizinische Zwecke</item>
+        <item>Du bist für Sicherungen verantwortlich – Erinnerungen können nicht garantiert werden</item>
+    </string-array>
+    <string name="onboarding_privacy_title">Datenschutzhinweise</string>
+    <string-array name="onboarding_privacy_bullets">
+        <item>Keine Konten, keine Server</item>
+        <item>Nichts verlässt dein Handy, außer du exportierst oder sicherst</item>
+        <item>Absturzberichte nur, wenn du sie einschaltest</item>
+    </string-array>
+    <string name="onboarding_terms_accept">Akzeptieren und weiter</string>
+
+    <string name="onboarding_profile_title">Über dein Baby</string>
+    <string name="onboarding_profile_body">Name und Geburtsdatum werden benötigt, der Rest ist optional. Du kannst alles später in den Einstellungen ändern.</string>
+
+    <string name="onboarding_notifications_title">Erinnerungen &amp; Benachrichtigungen</string>
+    <string name="onboarding_notifications_body">Little Bloom kann dich ans Stillen erinnern. Die Zeiten legst du selbst fest, so wie es dein Behandlungsteam empfiehlt. Es gibt kein voreingestelltes Intervall.</string>
+    <string name="onboarding_notifications_allow">Benachrichtigungen erlauben</string>
+    <string name="onboarding_notifications_allowed">Benachrichtigungen: erlaubt</string>
+    <string name="onboarding_notifications_not_allowed">Benachrichtigungen: nicht erlaubt</string>
+    <string name="onboarding_notifications_not_set_up">Erinnerungen sind noch nicht eingerichtet – du kannst deine Zeiten unter Stillen → Erinnerungen eintragen.</string>
+
+    <string name="onboarding_crash_title">Absturzberichte</string>
+    <string name="onboarding_crash_switch">Absturzberichte senden</string>
+    <string name="onboarding_crash_sent_title">Was gesendet wird</string>
+    <string-array name="onboarding_crash_sent">
+        <item>Gerätemodell, Betriebssystemversion und App-Version</item>
+        <item>Fehlerdetails</item>
+        <item>Eine zufällige, von Crashlytics erzeugte Installations-ID</item>
+    </string-array>
+    <string name="onboarding_crash_never_sent_title">Was nie gesendet wird</string>
+    <string-array name="onboarding_crash_never_sent">
+        <item>Die Daten deines Babys</item>
+        <item>Namen, Notizen oder Einträge</item>
+    </string-array>
+    <string name="onboarding_crash_privacy_link">Datenschutzhinweise →</string>
+
+    <string name="onboarding_backup_title">Deine Daten sind nur auf diesem Handy</string>
+    <string name="onboarding_backup_body">Wenn du dein Handy verlierst oder zurücksetzt, sind sie weg – außer du hast eine Sicherung gemacht. Sicherungen werden mit einem Passwort verschlüsselt, das du selbst wählst.</string>
+    <string name="onboarding_backup_reminder">Sicherungs-Erinnerung: wöchentlich (änderbar in den Einstellungen)</string>
+    <string name="onboarding_done">Fertig</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="common_save">Speichern</string>
+    <string name="common_cancel">Abbrechen</string>
+    <string name="common_delete">Löschen</string>
+    <string name="common_undo">Rückgängig</string>
+    <string name="common_back">Zurück</string>
+    <string name="common_close">Schließen</string>
+    <string name="common_continue">Weiter</string>
+    <string name="common_ok">OK</string>
+    <string name="common_done">Fertig</string>
+    <string name="common_edit">Bearbeiten</string>
+    <string name="common_on">An</string>
+    <string name="common_off">Aus</string>
+    <string name="common_night_mode">Nachtmodus</string>
+    <string name="common_emergency">Notfall</string>
+    <string name="common_emergency_description">Notfall-Informationen</string>
+</resources>

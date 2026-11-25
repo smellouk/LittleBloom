@@ -129,3 +129,31 @@ val generateBundledContentInfo by tasks.registering {
 kotlin.sourceSets.commonMain {
     kotlin.srcDir(generateBundledContentInfo)
 }
+
+// Open-source licences (SCREENS.md §16): AboutLibraries collects every dependency offline and
+// exports one JSON into the Compose resources, read by the licences screen on Android and iOS.
+// Fonts and icons are listed manually in feature.about.BundledAsset.
+aboutLibraries {
+    offlineMode = true
+    collect {
+        fetchRemoteLicense = false
+        fetchRemoteFunding = false
+        // Licence texts for offline mode (aboutlibraries/licenses/<spdx>.json).
+        configPath = file("aboutlibraries")
+    }
+    export {
+        outputFile = file("src/commonMain/composeResources/files/aboutlibraries.json")
+        prettyPrint = true
+        excludeFields.addAll("generated", "funding")
+    }
+    library {
+        duplicationMode = com.mikepenz.aboutlibraries.plugin.DuplicateMode.MERGE
+    }
+}
+// Regenerate the licence JSON before Compose resources are processed (it is committed as well, so
+// IDE and Xcode builds have it).
+tasks
+    .matching {
+        it.name.contains("ComposeResources", ignoreCase = true) ||
+            it.name.startsWith("copyNonXmlValueResources")
+    }.configureEach { dependsOn("exportLibraryDefinitions") }
