@@ -27,6 +27,7 @@ import io.github.smellouk.littlebloom.feature.feeding.insetsHandledByHost
 import io.github.smellouk.littlebloom.feature.growth.GrowthRoute
 import io.github.smellouk.littlebloom.feature.reminders.ReminderCardAction
 import io.github.smellouk.littlebloom.feature.symptoms.SymptomsRoute
+import io.github.smellouk.littlebloom.navigation.BackupRoute
 import io.github.smellouk.littlebloom.navigation.FeedingHistoryRoute
 import io.github.smellouk.littlebloom.navigation.LegalDocumentRoute
 import io.github.smellouk.littlebloom.navigation.ObservationDetailRoute
@@ -34,6 +35,7 @@ import io.github.smellouk.littlebloom.navigation.ObservationEditRoute
 import io.github.smellouk.littlebloom.navigation.ReminderSettingsRoute
 import io.github.smellouk.littlebloom.navigation.SleepHistoryRoute
 import io.github.smellouk.littlebloom.navigation.WhatsNewHistoryRoute
+import io.github.smellouk.littlebloom.navigation.navigateIfRegistered
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -80,6 +82,7 @@ private fun HomeDestination(navController: NavController) {
                 HomeAction.SeeAllObservations -> navController.navigateToTab(SymptomsRoute)
                 HomeAction.OpenDiaperHistory -> navController.navigate(DiaperHistoryRoute)
                 HomeAction.OpenSleepHistory -> navController.navigate(SleepHistoryRoute)
+                HomeAction.OpenBackup -> navController.navigateIfRegistered(BackupRoute)
                 HomeAction.OpenGrowth -> navController.navigateToTab(GrowthRoute)
                 HomeAction.OpenWhatsNewHistory -> navController.navigate(WhatsNewHistoryRoute)
                 HomeAction.OpenEmergency -> navController.navigate(EmergencyRoute)

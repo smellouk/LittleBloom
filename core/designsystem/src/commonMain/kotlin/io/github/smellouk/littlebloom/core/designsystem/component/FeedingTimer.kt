@@ -5,6 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -18,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -146,6 +150,8 @@ private fun TimerRows(elapsed: Duration) {
  * @param time this side's accumulated time, shown with tabular figures.
  * @param stateLabel "Active" / "Aktiv" when [active], "Tap to switch" / "Tippen zum Wechseln" otherwise.
  * @param stateDescription spoken state, e.g. "active" / "aktiv" (empty when inactive).
+ * @param timeDescription spoken [time], e.g. "7 minutes 42 seconds", so "7:42" isn't read as a
+ *   clock time. [side] is kept for callers; the label carries the side name.
  */
 @Composable
 public fun LbFeedingSideButton(
@@ -157,6 +163,7 @@ public fun LbFeedingSideButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     stateDescription: String = if (active) stateLabel else "",
+    timeDescription: String? = null,
 ) {
     val role = LittleBloomTheme.colors.feeding
     val container = if (active) role.container else MaterialTheme.colorScheme.surfaceContainerHigh
@@ -182,13 +189,18 @@ public fun LbFeedingSideButton(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(LbSpacing.s1, Alignment.CenterVertically),
         ) {
-            LbSideGlyph(
-                side,
-                containerColor = if (active) role.accent else MaterialTheme.colorScheme.surfaceContainerHighest,
-                contentColor = if (active) role.container else MaterialTheme.colorScheme.onSurface,
-            )
+            // No L/R glyph: the full side name is right here.
             Text(sideLabel, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-            Text(formatTimer(time), style = LittleBloomTheme.typography.timerSide)
+            Text(
+                formatTimer(time),
+                style = LittleBloomTheme.typography.timerSide,
+                modifier =
+                    if (timeDescription != null) {
+                        Modifier.semantics { contentDescription = timeDescription }
+                    } else {
+                        Modifier
+                    },
+            )
             Text(
                 stateLabel,
                 // The hint on the inactive side stays quiet; "Active" is the explicit state label.
@@ -319,68 +331,116 @@ public fun LbTimerControlsBar(
 }
 
 /**
- * Compact running-feeding card (Home, pinned bar while a feeding runs): icon + title + elapsed +
- * `[Switch]` `[Stop]` (48 dp). Text is merged for screen readers; the buttons stay separate.
+ * Compact running-feeding card (Home, pinned bar while a feeding runs). It describes the current
+ * feeding only: title + elapsed + "View timer", then `[Switch to …]` `[Stop & save]` (48 dp).
+ * The text is merged for screen readers; View, Switch and Stop are separate controls (the card
+ * itself is not clickable, so there's no clickable parent around clickable children).
  *
- * @param title "Feeding running · L" / "Stillen läuft · L".
- * @param elapsedDescription spoken elapsed time.
+ * At large font scale it shrinks to one state line plus content-sized Stop & save and View timer
+ * (no icon bubble, no switch button: switching stays on the timer screen).
+ *
+ * @param title "Feeding · Left" / "Stillen · Links".
+ * @param elapsedDescription spoken elapsed time ("7 minutes 42 seconds").
+ * @param switchLabel `null` hides the switch button (no side chosen yet).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 public fun LbCompactFeedingCard(
     title: String,
     elapsed: Duration,
     elapsedDescription: String,
-    switchLabel: String,
+    viewLabel: String,
+    onView: () -> Unit,
+    switchLabel: String?,
     stopLabel: String,
     onSwitch: () -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
+    stopModifier: Modifier = Modifier,
 ) {
     val role = LittleBloomTheme.colors.feeding
+    val compact = lbIsLargeFontScale()
     Surface(
         modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = role.container,
         contentColor = role.onContainer,
     ) {
-        Column(Modifier.padding(LbSpacing.s4), verticalArrangement = Arrangement.spacedBy(LbSpacing.s3)) {
-            Row(
-                Modifier.semantics(mergeDescendants = true) {},
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
-            ) {
-                LbIconBubble(LbIcons.Feeding, role.onContainer, role.container)
-                Column(Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium)
+        Column(
+            Modifier.padding(if (compact) LbSpacing.s3 else LbSpacing.s4),
+            verticalArrangement = Arrangement.spacedBy(if (compact) LbSpacing.s1 else LbSpacing.s3),
+        ) {
+            val viewButton: @Composable () -> Unit = {
+                TextButton(
+                    onClick = onView,
+                    modifier = Modifier.heightIn(min = LbSizes.minTouchTarget),
+                    colors = ButtonDefaults.textButtonColors(contentColor = role.onContainer),
+                    contentPadding = PaddingValues(start = LbSpacing.s3, end = LbSpacing.s1),
+                ) {
+                    Text(viewLabel, style = MaterialTheme.typography.labelLarge)
+                    Icon(LbIcons.Chevron, contentDescription = null, modifier = Modifier.size(20.dp))
+                }
+            }
+            if (compact) {
+                // One line of state: "Feeding · Left   7:42".
+                Row(
+                    Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
+                ) {
+                    Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     Text(
                         formatTimer(elapsed),
                         style = LittleBloomTheme.typography.statValue,
                         modifier = Modifier.semantics { contentDescription = elapsedDescription },
                     )
                 }
+            } else {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.weight(1f).semantics(mergeDescendants = true) {},
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+                    ) {
+                        LbIconBubble(LbIcons.Feeding, role.onContainer, role.container)
+                        Column {
+                            Text(title, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                formatTimer(elapsed),
+                                style = LittleBloomTheme.typography.statValue,
+                                modifier = Modifier.semantics { contentDescription = elapsedDescription },
+                            )
+                        }
+                    }
+                    viewButton()
+                }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
+            val switchButton: @Composable (Modifier) -> Unit = { m ->
                 OutlinedButton(
                     onClick = onSwitch,
-                    modifier = Modifier.weight(1f).heightIn(min = LbSizes.minTouchTarget),
+                    modifier = m.heightIn(min = LbSizes.minTouchTarget),
                     border = BorderStroke(1.dp, role.onContainer),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = role.onContainer),
+                    contentPadding = PaddingValues(horizontal = LbSpacing.s4, vertical = LbSpacing.s2),
                 ) {
                     Icon(LbIcons.SwitchSide, contentDescription = null, modifier = Modifier.size(20.dp))
                     Text(
-                        switchLabel,
+                        switchLabel.orEmpty(),
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.padding(start = LbSpacing.s2),
                     )
                 }
+            }
+            val stopButton: @Composable (Modifier) -> Unit = { m ->
                 Button(
                     onClick = onStop,
-                    modifier = Modifier.weight(1f).heightIn(min = LbSizes.minTouchTarget),
+                    modifier = m.heightIn(min = LbSizes.minTouchTarget).then(stopModifier),
                     colors =
                         ButtonDefaults.buttonColors(
                             containerColor = role.onContainer,
                             contentColor = role.container,
                         ),
+                    contentPadding = PaddingValues(horizontal = LbSpacing.s4, vertical = LbSpacing.s2),
                 ) {
                     Icon(LbIcons.Stop, contentDescription = null, modifier = Modifier.size(20.dp))
                     Text(
@@ -388,6 +448,23 @@ public fun LbCompactFeedingCard(
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.padding(start = LbSpacing.s2),
                     )
+                }
+            }
+            if (compact) {
+                // Large text: only Stop & save and View timer stay pinned; switching sides is on
+                // the timer screen, one tap away.
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
+                    verticalArrangement = Arrangement.spacedBy(LbSpacing.s1),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    stopButton(Modifier)
+                    viewButton()
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
+                    if (switchLabel != null) switchButton(Modifier.weight(1f))
+                    stopButton(Modifier.weight(1f))
                 }
             }
         }

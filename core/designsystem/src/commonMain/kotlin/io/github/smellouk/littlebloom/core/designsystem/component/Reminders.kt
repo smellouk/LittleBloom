@@ -1,6 +1,7 @@
 package io.github.smellouk.littlebloom.core.designsystem.component
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -21,6 +23,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -49,63 +52,151 @@ public enum class LbReminderState {
 }
 
 /**
- * Reminder card: what the app has scheduled. Shown together with [LbPermissionBanner] when the OS
- * may not deliver. Copy never says "due", "overdue" or "late".
+ * What the reminder card says. [lines] are the schedule, nearest alert first ("Snoozed alert:
+ * today 14:40", "Scheduled reminder: tomorrow 01:30"). [qualifier] is the delivery caveat shown
+ * right under them when the phone may not deliver ("Sound may be blocked"), with
+ * [qualifierDetail] ("2 settings to check") and [qualifierActionLabel] ("Check settings"), as a
+ * warning strip inside the card — this is the compact delivery banner, so nothing is repeated
+ * elsewhere. Copy never says "due", "overdue" or "late".
  *
- * @param text the state sentence from the feature.
  * @param actionLabel e.g. "Set up", "Turn on", "Resume"; `null` hides the button.
- * @param snoozedText extra line for a pending snooze ("Snoozed reminder · 14:40").
  */
+@Immutable
+public data class LbReminderContent(
+    val state: LbReminderState,
+    val lines: List<String>,
+    val qualifier: String? = null,
+    val qualifierDetail: String? = null,
+    val qualifierActionLabel: String? = null,
+    val onQualifierAction: (() -> Unit)? = null,
+    val actionLabel: String? = null,
+    val onAction: (() -> Unit)? = null,
+)
+
+/**
+ * The reminder content without its own card, e.g. as a row inside Home's feeding card. With
+ * [onClick] the text part opens Reminder settings (chevron shown); the action buttons stay
+ * separate controls.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-public fun LbReminderCard(
-    state: LbReminderState,
-    text: String,
+public fun LbReminderRow(
+    content: LbReminderContent,
     modifier: Modifier = Modifier,
-    actionLabel: String? = null,
-    onAction: (() -> Unit)? = null,
-    snoozedText: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val icon =
-        when (state) {
+        when (content.state) {
             LbReminderState.Scheduled, LbReminderState.NotSetUp -> LbIcons.Reminder
             LbReminderState.Off, LbReminderState.NoneScheduled -> LbIcons.ReminderOff
             LbReminderState.Paused -> LbIcons.ReminderPaused
         }
     val iconTint =
-        when (state) {
+        when (content.state) {
             LbReminderState.Scheduled, LbReminderState.Paused -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.onSurfaceVariant
         }
-    val body: @Composable () -> Unit = {
+    val warning = LittleBloomTheme.colors.warning
+    Column(modifier.fillMaxWidth()) {
         Row(
-            Modifier.padding(start = LbSpacing.s4, end = LbSpacing.s2, top = LbSpacing.s3, bottom = LbSpacing.s3),
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = LbSizes.minTouchTarget + LbSpacing.s4)
+                .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+                .padding(start = LbSpacing.s4, end = LbSpacing.s3, top = LbSpacing.s3, bottom = LbSpacing.s3)
+                .semantics(mergeDescendants = true) {},
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
         ) {
             Icon(icon, contentDescription = null, tint = iconTint)
-            Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-                Text(text, style = MaterialTheme.typography.bodyLarge)
-                if (snoozedText != null) {
+            Column(Modifier.weight(1f)) {
+                content.lines.forEachIndexed { index, line ->
                     Text(
-                        snoozedText,
-                        style = LittleBloomTheme.typography.timeLabel,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        line,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color =
+                            if (index == 0) {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                     )
                 }
             }
-            if (actionLabel != null && onAction != null) {
-                LbTextButton(actionLabel, onClick = onAction)
+            if (onClick != null) LbChevron()
+        }
+        if (content.actionLabel != null && content.onAction != null) {
+            Row(
+                Modifier.fillMaxWidth().padding(
+                    start = LbSpacing.s10 + LbSpacing.s1,
+                    end = LbSpacing.s2,
+                    bottom = LbSpacing.s2,
+                ),
+            ) {
+                LbTextButton(content.actionLabel, onClick = content.onAction)
+            }
+        }
+        if (content.qualifier != null) {
+            Surface(
+                Modifier.fillMaxWidth().padding(start = LbSpacing.s3, end = LbSpacing.s3, bottom = LbSpacing.s3),
+                shape = MaterialTheme.shapes.medium,
+                color = warning.container,
+                contentColor = warning.onContainer,
+            ) {
+                FlowRow(
+                    Modifier.padding(horizontal = LbSpacing.s3, vertical = LbSpacing.s2),
+                    horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+                    verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        Modifier.weight(1f).semantics(mergeDescendants = true) {},
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
+                    ) {
+                        Icon(
+                            LbIcons.Warning,
+                            contentDescription = null,
+                            tint = warning.accent,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Column {
+                            Text(content.qualifier, style = MaterialTheme.typography.titleSmall)
+                            if (content.qualifierDetail != null) {
+                                Text(content.qualifierDetail, style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+                    if (content.qualifierActionLabel != null && content.onQualifierAction != null) {
+                        WarningActionButton(
+                            content.qualifierActionLabel,
+                            warning.onContainer,
+                            content.onQualifierAction,
+                        )
+                    }
+                }
             }
         }
     }
-    val shape = MaterialTheme.shapes.large
-    val color = MaterialTheme.colorScheme.surfaceContainerLow
-    val mod = modifier.fillMaxWidth().heightIn(min = LbSizes.minTouchTarget + LbSpacing.s4)
-    if (onClick != null) {
-        Surface(onClick = onClick, modifier = mod, shape = shape, color = color) { body() }
-    } else {
-        Surface(modifier = mod, shape = shape, color = color) { body() }
+}
+
+/**
+ * Reminder card: what the app has scheduled, with the delivery caveat inside it. Tappable cards
+ * ([onClick]) get [lbInteractiveBorder] and a chevron.
+ */
+@Composable
+public fun LbReminderCard(
+    content: LbReminderContent,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = if (onClick != null) lbInteractiveBorder() else null,
+    ) {
+        LbReminderRow(content, onClick = onClick)
     }
 }
 
@@ -183,7 +274,7 @@ public fun LbPermissionBanner(
 @Composable
 public fun LbPermissionBannerCompact(
     title: String,
-    summary: String,
+    summary: String?,
     actionLabel: String,
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
@@ -205,7 +296,7 @@ public fun LbPermissionBannerCompact(
                 Icon(LbIcons.Warning, contentDescription = null, tint = role.accent)
                 Column(Modifier.semantics(mergeDescendants = true) {}) {
                     Text(title, style = MaterialTheme.typography.titleMedium)
-                    Text(summary, style = MaterialTheme.typography.bodyMedium)
+                    if (summary != null) Text(summary, style = MaterialTheme.typography.bodyMedium)
                 }
             }
             WarningActionButton(actionLabel, role.onContainer, onAction)
@@ -231,9 +322,14 @@ private fun RemindersPreview() {
     LbPreviewThemes {
         Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.cardGap)) {
             LbReminderCard(
-                LbReminderState.Scheduled,
-                "Next feeding reminder · 14:30",
-                snoozedText = "Snoozed reminder · 14:40",
+                LbReminderContent(
+                    LbReminderState.Scheduled,
+                    listOf("Snoozed alert: today 14:40", "Scheduled reminder: tomorrow 01:30"),
+                    qualifier = "Sound may be blocked",
+                    qualifierActionLabel = "Check settings",
+                    onQualifierAction = {},
+                ),
+                onClick = {},
             )
             LbPermissionBannerCompact("Reminders may not ring", "2 settings to check", "Check", onAction = {})
             LbPermissionBanner(

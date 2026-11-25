@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
@@ -33,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbElevation
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
@@ -112,6 +114,7 @@ public fun LbWhatsNewCard(
 }
 
 private const val MAX_WHATS_NEW_ITEMS = 4
+private val FAB_LABEL_MIN_SIZE = 8.sp
 
 /**
  * Extended FAB with an always-visible label (Symptoms, Growth, Feeding history; never Home or
@@ -128,7 +131,20 @@ public fun LbExtendedFab(
 ) {
     val shadow = if (LittleBloomTheme.colors.isNight) LbElevation.level0 else LbElevation.fabShadow
     ExtendedFloatingActionButton(
-        text = { Text(label, style = MaterialTheme.typography.labelLarge) },
+        // One line at any font scale: a long label (DE, 200 %) steps its size down instead of
+        // wrapping into a tall pill that covers the list.
+        text = {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                autoSize =
+                    TextAutoSize.StepBased(
+                        minFontSize = FAB_LABEL_MIN_SIZE,
+                        maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
+                    ),
+            )
+        },
         icon = { Icon(icon, contentDescription = null) },
         onClick = onClick,
         modifier = modifier.semantics { contentDescription = label },

@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.LbFeedingSideButton
-import io.github.smellouk.littlebloom.core.designsystem.component.LbFeedingStartButton
+import io.github.smellouk.littlebloom.core.designsystem.component.LbFeedingStartRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
@@ -46,13 +46,14 @@ import io.github.smellouk.littlebloom.resources.feeding_side_active_description
 import io.github.smellouk.littlebloom.resources.feeding_start_left
 import io.github.smellouk.littlebloom.resources.feeding_start_right
 import io.github.smellouk.littlebloom.resources.feeding_stop_and_save
-import io.github.smellouk.littlebloom.resources.feeding_suggested
 import io.github.smellouk.littlebloom.resources.feeding_summary_average
 import io.github.smellouk.littlebloom.resources.feeding_summary_last
 import io.github.smellouk.littlebloom.resources.feeding_summary_sessions
 import io.github.smellouk.littlebloom.resources.feeding_summary_suggested
 import io.github.smellouk.littlebloom.resources.feeding_summary_suggested_hint
 import io.github.smellouk.littlebloom.resources.feeding_summary_total
+import io.github.smellouk.littlebloom.resources.feeding_switch_to_left
+import io.github.smellouk.littlebloom.resources.feeding_switch_to_right
 import io.github.smellouk.littlebloom.resources.feeding_tap_to_switch
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
@@ -63,9 +64,15 @@ object FeedingTestTags {
     const val START_LEFT = "home_start_left"
     const val START_RIGHT = "home_start_right"
     const val STOP = "feeding_stop"
+
+    /** "Switch to right/left" in the timer's bottom controls. */
     const val SWITCH_SIDE = "feeding_switch_side"
+
+    /** The inactive side button in the middle of the timer (tap to switch). */
+    const val INACTIVE_SIDE = "feeding_side_inactive"
     const val ACTIVE_SIDE = "feeding_side_active"
     const val PAUSE_RESUME = "feeding_pause_resume"
+    const val ADD_NOTE = "feeding_add_note"
     const val NOTE = "feeding_note"
     const val HISTORY_LIST = "feeding_history_list"
     const val HISTORY_ADD = "feeding_history_add"
@@ -111,54 +118,45 @@ internal fun AdaptivePair(
     }
 }
 
-/** The pinned "Start left / Start right" bar (DESIGN_SYSTEM.md §8.3) with Maestro test tags. */
+/**
+ * The pinned "Start left / Start right" bar (DESIGN_SYSTEM.md §8.3) with Maestro test tags. Both
+ * buttons look the same; [lastFinishedSide] adds the neutral "Last finished: Left" line.
+ */
 @Composable
 internal fun FeedingStartBar(
-    suggestedSide: BreastSide?,
+    lastFinishedSide: BreastSide?,
     onStart: (BreastSide) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LbPinnedBottomBar(modifier) {
-        FeedingStartRow(suggestedSide, onStart)
+        FeedingStartRow(lastFinishedSide, onStart)
     }
 }
 
 @Composable
 internal fun FeedingStartRow(
-    suggestedSide: BreastSide?,
+    lastFinishedSide: BreastSide?,
     onStart: (BreastSide) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val left = stringResource(Res.string.feeding_start_left)
-    val right = stringResource(Res.string.feeding_start_right)
-    val suggested = stringResource(Res.string.feeding_suggested)
-    val style = MaterialTheme.typography.titleMedium
-    AdaptivePair(
-        texts = listOfNotNull(left, right, suggested.takeIf { suggestedSide != null }).map { it to style },
-        chrome = 36.dp + LbSpacing.s3 + LbSpacing.s4 * 2,
+    LbFeedingStartRow(
+        startLeftLabel = stringResource(Res.string.feeding_start_left),
+        startRightLabel = stringResource(Res.string.feeding_start_right),
+        onStart = onStart,
         modifier = modifier,
-        first = {
-            LbFeedingStartButton(
-                BreastSide.LEFT,
-                left,
-                onClick = { onStart(BreastSide.LEFT) },
-                modifier = it.testTag(FeedingTestTags.START_LEFT),
-                isSuggested = suggestedSide == BreastSide.LEFT,
-                suggestedLabel = suggested,
-            )
-        },
-        second = {
-            LbFeedingStartButton(
-                BreastSide.RIGHT,
-                right,
-                onClick = { onStart(BreastSide.RIGHT) },
-                modifier = it.testTag(FeedingTestTags.START_RIGHT),
-                isSuggested = suggestedSide == BreastSide.RIGHT,
-                suggestedLabel = suggested,
-            )
+        contextLabel = lastFinishedSide?.let { lastFinishedText(it) },
+        buttonModifier = { side ->
+            Modifier.testTag(if (side == BreastSide.LEFT) FeedingTestTags.START_LEFT else FeedingTestTags.START_RIGHT)
         },
     )
 }
+
+/** "Switch to right" / "Switch to left": the side the button switches *to*. */
+@Composable
+internal fun switchToText(current: BreastSide): String =
+    stringResource(
+        if (current == BreastSide.LEFT) Res.string.feeding_switch_to_right else Res.string.feeding_switch_to_left,
+    )
 
 /** The two side buttons of the running timer; tapping the inactive one switches immediately. */
 @Composable
@@ -173,10 +171,11 @@ internal fun FeedingSideButtons(
     val button: @Composable (BreastSide, Modifier) -> Unit = { side, m ->
         val active = side == running.countingSide
         val name = sideText(side)
+        val time = if (side == BreastSide.LEFT) running.left else running.right
         LbFeedingSideButton(
             side = side,
             sideLabel = name,
-            time = if (side == BreastSide.LEFT) running.left else running.right,
+            time = time,
             stateLabel = if (active) activeLabel else tapLabel,
             active = active,
             onClick = {
@@ -185,8 +184,9 @@ internal fun FeedingSideButtons(
                     onSelectSide(side)
                 }
             },
-            modifier = m.testTag(if (active) FeedingTestTags.ACTIVE_SIDE else FeedingTestTags.SWITCH_SIDE),
+            modifier = m.testTag(if (active) FeedingTestTags.ACTIVE_SIDE else FeedingTestTags.INACTIVE_SIDE),
             stateDescription = if (active) stringResource(Res.string.feeding_side_active_description, name) else "",
+            timeDescription = spokenDurationText(time),
         )
     }
     val sideStyle = MaterialTheme.typography.titleMedium
@@ -207,34 +207,62 @@ internal fun FeedingSideButtons(
     )
 }
 
-/** Pinned Pause/Resume + Stop & save (same layout as the design system's controls bar, with tags). */
+/**
+ * Pinned timer controls within thumb reach: "Switch to …" and Pause/Resume side by side (stacked
+ * when they don't fit), then Stop & save as the primary action.
+ *
+ * @param side the side currently recorded; `null` hides Switch and Pause (no side chosen yet).
+ */
 @Composable
 internal fun FeedingControlsBar(
+    side: BreastSide?,
     paused: Boolean,
-    canPause: Boolean,
+    onSwitch: () -> Unit,
     onPauseResume: () -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LbPinnedBottomBar(modifier) {
-        if (canPause) {
-            LbSecondaryButton(
-                text = stringResource(if (paused) Res.string.feeding_resume else Res.string.feeding_pause),
-                onClick = onPauseResume,
-                icon = if (paused) LbIcons.Resume else LbIcons.Pause,
-                modifier = Modifier.testTag(FeedingTestTags.PAUSE_RESUME),
+        if (side != null) {
+            val switchLabel = switchToText(side)
+            val pauseLabel = stringResource(if (paused) Res.string.feeding_resume else Res.string.feeding_pause)
+            AdaptivePair(
+                texts = listOf(switchLabel, pauseLabel).map { it to MaterialTheme.typography.labelLarge },
+                chrome = LbSpacing.s6 * 2 + 28.dp,
+                first = { m ->
+                    LbSecondaryButton(
+                        text = switchLabel,
+                        onClick = onSwitch,
+                        icon = LbIcons.SwitchSide,
+                        modifier = m.testTag(FeedingTestTags.SWITCH_SIDE),
+                    )
+                },
+                second = { m ->
+                    LbSecondaryButton(
+                        text = pauseLabel,
+                        onClick = onPauseResume,
+                        icon = if (paused) LbIcons.Resume else LbIcons.Pause,
+                        modifier = m.testTag(FeedingTestTags.PAUSE_RESUME),
+                    )
+                },
             )
         }
+        val feeding = LittleBloomTheme.colors.feeding
         LbPrimaryButton(
             text = stringResource(Res.string.feeding_stop_and_save),
             onClick = onStop,
             icon = LbIcons.Stop,
             modifier = Modifier.testTag(FeedingTestTags.STOP),
+            containerColor = feeding.onContainer,
+            contentColor = feeding.container,
         )
     }
 }
 
-/** Summary numbers (sessions, total, average, last) plus the optional suggested-side hint. */
+/**
+ * Summary numbers (sessions, total, average, last) plus the optional suggested-side hint. The hint
+ * names the side it is based on ("Last finished: Left") so it reads as bookkeeping, not advice.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FeedingSummaryCard(
@@ -273,7 +301,7 @@ internal fun FeedingSummaryCard(
                         style = MaterialTheme.typography.bodyLarge,
                     )
                     Text(
-                        stringResource(Res.string.feeding_summary_suggested_hint),
+                        stringResource(Res.string.feeding_summary_suggested_hint, sideText(suggestedSide.opposite)),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

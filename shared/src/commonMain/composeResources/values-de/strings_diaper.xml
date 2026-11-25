@@ -10,7 +10,7 @@
     <string name="diaper_time_minus_15">−15 Min.</string>
     <string name="diaper_time_minus_30">−30 Min.</string>
     <string name="diaper_time_pick">Uhrzeit wählen…</string>
-    <string name="diaper_tap_type_to_save">Tippe auf eine Art, um zu speichern.</string>
+    <string name="diaper_tap_type_to_save">Tippe eine an, um zu speichern. Du kannst es rückgängig machen.</string>
     <string name="diaper_saved">Windel gespeichert · %1$s · %2$s</string>
     <string name="diaper_kind_wet">nass</string>
     <string name="diaper_kind_dirty">Stuhl</string>

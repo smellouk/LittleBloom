@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.core.designsystem.component
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -12,9 +13,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 
 /**
@@ -58,7 +63,35 @@ public fun <K> LbNavigationBar(
     onSelect: (K) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    NavigationBar(modifier = modifier, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+    // Five labels share the width. Rather than break a word ("Feedi/ng") at large font scales,
+    // every label uses the largest size at which the longest one fits on one line.
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val base = MaterialTheme.typography.labelMedium
+    BoxWithConstraints(modifier) {
+        val slotPx = with(density) { (maxWidth / items.size.coerceAtLeast(1) - NAV_LABEL_PADDING).toPx() }
+        val widest = items.maxOfOrNull { measurer.measure(it.label, base, softWrap = false).size.width } ?: 0
+        val shrink = if (widest > slotPx && widest > 0) slotPx / widest else 1f
+        val labelStyle =
+            if (shrink <
+                1f
+            ) {
+                base.copy(fontSize = base.fontSize * shrink, lineHeight = base.lineHeight * shrink)
+            } else {
+                base
+            }
+        NavigationBarContent(items, selectedKey, onSelect, labelStyle)
+    }
+}
+
+@Composable
+private fun <K> NavigationBarContent(
+    items: List<LbNavItem<K>>,
+    selectedKey: K,
+    onSelect: (K) -> Unit,
+    labelStyle: TextStyle,
+) {
+    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         items.forEach { item ->
             val selected = item.key == selectedKey
             NavigationBarItem(
@@ -75,7 +108,7 @@ public fun <K> LbNavigationBar(
                     }
                 },
                 label = {
-                    Text(item.label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                    Text(item.label, style = labelStyle, textAlign = TextAlign.Center, maxLines = 1)
                 },
                 colors =
                     NavigationBarItemDefaults.colors(
@@ -89,6 +122,8 @@ public fun <K> LbNavigationBar(
         }
     }
 }
+
+private val NAV_LABEL_PADDING = 8.dp
 
 @Preview
 @Composable

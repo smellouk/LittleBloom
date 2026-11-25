@@ -135,6 +135,11 @@ fun DiaperLogContent(
                 style = LittleBloomTheme.typography.timeLabel,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            // The buttons save on tap (with Undo); say so, so they don't read as category choices.
+            Text(
+                stringResource(Res.string.diaper_tap_type_to_save),
+                style = MaterialTheme.typography.bodyLarge,
+            )
             DiaperTypeButtons(onLog = { onAction(DiaperLogAction.Log(it)) })
             TextButton(
                 onClick = { onAction(DiaperLogAction.ToggleExpanded) },
