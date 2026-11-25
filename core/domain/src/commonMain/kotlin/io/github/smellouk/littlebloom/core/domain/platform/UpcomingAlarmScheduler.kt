@@ -1,0 +1,22 @@
+package io.github.smellouk.littlebloom.core.domain.platform
+
+import kotlin.time.Instant
+
+/**
+ * Optional port for platforms whose alarms can't wake the app when they fire (iOS: AlarmKit and
+ * local notifications), so the next fixed-time reminder would otherwise only be scheduled the next
+ * time the app runs. The coordinator hands over the upcoming fixed-time occurrences in advance
+ * (docs/REMINDERS.md §4 iOS). Android doesn't bind it: its alarm receiver reschedules on fire.
+ *
+ * An upcoming alarm behaves like a PLANNED alarm when it fires; its delivery is reported as
+ * `ReminderActions.onAlarmFired(AlarmSlot.PLANNED)`.
+ */
+public interface UpcomingAlarmScheduler {
+    /**
+     * Replaces the whole set of upcoming alarms with [at] (sorted, distinct, never containing the
+     * instant of the PLANNED slot). An empty list behaves like [cancelUpcoming].
+     */
+    public suspend fun scheduleUpcoming(at: List<Instant>)
+
+    public suspend fun cancelUpcoming()
+}

@@ -3,6 +3,7 @@ package io.github.smellouk.littlebloom.core.domain.reminder
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.feeding.FeedingSessionUseCases
 import io.github.smellouk.littlebloom.core.domain.platform.AlarmScheduler
+import io.github.smellouk.littlebloom.core.domain.platform.UpcomingAlarmScheduler
 import io.github.smellouk.littlebloom.core.domain.repository.FeedingRepository
 import io.github.smellouk.littlebloom.core.domain.repository.ReminderRepository
 import io.github.smellouk.littlebloom.core.model.AlarmSlot
@@ -28,6 +29,9 @@ import kotlin.time.Instant
 /**
  * Keeps the two OS alarm slots in sync with the reminder plan, feedings and reminder state
  * (docs/REMINDERS.md §3). All operations are serialized and [reconcile] is idempotent.
+ *
+ * When [upcomingAlarmScheduler] is bound (iOS), every reconcile also hands it the upcoming fixed-time
+ * occurrences beyond the PLANNED one, so fixed times keep firing while the app doesn't run.
  */
 public class ReminderCoordinator(
     private val feedingRepository: FeedingRepository,
@@ -36,6 +40,7 @@ public class ReminderCoordinator(
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
     private val scope: CoroutineScope,
+    private val upcomingAlarmScheduler: UpcomingAlarmScheduler? = null,
 ) : ReminderActions {
     private val mutex = Mutex()
     private val feedingSession = FeedingSessionUseCases(feedingRepository, clock)
@@ -159,6 +164,7 @@ public class ReminderCoordinator(
                 lastFiredAnchor = snapshot.state.lastFiredAt,
             )
         if (next != null) alarmScheduler.schedule(AlarmSlot.PLANNED, next) else alarmScheduler.cancel(AlarmSlot.PLANNED)
+        upcomingAlarmScheduler?.let { scheduleUpcoming(it, snapshot, next) }
 
         val snoozeUntil = snapshot.state.snoozeUntil
         when {
@@ -171,6 +177,19 @@ public class ReminderCoordinator(
             else -> alarmScheduler.cancel(AlarmSlot.SNOOZE)
         }
         reconcileCount.update { it + 1 }
+    }
+
+    /** Every fixed occurrence after now except the one already in the PLANNED slot. */
+    private suspend fun scheduleUpcoming(
+        scheduler: UpcomingAlarmScheduler,
+        snapshot: Snapshot,
+        planned: Instant?,
+    ) {
+        val upcoming =
+            ReminderPlanner
+                .upcomingFixedTimes(snapshot.plan, snapshot.now, timeZoneProvider.current())
+                .filter { it != planned }
+        if (upcoming.isEmpty()) scheduler.cancelUpcoming() else scheduler.scheduleUpcoming(upcoming)
     }
 
     private suspend fun snapshot(): Snapshot =

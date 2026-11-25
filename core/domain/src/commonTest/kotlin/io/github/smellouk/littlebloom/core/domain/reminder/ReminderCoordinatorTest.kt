@@ -10,6 +10,7 @@ import io.github.smellouk.littlebloom.core.testing.FakeAlarmScheduler
 import io.github.smellouk.littlebloom.core.testing.FakeAlarmScheduler.Call
 import io.github.smellouk.littlebloom.core.testing.FakeFeedingRepository
 import io.github.smellouk.littlebloom.core.testing.FakeReminderRepository
+import io.github.smellouk.littlebloom.core.testing.FakeUpcomingAlarmScheduler
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.TestTimeZoneProvider
 import io.github.smellouk.littlebloom.core.testing.aFeeding
@@ -586,5 +587,99 @@ class ReminderCoordinatorTest {
             c.onAlarmFired(AlarmSlot.PLANNED)
 
             assertEquals(ReminderOutlook.NotScheduled(NoReminderReason.ALREADY_FIRED), c.observeOutlook().first())
+        }
+
+    // --- upcoming fixed times (iOS) ---
+
+    private fun TestScope.subjectWithUpcoming(upcoming: FakeUpcomingAlarmScheduler) =
+        ReminderCoordinator(feedings, reminders, alarms, clock, zone, backgroundScope, upcoming)
+
+    @Test
+    fun reconcile_fixedTimesWithUpcomingScheduler_schedulesAllButPlanned() =
+        runTest {
+            val upcoming = FakeUpcomingAlarmScheduler()
+            reminders.plan.value = ReminderPlan(enabled = true, fixedTimes = listOf(LocalTime(8, 0), LocalTime(12, 0)))
+
+            subjectWithUpcoming(upcoming).reconcile()
+
+            assertEquals(berlin("2026-05-10T12:00"), alarms.scheduledAt(AlarmSlot.PLANNED))
+            assertFalse(berlin("2026-05-10T12:00") in upcoming.scheduled)
+            assertEquals(berlin("2026-05-11T08:00"), upcoming.scheduled.first())
+            assertEquals(berlin("2026-05-11T12:00"), upcoming.scheduled[1])
+            assertEquals(13, upcoming.scheduled.size)
+        }
+
+    @Test
+    fun reconcile_intervalBeforeFixedWithUpcomingScheduler_keepsFirstFixedInUpcoming() =
+        runTest {
+            val upcoming = FakeUpcomingAlarmScheduler()
+            reminders.plan.value = intervalPlan(interval = 2.hours, fixed = listOf(LocalTime(12, 0)))
+            feedings.upsert(aFeeding(startedAt = berlin("2026-05-10T08:30")))
+
+            subjectWithUpcoming(upcoming).reconcile()
+
+            assertEquals(berlin("2026-05-10T10:30"), alarms.scheduledAt(AlarmSlot.PLANNED))
+            assertEquals(berlin("2026-05-10T12:00"), upcoming.scheduled.first())
+        }
+
+    @Test
+    fun reconcile_disabledWithUpcomingScheduler_cancelsUpcoming() =
+        runTest {
+            val upcoming = FakeUpcomingAlarmScheduler()
+            reminders.plan.value = ReminderPlan(enabled = true, fixedTimes = listOf(LocalTime(12, 0)))
+            val c = subjectWithUpcoming(upcoming)
+            c.reconcile()
+            assertTrue(upcoming.scheduled.isNotEmpty())
+
+            reminders.plan.value = reminders.plan.value.copy(enabled = false)
+            c.reconcile()
+
+            assertTrue(upcoming.scheduled.isEmpty())
+            assertEquals(1, upcoming.cancelCount)
+        }
+
+    @Test
+    fun reconcile_pausedWithUpcomingScheduler_skipsOccurrencesInsidePause() =
+        runTest {
+            val upcoming = FakeUpcomingAlarmScheduler()
+            reminders.plan.value =
+                ReminderPlan(
+                    enabled = true,
+                    fixedTimes = listOf(LocalTime(8, 0), LocalTime(12, 0)),
+                    pausedUntil = berlin("2026-05-11T10:00"),
+                )
+
+            subjectWithUpcoming(upcoming).reconcile()
+
+            assertEquals(berlin("2026-05-11T12:00"), alarms.scheduledAt(AlarmSlot.PLANNED))
+            assertEquals(berlin("2026-05-12T08:00"), upcoming.scheduled.first())
+        }
+
+    @Test
+    fun onAlarmFired_upcomingOccurrenceWhileAppWasAway_recordsItAndMovesOn() =
+        runTest {
+            val upcoming = FakeUpcomingAlarmScheduler()
+            reminders.plan.value = ReminderPlan(enabled = true, fixedTimes = listOf(LocalTime(8, 0), LocalTime(12, 0)))
+            val c = subjectWithUpcoming(upcoming)
+            c.reconcile()
+
+            // 12:00 fired (and 08:00 next day) without the app running; the parent acts at 08:05.
+            clock.current = berlin("2026-05-11T08:05")
+            assertTrue(c.onAlarmFired(AlarmSlot.PLANNED))
+
+            assertEquals(berlin("2026-05-11T08:00"), reminders.state.value.lastFixedFiredAt)
+            assertEquals(berlin("2026-05-11T12:00"), alarms.scheduledAt(AlarmSlot.PLANNED))
+            assertEquals(berlin("2026-05-12T08:00"), upcoming.scheduled.first())
+        }
+
+    @Test
+    fun reconcile_withoutUpcomingScheduler_onlyUsesSlots() =
+        runTest {
+            reminders.plan.value = ReminderPlan(enabled = true, fixedTimes = listOf(LocalTime(8, 0), LocalTime(12, 0)))
+
+            subject().reconcile()
+
+            assertEquals(berlin("2026-05-10T12:00"), alarms.scheduledAt(AlarmSlot.PLANNED))
+            assertEquals(setOf(AlarmSlot.PLANNED, AlarmSlot.SNOOZE), alarms.calls.map { it.slot }.toSet())
         }
 }
