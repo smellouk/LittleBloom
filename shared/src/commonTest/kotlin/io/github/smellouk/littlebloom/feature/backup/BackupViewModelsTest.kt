@@ -166,7 +166,21 @@ class BackupViewModelTest : ViewModelTest() {
         assertThat(BackupError.CORRUPT_FILE.toProblem()).isEqualTo(BackupProblem.CORRUPT_FILE)
         assertThat(BackupError.UNSUPPORTED_VERSION.toProblem()).isEqualTo(BackupProblem.NEWER_VERSION)
         assertThat(BackupError.IO_ERROR.toProblem()).isEqualTo(BackupProblem.RESTORE_FAILED)
+        assertThat(BackupError.TIMER_RUNNING.toProblem()).isEqualTo(BackupProblem.CHANGED_DURING_RESTORE)
+        assertThat(BackupError.DATA_CHANGED.toProblem()).isEqualTo(BackupProblem.CHANGED_DURING_RESTORE)
     }
+
+    @Test
+    fun undo_abortedBecauseTimerStartedMeanwhile_explainsNothingWasReplaced() =
+        runTest(dispatcher) {
+            undo.snapshotAt = FixtureNow
+            undo.result = RestoreResult.Failure(BackupError.TIMER_RUNNING)
+            val vm = viewModel()
+            backgroundScope.launch { vm.state.collect {} }
+            vm.onAction(BackupAction.ConfirmUndoRestore)
+            advanceUntilIdle()
+            assertThat(vm.state.value.problem).isEqualTo(BackupProblem.CHANGED_DURING_RESTORE)
+        }
 
     @Test
     fun restore_blockedWhileTimerRuns_untilStopped() =

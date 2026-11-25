@@ -47,6 +47,7 @@
     <string name="backup_undo_restore">Letzte Wiederherstellung rückgängig machen</string>
     <string name="backup_undo_confirm_title">Wiederherstellung rückgängig machen?</string>
     <string name="backup_undo_confirm_text">Die aktuellen Daten werden durch die Daten von vor der letzten Wiederherstellung ersetzt.</string>
+    <string name="backup_problem_changed_during_restore">Während der Wiederherstellung wurde etwas eingetragen, zum Beispiel ein Stillen, das über eine Erinnerung gestartet wurde. Es wurde nichts ersetzt. Beende laufende Timer und versuch es dann noch einmal.</string>
     <string name="backup_problem_backup">Die Sicherung konnte nicht erstellt werden. Prüf den freien Speicher und versuch es noch einmal.</string>
     <string name="backup_problem_save">Die Sicherung konnte dort nicht gespeichert werden. Versuch einen anderen Ort.</string>
     <string name="backup_problem_wrong_password">Dieses Passwort passt nicht zu dieser Sicherung. Deine aktuellen Daten sind unverändert. Versuch es noch einmal.</string>
