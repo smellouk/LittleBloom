@@ -8,7 +8,8 @@ import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.Feeding
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.onStart
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlin.time.Clock
@@ -82,13 +83,16 @@ public class ObserveFeedingHistory(
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
 ) {
-    /** [ticks] re-evaluates running sessions (e.g. a once-per-minute flow); defaults to no ticking. */
+    /**
+     * [ticks] re-evaluates running sessions and the time zone (e.g. a once-per-minute flow); defaults
+     * to no ticking.
+     */
     public operator fun invoke(
         from: LocalDate? = null,
         to: LocalDate? = null,
-        ticks: Flow<Any?> = flowOf(Unit),
+        ticks: Flow<Any?> = emptyFlow(),
     ): Flow<FeedingHistory> =
-        combine(repository.observeAll(), ticks) { feedings, _ ->
+        combine(repository.observeAll(), ticks.onStart { emit(Unit) }) { feedings, _ ->
             FeedingHistory.build(feedings, timeZoneProvider.current(), clock.now(), from, to)
         }
 }
