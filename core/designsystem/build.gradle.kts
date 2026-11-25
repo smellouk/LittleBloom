@@ -1,5 +1,6 @@
 plugins {
     id("littlebloom.kmp.compose")
+    id("littlebloom.screenshot")
 }
 
 kotlin {
