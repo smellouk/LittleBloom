@@ -35,9 +35,10 @@ class PlaintextCacheCleanupTest {
             .map { File(temp.dirs.cacheDir, it).apply { parentFile!!.mkdirs() }.apply { writeText("plain") } }
 
     @Test
-    fun clearCache_onAppStart_deletesImportsExportsAndDecryptedFiles() =
+    fun clearCache_onAppStart_deletesExportsAndDecryptedFiles() =
         runTest {
-            val leftovers = plaintextLeftovers()
+            // Imports are emptied synchronously by TempFiles at startup, not by this async cleanup.
+            val leftovers = plaintextLeftovers().filterNot { it.parentFile!!.name == "import" }
             val store =
                 EncryptedAttachmentStore(
                     db,

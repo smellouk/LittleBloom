@@ -89,14 +89,24 @@ internal val featureCModule: Module =
 
 /**
  * Scratch files under `cache/import/` (camera output, recordings, picked media and backups) until
- * they are encrypted or consumed. Deletes are limited to the app cache directory. Leftovers of a
- * process that died before consuming them are deleted on app start (`AppStartup`, through
- * `AttachmentStore.clearCache()`) and by "Delete all data".
+ * they are encrypted or consumed. Deletes are limited to the app cache directory. "Delete all
+ * data" also empties the directory.
  */
 private class CacheTempFiles(
     private val cacheDir: String,
     private val dir: Path,
 ) : TempFiles {
+    init {
+        // Created eagerly and synchronously by AppStartup, before any screen can ask for a path:
+        // nothing can be in flight yet, so drop plaintext leftovers (e.g. camera output or a
+        // recording) of a process that died before encrypting them.
+        runCatching {
+            if (SystemFileSystem.exists(dir)) {
+                SystemFileSystem.list(dir).forEach { SystemFileSystem.delete(it, mustExist = false) }
+            }
+        }
+    }
+
     override fun newTempPath(extension: String): String {
         if (!SystemFileSystem.exists(dir)) SystemFileSystem.createDirectories(dir)
         val safeExtension = extension.filter { it.isLetterOrDigit() }.take(MAX_EXTENSION).ifEmpty { "bin" }

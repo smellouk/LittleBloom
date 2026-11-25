@@ -131,11 +131,7 @@ public interface AttachmentStore {
 
     public suspend fun remove(attachmentId: RecordId)
 
-    /**
-     * Deletes all plaintext temporary files: decrypted attachments, exports and unencrypted
-     * imports (camera output, recordings, picked files). Call on app start only, when nothing
-     * is in flight.
-     */
+    /** Deletes plaintext temporary files (decrypted attachments, exports). Called on app start. */
     public suspend fun clearCache()
 }
 

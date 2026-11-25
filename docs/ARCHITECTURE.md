@@ -156,9 +156,10 @@ backup reminder, last backup, app lock, secure screen) use `multiplatform-settin
   Each file has a random file key wrapped by the `attachments` master key. Binding the chunk
   index and a "last chunk" flag into the AAD detects reordering, truncation and appended data.
 - The temporary source file is deleted after encryption. Decrypted copies go to
-  `cache/attachments-plain/` only for viewing/sharing; `clearCache()` (app start) and
-  `DataWiper.wipeAll()` wipe them together with `cache/export/` and `cache/import/` (unencrypted
-  camera output, recordings and picked files not yet consumed).
+  `cache/attachments-plain/` only for viewing/sharing; `clearCache()` (app start) wipes them
+  and `cache/export/`. `cache/import/` (unencrypted camera output, recordings and picked files not
+  yet consumed) is emptied synchronously in `AppStartup.run()` before any UI can create a new
+  one. `DataWiper.wipeAll()` wipes all three.
 - Deleting a symptom from the list soft-deletes it and its attachments at once but keeps the
   encrypted files for the undo window (`deleteWithUndo` / `undoDelete`); `finishDelete` removes
   them when the window ends, and `DataPurger.purgeDeleted()` removes any left after a restart.
