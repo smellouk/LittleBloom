@@ -331,6 +331,42 @@ Five primary sections:
 
 None of these may introduce automated medical diagnosis or claims of breathing surveillance.
 
+## 9a. Planned after MVP (from parent research)
+
+Evidence and sources: [research/PARENT_PAIN_POINTS.md](research/PARENT_PAIN_POINTS.md).
+All items record facts or show the parents' own doctor's instructions — no interpretation.
+
+### v1.1 — "Show the doctor what happens at home"
+
+**FR-17: Breathing-episode capture.** One tap (Home, home-screen widget, Android Quick Settings
+tile) starts a video or audio recording immediately — no form first. Afterwards, optional
+one-tap context chips: *during feeding · asleep · crying · after feeding · on back · on side*.
+Saved encrypted into the symptom journal, auto-linked to the running feeding/sleep.
+
+**FR-18: Feed quick-tags.** Optional one-tap tags on a feeding: *paused to breathe · coughed ·
+choked · spit-up/reflux · kept upright after*. Never required; never scored.
+
+**FR-19: Visit report.** "Prepare for appointment" builds a timeline since the last visit: weight
+trend, feeds per day and durations, wet/dirty diapers, observations with clips playable on the
+phone (they don't leave the device), and a "Questions for the doctor" notepad filled during the
+week. Exportable as PDF (without media).
+
+### v1.2
+
+**FR-20: Medication log & reminders.** Parents enter what their doctor prescribed (name, dose as
+free text, times); log given/skipped; reuses the reminder engine. The app never suggests
+medications or doses.
+
+**FR-21: "When to call" card.** Parents write down their own doctor's instructions on when to
+call; shown next to the 112 emergency signs. No app-authored medical thresholds.
+
+**FR-22: Faster night logging.** Home-screen widgets, lock-screen controls, iOS Live Activity for
+the running timer.
+
+### v2
+
+Shared parent access (§9) — the #1 complaint about baby trackers in app reviews.
+
 ## 10. Success criteria
 
 - Parents consistently record breastfeeding sessions.
