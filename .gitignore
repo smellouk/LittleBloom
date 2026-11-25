@@ -29,3 +29,6 @@ keystore.properties
 
 # Roborazzi intermediate output (goldens are committed under src/test/screenshots)
 **/build/outputs/roborazzi/
+
+# Claude Code local state / agent worktrees
+.claude/
