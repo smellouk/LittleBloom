@@ -50,11 +50,8 @@
     <string name="feeding_title">Stillen</string>
     <string name="feeding_start_left">Links starten</string>
     <string name="feeding_start_right">Rechts starten</string>
-    <string name="feeding_suggested">Vorschlag</string>
     <string name="feeding_side_left">Links</string>
     <string name="feeding_side_right">Rechts</string>
-    <string name="feeding_side_glyph_left">L</string>
-    <string name="feeding_side_glyph_right">R</string>
     <string name="feeding_active">Aktiv</string>
     <string name="feeding_tap_to_switch">Tippen zum Wechseln</string>
     <string name="feeding_status_running">Läuft · %1$s</string>
@@ -65,8 +62,6 @@
     <string name="feeding_pause">Pause</string>
     <string name="feeding_resume">Weiter</string>
     <string name="feeding_stop_and_save">Beenden &amp; speichern</string>
-    <string name="feeding_stop">Beenden</string>
-    <string name="feeding_switch_to">Zu %1$s wechseln</string>
     <string name="feeding_long_running">Dieser Timer läuft noch. Du kannst Start- oder Endzeit nach dem Speichern korrigieren.</string>
     <string name="feeding_timer_description">Stillen, %1$s, %2$s</string>
     <string name="feeding_timer_description_paused">Stillen pausiert, %1$s</string>
@@ -83,7 +78,7 @@
     <string name="feeding_summary_average">Durchschnitt</string>
     <string name="feeding_summary_last">Zuletzt</string>
     <string name="feeding_summary_suggested">Vorschlag nächste Seite: %1$s</string>
-    <string name="feeding_summary_suggested_hint">Die Seite, die zuletzt nicht zum Schluss dran war. Nur ein Hinweis.</string>
+    <string name="feeding_summary_suggested_hint">Zuletzt beendet: %1$s. Nur ein Hinweis.</string>
     <string name="feeding_open_history">Still-Verlauf</string>
     <string name="feeding_open_reminders">Still-Erinnerungen</string>
     <string name="feeding_none_today">Heute noch kein Stillen eingetragen.</string>
@@ -96,12 +91,12 @@
     <string name="feeding_filter_custom_range">%1$s – %2$s</string>
     <string name="feeding_summary_title">Übersicht · %1$s</string>
     <string name="feeding_day_totals">%1$s · %2$s</string>
-    <string name="feeding_row_sides_both">L %1$s · R %2$s</string>
-    <string name="feeding_row_side_left">L %1$s</string>
-    <string name="feeding_row_side_right">R %1$s</string>
+    <string name="feeding_row_sides_both">Links %1$s · Rechts %2$s</string>
+    <string name="feeding_row_side_left">Links %1$s</string>
+    <string name="feeding_row_side_right">Rechts %1$s</string>
     <string name="feeding_row_no_side">Keine Seite erfasst</string>
     <string name="feeding_row_in_progress">Läuft gerade</string>
-    <string name="feeding_row_since_previous">%1$s seit dem vorherigen Start</string>
+    <string name="feeding_row_since_previous">%1$s zwischen den Starts</string>
     <string name="feeding_history_empty">Keine Mahlzeiten in diesem Zeitraum.</string>
     <string name="feeding_history_empty_body">Eingetragene Mahlzeiten erscheinen hier.</string>
     <string name="feeding_add_past">Früheres Stillen eintragen</string>
@@ -126,4 +121,23 @@
     <string name="feeding_edit_running_hint">Dieses Stillen läuft noch. Beende es im Timer, um die Zeiten zu ändern.</string>
     <string name="feeding_edited">Stillen aktualisiert</string>
     <string name="feeding_added">Früheres Stillen eingetragen</string>
+    <string name="feeding_last_finished">Zuletzt beendet: %1$s</string>
+    <string name="feeding_switch_to_left">Nach links wechseln</string>
+    <string name="feeding_switch_to_right">Nach rechts wechseln</string>
+    <string name="feeding_add_note">Notiz hinzufügen</string>
+    <string name="feeding_row_options_today">Optionen für das Stillen heute um %1$s</string>
+    <string name="feeding_row_options_yesterday">Optionen für das Stillen gestern um %1$s</string>
+    <string name="feeding_row_options_date">Optionen für das Stillen am %1$s um %2$s</string>
+    <plurals name="feeding_spoken_hours">
+        <item quantity="one">%1$d Stunde</item>
+        <item quantity="other">%1$d Stunden</item>
+    </plurals>
+    <plurals name="feeding_spoken_minutes">
+        <item quantity="one">%1$d Minute</item>
+        <item quantity="other">%1$d Minuten</item>
+    </plurals>
+    <plurals name="feeding_spoken_seconds">
+        <item quantity="one">%1$d Sekunde</item>
+        <item quantity="other">%1$d Sekunden</item>
+    </plurals>
 </resources>

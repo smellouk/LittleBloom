@@ -1,6 +1,7 @@
 package io.github.smellouk.littlebloom.feature.feeding
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,7 +13,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -23,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import io.github.smellouk.littlebloom.core.designsystem.component.LbQuickActionTile
 import io.github.smellouk.littlebloom.core.designsystem.component.LbRunningChip
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
+import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimerDisplay
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
@@ -31,6 +37,7 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.feature.reminders.ReminderDeliveryBanner
 import io.github.smellouk.littlebloom.feature.reminders.ReminderStatusCard
 import io.github.smellouk.littlebloom.resources.Res
+import io.github.smellouk.littlebloom.resources.feeding_add_note
 import io.github.smellouk.littlebloom.resources.feeding_common_note
 import io.github.smellouk.littlebloom.resources.feeding_long_running
 import io.github.smellouk.littlebloom.resources.feeding_note_saved_hint
@@ -67,13 +74,14 @@ fun FeedingScreen(
         bottomBar = {
             if (running != null) {
                 FeedingControlsBar(
+                    side = running.side,
                     paused = running.paused,
-                    canPause = running.side != null,
+                    onSwitch = { onAction(FeedingAction.SwitchSide) },
                     onPauseResume = { onAction(FeedingAction.PauseResume) },
                     onStop = { onAction(FeedingAction.Stop) },
                 )
             } else {
-                FeedingStartBar(state.suggestedSide, onStart = { onAction(FeedingAction.Start(it)) })
+                FeedingStartBar(state.suggestedSide?.opposite, onStart = { onAction(FeedingAction.Start(it)) })
             }
         },
         snackbarHost = { LbSnackbarHost(snackbarHostState) },
@@ -114,7 +122,7 @@ private fun RunningTimerContent(
                 else -> stringResource(Res.string.feeding_status_running, sideText(side))
             }
         LbRunningChip(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        val totalText = durationText(running.total)
+        val totalText = spokenDurationText(running.total)
         LbTimerDisplay(
             elapsed = running.total,
             contentDescription =
@@ -144,14 +152,27 @@ private fun RunningTimerContent(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        LbTextField(
-            value = note,
-            onValueChange = { onAction(FeedingAction.NoteChanged(it)) },
-            label = stringResource(Res.string.feeding_common_note),
-            supportingText = stringResource(Res.string.feeding_note_saved_hint),
-            singleLine = false,
-            modifier = Modifier.testTag(FeedingTestTags.NOTE),
-        )
+        // The note stays out of the way while holding the baby; it opens on demand.
+        var noteOpen by rememberSaveable { mutableStateOf(false) }
+        if (noteOpen || note.isNotEmpty()) {
+            LbTextField(
+                value = note,
+                onValueChange = { onAction(FeedingAction.NoteChanged(it)) },
+                label = stringResource(Res.string.feeding_common_note),
+                supportingText = stringResource(Res.string.feeding_note_saved_hint),
+                singleLine = false,
+                modifier = Modifier.testTag(FeedingTestTags.NOTE),
+            )
+        } else {
+            Box(Modifier.fillMaxWidth()) {
+                LbTextButton(
+                    stringResource(Res.string.feeding_add_note),
+                    onClick = { noteOpen = true },
+                    icon = LbIcons.Observation,
+                    modifier = Modifier.testTag(FeedingTestTags.ADD_NOTE),
+                )
+            }
+        }
     }
 }
 
@@ -186,6 +207,7 @@ private fun IdleContent(
         onClick = { onAction(FeedingAction.OpenHistory) },
         modifier = Modifier.fillMaxWidth().testTag(FeedingTestTags.OPEN_HISTORY),
         icon = LbIcons.Timer,
+        showChevron = true,
     )
     LbQuickActionTile(
         label = stringResource(Res.string.feeding_open_reminders),
@@ -193,5 +215,6 @@ private fun IdleContent(
         onClick = { onAction(FeedingAction.OpenReminderSettings) },
         modifier = Modifier.fillMaxWidth().testTag(FeedingTestTags.OPEN_REMINDERS),
         icon = LbIcons.Reminder,
+        showChevron = true,
     )
 }

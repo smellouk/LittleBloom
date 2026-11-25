@@ -50,11 +50,8 @@
     <string name="feeding_title">Feeding</string>
     <string name="feeding_start_left">Start left</string>
     <string name="feeding_start_right">Start right</string>
-    <string name="feeding_suggested">Suggested</string>
     <string name="feeding_side_left">Left</string>
     <string name="feeding_side_right">Right</string>
-    <string name="feeding_side_glyph_left">L</string>
-    <string name="feeding_side_glyph_right">R</string>
     <string name="feeding_active">Active</string>
     <string name="feeding_tap_to_switch">Tap to switch</string>
     <string name="feeding_status_running">Running · %1$s</string>
@@ -65,8 +62,6 @@
     <string name="feeding_pause">Pause</string>
     <string name="feeding_resume">Resume</string>
     <string name="feeding_stop_and_save">Stop &amp; save</string>
-    <string name="feeding_stop">Stop</string>
-    <string name="feeding_switch_to">Switch to %1$s</string>
     <string name="feeding_long_running">This timer is still recording. You can correct the start or end time after saving.</string>
     <string name="feeding_timer_description">Feeding, %1$s, %2$s</string>
     <string name="feeding_timer_description_paused">Feeding paused, %1$s</string>
@@ -83,7 +78,7 @@
     <string name="feeding_summary_average">Average</string>
     <string name="feeding_summary_last">Last</string>
     <string name="feeding_summary_suggested">Suggested next side: %1$s</string>
-    <string name="feeding_summary_suggested_hint">Based on the side not finished last. Just a hint.</string>
+    <string name="feeding_summary_suggested_hint">Last finished: %1$s. Just a hint.</string>
     <string name="feeding_open_history">Feeding history</string>
     <string name="feeding_open_reminders">Feeding reminders</string>
     <string name="feeding_none_today">No feedings recorded today.</string>
@@ -96,12 +91,12 @@
     <string name="feeding_filter_custom_range">%1$s – %2$s</string>
     <string name="feeding_summary_title">Summary · %1$s</string>
     <string name="feeding_day_totals">%1$s · %2$s</string>
-    <string name="feeding_row_sides_both">L %1$s · R %2$s</string>
-    <string name="feeding_row_side_left">L %1$s</string>
-    <string name="feeding_row_side_right">R %1$s</string>
+    <string name="feeding_row_sides_both">Left %1$s · Right %2$s</string>
+    <string name="feeding_row_side_left">Left %1$s</string>
+    <string name="feeding_row_side_right">Right %1$s</string>
     <string name="feeding_row_no_side">No side recorded</string>
     <string name="feeding_row_in_progress">In progress</string>
-    <string name="feeding_row_since_previous">%1$s since previous start</string>
+    <string name="feeding_row_since_previous">%1$s between starts</string>
     <string name="feeding_history_empty">No feedings in this period.</string>
     <string name="feeding_history_empty_body">Recorded feedings will show up here.</string>
     <string name="feeding_add_past">Add past feeding</string>
@@ -126,4 +121,23 @@
     <string name="feeding_edit_running_hint">This feeding is still running. Stop it on the timer to change its times.</string>
     <string name="feeding_edited">Feeding updated</string>
     <string name="feeding_added">Past feeding added</string>
+    <string name="feeding_last_finished">Last finished: %1$s</string>
+    <string name="feeding_switch_to_left">Switch to left</string>
+    <string name="feeding_switch_to_right">Switch to right</string>
+    <string name="feeding_add_note">Add note</string>
+    <string name="feeding_row_options_today">Options for feeding today at %1$s</string>
+    <string name="feeding_row_options_yesterday">Options for feeding yesterday at %1$s</string>
+    <string name="feeding_row_options_date">Options for feeding on %1$s at %2$s</string>
+    <plurals name="feeding_spoken_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="feeding_spoken_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="feeding_spoken_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
 </resources>
