@@ -125,14 +125,14 @@ class GrowthScreenshotTest : LbScreenshotTest() {
 
     @Test
     fun growthTypical() =
-        captureThemed("growth/growth_typical", padding = 0) {
+        captureThemed("growth/growth_typical", padding = 0, fontScales = listOf(1f, 2f)) {
             GrowthTabScreen(GrowthTab.GROWTH, {
             }, GrowthFixtures.growthTypical, {}, GrowthFixtures.sleepRunning, {}, GrowthFixtures.navigation)
         }
 
     @Test
     fun sleepRunning() =
-        captureThemed("sleep/sleep_running", padding = 0) {
+        captureThemed("sleep/sleep_running", padding = 0, fontScales = listOf(1f, 2f)) {
             GrowthTabScreen(GrowthTab.SLEEP, {
             }, GrowthFixtures.growthTypical, {}, GrowthFixtures.sleepRunning, {}, GrowthFixtures.navigation)
         }
