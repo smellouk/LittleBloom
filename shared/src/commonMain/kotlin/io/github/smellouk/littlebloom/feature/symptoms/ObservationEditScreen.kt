@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -27,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -232,6 +235,15 @@ internal fun ObservationEditScreen(
     onEmergency: () -> Unit,
     formats: LbFormats = rememberLbFormats(),
 ) {
+    val scroll = rememberScrollState()
+    val descriptionRequester = remember { BringIntoViewRequester() }
+    // After a failed save, bring the first problem into view (the category list is long).
+    LaunchedEffect(state.errors) {
+        when {
+            ObservationFormError.CATEGORY_MISSING in state.errors -> scroll.animateScrollTo(0)
+            ObservationFormError.DESCRIPTION_MISSING in state.errors -> descriptionRequester.bringIntoView()
+        }
+    }
     Scaffold(
         modifier = Modifier.exposeTestTags(),
         topBar = {
@@ -259,7 +271,7 @@ internal fun ObservationEditScreen(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(horizontal = LbSpacing.screenPaddingCompact, vertical = LbSpacing.s3),
             verticalArrangement = Arrangement.spacedBy(LbSpacing.s4),
         ) {
@@ -292,7 +304,11 @@ internal fun ObservationEditScreen(
                         null
                     },
                 singleLine = false,
-                modifier = Modifier.heightIn(min = 120.dp).testTag("observation_description"),
+                modifier =
+                    Modifier
+                        .heightIn(min = 120.dp)
+                        .bringIntoViewRequester(descriptionRequester)
+                        .testTag("observation_description"),
             )
             SectionTitle(stringResource(Res.string.symptoms_attachments))
             Text(

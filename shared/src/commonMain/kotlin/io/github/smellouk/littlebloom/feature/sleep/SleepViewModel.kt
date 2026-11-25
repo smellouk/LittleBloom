@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
@@ -87,6 +88,7 @@ class SleepViewModel(
 ) : ViewModel() {
     private val selected = MutableStateFlow<LocalDate?>(null)
     private val lastDeleted = MutableStateFlow<Sleep?>(null)
+    private var deletedAt: kotlin.time.Instant? = null
 
     private val seconds = ticker(TICK_MILLIS).shareIn(viewModelScope, SharingStarted.WhileSubscribed(), replay = 1)
     private val minutes = ticker(MINUTE_MILLIS)
@@ -139,12 +141,23 @@ class SleepViewModel(
                 viewModelScope.launch {
                     val sleep = repository.get(action.id) ?: return@launch
                     sessions.delete(action.id)
+                    deletedAt = clock.now()
                     lastDeleted.value = sleep
                 }
             SleepAction.UndoDelete ->
                 viewModelScope.launch {
-                    lastDeleted.value?.let { repository.upsert(it) }
+                    val deleted = lastDeleted.value ?: return@launch
                     lastDeleted.value = null
+                    val anotherRunning = sessions.observeRunning().first()
+                    // Only one session may run: if a new one was started meanwhile, the restored
+                    // one ends when it was deleted.
+                    val restored =
+                        if (deleted.isRunning && anotherRunning != null) {
+                            deleted.copy(endedAt = maxOf(deletedAt ?: clock.now(), deleted.startedAt))
+                        } else {
+                            deleted
+                        }
+                    repository.upsert(restored)
                 }
             SleepAction.UndoExpired -> lastDeleted.value = null
         }
