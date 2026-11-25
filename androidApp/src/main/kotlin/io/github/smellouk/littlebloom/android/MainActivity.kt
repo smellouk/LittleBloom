@@ -40,8 +40,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         permissionRequester.attach(launchNotificationPermission)
-        // On recreation the same intent comes back; it was already handled.
-        if (savedInstanceState == null) handleIntent(intent)
+        if (savedInstanceState == null) {
+            handleIntent(intent)
+        } else if (savedInstanceState.getBoolean(STATE_ALARM_SCREEN_OPEN)) {
+            // The same intent comes back on recreation, so don't handle it again; but after process
+            // death PendingAppIntent starts over at false, so restore the open alarm screen.
+            PendingAppIntent.requestAlarmScreen()
+        }
 
         lifecycleScope.launch {
             PendingAppIntent.openAlarmScreen.collect { open ->
@@ -66,6 +71,11 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         handleIntent(intent)
         showOverLockScreen(PendingAppIntent.openAlarmScreen.value && intent.isTrustedAlarmIntent())
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_ALARM_SCREEN_OPEN, PendingAppIntent.openAlarmScreen.value)
     }
 
     override fun onDestroy() {
@@ -96,5 +106,9 @@ class MainActivity : ComponentActivity() {
                 WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
             if (show) window.addFlags(flags) else window.clearFlags(flags)
         }
+    }
+
+    private companion object {
+        const val STATE_ALARM_SCREEN_OPEN = "alarm_screen_open"
     }
 }
