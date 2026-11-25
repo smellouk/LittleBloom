@@ -125,6 +125,7 @@ public fun LbFlowHeader(
  *
  * @param stepText "Step 2 of 7" / "Schritt 2 von 7" (also the progress description).
  * @param trailingActions Night toggle + emergency pill (emergency is never locked away).
+ * @param primaryModifier / [secondaryModifier] applied to the buttons (e.g. test tags for E2E).
  */
 @Composable
 public fun LbOnboardingScaffold(
@@ -140,6 +141,8 @@ public fun LbOnboardingScaffold(
     onBack: (() -> Unit)? = null,
     backContentDescription: String? = null,
     trailingActions: @Composable () -> Unit = {},
+    primaryModifier: Modifier = Modifier,
+    secondaryModifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     Scaffold(
@@ -157,9 +160,9 @@ public fun LbOnboardingScaffold(
         bottomBar = {
             LbPinnedBottomBar {
                 if (secondaryLabel != null && onSecondary != null) {
-                    LbTextButton(secondaryLabel, onClick = onSecondary, modifier = Modifier.fillMaxWidth())
+                    LbTextButton(secondaryLabel, onClick = onSecondary, modifier = secondaryModifier.fillMaxWidth())
                 }
-                LbPrimaryButton(primaryLabel, onClick = onPrimary, enabled = primaryEnabled)
+                LbPrimaryButton(primaryLabel, onClick = onPrimary, modifier = primaryModifier, enabled = primaryEnabled)
             }
         },
     ) { padding ->
