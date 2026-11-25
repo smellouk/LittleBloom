@@ -14,6 +14,7 @@
 		8FAFEC0B24682CF5BDDC53AD /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B43EC0E08445403CA0A6D591 /* AppDelegate.swift */; };
 		92D41F774911F5DBEFF71A6F /* ReminderIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1088E2F89E1D3A412670F56D /* ReminderIntents.swift */; };
 		A1D6B4867D01F980F8BB0553 /* ReminderNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5534E4A87D5CF2AC1F2C6FC1 /* ReminderNotifications.swift */; };
+		AC2AA6E963C8C05469465D4B /* IosScreenSecurity.swift in Sources */ = {isa = PBXBuildFile; fileRef = C84477E9685EA721F60CDA0C /* IosScreenSecurity.swift */; };
 		B41B1D8EA577C26044B63C0B /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 159782693AE2AE5AA91E6171 /* Localizable.strings */; };
 		B93BA8F3F161E843DF564DD1 /* ReminderAlarmScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 359B139C9E9C39A785DBFFB6 /* ReminderAlarmScheduler.swift */; };
 		C0F7A35D4885F65609C797CF /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1281FD7988A07F5CCC33C4 /* iOSApp.swift */; };
@@ -40,6 +41,7 @@
 		B43EC0E08445403CA0A6D591 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		C117AD187833E2513BD2F553 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C49B0B02429FBBC9F867DDE1 /* iosApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = iosApp.entitlements; sourceTree = "<group>"; };
+		C84477E9685EA721F60CDA0C /* IosScreenSecurity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosScreenSecurity.swift; sourceTree = "<group>"; };
 		E24B05D37137D885C7DAB2F2 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		F6F5827D34029E7B25C232E6 /* InfoPlist.strings */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = InfoPlist.strings; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -102,6 +104,7 @@
 				B43EC0E08445403CA0A6D591 /* AppDelegate.swift */,
 				29D3263698045DA87405A951 /* ContentView.swift */,
 				7A1281FD7988A07F5CCC33C4 /* iOSApp.swift */,
+				C84477E9685EA721F60CDA0C /* IosScreenSecurity.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -306,6 +309,7 @@
 				554EC41F7859ABC375A9D3A4 /* ContentView.swift in Sources */,
 				C873A50B1D925AC272574118 /* CrashReporting.swift in Sources */,
 				76E68A165BBEA6775990CB18 /* IosReminderHealthProvider.swift in Sources */,
+				AC2AA6E963C8C05469465D4B /* IosScreenSecurity.swift in Sources */,
 				B93BA8F3F161E843DF564DD1 /* ReminderAlarmScheduler.swift in Sources */,
 				F8E9679640F8722DA4BF6CB3 /* ReminderBridge.swift in Sources */,
 				92D41F774911F5DBEFF71A6F /* ReminderIntents.swift in Sources */,

@@ -28,6 +28,8 @@ data class SettingsUiState(
     val hasCrashReporting: Boolean = false,
     val crashReportingEnabled: Boolean = false,
     val secureScreenEnabled: Boolean = false,
+    /** Android (FLAG_SECURE) also blocks screenshots; iOS can only cover the app-switcher preview. */
+    val secureScreenBlocksScreenshots: Boolean = true,
     val versionName: String = "",
     val versionCode: Int = 0,
     val flavor: String = "",
@@ -77,6 +79,7 @@ class SettingsViewModel(
     private val initial =
         SettingsUiState(
             hasCrashReporting = buildInfo.hasCrashReporting,
+            secureScreenBlocksScreenshots = buildInfo.platform == BuildInfo.Platform.ANDROID,
             versionName = buildInfo.versionName,
             versionCode = buildInfo.versionCode,
             flavor = buildInfo.flavor,

@@ -91,6 +91,12 @@ Known limits:
   infer it: the screen opens if an alarm is still ringing when the app becomes active.
 - AlarmKit needs a real device for a meaningful test; the simulator only checks that it builds.
 
+## Screen security
+
+`IosScreenSecurity` implements the `ScreenSecurity` port: while the setting is on, it covers every
+window with a blur on `willResignActive` and removes it on `didBecomeActive`, so the app-switcher
+snapshot shows no data. iOS doesn't let apps block screenshots; the settings copy says so.
+
 ## Notes for review
 
 - `ITSAppUsesNonExemptEncryption` = NO: the app only uses standard, OS-provided or open-source
