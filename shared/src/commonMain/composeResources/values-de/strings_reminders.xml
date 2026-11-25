@@ -6,7 +6,7 @@
     <string name="reminders_line_off">Erinnerungen sind aus</string>
     <string name="reminders_line_paused">Pausiert bis %1$s</string>
     <string name="reminders_line_no_feeding_yet">Die Erinnerung startet nach dem ersten eingetragenen Stillen</string>
-    <string name="reminders_line_after_this_feeding">Die nächste Erinnerung wird nach diesem Stillen gesetzt</string>
+    <string name="reminders_line_after_this_feeding">Erinnerung folgt nach diesem Stillen</string>
     <string name="reminders_line_none_scheduled">Keine Erinnerung geplant · wird nach dem nächsten Stillen gesetzt</string>
     <string name="reminders_line_no_times">Keine Erinnerung geplant · keine Uhrzeiten eingetragen</string>
     <string name="reminders_line_snoozed">Geschlummerte Erinnerung: %1$s</string>
@@ -76,7 +76,7 @@
     <string name="reminders_when_tomorrow">morgen %1$s</string>
     <string name="reminders_line_scheduled_alongside">Geplante Erinnerung: %1$s</string>
     <string name="reminders_qualifier_notifications">Benachrichtigungen sind aus, sie erscheint eventuell nicht</string>
-    <string name="reminders_qualifier_late">Klingelt eventuell später</string>
+    <string name="reminders_qualifier_late">Kann sich verzögern oder stumm bleiben</string>
     <string name="reminders_qualifier_sound">Ton ist eventuell blockiert</string>
     <string name="reminders_qualifier_full_screen">Erscheint eventuell nur als Benachrichtigung</string>
     <string name="reminders_check_settings">Einstellungen prüfen</string>

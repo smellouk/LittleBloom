@@ -6,7 +6,7 @@
     <string name="reminders_line_off">Reminders are off</string>
     <string name="reminders_line_paused">Paused until %1$s</string>
     <string name="reminders_line_no_feeding_yet">Reminder starts after the first recorded feeding</string>
-    <string name="reminders_line_after_this_feeding">Next reminder is set after this feeding</string>
+    <string name="reminders_line_after_this_feeding">Reminder set after this feeding ends</string>
     <string name="reminders_line_none_scheduled">No reminder scheduled · set after the next feeding</string>
     <string name="reminders_line_no_times">No reminder scheduled · no times added</string>
     <string name="reminders_line_snoozed">Snoozed alert: %1$s</string>
@@ -76,7 +76,7 @@
     <string name="reminders_when_tomorrow">tomorrow %1$s</string>
     <string name="reminders_line_scheduled_alongside">Scheduled reminder: %1$s</string>
     <string name="reminders_qualifier_notifications">Notifications are off, so it may not show</string>
-    <string name="reminders_qualifier_late">May ring late</string>
+    <string name="reminders_qualifier_late">May be delayed or not sound</string>
     <string name="reminders_qualifier_sound">Sound may be blocked</string>
     <string name="reminders_qualifier_full_screen">May show only as a notification</string>
     <string name="reminders_check_settings">Check settings</string>
