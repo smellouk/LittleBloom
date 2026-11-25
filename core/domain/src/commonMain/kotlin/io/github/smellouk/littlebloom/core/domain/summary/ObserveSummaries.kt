@@ -11,6 +11,7 @@ import io.github.smellouk.littlebloom.core.domain.time.today
 import io.github.smellouk.littlebloom.core.model.Diaper
 import io.github.smellouk.littlebloom.core.model.Feeding
 import io.github.smellouk.littlebloom.core.model.Measurement
+import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.Sleep
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -31,6 +32,8 @@ import kotlin.time.Instant
  * (e.g. a once-per-minute flow, replaying or not) to keep them current. `ticks` is collected exactly
  * once: every tick re-resolves the time zone (and "today"), re-subscribes the range queries and
  * recomputes, so time-zone changes and midnight are picked up on the next tick.
+ *
+ * Summaries are per baby: every observer takes the baby id and only reads that baby's records.
  */
 
 private class Records(
@@ -55,6 +58,7 @@ private class RecordSources(
     private val clock: Clock,
 ) {
     fun <T> observe(
+        babyId: RecordId,
         ticks: Flow<Any?>,
         query: () -> Query<T>,
     ): Flow<T> =
@@ -63,10 +67,10 @@ private class RecordSources(
             .map { query() }
             .flatMapLatest { q ->
                 combine(
-                    feedings.observeBetween(q.range.start, q.range.endExclusive),
-                    diapers.observeBetween(q.range.start, q.range.endExclusive),
-                    sleeps.observeBetween(q.range.start, q.range.endExclusive),
-                    measurements.observeAll(),
+                    feedings.observeBetween(babyId, q.range.start, q.range.endExclusive),
+                    diapers.observeBetween(babyId, q.range.start, q.range.endExclusive),
+                    sleeps.observeBetween(babyId, q.range.start, q.range.endExclusive),
+                    measurements.observeAll(babyId),
                 ) { f, d, s, m -> q.compute(Records(f, d, s, m, clock.now())) }
             }.distinctUntilChanged()
 }
@@ -83,13 +87,16 @@ public class ObserveDailySummary(
     private val sources = RecordSources(feedings, diapers, sleeps, measurements, clock)
 
     public operator fun invoke(
+        babyId: RecordId,
         date: LocalDate,
         ticks: Flow<Any?> = emptyFlow(),
-    ): Flow<DailySummary> = sources.observe(ticks) { dailyQuery(date) }
+    ): Flow<DailySummary> = sources.observe(babyId, ticks) { dailyQuery(date) }
 
-    /** Today's summary; switches to the new day on the first tick after midnight. */
-    public fun today(ticks: Flow<Any?> = emptyFlow()): Flow<DailySummary> =
-        sources.observe(ticks) { dailyQuery(clock.today(timeZoneProvider)) }
+    /** [babyId]'s summary of today; switches to the new day on the first tick after midnight. */
+    public fun today(
+        babyId: RecordId,
+        ticks: Flow<Any?> = emptyFlow(),
+    ): Flow<DailySummary> = sources.observe(babyId, ticks) { dailyQuery(clock.today(timeZoneProvider)) }
 
     private fun dailyQuery(date: LocalDate): Query<DailySummary> {
         val timeZone = timeZoneProvider.current()
@@ -111,11 +118,12 @@ public class ObserveWeeklyOverview(
     private val sources = RecordSources(feedings, diapers, sleeps, measurements, clock)
 
     public operator fun invoke(
+        babyId: RecordId,
         endDate: LocalDate,
         ticks: Flow<Any?> = emptyFlow(),
     ): Flow<WeeklyOverview> {
         val startDate = endDate.minus(DAYS - 1, DateTimeUnit.DAY)
-        return sources.observe(ticks) {
+        return sources.observe(babyId, ticks) {
             val timeZone = timeZoneProvider.current()
             Query(dateRange(startDate, endDate, timeZone)) { r ->
                 WeeklyOverview(

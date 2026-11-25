@@ -8,11 +8,14 @@ import io.github.smellouk.littlebloom.core.model.ReminderPlan
 import io.github.smellouk.littlebloom.core.model.ReminderState
 import io.github.smellouk.littlebloom.core.testing.FakeAlarmScheduler
 import io.github.smellouk.littlebloom.core.testing.FakeAlarmScheduler.Call
+import io.github.smellouk.littlebloom.core.testing.FakeBabyRepository
 import io.github.smellouk.littlebloom.core.testing.FakeFeedingRepository
 import io.github.smellouk.littlebloom.core.testing.FakeReminderRepository
 import io.github.smellouk.littlebloom.core.testing.FakeUpcomingAlarmScheduler
+import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.TestTimeZoneProvider
+import io.github.smellouk.littlebloom.core.testing.aBaby
 import io.github.smellouk.littlebloom.core.testing.aFeeding
 import io.github.smellouk.littlebloom.core.testing.aRunningFeeding
 import kotlinx.coroutines.CoroutineScope
@@ -41,12 +44,14 @@ class ReminderCoordinatorTest {
 
     private val clock = TestClock(berlin("2026-05-10T09:00"))
     private val zone = TestTimeZoneProvider(berlin)
+    private val babies = FakeBabyRepository(aBaby())
     private val feedings = FakeFeedingRepository()
     private val reminders = FakeReminderRepository()
     private val alarms = FakeAlarmScheduler()
 
     private fun coordinator(scope: CoroutineScope) =
         ReminderCoordinator(
+            babies,
             feedings,
             reminders,
             alarms,
@@ -184,7 +189,7 @@ class ReminderCoordinatorTest {
             c.reconcile()
             clock.current = berlin("2026-05-10T11:00")
 
-            assertTrue(c.onAlarmFired(AlarmSlot.PLANNED))
+            assertTrue(c.onAlarmFired(FixtureBabyId, AlarmSlot.PLANNED))
 
             assertEquals(berlin("2026-05-10T11:00"), reminders.state.value.lastFiredAt)
             assertNull(alarms.scheduledAt(AlarmSlot.PLANNED))
@@ -198,7 +203,7 @@ class ReminderCoordinatorTest {
             val c = subject()
             c.reconcile()
 
-            assertTrue(c.onAlarmFired(AlarmSlot.PLANNED))
+            assertTrue(c.onAlarmFired(FixtureBabyId, AlarmSlot.PLANNED))
 
             assertEquals(berlin("2026-05-10T08:00"), reminders.state.value.lastFiredAt)
             assertNull(alarms.scheduledAt(AlarmSlot.PLANNED))
@@ -212,7 +217,7 @@ class ReminderCoordinatorTest {
             val c = subject()
             clock.current = berlin("2026-05-10T11:00")
 
-            assertTrue(c.onAlarmFired(AlarmSlot.PLANNED))
+            assertTrue(c.onAlarmFired(FixtureBabyId, AlarmSlot.PLANNED))
 
             assertEquals(berlin("2026-05-10T18:00"), alarms.scheduledAt(AlarmSlot.PLANNED))
         }
@@ -227,7 +232,7 @@ class ReminderCoordinatorTest {
             val c = subject()
             clock.current = berlin("2026-05-10T14:00")
 
-            assertTrue(c.onAlarmFired(AlarmSlot.PLANNED))
+            assertTrue(c.onAlarmFired(FixtureBabyId, AlarmSlot.PLANNED))
 
             // The interval candidate (07:00) already fired, so only the next fixed time remains.
             assertEquals(previouslyFired, reminders.state.value.lastFiredAt)
@@ -242,9 +247,9 @@ class ReminderCoordinatorTest {
             val c = subject()
             clock.current = berlin("2026-05-10T14:00")
 
-            assertTrue(c.onAlarmFired(AlarmSlot.PLANNED))
+            assertTrue(c.onAlarmFired(FixtureBabyId, AlarmSlot.PLANNED))
             clock.advanceBy(1.minutes)
-            assertFalse(c.onAlarmFired(AlarmSlot.PLANNED))
+            assertFalse(c.onAlarmFired(FixtureBabyId, AlarmSlot.PLANNED))
         }
 
     @Test
@@ -254,7 +259,7 @@ class ReminderCoordinatorTest {
             feedings.upsert(aFeeding(startedAt = berlin("2026-05-10T08:00")))
             val c = subject()
             clock.current = berlin("2026-05-10T10:00")
-            assertTrue(c.onAlarmFired(AlarmSlot.PLANNED))
+            assertTrue(c.onAlarmFired(FixtureBabyId, AlarmSlot.PLANNED))
             // A feeding at 10:40 moves the interval reminder from 11:00 to 13:40 …
             clock.current = berlin("2026-05-10T10:40")
             feedings.upsert(aFeeding(startedAt = clock.now(), leftDuration = 0.minutes))
@@ -262,7 +267,7 @@ class ReminderCoordinatorTest {
             // … but the old 11:00 alarm is still delivered: it must not be taken for the 10:00 fixed time.
             clock.current = berlin("2026-05-10T11:00")
 
-            assertFalse(c.onAlarmFired(AlarmSlot.PLANNED))
+            assertFalse(c.onAlarmFired(FixtureBabyId, AlarmSlot.PLANNED))
             assertEquals(berlin("2026-05-10T13:40"), alarms.scheduledAt(AlarmSlot.PLANNED))
         }
 
@@ -276,7 +281,7 @@ class ReminderCoordinatorTest {
             clock.current = berlin("2026-05-10T11:00")
             feedings.upsert(aFeeding(startedAt = berlin("2026-05-10T10:40")))
 
-            assertFalse(c.onAlarmFired(AlarmSlot.PLANNED))
+            assertFalse(c.onAlarmFired(FixtureBabyId, AlarmSlot.PLANNED))
 
             assertNull(reminders.state.value.lastFiredAt)
             assertEquals(berlin("2026-05-10T13:40"), alarms.scheduledAt(AlarmSlot.PLANNED))
@@ -291,7 +296,7 @@ class ReminderCoordinatorTest {
             val c = subject()
             clock.current = berlin("2026-05-10T11:00")
 
-            assertFalse(c.onAlarmFired(AlarmSlot.PLANNED))
+            assertFalse(c.onAlarmFired(FixtureBabyId, AlarmSlot.PLANNED))
             assertNull(alarms.scheduledAt(AlarmSlot.PLANNED))
         }
 
@@ -301,7 +306,7 @@ class ReminderCoordinatorTest {
             reminders.plan.value = ReminderPlan(enabled = false, interval = 3.hours)
             feedings.upsert(aFeeding(startedAt = berlin("2026-05-10T05:00")))
 
-            assertFalse(subject().onAlarmFired(AlarmSlot.PLANNED))
+            assertFalse(subject().onAlarmFired(FixtureBabyId, AlarmSlot.PLANNED))
         }
 
     @Test
@@ -312,8 +317,8 @@ class ReminderCoordinatorTest {
             val c = subject()
             clock.current = berlin("2026-05-10T11:00")
 
-            assertTrue(c.onAlarmFired(AlarmSlot.PLANNED))
-            assertFalse(c.onAlarmFired(AlarmSlot.PLANNED))
+            assertTrue(c.onAlarmFired(FixtureBabyId, AlarmSlot.PLANNED))
+            assertFalse(c.onAlarmFired(FixtureBabyId, AlarmSlot.PLANNED))
         }
 
     @Test
@@ -321,10 +326,10 @@ class ReminderCoordinatorTest {
         runTest {
             reminders.plan.value = intervalPlan()
             val c = subject()
-            c.snooze(10.minutes)
+            c.snooze(FixtureBabyId, 10.minutes)
             clock.advanceBy(10.minutes)
 
-            assertTrue(c.onAlarmFired(AlarmSlot.SNOOZE))
+            assertTrue(c.onAlarmFired(FixtureBabyId, AlarmSlot.SNOOZE))
 
             assertNull(reminders.state.value.snoozeUntil)
             assertNull(alarms.scheduledAt(AlarmSlot.SNOOZE))
@@ -335,7 +340,7 @@ class ReminderCoordinatorTest {
         runTest {
             reminders.plan.value = intervalPlan()
 
-            assertFalse(subject().onAlarmFired(AlarmSlot.SNOOZE))
+            assertFalse(subject().onAlarmFired(FixtureBabyId, AlarmSlot.SNOOZE))
         }
 
     @Test
@@ -343,10 +348,10 @@ class ReminderCoordinatorTest {
         runTest {
             reminders.plan.value = intervalPlan()
             val c = subject()
-            c.snooze(10.minutes)
+            c.snooze(FixtureBabyId, 10.minutes)
             clock.advanceBy(5.minutes)
 
-            assertFalse(c.onAlarmFired(AlarmSlot.SNOOZE))
+            assertFalse(c.onAlarmFired(FixtureBabyId, AlarmSlot.SNOOZE))
 
             assertEquals(berlin("2026-05-10T09:10"), reminders.state.value.snoozeUntil)
             assertEquals(berlin("2026-05-10T09:10"), alarms.scheduledAt(AlarmSlot.SNOOZE))
@@ -364,7 +369,7 @@ class ReminderCoordinatorTest {
             val planned = alarms.scheduledAt(AlarmSlot.PLANNED)
             alarms.clearCalls()
 
-            c.snooze(10.minutes)
+            c.snooze(FixtureBabyId, 10.minutes)
 
             assertEquals(listOf<Call>(Call.Schedule(AlarmSlot.SNOOZE, berlin("2026-05-10T09:10"))), alarms.calls)
             assertEquals(planned, alarms.scheduledAt(AlarmSlot.PLANNED))
@@ -378,7 +383,7 @@ class ReminderCoordinatorTest {
             feedings.upsert(aFeeding(startedAt = berlin("2026-05-10T08:00")))
             val c = subject()
             c.reconcile()
-            c.snooze(15.minutes)
+            c.snooze(FixtureBabyId, 15.minutes)
             c.reconcile()
 
             assertEquals(berlin("2026-05-10T11:00"), alarms.scheduledAt(AlarmSlot.PLANNED))
@@ -393,9 +398,9 @@ class ReminderCoordinatorTest {
             reminders.plan.value = intervalPlan()
             feedings.upsert(aFeeding(startedAt = berlin("2026-05-10T05:00"), activeSide = BreastSide.LEFT))
 
-            subject().startFeedingFromReminder(null)
+            subject().startFeedingFromReminder(FixtureBabyId, null)
 
-            val running = feedings.observeRunning().first()
+            val running = feedings.observeRunning(FixtureBabyId).first()
             assertNotNull(running)
             assertEquals(BreastSide.RIGHT, running.activeSide)
             assertEquals(clock.now(), running.startedAt)
@@ -407,9 +412,9 @@ class ReminderCoordinatorTest {
             reminders.plan.value = intervalPlan()
             feedings.upsert(aFeeding(startedAt = berlin("2026-05-10T05:00"), activeSide = BreastSide.LEFT))
 
-            subject().startFeedingFromReminder(BreastSide.LEFT)
+            subject().startFeedingFromReminder(FixtureBabyId, BreastSide.LEFT)
 
-            assertEquals(BreastSide.LEFT, feedings.observeRunning().first()?.activeSide)
+            assertEquals(BreastSide.LEFT, feedings.observeRunning(FixtureBabyId).first()?.activeSide)
         }
 
     @Test
@@ -417,9 +422,9 @@ class ReminderCoordinatorTest {
         runTest {
             reminders.plan.value = intervalPlan()
 
-            subject().startFeedingFromReminder(null)
+            subject().startFeedingFromReminder(FixtureBabyId, null)
 
-            val running = feedings.observeRunning().first()
+            val running = feedings.observeRunning(FixtureBabyId).first()
             assertNotNull(running)
             assertNull(running.activeSide)
         }
@@ -431,9 +436,9 @@ class ReminderCoordinatorTest {
             feedings.upsert(aFeeding(startedAt = berlin("2026-05-10T05:00")))
             val c = subject()
             c.reconcile()
-            c.snooze(10.minutes)
+            c.snooze(FixtureBabyId, 10.minutes)
 
-            c.startFeedingFromReminder(BreastSide.RIGHT)
+            c.startFeedingFromReminder(FixtureBabyId, BreastSide.RIGHT)
 
             assertNull(reminders.state.value.snoozeUntil)
             assertNull(alarms.scheduledAt(AlarmSlot.SNOOZE))
@@ -447,7 +452,7 @@ class ReminderCoordinatorTest {
             val running = aRunningFeeding(startedAt = berlin("2026-05-10T08:55"))
             feedings.upsert(running)
 
-            subject().startFeedingFromReminder(BreastSide.RIGHT)
+            subject().startFeedingFromReminder(FixtureBabyId, BreastSide.RIGHT)
 
             assertEquals(listOf(running), feedings.current)
         }
@@ -526,11 +531,11 @@ class ReminderCoordinatorTest {
             runCurrent()
             assertNull(alarms.scheduledAt(AlarmSlot.PLANNED))
 
-            reminders.savePlan(intervalPlan(interval = 2.hours))
+            reminders.savePlan(FixtureBabyId, intervalPlan(interval = 2.hours))
             runCurrent()
             assertEquals(berlin("2026-05-10T10:00"), alarms.scheduledAt(AlarmSlot.PLANNED))
 
-            reminders.savePlan(intervalPlan(interval = 2.hours).copy(enabled = false))
+            reminders.savePlan(FixtureBabyId, intervalPlan(interval = 2.hours).copy(enabled = false))
             runCurrent()
             assertNull(alarms.scheduledAt(AlarmSlot.PLANNED))
         }
@@ -549,13 +554,16 @@ class ReminderCoordinatorTest {
         runTest {
             reminders.plan.value = intervalPlan()
             val c = subject()
-            assertEquals(ReminderOutlook.NotScheduled(NoReminderReason.NO_FEEDING_YET), c.observeOutlook().first())
+            assertEquals(
+                ReminderOutlook.NotScheduled(NoReminderReason.NO_FEEDING_YET),
+                c.observeOutlook(FixtureBabyId).first(),
+            )
 
             feedings.upsert(aFeeding(startedAt = berlin("2026-05-10T08:00")))
 
             assertEquals(
                 ReminderOutlook.Scheduled(berlin("2026-05-10T11:00"), ReminderSource.INTERVAL),
-                c.observeOutlook().first(),
+                c.observeOutlook(FixtureBabyId).first(),
             )
         }
 
@@ -565,7 +573,7 @@ class ReminderCoordinatorTest {
             reminders.plan.value = ReminderPlan(enabled = true, fixedTimes = listOf(LocalTime(14, 0)))
             val c = subject()
 
-            c.observeOutlook().test {
+            c.observeOutlook(FixtureBabyId).test {
                 assertEquals(Instant.parse("2026-05-10T12:00:00Z"), (awaitItem() as ReminderOutlook.Scheduled).at)
                 zone.zone = TimeZone.of("Europe/London")
                 c.reconcile()
@@ -584,15 +592,18 @@ class ReminderCoordinatorTest {
             feedings.upsert(aFeeding(startedAt = berlin("2026-05-10T08:00")))
             val c = subject()
             clock.current = berlin("2026-05-10T11:00")
-            c.onAlarmFired(AlarmSlot.PLANNED)
+            c.onAlarmFired(FixtureBabyId, AlarmSlot.PLANNED)
 
-            assertEquals(ReminderOutlook.NotScheduled(NoReminderReason.ALREADY_FIRED), c.observeOutlook().first())
+            assertEquals(
+                ReminderOutlook.NotScheduled(NoReminderReason.ALREADY_FIRED),
+                c.observeOutlook(FixtureBabyId).first(),
+            )
         }
 
     // --- upcoming fixed times (iOS) ---
 
     private fun TestScope.subjectWithUpcoming(upcoming: FakeUpcomingAlarmScheduler) =
-        ReminderCoordinator(feedings, reminders, alarms, clock, zone, backgroundScope, upcoming)
+        ReminderCoordinator(babies, feedings, reminders, alarms, clock, zone, backgroundScope, upcoming)
 
     @Test
     fun reconcile_fixedTimesWithUpcomingScheduler_schedulesAllButPlanned() =
@@ -665,7 +676,7 @@ class ReminderCoordinatorTest {
 
             // 12:00 fired (and 08:00 next day) without the app running; the parent acts at 08:05.
             clock.current = berlin("2026-05-11T08:05")
-            assertTrue(c.onAlarmFired(AlarmSlot.PLANNED))
+            assertTrue(c.onAlarmFired(FixtureBabyId, AlarmSlot.PLANNED))
 
             assertEquals(berlin("2026-05-11T08:00"), reminders.state.value.lastFixedFiredAt)
             assertEquals(berlin("2026-05-11T12:00"), alarms.scheduledAt(AlarmSlot.PLANNED))

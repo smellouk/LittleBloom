@@ -47,6 +47,11 @@ public data class AppSettings(
     val backupTipDismissed: Boolean = false,
     /** Where a fresh launch opens (Settings → Start page). */
     val startPage: StartPage = StartPage.HOME,
+    /**
+     * The baby whose data the main screens show (PRD FR-25). Null or unknown falls back to the
+     * first non-archived baby.
+     */
+    val activeBabyId: RecordId? = null,
 ) {
     public val onboardingCompleted: Boolean get() = onboardingStep == OnboardingStep.DONE
 }

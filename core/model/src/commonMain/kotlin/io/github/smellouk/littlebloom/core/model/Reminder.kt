@@ -30,7 +30,10 @@ public data class ReminderState(
     val lastFixedFiredAt: Instant? = null,
 )
 
-/** The two alarm slots the scheduler manages (docs/REMINDERS.md §3). */
+/**
+ * The two alarm slots the scheduler manages per baby (docs/REMINDERS.md §3). An OS alarm is
+ * identified by the baby id plus the slot.
+ */
 public enum class AlarmSlot { PLANNED, SNOOZE }
 
 /** Things on the device that can prevent a reminder from firing, most important first. */

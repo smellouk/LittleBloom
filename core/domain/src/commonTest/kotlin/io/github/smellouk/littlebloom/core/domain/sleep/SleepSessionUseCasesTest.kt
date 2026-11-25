@@ -5,6 +5,7 @@ import io.github.smellouk.littlebloom.core.domain.common.ValidationError
 import io.github.smellouk.littlebloom.core.domain.repository.SleepRepository
 import io.github.smellouk.littlebloom.core.model.Sleep
 import io.github.smellouk.littlebloom.core.testing.FakeSleepRepository
+import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.aSleep
 import kotlinx.coroutines.async
@@ -26,20 +27,20 @@ class SleepSessionUseCasesTest {
     @Test
     fun start_noneRunning_createsRunningSession() =
         runTest {
-            val sleep = useCases.start()
+            val sleep = useCases.start(FixtureBabyId)
 
             assertTrue(sleep.isRunning)
             assertEquals(clock.now(), sleep.startedAt)
-            assertEquals(sleep, useCases.observeRunning().first())
+            assertEquals(sleep, useCases.observeRunning(FixtureBabyId).first())
         }
 
     @Test
     fun start_alreadyRunning_returnsExisting() =
         runTest {
-            val first = useCases.start()
+            val first = useCases.start(FixtureBabyId)
             clock.advanceBy(5.minutes)
 
-            assertEquals(first, useCases.start())
+            assertEquals(first, useCases.start(FixtureBabyId))
             assertEquals(1, repo.current.size)
         }
 
@@ -54,8 +55,8 @@ class SleepSessionUseCasesTest {
                     }
                 }
 
-            val a = async { SleepSessionUseCases(slowRepo, clock).start() }
-            val b = async { SleepSessionUseCases(slowRepo, clock).start() }
+            val a = async { SleepSessionUseCases(slowRepo, clock).start(FixtureBabyId) }
+            val b = async { SleepSessionUseCases(slowRepo, clock).start(FixtureBabyId) }
 
             assertEquals(a.await(), b.await())
             assertEquals(1, repo.current.size)
@@ -64,25 +65,25 @@ class SleepSessionUseCasesTest {
     @Test
     fun stop_running_setsEnd() =
         runTest {
-            useCases.start()
+            useCases.start(FixtureBabyId)
             clock.advanceBy(42.minutes)
 
-            val stopped = useCases.stop()!!
+            val stopped = useCases.stop(FixtureBabyId)!!
 
             assertEquals(42.minutes, stopped.duration(clock.now()))
-            assertNull(repo.observeRunning().first())
+            assertNull(repo.observeRunning(FixtureBabyId).first())
         }
 
     @Test
     fun stop_noneRunning_null() =
         runTest {
-            assertNull(useCases.stop())
+            assertNull(useCases.stop(FixtureBabyId))
         }
 
     @Test
     fun addManual_valid_saved() =
         runTest {
-            val result = useCases.addManual(clock.now() - 3.hours, clock.now() - 1.hours, "nap")
+            val result = useCases.addManual(FixtureBabyId, clock.now() - 3.hours, clock.now() - 1.hours, "nap")
 
             val saved = (result as SaveResult.Saved).value
             assertEquals(2.hours, saved.duration(clock.now()))
@@ -96,14 +97,14 @@ class SleepSessionUseCasesTest {
 
             assertEquals(
                 SaveResult.Invalid(setOf(ValidationError.END_NOT_AFTER_START)),
-                useCases.addManual(start, start),
+                useCases.addManual(FixtureBabyId, start, start),
             )
         }
 
     @Test
     fun addManual_inFuture_invalid() =
         runTest {
-            val result = useCases.addManual(clock.now() + 1.hours, clock.now() + 2.hours)
+            val result = useCases.addManual(FixtureBabyId, clock.now() + 1.hours, clock.now() + 2.hours)
 
             assertEquals(
                 SaveResult.Invalid(setOf(ValidationError.START_IN_FUTURE, ValidationError.END_IN_FUTURE)),
@@ -124,7 +125,7 @@ class SleepSessionUseCasesTest {
     @Test
     fun edit_reopenWhileAnotherRuns_invalid() =
         runTest {
-            useCases.start()
+            useCases.start(FixtureBabyId)
             val sleep = aSleep(startedAt = clock.now() - 3.hours, endedAt = clock.now() - 2.hours)
             repo.upsert(sleep)
 

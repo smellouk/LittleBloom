@@ -6,6 +6,7 @@ import io.github.smellouk.littlebloom.core.domain.summary.FeedingStats
 import io.github.smellouk.littlebloom.core.domain.time.localDate
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.Feeding
+import io.github.smellouk.littlebloom.core.model.RecordId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
@@ -77,7 +78,7 @@ public data class FeedingHistory(
     }
 }
 
-/** Observes the feeding history, optionally filtered to [from]..[to] (inclusive local dates). */
+/** Observes one baby's feeding history, optionally filtered to [from]..[to] (inclusive local dates). */
 public class ObserveFeedingHistory(
     private val repository: FeedingRepository,
     private val clock: Clock,
@@ -88,11 +89,12 @@ public class ObserveFeedingHistory(
      * to no ticking.
      */
     public operator fun invoke(
+        babyId: RecordId,
         from: LocalDate? = null,
         to: LocalDate? = null,
         ticks: Flow<Any?> = emptyFlow(),
     ): Flow<FeedingHistory> =
-        combine(repository.observeAll(), ticks.onStart { emit(Unit) }) { feedings, _ ->
+        combine(repository.observeAll(babyId), ticks.onStart { emit(Unit) }) { feedings, _ ->
             FeedingHistory.build(feedings, timeZoneProvider.current(), clock.now(), from, to)
         }
 }
