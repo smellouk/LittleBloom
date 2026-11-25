@@ -33,8 +33,9 @@ Don't add modules, layers, or libraries unless a doc or ADR calls for them.
 3. **Crashlytics only in `androidApp/src/play` and `iosApp`**, behind the `CrashReporter` port, off
    until the user opts in. Never attach custom keys, logs, or breadcrumbs. Never put user data
    (names, notes, measurements, record contents) in exception messages or logs.
-4. **Health data stays encrypted at rest.** DB via SQLCipher; attachments AES-GCM; keys only in
-   Keystore/Keychain. Never write plaintext health data to shared/external storage or caches that
+4. **Health data stays encrypted at rest.** DB via SQLCipher on Android; on iOS the DB is protected
+   by iOS Data Protection until the SQLCipher spike lands (ADR-0003, release blocker in ROADMAP);
+   attachments and backups AES-GCM; keys only in Keystore/Keychain. Never write plaintext health data to shared/external storage or caches that
    outlive viewing.
 5. **Emergency screen is reachable in one tap from every main screen.** Don't break this.
 6. **German and English for every user-facing string.** No hard-coded UI text.
