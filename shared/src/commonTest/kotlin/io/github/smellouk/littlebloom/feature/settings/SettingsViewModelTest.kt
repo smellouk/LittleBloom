@@ -7,6 +7,7 @@ import assertk.assertions.isFalse
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import io.github.smellouk.littlebloom.core.domain.common.BuildInfo
+import io.github.smellouk.littlebloom.core.domain.reminder.NoReminderReason
 import io.github.smellouk.littlebloom.core.model.AppSettings
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
 import io.github.smellouk.littlebloom.core.model.ThemeMode
@@ -16,11 +17,14 @@ import io.github.smellouk.littlebloom.core.testing.FakeSettingsRepository
 import io.github.smellouk.littlebloom.core.testing.aBaby
 import io.github.smellouk.littlebloom.feature.legal.FakeScreenSecurity
 import io.github.smellouk.littlebloom.feature.legal.FixedLanguageProvider
+import io.github.smellouk.littlebloom.feature.reminders.ReminderLine
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDateTime
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -49,6 +53,7 @@ class SettingsViewModelTest {
     private fun viewModel(
         hasCrashReporting: Boolean = true,
         platform: BuildInfo.Platform = BuildInfo.Platform.ANDROID,
+        reminders: ReminderSummarySource = ReminderSummarySource.None,
     ) =
         SettingsViewModel(
             babyRepository = babies,
@@ -65,6 +70,7 @@ class SettingsViewModelTest {
                     platform = platform,
                 ),
             languageProvider = FixedLanguageProvider(),
+            reminderSummarySource = reminders,
         )
 
     @Test
@@ -96,6 +102,46 @@ class SettingsViewModelTest {
 
             assertThat(settings.settings.value.themeMode).isEqualTo(ThemeMode.NIGHT)
         }
+
+    @Test
+    fun theme_openThenPick_appliesAndClosesDialog() =
+        runTest {
+            val vm = viewModel()
+            vm.state.test {
+                vm.onAction(SettingsAction.OpenTheme)
+                assertThat(expectMostRecentItem().dialog).isEqualTo(SettingsDialog.THEME)
+
+                vm.onAction(SettingsAction.SetThemeMode(ThemeMode.DARK))
+                val state = expectMostRecentItem()
+                assertThat(state.dialog).isEqualTo(SettingsDialog.NONE)
+                assertThat(state.themeMode).isEqualTo(ThemeMode.DARK)
+            }
+        }
+
+    @Test
+    fun reminderSummary_followsSource() =
+        runTest {
+            val summary = MutableStateFlow<ReminderSummary?>(ReminderSummary.NOT_SET_UP)
+            val vm = viewModel(reminders = { summary })
+            vm.state.test {
+                assertThat(expectMostRecentItem().reminderSummary).isEqualTo(ReminderSummary.NOT_SET_UP)
+
+                summary.value = ReminderSummary.PAUSED
+                assertThat(expectMostRecentItem().reminderSummary).isEqualTo(ReminderSummary.PAUSED)
+            }
+        }
+
+    @Test
+    fun reminderSummary_mapsEveryReminderLine() {
+        val time = LocalDateTime(2026, 11, 25, 14, 30)
+        assertThat(ReminderLine.NotSetUp.toSummary()).isEqualTo(ReminderSummary.NOT_SET_UP)
+        assertThat(ReminderLine.Off.toSummary()).isEqualTo(ReminderSummary.OFF)
+        assertThat(ReminderLine.Paused(time).toSummary()).isEqualTo(ReminderSummary.PAUSED)
+        assertThat(ReminderLine.Scheduled(time).toSummary()).isEqualTo(ReminderSummary.ON)
+        assertThat(
+            ReminderLine.NoneScheduled(NoReminderReason.NO_FEEDING_YET, fixedTimesMode = false).toSummary(),
+        ).isEqualTo(ReminderSummary.ON)
+    }
 
     @Test
     fun secureScreen_appliesAndPersists() =

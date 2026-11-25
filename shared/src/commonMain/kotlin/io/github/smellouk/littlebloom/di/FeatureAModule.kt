@@ -18,6 +18,8 @@ import io.github.smellouk.littlebloom.feature.legal.ReacceptanceViewModel
 import io.github.smellouk.littlebloom.feature.onboarding.AppGateViewModel
 import io.github.smellouk.littlebloom.feature.onboarding.OnboardingViewModel
 import io.github.smellouk.littlebloom.feature.settings.BabyProfileViewModel
+import io.github.smellouk.littlebloom.feature.settings.ReminderStatusSummarySource
+import io.github.smellouk.littlebloom.feature.settings.ReminderSummarySource
 import io.github.smellouk.littlebloom.feature.settings.SettingsViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
@@ -39,7 +41,8 @@ internal val featureAModule: Module =
         viewModelOf(::ReacceptanceViewModel)
         viewModel { (document: LegalDocument) -> LegalDocumentViewModel(document, get(), get()) }
         viewModelOf(::EmergencyViewModel)
-        viewModel { SettingsViewModel(get(), get(), get(), screenSecurity(), get(), get()) }
+        factory<ReminderSummarySource> { ReminderStatusSummarySource(get()) }
+        viewModel { SettingsViewModel(get(), get(), get(), screenSecurity(), get(), get(), get()) }
         viewModelOf(::BabyProfileViewModel)
         viewModelOf(::AboutLegalViewModel)
         viewModelOf(::WhatsNewHistoryViewModel)
