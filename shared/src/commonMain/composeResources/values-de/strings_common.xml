@@ -13,6 +13,8 @@
     <string name="common_on">An</string>
     <string name="common_off">Aus</string>
     <string name="common_night_mode">Nachtmodus</string>
+    <string name="common_night_theme_turn_on">Nachtdesign einschalten</string>
+    <string name="common_night_theme_turn_off">Nachtdesign ausschalten</string>
     <string name="common_emergency">Notfall</string>
     <string name="common_emergency_description">Notfall-Informationen</string>
 </resources>
