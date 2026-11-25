@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -25,18 +26,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.smellouk.littlebloom.core.designsystem.component.LbChevron
 import io.github.smellouk.littlebloom.core.designsystem.component.LbCompactFeedingCard
-import io.github.smellouk.littlebloom.core.designsystem.component.LbEmergencyEntryRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbIconBubble
+import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNightModeToggle
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNotMedicalDeviceLink
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
 import io.github.smellouk.littlebloom.core.designsystem.component.LbQuickActionTile
+import io.github.smellouk.littlebloom.core.designsystem.component.LbReminderRow
+import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSectionHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
 import io.github.smellouk.littlebloom.core.designsystem.component.LbStatCard
@@ -44,42 +51,48 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimelineRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbWhatsNewCard
 import io.github.smellouk.littlebloom.core.designsystem.component.LbWhatsNewItem
+import io.github.smellouk.littlebloom.core.designsystem.component.lbInteractiveBorder
+import io.github.smellouk.littlebloom.core.designsystem.component.lbIsLargeFontScale
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
-import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.feature.feeding.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.feeding.FeedingStartBar
 import io.github.smellouk.littlebloom.feature.feeding.RunningFeedingUi
 import io.github.smellouk.littlebloom.feature.feeding.dateTimeText
+import io.github.smellouk.littlebloom.feature.feeding.dayText
 import io.github.smellouk.littlebloom.feature.feeding.durationText
+import io.github.smellouk.littlebloom.feature.feeding.lastFinishedText
 import io.github.smellouk.littlebloom.feature.feeding.sideText
 import io.github.smellouk.littlebloom.feature.feeding.sidesText
-import io.github.smellouk.littlebloom.feature.reminders.ReminderDeliveryBannerCompact
-import io.github.smellouk.littlebloom.feature.reminders.ReminderStatusCard
+import io.github.smellouk.littlebloom.feature.feeding.spokenDurationText
+import io.github.smellouk.littlebloom.feature.feeding.switchToText
+import io.github.smellouk.littlebloom.feature.reminders.reminderContent
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.feeding_common_close
 import io.github.smellouk.littlebloom.resources.feeding_running_title
 import io.github.smellouk.littlebloom.resources.feeding_running_title_no_side
 import io.github.smellouk.littlebloom.resources.feeding_running_title_paused
-import io.github.smellouk.littlebloom.resources.feeding_side_glyph_left
-import io.github.smellouk.littlebloom.resources.feeding_side_glyph_right
-import io.github.smellouk.littlebloom.resources.feeding_stop
-import io.github.smellouk.littlebloom.resources.feeding_switch_to
+import io.github.smellouk.littlebloom.resources.feeding_stop_and_save
 import io.github.smellouk.littlebloom.resources.home_age_days
 import io.github.smellouk.littlebloom.resources.home_age_months
 import io.github.smellouk.littlebloom.resources.home_age_weeks
+import io.github.smellouk.littlebloom.resources.home_backup_tip_action
+import io.github.smellouk.littlebloom.resources.home_backup_tip_body
+import io.github.smellouk.littlebloom.resources.home_backup_tip_dismiss
+import io.github.smellouk.littlebloom.resources.home_backup_tip_title
 import io.github.smellouk.littlebloom.resources.home_emergency_entry
 import io.github.smellouk.littlebloom.resources.home_feeding_card_title
 import io.github.smellouk.littlebloom.resources.home_feeding_details
-import io.github.smellouk.littlebloom.resources.home_feeding_in_progress
-import io.github.smellouk.littlebloom.resources.home_feeding_last_side
+import io.github.smellouk.littlebloom.resources.home_feeding_no_previous
 import io.github.smellouk.littlebloom.resources.home_feeding_none
+import io.github.smellouk.littlebloom.resources.home_feeding_previous_title
 import io.github.smellouk.littlebloom.resources.home_feeding_started_ago
 import io.github.smellouk.littlebloom.resources.home_feeding_started_just_now
-import io.github.smellouk.littlebloom.resources.home_night_mode
+import io.github.smellouk.littlebloom.resources.home_night_mode_off
+import io.github.smellouk.littlebloom.resources.home_night_mode_on
 import io.github.smellouk.littlebloom.resources.home_not_medical_device
 import io.github.smellouk.littlebloom.resources.home_observation_behaviour
 import io.github.smellouk.littlebloom.resources.home_observation_breathing_effort
@@ -95,30 +108,36 @@ import io.github.smellouk.littlebloom.resources.home_stat_diapers
 import io.github.smellouk.littlebloom.resources.home_stat_diapers_value
 import io.github.smellouk.littlebloom.resources.home_stat_feedings
 import io.github.smellouk.littlebloom.resources.home_stat_feedings_meta
-import io.github.smellouk.littlebloom.resources.home_stat_none
 import io.github.smellouk.littlebloom.resources.home_stat_sleep
+import io.github.smellouk.littlebloom.resources.home_stat_sleep_none
 import io.github.smellouk.littlebloom.resources.home_stat_weight
+import io.github.smellouk.littlebloom.resources.home_stat_weight_none
 import io.github.smellouk.littlebloom.resources.home_stat_weight_value
 import io.github.smellouk.littlebloom.resources.home_tile_diaper
 import io.github.smellouk.littlebloom.resources.home_tile_feeding_history
 import io.github.smellouk.littlebloom.resources.home_tile_observation
 import io.github.smellouk.littlebloom.resources.home_tile_sleep_running
 import io.github.smellouk.littlebloom.resources.home_tile_sleep_start
+import io.github.smellouk.littlebloom.resources.home_tile_sleep_stop
+import io.github.smellouk.littlebloom.resources.home_tile_sleep_stop_description
 import io.github.smellouk.littlebloom.resources.home_title
 import io.github.smellouk.littlebloom.resources.home_title_baby
 import io.github.smellouk.littlebloom.resources.home_today
+import io.github.smellouk.littlebloom.resources.home_view_timer
 import io.github.smellouk.littlebloom.resources.home_whats_new_all
 import io.github.smellouk.littlebloom.resources.home_whats_new_got_it
 import io.github.smellouk.littlebloom.resources.home_whats_new_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
 /** Test tags used by Maestro flows. */
 object HomeTestTags {
     const val DIAPER = "home_diaper"
     const val SLEEP = "home_sleep"
+    const val SLEEP_STOP = "home_sleep_stop"
     const val OBSERVATION = "home_observation"
     const val FEEDING_HISTORY = "home_feeding_history"
     const val FEEDINGS_TODAY = "home_feedings_today"
@@ -126,7 +145,10 @@ object HomeTestTags {
     const val SLEEP_TODAY = "home_sleep_today"
     const val WEIGHT = "home_weight"
     const val FEEDING_CARD = "home_feeding_card"
+    const val REMINDER_ROW = "home_reminder_row"
     const val RUNNING_BAR = "home_running_bar"
+    const val VIEW_TIMER = "home_view_timer"
+    const val BACKUP_TIP = "home_backup_tip"
     const val EMERGENCY_ROW = "home_emergency_row"
     const val DISCLAIMER = "home_disclaimer"
 }
@@ -149,7 +171,10 @@ fun HomeScreen(
                 actions = {
                     LbNightModeToggle(
                         isNight = state.isNight,
-                        contentDescription = stringResource(Res.string.home_night_mode),
+                        contentDescription =
+                            stringResource(
+                                if (state.isNight) Res.string.home_night_mode_off else Res.string.home_night_mode_on,
+                            ),
                         onToggle = { onAction(HomeAction.ToggleNight) },
                     )
                 },
@@ -160,7 +185,7 @@ fun HomeScreen(
             if (running != null) {
                 RunningBar(running, onAction)
             } else {
-                FeedingStartBar(state.suggestedSide, onStart = { onAction(HomeAction.StartFeeding(it)) })
+                FeedingStartBar(state.suggestedSide?.opposite, onStart = { onAction(HomeAction.StartFeeding(it)) })
             }
         },
         snackbarHost = { LbSnackbarHost(snackbarHostState) },
@@ -173,13 +198,9 @@ fun HomeScreen(
                 .padding(horizontal = LbSpacing.screenPaddingCompact, vertical = LbSpacing.s4),
             verticalArrangement = Arrangement.spacedBy(LbSpacing.cardGap),
         ) {
-            FeedingCard(state, onAction)
-            ReminderStatusCard(
-                status = state.reminder,
-                today = state.today,
-                onAction = { onAction(HomeAction.Reminder(it)) },
-                onOpenSettings = { onAction(HomeAction.OpenReminderSettings) },
-            )
+            // The compact delivery banner lives inside this card, next to the time it qualifies.
+            FeedingAndReminderCard(state, onAction)
+            if (state.showBackupTip) BackupTipCard(onAction)
             if (whatsNew != null && state.whatsNewVersions.isNotEmpty()) {
                 LbWhatsNewCard(
                     title = stringResource(Res.string.home_whats_new_title, whatsNew.versionName),
@@ -194,12 +215,6 @@ fun HomeScreen(
                     onGotIt = { onAction(HomeAction.DismissWhatsNew) },
                     closeContentDescription = stringResource(Res.string.feeding_common_close),
                     onClose = { onAction(HomeAction.DismissWhatsNew) },
-                )
-            }
-            if (state.reminder.showDeliveryProblems) {
-                ReminderDeliveryBannerCompact(
-                    state.reminder.issues,
-                    onCheck = { onAction(HomeAction.OpenReminderSettings) },
                 )
             }
             QuickActions(state, onAction)
@@ -224,8 +239,10 @@ fun HomeScreen(
                     )
                 }
             }
-            LbEmergencyEntryRow(
+            // A calm link; the labelled Emergency action in the top bar stays the loud one.
+            LbNavigationRow(
                 stringResource(Res.string.home_emergency_entry),
+                LbIcons.Emergency,
                 onClick = { onAction(HomeAction.OpenEmergency) },
                 modifier = Modifier.padding(top = LbSpacing.s2).testTag(HomeTestTags.EMERGENCY_ROW),
             )
@@ -253,6 +270,7 @@ private fun homeTitle(state: HomeUiState): String {
     return stringResource(Res.string.home_title_baby, name, ageText)
 }
 
+/** Pinned bar while a feeding runs: describes the current feeding only. */
 @Composable
 private fun RunningBar(
     running: RunningFeedingUi,
@@ -265,81 +283,117 @@ private fun RunningBar(
             side == null -> stringResource(Res.string.feeding_running_title_no_side)
             else -> stringResource(Res.string.feeding_running_title, sideText(side))
         }
-    val switchTarget = side?.opposite
-    val switchLabel =
-        stringResource(
-            Res.string.feeding_switch_to,
-            stringResource(
-                if (switchTarget == BreastSide.LEFT) {
-                    Res.string.feeding_side_glyph_left
-                } else {
-                    Res.string.feeding_side_glyph_right
-                },
-            ),
-        )
     LbPinnedBottomBar {
         LbCompactFeedingCard(
             title = title,
             elapsed = running.total,
-            elapsedDescription = durationText(running.total),
-            switchLabel = switchLabel,
-            stopLabel = stringResource(Res.string.feeding_stop),
+            elapsedDescription = spokenDurationText(running.total),
+            viewLabel = stringResource(Res.string.home_view_timer),
+            onView = { onAction(HomeAction.OpenFeeding) },
+            switchLabel = side?.let { switchToText(it) },
+            stopLabel = stringResource(Res.string.feeding_stop_and_save),
             onSwitch = { onAction(HomeAction.SwitchSide) },
             onStop = { onAction(HomeAction.StopFeeding) },
-            modifier =
-                Modifier
-                    .testTag(HomeTestTags.RUNNING_BAR)
-                    .clickable { onAction(HomeAction.OpenFeeding) },
+            modifier = Modifier.testTag(HomeTestTags.RUNNING_BAR),
         )
     }
 }
 
+/**
+ * The finished feeding ("Last feeding", or "Previous feeding" while one runs — the running one is
+ * only described by the pinned bar) and the reminder, as two labelled rows of one card.
+ */
 @Composable
-private fun FeedingCard(
+private fun FeedingAndReminderCard(
     state: HomeUiState,
     onAction: (HomeAction) -> Unit,
 ) {
-    val feedingColors = LittleBloomTheme.colors.feeding
     Surface(
-        onClick = { onAction(HomeAction.OpenFeeding) },
-        modifier = Modifier.fillMaxWidth().testTag(HomeTestTags.FEEDING_CARD),
+        modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = lbInteractiveBorder(),
     ) {
+        Column {
+            FeedingSection(state, onAction)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            LbReminderRow(
+                reminderContent(
+                    status = state.reminder,
+                    today = state.today,
+                    onAction = { onAction(HomeAction.Reminder(it)) },
+                    onCheckSettings = { onAction(HomeAction.OpenReminderSettings) },
+                ),
+                onClick = { onAction(HomeAction.OpenReminderSettings) },
+                modifier = Modifier.testTag(HomeTestTags.REMINDER_ROW),
+            )
+        }
+    }
+}
+
+@Composable
+private fun FeedingSection(
+    state: HomeUiState,
+    onAction: (HomeAction) -> Unit,
+) {
+    val running = state.running != null
+    val last = state.lastFeeding
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button) { onAction(HomeAction.OpenFeeding) }
+            .semantics(mergeDescendants = true) {}
+            .testTag(HomeTestTags.FEEDING_CARD)
+            .padding(LbSpacing.cardPadding),
+        verticalArrangement = Arrangement.spacedBy(LbSpacing.s1),
+    ) {
+        // Icon beside the heading, details at full width: no indented column at 200 %.
         Row(
-            Modifier.padding(LbSpacing.cardPadding).semantics(mergeDescendants = true) {},
+            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
         ) {
-            LbIconBubble(LbIcons.Feeding, feedingColors.container, feedingColors.onContainer)
-            Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.s1)) {
-                Text(stringResource(Res.string.home_feeding_card_title), style = MaterialTheme.typography.titleMedium)
-                val last = state.lastFeeding
-                when {
-                    state.running != null -> {
-                        Text(
-                            stringResource(Res.string.home_feeding_in_progress),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = feedingColors.accent,
-                        )
-                        if (last != null) LastFeedingDetails(last, state)
-                    }
-                    last == null ->
-                        Text(
-                            stringResource(Res.string.home_feeding_none),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    else -> {
-                        Text(
-                            if (last.sinceStart < 1.minutes) {
-                                stringResource(Res.string.home_feeding_started_just_now)
-                            } else {
-                                stringResource(Res.string.home_feeding_started_ago, durationText(last.sinceStart))
-                            },
-                            style = LittleBloomTheme.typography.statValue,
-                        )
-                        LastFeedingDetails(last, state)
-                    }
+            LbIconBubble(LbRecordType.Feeding, size = 32.dp)
+            Text(
+                stringResource(
+                    if (running) Res.string.home_feeding_previous_title else Res.string.home_feeding_card_title,
+                ),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f).semantics { heading() },
+            )
+            LbChevron()
+        }
+        when {
+            last == null ->
+                Text(
+                    stringResource(if (running) Res.string.home_feeding_no_previous else Res.string.home_feeding_none),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            else -> {
+                if (!running) {
+                    Text(
+                        if (last.sinceStart < 1.minutes) {
+                            stringResource(Res.string.home_feeding_started_just_now)
+                        } else {
+                            stringResource(Res.string.home_feeding_started_ago, durationText(last.sinceStart))
+                        },
+                        style = LittleBloomTheme.typography.statValue,
+                    )
+                }
+                Text(
+                    stringResource(
+                        Res.string.home_feeding_details,
+                        dateTimeText(last.startedAt, state.today),
+                        sidesText(last.left, last.right),
+                    ),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                // The start bar shows "Last finished" beside the buttons, except at large font
+                // scale (compact bar) and while a feeding runs (no start bar).
+                val finishing = last.finishingSide
+                if (finishing != null && (running || lbIsLargeFontScale())) {
+                    Text(lastFinishedText(finishing), style = MaterialTheme.typography.bodyLarge)
                 }
             }
         }
@@ -347,24 +401,48 @@ private fun FeedingCard(
 }
 
 @Composable
-private fun LastFeedingDetails(
-    last: LastFeedingUi,
-    state: HomeUiState,
-) {
-    Text(
-        stringResource(
-            Res.string.home_feeding_details,
-            dateTimeText(last.startedAt, state.today),
-            sidesText(last.left, last.right),
-        ),
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-    last.finishingSide?.let { side ->
-        Text(
-            stringResource(Res.string.home_feeding_last_side, sideText(side)),
-            style = MaterialTheme.typography.bodyLarge,
-        )
+private fun BackupTipCard(onAction: (HomeAction) -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().testTag(HomeTestTags.BACKUP_TIP),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            Modifier.padding(start = LbSpacing.s4, end = LbSpacing.s2, top = LbSpacing.s4, bottom = LbSpacing.s2),
+            verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),
+        ) {
+            Row(
+                Modifier.padding(end = LbSpacing.s2).semantics(mergeDescendants = true) {},
+                horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+            ) {
+                LbIconBubble(
+                    LbIcons.Backup,
+                    MaterialTheme.colorScheme.primaryContainer,
+                    MaterialTheme.colorScheme.onPrimaryContainer,
+                    size = 32.dp,
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.s1)) {
+                    Text(
+                        stringResource(Res.string.home_backup_tip_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(stringResource(Res.string.home_backup_tip_body), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                LbTextButton(
+                    stringResource(Res.string.home_backup_tip_dismiss),
+                    onClick = { onAction(HomeAction.DismissBackupTip) },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                LbTextButton(
+                    stringResource(Res.string.home_backup_tip_action),
+                    onClick = { onAction(HomeAction.OpenBackup) },
+                    icon = LbIcons.Backup,
+                )
+            }
+        }
     }
 }
 
@@ -375,18 +453,20 @@ private fun LastFeedingDetails(
 @Composable
 private fun TwoByTwo(
     cells: List<@Composable (Modifier) -> Unit>,
-    labels: List<String> = emptyList(),
-    chrome: Dp = 0.dp,
+    labels: List<Pair<String, Dp>> = emptyList(),
 ) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val style = MaterialTheme.typography.titleMedium
     BoxWithConstraints {
-        val slotPx = with(density) { ((maxWidth - LbSpacing.cardGap) / 2 - chrome).roundToPx() }.coerceAtLeast(1)
         val tooWide =
-            labels.any { label ->
+            labels.any { (label, chrome) ->
+                val slotPx =
+                    with(
+                        density,
+                    ) { ((maxWidth - LbSpacing.cardGap) / 2 - chrome).roundToPx() }.coerceAtLeast(1)
                 measurer.measure(label, style, constraints = Constraints(maxWidth = slotPx)).lineCount > 2 ||
-                    label.split(' ').any { word -> measurer.measure(word, style).size.width > slotPx }
+                    label.split(' ', '-').any { word -> measurer.measure(word, style).size.width > slotPx }
             }
         val perRow = if (tooWide || density.fontScale >= 1.5f) 1 else 2
         Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.cardGap)) {
@@ -402,77 +482,106 @@ private fun TwoByTwo(
     }
 }
 
+private val TILE_CHROME = 84.dp
+private val TILE_CHROME_CHEVRON = 112.dp
+
 @Composable
 private fun QuickActions(
     state: HomeUiState,
     onAction: (HomeAction) -> Unit,
 ) {
     val sleeping = state.sleepRunning
-    TwoByTwo(
-        labels =
-            listOf(
-                stringResource(Res.string.home_tile_diaper),
-                stringResource(
-                    if (sleeping !=
-                        null
-                    ) {
-                        Res.string.home_tile_sleep_running
-                    } else {
-                        Res.string.home_tile_sleep_start
-                    },
+    val diaperLabel = stringResource(Res.string.home_tile_diaper)
+    val sleepLabel =
+        if (sleeping != null) {
+            stringResource(Res.string.home_tile_sleep_running, durationText(sleeping))
+        } else {
+            stringResource(Res.string.home_tile_sleep_start)
+        }
+    val observationLabel = stringResource(Res.string.home_tile_observation)
+    val historyLabel = stringResource(Res.string.home_tile_feeding_history)
+    val stopSleepDescription = stringResource(Res.string.home_tile_sleep_stop_description)
+    val diaperCell: @Composable (Modifier) -> Unit = { m ->
+        LbQuickActionTile(
+            diaperLabel,
+            LbRecordType.DiaperWet,
+            onClick = { onAction(HomeAction.OpenDiaperSheet) },
+            modifier = m.testTag(HomeTestTags.DIAPER),
+            icon = LbIcons.Diaper,
+        )
+    }
+    val startSleepCell: @Composable (Modifier) -> Unit = { m ->
+        LbQuickActionTile(
+            sleepLabel,
+            LbRecordType.Sleep,
+            onClick = { onAction(HomeAction.StartSleep) },
+            modifier = m.testTag(HomeTestTags.SLEEP),
+        )
+    }
+    val observationCell: @Composable (Modifier) -> Unit = { m ->
+        LbQuickActionTile(
+            observationLabel,
+            LbRecordType.Symptom,
+            onClick = { onAction(HomeAction.AddObservation) },
+            modifier = m.testTag(HomeTestTags.OBSERVATION),
+            icon = LbIcons.Observation,
+        )
+    }
+    val historyCell: @Composable (Modifier) -> Unit = { m ->
+        LbQuickActionTile(
+            historyLabel,
+            LbRecordType.Feeding,
+            onClick = { onAction(HomeAction.OpenFeedingHistory) },
+            modifier = m.testTag(HomeTestTags.FEEDING_HISTORY),
+            icon = LbIcons.Timer,
+            showChevron = true,
+        )
+    }
+    // Space in a tile that isn't label: padding + icon bubble + gap (+ chevron and its gap).
+    if (sleeping == null) {
+        TwoByTwo(
+            labels =
+                listOf(
+                    diaperLabel to TILE_CHROME,
+                    sleepLabel to TILE_CHROME,
+                    observationLabel to TILE_CHROME,
+                    historyLabel to TILE_CHROME_CHEVRON,
                 ),
-                stringResource(Res.string.home_tile_observation),
-                stringResource(Res.string.home_tile_feeding_history),
-            ),
-        // Tile padding (2 x 16) + icon bubble (40) + gap (12).
-        chrome = 84.dp,
-        cells =
-            listOf(
-                { m ->
-                    LbQuickActionTile(
-                        stringResource(Res.string.home_tile_diaper),
-                        LbRecordType.DiaperWet,
-                        onClick = { onAction(HomeAction.OpenDiaperSheet) },
-                        modifier = m.testTag(HomeTestTags.DIAPER),
-                        icon = LbIcons.Diaper,
+            cells = listOf(diaperCell, startSleepCell, observationCell, historyCell),
+        )
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.cardGap)) {
+            // While sleep runs it gets a full row: state on top (opens sleep details), a separate
+            // Stop & save below, so the two can't be mixed up.
+            LbQuickActionTile(
+                sleepLabel,
+                LbRecordType.Sleep,
+                onClick = { onAction(HomeAction.OpenSleepHistory) },
+                modifier = Modifier.fillMaxWidth().testTag(HomeTestTags.SLEEP),
+                showChevron = true,
+                action = {
+                    LbSecondaryButton(
+                        stringResource(Res.string.home_tile_sleep_stop),
+                        onClick = { onAction(HomeAction.StopSleep) },
+                        icon = LbIcons.Stop,
+                        modifier =
+                            Modifier
+                                .testTag(HomeTestTags.SLEEP_STOP)
+                                .semantics { contentDescription = stopSleepDescription },
                     )
                 },
-                { m ->
-                    LbQuickActionTile(
-                        stringResource(
-                            if (sleeping !=
-                                null
-                            ) {
-                                Res.string.home_tile_sleep_running
-                            } else {
-                                Res.string.home_tile_sleep_start
-                            },
-                        ),
-                        LbRecordType.Sleep,
-                        onClick = { onAction(HomeAction.ToggleSleep) },
-                        modifier = m.testTag(HomeTestTags.SLEEP),
-                        supportingText = sleeping?.let { durationText(it) },
-                    )
-                },
-                { m ->
-                    LbQuickActionTile(
-                        stringResource(Res.string.home_tile_observation),
-                        LbRecordType.Symptom,
-                        onClick = { onAction(HomeAction.AddObservation) },
-                        modifier = m.testTag(HomeTestTags.OBSERVATION),
-                    )
-                },
-                { m ->
-                    LbQuickActionTile(
-                        stringResource(Res.string.home_tile_feeding_history),
-                        LbRecordType.Feeding,
-                        onClick = { onAction(HomeAction.OpenFeedingHistory) },
-                        modifier = m.testTag(HomeTestTags.FEEDING_HISTORY),
-                        icon = LbIcons.Timer,
-                    )
-                },
-            ),
-    )
+            )
+            TwoByTwo(
+                labels =
+                    listOf(
+                        diaperLabel to TILE_CHROME,
+                        observationLabel to TILE_CHROME,
+                        historyLabel to TILE_CHROME_CHEVRON,
+                    ),
+                cells = listOf(diaperCell, observationCell, historyCell),
+            )
+        }
+    }
 }
 
 @Composable
@@ -481,7 +590,6 @@ private fun TodayStats(
     onAction: (HomeAction) -> Unit,
 ) {
     val stats = state.stats
-    val none = stringResource(Res.string.home_stat_none)
     TwoByTwo(
         listOf(
             { m ->
@@ -492,9 +600,7 @@ private fun TodayStats(
                     onClick = { onAction(HomeAction.OpenFeedingHistory) },
                     modifier = m.testTag(HomeTestTags.FEEDINGS_TODAY),
                     meta =
-                        if (stats.feedings >
-                            0
-                        ) {
+                        if (stats.feedings > 0) {
                             stringResource(Res.string.home_stat_feedings_meta, durationText(stats.feedingTotal))
                         } else {
                             null
@@ -512,21 +618,26 @@ private fun TodayStats(
                 )
             },
             { m ->
+                val hasSleep = stats.sleep > Duration.ZERO
                 LbStatCard(
                     stringResource(Res.string.home_stat_sleep),
-                    if (stats.sleep > kotlin.time.Duration.ZERO) durationText(stats.sleep) else none,
+                    if (hasSleep) durationText(stats.sleep) else stringResource(Res.string.home_stat_sleep_none),
                     LbRecordType.Sleep,
                     onClick = { onAction(HomeAction.OpenSleepHistory) },
                     modifier = m.testTag(HomeTestTags.SLEEP_TODAY),
+                    valueIsPlaceholder = !hasSleep,
                 )
             },
             { m ->
+                val grams = stats.weightGrams
                 LbStatCard(
                     stringResource(Res.string.home_stat_weight),
-                    stats.weightGrams?.let { weightText(it) } ?: none,
+                    grams?.let { weightText(it) } ?: stringResource(Res.string.home_stat_weight_none),
                     LbRecordType.Growth,
                     onClick = { onAction(HomeAction.OpenGrowth) },
                     modifier = m.testTag(HomeTestTags.WEIGHT),
+                    meta = stats.weightDate?.takeIf { grams != null }?.let { dayText(it, state.today) },
+                    valueIsPlaceholder = grams == null,
                 )
             },
         ),

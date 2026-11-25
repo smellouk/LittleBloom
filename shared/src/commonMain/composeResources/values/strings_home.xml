@@ -14,20 +14,17 @@
         <item quantity="one">%1$d month</item>
         <item quantity="other">%1$d months</item>
     </plurals>
-    <string name="home_night_mode">Night mode</string>
 
     <string name="home_feeding_card_title">Last feeding</string>
     <string name="home_feeding_none">No feedings recorded yet.</string>
     <string name="home_feeding_started_ago">Started %1$s ago</string>
     <string name="home_feeding_started_just_now">Started just now</string>
     <string name="home_feeding_details">%1$s · %2$s</string>
-    <string name="home_feeding_last_side">Last side: %1$s</string>
-    <string name="home_feeding_in_progress">In progress</string>
 
-    <string name="home_tile_diaper">Diaper</string>
+    <string name="home_tile_diaper">Log diaper</string>
     <string name="home_tile_sleep_start">Start sleep</string>
-    <string name="home_tile_sleep_running">Sleeping · Stop</string>
-    <string name="home_tile_observation">Observation</string>
+    <string name="home_tile_sleep_running">Sleeping · %1$s</string>
+    <string name="home_tile_observation">Add observation</string>
     <string name="home_tile_feeding_history">Feeding history</string>
 
     <string name="home_today">Today</string>
@@ -36,9 +33,8 @@
     <string name="home_stat_diapers">Diapers</string>
     <string name="home_stat_diapers_value">%1$s wet · %2$s dirty</string>
     <string name="home_stat_sleep">Sleep today</string>
-    <string name="home_stat_weight">Last weight</string>
+    <string name="home_stat_weight">Latest weight</string>
     <string name="home_stat_weight_value">%1$s.%2$s kg</string>
-    <string name="home_stat_none">—</string>
 
     <string name="home_recent_observations">Recent observations</string>
     <string name="home_see_all">See all</string>
@@ -60,4 +56,17 @@
 
     <string name="home_sleep_started">Sleep started</string>
     <string name="home_sleep_saved">Sleep saved · %1$s</string>
+    <string name="home_night_mode_on">Turn on Night theme</string>
+    <string name="home_night_mode_off">Turn off Night theme</string>
+    <string name="home_feeding_previous_title">Previous feeding</string>
+    <string name="home_feeding_no_previous">No earlier feeding recorded.</string>
+    <string name="home_tile_sleep_stop">Stop &amp; save</string>
+    <string name="home_tile_sleep_stop_description">Stop and save sleep</string>
+    <string name="home_stat_sleep_none">No sleep recorded</string>
+    <string name="home_stat_weight_none">No weight recorded</string>
+    <string name="home_view_timer">View timer</string>
+    <string name="home_backup_tip_title">Keep a spare copy</string>
+    <string name="home_backup_tip_body">Keep a spare copy of your records in case you change or lose your phone. Backups aren\'t automatic.</string>
+    <string name="home_backup_tip_action">Back up now</string>
+    <string name="home_backup_tip_dismiss">Dismiss</string>
 </resources>

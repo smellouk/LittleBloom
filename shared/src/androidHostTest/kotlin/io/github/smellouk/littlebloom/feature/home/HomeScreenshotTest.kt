@@ -1,6 +1,16 @@
 package io.github.smellouk.littlebloom.feature.home
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.intl.Locale
+import io.github.smellouk.littlebloom.core.designsystem.component.LbNavIcons
+import io.github.smellouk.littlebloom.core.designsystem.component.LbNavItem
+import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationBar
+import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotLocale
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotTest
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.captureThemed
 import io.github.smellouk.littlebloom.core.domain.reminder.NoReminderReason
@@ -10,9 +20,16 @@ import io.github.smellouk.littlebloom.core.model.ReminderIssue
 import io.github.smellouk.littlebloom.feature.feeding.RunningFeedingUi
 import io.github.smellouk.littlebloom.feature.reminders.ReminderLine
 import io.github.smellouk.littlebloom.feature.reminders.ReminderStatus
+import io.github.smellouk.littlebloom.resources.Res
+import io.github.smellouk.littlebloom.resources.nav_feeding
+import io.github.smellouk.littlebloom.resources.nav_growth
+import io.github.smellouk.littlebloom.resources.nav_home
+import io.github.smellouk.littlebloom.resources.nav_settings
+import io.github.smellouk.littlebloom.resources.nav_symptoms
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import org.jetbrains.compose.resources.stringResource
 import org.junit.Test
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -52,6 +69,7 @@ object HomeFixtures {
                     dirty = 2,
                     sleep = 9.hours + 20.minutes,
                     weightGrams = 4210,
+                    weightDate = LocalDate(2026, 11, 24),
                 ),
             recentObservations =
                 listOf(
@@ -94,6 +112,8 @@ object HomeFixtures {
         )
 
     val whatsNewState = typical.copy(whatsNewVersions = listOf(100))
+
+    val backupTip = typical.copy(showBackupTip = true)
 
     val whatsNewCardEn =
         WhatsNewCardUi(
@@ -148,9 +168,55 @@ class HomeScreenshotTest : LbScreenshotTest() {
         }
 
     @Test
+    fun backupTip() =
+        captureThemed("home/backup_tip", padding = 0, device = TALL_DEVICE) {
+            HomeScreen(HomeFixtures.backupTip, onAction = {})
+        }
+
+    /** The whole shell at 200 %: Home plus the app's bottom navigation (review P0). */
+    @Test
+    fun withNavigation() =
+        captureThemed(
+            "home/with_navigation",
+            padding = 0,
+            fontScales = listOf(1f, 2f),
+            locales = listOf(LbScreenshotLocale.EN, LbScreenshotLocale.DE),
+        ) {
+            WithNavigation { HomeScreen(HomeFixtures.typical, onAction = {}) }
+        }
+
+    @Test
+    fun runningWithNavigation() =
+        captureThemed("home/running_with_navigation", padding = 0, fontScales = listOf(2f)) {
+            WithNavigation { HomeScreen(HomeFixtures.feedingRunning, onAction = {}) }
+        }
+
+    @Test
     fun whatsNew() =
         captureThemed("home/whats_new", padding = 0, device = TALL_DEVICE) {
             val card = if (Locale.current.language == "de") HomeFixtures.whatsNewCardDe else HomeFixtures.whatsNewCardEn
             HomeScreen(HomeFixtures.whatsNewState, onAction = {}, whatsNew = card)
         }
+}
+
+@Composable
+private fun WithNavigation(content: @Composable () -> Unit) {
+    Scaffold(
+        bottomBar = {
+            LbNavigationBar(
+                items =
+                    listOf(
+                        LbNavItem(0, stringResource(Res.string.nav_home), LbNavIcons.Home),
+                        LbNavItem(1, stringResource(Res.string.nav_feeding), LbNavIcons.Feeding),
+                        LbNavItem(2, stringResource(Res.string.nav_symptoms), LbNavIcons.Symptoms),
+                        LbNavItem(3, stringResource(Res.string.nav_growth), LbNavIcons.Growth),
+                        LbNavItem(4, stringResource(Res.string.nav_settings), LbNavIcons.Settings),
+                    ),
+                selectedKey = 0,
+                onSelect = {},
+            )
+        },
+    ) { insets ->
+        Box(Modifier.padding(insets).consumeWindowInsets(insets)) { content() }
+    }
 }
