@@ -1,0 +1,229 @@
+package io.github.smellouk.littlebloom.feature.feeding
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
+import io.github.smellouk.littlebloom.core.domain.feeding.FeedingSessionUseCases
+import io.github.smellouk.littlebloom.core.domain.summary.DailySummary
+import io.github.smellouk.littlebloom.core.domain.summary.ObserveDailySummary
+import io.github.smellouk.littlebloom.core.domain.time.today
+import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.core.model.ReminderIssue
+import io.github.smellouk.littlebloom.feature.reminders.ReminderCardAction
+import io.github.smellouk.littlebloom.feature.reminders.ReminderStatus
+import io.github.smellouk.littlebloom.feature.reminders.ReminderStatusProvider
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+
+/** Today's feeding numbers for the idle Feeding tab. */
+data class TodayFeedingSummary(
+    val count: Int = 0,
+    val total: Duration = Duration.ZERO,
+    val average: Duration? = null,
+    val lastAt: LocalTime? = null,
+)
+
+data class FeedingUiState(
+    val today: LocalDate,
+    val running: RunningFeedingUi? = null,
+    /** Note of the running session (draft, saved shortly after typing and on stop). */
+    val note: String = "",
+    val suggestedSide: BreastSide? = null,
+    val summary: TodayFeedingSummary = TodayFeedingSummary(),
+    val reminder: ReminderStatus = ReminderStatus.Initial,
+)
+
+sealed interface FeedingAction {
+    data class Start(
+        val side: BreastSide,
+    ) : FeedingAction
+
+    /** Tap on the inactive side button. */
+    data class SelectSide(
+        val side: BreastSide,
+    ) : FeedingAction
+
+    data object SwitchSide : FeedingAction
+
+    data object PauseResume : FeedingAction
+
+    data object Stop : FeedingAction
+
+    data class NoteChanged(
+        val text: String,
+    ) : FeedingAction
+
+    data class Reminder(
+        val action: ReminderCardAction,
+    ) : FeedingAction
+
+    data class OpenIssueSettings(
+        val issue: ReminderIssue,
+    ) : FeedingAction
+
+    data object Resumed : FeedingAction
+
+    // Navigation, handled by the route.
+    data object OpenHistory : FeedingAction
+
+    data object OpenReminderSettings : FeedingAction
+
+    data object OpenEmergency : FeedingAction
+}
+
+/** Feeding tab: idle overview or the running timer (SCREENS.md §3). */
+class FeedingViewModel(
+    private val feedingSession: FeedingSessionUseCases,
+    observeDailySummary: ObserveDailySummary,
+    private val reminderStatus: ReminderStatusProvider,
+    notificationSync: RunningFeedingNotificationSync,
+    private val clock: Clock,
+    private val timeZoneProvider: TimeZoneProvider,
+    ticks: Flow<Unit> = everySecond(),
+) : ViewModel() {
+    private val noteDraft = MutableStateFlow<NoteDraft?>(null)
+    private val mutex = Mutex()
+    private var noteJob: Job? = null
+    private val _events = Channel<FeedingSaved>(Channel.BUFFERED)
+    val events: Flow<FeedingSaved> = _events.receiveAsFlow()
+
+    private val minuteTicks = ticks.map { clock.now().epochSeconds / SECONDS_PER_MINUTE }.distinctUntilChanged().map { }
+
+    private val idle =
+        combine(
+            observeDailySummary.today(minuteTicks),
+            feedingSession.observeSuggestedNextSide(),
+            reminderStatus.observe(minuteTicks),
+        ) { summary, suggested, reminder -> Triple(summary, suggested, reminder) }
+
+    val state: StateFlow<FeedingUiState> =
+        combine(
+            feedingSession.observeRunning(),
+            idle,
+            noteDraft,
+            ticks.onStart { emit(Unit) },
+        ) { running, (summary, suggested, reminder), draft, _ ->
+            val now = clock.now()
+            val timeZone = timeZoneProvider.current()
+            FeedingUiState(
+                today = clock.today(timeZone),
+                running = running?.let { RunningFeedingUi.of(it, now, timeZone) },
+                note =
+                    if (running != null &&
+                        draft?.feedingId == running.id.value
+                    ) {
+                        draft.text
+                    } else {
+                        running?.note.orEmpty()
+                    },
+                suggestedSide = suggested,
+                summary = summary.toUi(timeZone),
+                reminder = reminder,
+            )
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialState())
+
+    init {
+        notificationSync.start()
+    }
+
+    fun onAction(action: FeedingAction) {
+        when (action) {
+            is FeedingAction.Start -> launchLocked { feedingSession.start(action.side) }
+            is FeedingAction.SelectSide -> launchLocked { feedingSession.selectSide(action.side) }
+            FeedingAction.SwitchSide -> launchLocked { feedingSession.switchOrSelect() }
+            FeedingAction.PauseResume -> launchLocked { pauseOrResume() }
+            FeedingAction.Stop -> stop()
+            is FeedingAction.NoteChanged -> onNoteChanged(action.text)
+            is FeedingAction.Reminder ->
+                when (action.action) {
+                    ReminderCardAction.TurnOn -> viewModelScope.launch { reminderStatus.turnOn() }
+                    ReminderCardAction.Resume -> viewModelScope.launch { reminderStatus.resume() }
+                    ReminderCardAction.SetUp, ReminderCardAction.AddTime -> Unit
+                }
+            is FeedingAction.OpenIssueSettings -> reminderStatus.openSettingsFor(action.issue)
+            FeedingAction.Resumed -> reminderStatus.refreshHealth()
+            FeedingAction.OpenHistory, FeedingAction.OpenReminderSettings, FeedingAction.OpenEmergency -> Unit
+        }
+    }
+
+    fun undo(event: FeedingSaved) {
+        launchLocked { feedingSession.undoStop(event) }
+    }
+
+    private suspend fun pauseOrResume() {
+        val running = feedingSession.observeRunning().first() ?: return
+        if (running.isPaused) feedingSession.resumeSide() else feedingSession.pauseSide()
+    }
+
+    private fun stop() {
+        noteJob?.cancel()
+        launchLocked {
+            val running = feedingSession.observeRunning().first() ?: return@launchLocked
+            val draft = noteDraft.value?.takeIf { it.feedingId == running.id.value }?.text
+            feedingSession.stopAndSave(note = draft)?.let { _events.send(it) }
+            noteDraft.value = null
+        }
+    }
+
+    private fun onNoteChanged(text: String) {
+        val runningId = state.value.running?.id ?: return
+        noteDraft.value = NoteDraft(runningId, text)
+        noteJob?.cancel()
+        noteJob =
+            viewModelScope.launch {
+                delay(NOTE_SAVE_DEBOUNCE)
+                mutex.withLock {
+                    val running = feedingSession.observeRunning().first() ?: return@withLock
+                    if (running.id.value == runningId && running.note != text) {
+                        feedingSession.edit(running.copy(note = text))
+                    }
+                }
+            }
+    }
+
+    private fun launchLocked(block: suspend () -> Unit) {
+        viewModelScope.launch { mutex.withLock { block() } }
+    }
+
+    private fun initialState(): FeedingUiState = FeedingUiState(today = clock.today(timeZoneProvider.current()))
+
+    private data class NoteDraft(
+        val feedingId: String,
+        val text: String,
+    )
+
+    private companion object {
+        const val STOP_TIMEOUT_MILLIS = 5_000L
+        const val SECONDS_PER_MINUTE = 60
+        val NOTE_SAVE_DEBOUNCE = 800.milliseconds
+    }
+}
+
+internal fun DailySummary.toUi(timeZone: kotlinx.datetime.TimeZone): TodayFeedingSummary =
+    TodayFeedingSummary(
+        count = feedingCount,
+        total = totalFeedingDuration,
+        average = averageFeedingDuration,
+        lastAt = lastFeedingAt?.toLocalDateTime(timeZone)?.time,
+    )

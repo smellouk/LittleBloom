@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">Home</string>
+    <string name="home_title_baby">%1$s · %2$s</string>
+    <plurals name="home_age_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="home_age_weeks">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <plurals name="home_age_months">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
+    <string name="home_night_mode">Night mode</string>
+
+    <string name="home_feeding_card_title">Last feeding</string>
+    <string name="home_feeding_none">No feedings recorded yet.</string>
+    <string name="home_feeding_started_ago">Started %1$s ago</string>
+    <string name="home_feeding_started_just_now">Started just now</string>
+    <string name="home_feeding_details">%1$s · %2$s</string>
+    <string name="home_feeding_in_progress">In progress</string>
+
+    <string name="home_tile_diaper">Diaper</string>
+    <string name="home_tile_sleep_start">Start sleep</string>
+    <string name="home_tile_sleep_running">Sleeping · Stop</string>
+    <string name="home_tile_observation">Observation</string>
+    <string name="home_tile_feeding_history">Feeding history</string>
+
+    <string name="home_today">Today</string>
+    <string name="home_stat_feedings">Feedings today</string>
+    <string name="home_stat_feedings_meta">Total %1$s</string>
+    <string name="home_stat_diapers">Diapers</string>
+    <string name="home_stat_diapers_value">%1$s wet · %2$s dirty</string>
+    <string name="home_stat_sleep">Sleep today</string>
+    <string name="home_stat_weight">Last weight</string>
+    <string name="home_stat_weight_value">%1$s.%2$s kg</string>
+    <string name="home_stat_none">—</string>
+
+    <string name="home_recent_observations">Recent observations</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_emergency_entry">Emergency information</string>
+    <string name="home_not_medical_device">Not a medical device</string>
+
+    <string name="home_whats_new_title">What\'s new in %1$s</string>
+    <string name="home_whats_new_all">All updates</string>
+    <string name="home_whats_new_got_it">Got it</string>
+
+    <string name="home_observation_noisy_breathing">Noisy breathing</string>
+    <string name="home_observation_feeding_difficulties">Feeding difficulties</string>
+    <string name="home_observation_coughing">Coughing during feeding</string>
+    <string name="home_observation_choking">Choking</string>
+    <string name="home_observation_reflux">Reflux / vomiting</string>
+    <string name="home_observation_breathing_effort">Breathing effort</string>
+    <string name="home_observation_behaviour">Behaviour / alertness</string>
+    <string name="home_observation_other">Other</string>
+
+    <string name="home_sleep_started">Sleep started</string>
+    <string name="home_sleep_saved">Sleep saved · %1$s</string>
+</resources>
