@@ -1,15 +1,100 @@
 package io.github.smellouk.littlebloom.android
 
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.lifecycleScope
 import io.github.smellouk.littlebloom.App
+import io.github.smellouk.littlebloom.core.platform.AndroidNotificationPermissionRequester
+import io.github.smellouk.littlebloom.core.platform.AndroidScreenSecurity
+import io.github.smellouk.littlebloom.core.platform.AppIntents
+import io.github.smellouk.littlebloom.core.platform.PendingAppIntent
+import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
 
+/**
+ * Single activity. Besides hosting the shared UI it:
+ * - turns a reminder alert intent ([AppIntents.EXTRA_OPEN_ALARM]) into
+ *   [PendingAppIntent.requestAlarmScreen], which the shared UI observes;
+ * - shows itself over the lock screen only while the alarm screen is open and only when started
+ *   through the non-exported `ReminderAlarmEntry` alias (i.e. by this app's own full-screen intent);
+ * - hosts the POST_NOTIFICATIONS prompt for [AndroidNotificationPermissionRequester];
+ * - applies FLAG_SECURE from [AndroidScreenSecurity].
+ */
 class MainActivity : ComponentActivity() {
+    private val permissionRequester: AndroidNotificationPermissionRequester by inject()
+    private val screenSecurity: AndroidScreenSecurity by inject()
+
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            permissionRequester.onPermissionResult(granted)
+        }
+    private val launchNotificationPermission: (String) -> Unit = { notificationPermission.launch(it) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        permissionRequester.attach(launchNotificationPermission)
+        // On recreation the same intent comes back; it was already handled.
+        if (savedInstanceState == null) handleIntent(intent)
+
+        lifecycleScope.launch {
+            PendingAppIntent.openAlarmScreen.collect { open ->
+                showOverLockScreen(open && intent.isTrustedAlarmIntent())
+            }
+        }
+        lifecycleScope.launch {
+            screenSecurity.secure.collect { secure ->
+                if (secure) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                }
+            }
+        }
+
         setContent { App() }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+        showOverLockScreen(PendingAppIntent.openAlarmScreen.value && intent.isTrustedAlarmIntent())
+    }
+
+    override fun onDestroy() {
+        permissionRequester.detach(launchNotificationPermission)
+        super.onDestroy()
+    }
+
+    private fun handleIntent(intent: Intent) {
+        val fromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (!fromRecents && intent.getBooleanExtra(AppIntents.EXTRA_OPEN_ALARM, false)) {
+            PendingAppIntent.requestAlarmScreen()
+        }
+    }
+
+    /** Only our own PendingIntents can start the non-exported alias; the exported launcher entry can't. */
+    private fun Intent.isTrustedAlarmIntent(): Boolean =
+        component?.className == AppIntents.ALARM_ENTRY_ACTIVITY &&
+            getBooleanExtra(AppIntents.EXTRA_OPEN_ALARM, false) &&
+            flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
+
+    private fun showOverLockScreen(show: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(show)
+            setTurnScreenOn(show)
+        } else {
+            @Suppress("DEPRECATION")
+            val flags =
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            if (show) window.addFlags(flags) else window.clearFlags(flags)
+        }
     }
 }
