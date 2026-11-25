@@ -34,7 +34,7 @@ enforced by Gradle module boundaries so mistakes fail the build instead of code 
 | `core:model` | KMP | Pure entities and value types (`Feeding`, `Diaper`, `Grams`, `BreastSide`…) | kotlinx-datetime only |
 | `core:domain` | KMP | Use cases, business rules (`ReminderPlanner`, summaries), **ports** (repository & platform interfaces) | `model` |
 | `core:data` | KMP | SQLDelight schema + repository implementations, backup/restore, export, encryption | `domain`, `model` |
-| `core:platform` | KMP | `expect`/`actual` + interface impls: `AlarmScheduler`, `PermissionStatusProvider`, `SecureKeyStore`, `MediaCapture`, `FileGateway` | `domain`, `model` |
+| `core:platform` | KMP | Platform implementations of domain ports: `AlarmScheduler`, `ReminderHealthProvider`, `ReminderNotifier`, `NotificationPermissionRequester`, `ExternalActions`, `ScreenSecurity` (key storage lives in `core:data`) | `domain`, `model` |
 | `core:designsystem` | KMP + Compose | `LittleBloomTheme`, tokens, reusable components. **No business logic.** | — |
 | `core:testing` | KMP | Fakes, `TestClock`, fixtures/builders shared by all tests | `domain`, `model` |
 | `shared` | KMP + Compose | Feature screens, ViewModels, navigation, Koin graph, `App()` entry; exports iOS framework `Shared` | all `core:*` |
@@ -210,9 +210,9 @@ Ports live in `core:domain`; implementations in `core:platform` (or in Swift for
 
 | Port | Android | iOS |
 |---|---|---|
-| `AlarmScheduler` | `AlarmManager.setAlarmClock` → `ReminderReceiver` | **Swift** `AlarmKitScheduler` (iOS 26+) or `UNUserNotificationCenter` (time-sensitive) — injected from Swift at startup |
+| `AlarmScheduler` | `AlarmManager.setAlarmClock` → `ReminderAlarmReceiver` | **Swift** `ReminderAlarmScheduler`: AlarmKit (iOS 26+) or `UNUserNotificationCenter` (time-sensitive) — injected from Swift at startup |
 | `ReminderNotifier` | NotificationChannel `feeding_reminders` (alarm sound, full-screen intent) | Notification category with actions |
-| `PermissionStatusProvider` | notifications, `canScheduleExactAlarms`, `canUseFullScreenIntent`, battery optimisation | notification settings, AlarmKit authorization |
+| `ReminderHealthProvider` | notifications, `canScheduleExactAlarms`, `canUseFullScreenIntent`, battery optimisation | notification settings, AlarmKit authorization |
 | `SecureKeyStore` | Android Keystore | Keychain |
 | `MediaCapture` | Activity Result contracts (camera, `MediaRecorder`) | `UIImagePickerController` / AVFoundation |
 | `FileGateway` | Storage Access Framework | `UIDocumentPickerViewController` |
@@ -245,7 +245,7 @@ See [REMINDERS.md](REMINDERS.md) for the reminder engine in detail.
   `version` front matter. Gradle task `syncLegalTexts` copies them into
   `shared/src/commonMain/composeResources/files/legal/` before resource generation; the app
   renders them with a Markdown renderer (`multiplatform-markdown-renderer`). Never edit the copies.
-- **Acceptance:** `LegalConsentRepository` stores accepted `{doc, version, acceptedAt}` in settings.
+- **Acceptance:** `LegalConsentRepository` stores accepted `{doc, version, acceptedAt}` in the database (`legal_consent`).
   `RequiredConsentsUseCase` compares with bundled versions; any outdated consent routes to the
   re-acceptance screen before Home.
 - **Onboarding:** `feature.onboarding` with a step state machine (`OnboardingStep`), progress

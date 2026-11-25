@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared formats (feature team B) -->
+    <string name="feeding_fmt_duration_seconds">%1$s Sek.</string>
+    <string name="feeding_fmt_duration_minutes">%1$s Min.</string>
+    <string name="feeding_fmt_duration_hours">%1$s Std.</string>
+    <string name="feeding_fmt_duration_hours_minutes">%1$s Std. %2$s Min.</string>
+    <string name="feeding_fmt_date_short">%1$s, %2$s. %3$s</string>
+    <string name="feeding_fmt_date_time">%1$s, %2$s</string>
+    <string name="feeding_fmt_today">Heute</string>
+    <string name="feeding_fmt_yesterday">Gestern</string>
+    <string-array name="feeding_fmt_weekdays_short">
+        <item>Mo.</item>
+        <item>Di.</item>
+        <item>Mi.</item>
+        <item>Do.</item>
+        <item>Fr.</item>
+        <item>Sa.</item>
+        <item>So.</item>
+    </string-array>
+    <string-array name="feeding_fmt_months_short">
+        <item>Jan.</item>
+        <item>Feb.</item>
+        <item>März</item>
+        <item>Apr.</item>
+        <item>Mai</item>
+        <item>Juni</item>
+        <item>Juli</item>
+        <item>Aug.</item>
+        <item>Sept.</item>
+        <item>Okt.</item>
+        <item>Nov.</item>
+        <item>Dez.</item>
+    </string-array>
+    <string name="feeding_common_undo">Rückgängig</string>
+    <string name="feeding_common_close">Schließen</string>
+    <string name="feeding_common_back">Zurück</string>
+    <string name="feeding_common_save">Speichern</string>
+    <string name="feeding_common_cancel">Abbrechen</string>
+    <string name="feeding_common_delete">Löschen</string>
+    <string name="feeding_common_ok">OK</string>
+    <string name="feeding_common_more_options">Weitere Optionen</string>
+    <string name="feeding_common_emergency">Notfall</string>
+    <string name="feeding_common_emergency_description">Notfall-Informationen</string>
+    <string name="feeding_common_note">Notiz (optional)</string>
+    <string name="feeding_common_date">Datum</string>
+    <string name="feeding_common_time">Uhrzeit</string>
+
+    <!-- Feeding -->
+    <string name="feeding_title">Stillen</string>
+    <string name="feeding_start_left">Links starten</string>
+    <string name="feeding_start_right">Rechts starten</string>
+    <string name="feeding_suggested">Vorschlag</string>
+    <string name="feeding_side_left">Links</string>
+    <string name="feeding_side_right">Rechts</string>
+    <string name="feeding_side_glyph_left">L</string>
+    <string name="feeding_side_glyph_right">R</string>
+    <string name="feeding_active">Aktiv</string>
+    <string name="feeding_tap_to_switch">Tippen zum Wechseln</string>
+    <string name="feeding_status_running">Läuft · %1$s</string>
+    <string name="feeding_status_running_no_side">Läuft · Seite wählen</string>
+    <string name="feeding_status_paused">Pausiert</string>
+    <string name="feeding_total_time">Gesamtzeit</string>
+    <string name="feeding_started_at">Gestartet %1$s</string>
+    <string name="feeding_pause">Pause</string>
+    <string name="feeding_resume">Weiter</string>
+    <string name="feeding_stop_and_save">Beenden &amp; speichern</string>
+    <string name="feeding_stop">Beenden</string>
+    <string name="feeding_switch_to">Zu %1$s wechseln</string>
+    <string name="feeding_long_running">Dieser Timer läuft noch. Du kannst Start- oder Endzeit nach dem Speichern korrigieren.</string>
+    <string name="feeding_timer_description">Stillen, %1$s, %2$s</string>
+    <string name="feeding_timer_description_paused">Stillen pausiert, %1$s</string>
+    <string name="feeding_side_active_description">%1$s aktiv</string>
+    <string name="feeding_saved">Stillen gespeichert · %1$s</string>
+    <string name="feeding_running_title">Stillen · %1$s</string>
+    <string name="feeding_running_title_paused">Stillen · pausiert</string>
+    <string name="feeding_running_title_no_side">Stillen · noch keine Seite</string>
+    <string name="feeding_note_saved_hint">Wird mit diesem Stillen gespeichert.</string>
+
+    <string name="feeding_summary_today">Heute</string>
+    <string name="feeding_summary_sessions">Mahlzeiten</string>
+    <string name="feeding_summary_total">Gesamt</string>
+    <string name="feeding_summary_average">Durchschnitt</string>
+    <string name="feeding_summary_last">Zuletzt</string>
+    <string name="feeding_summary_suggested">Vorschlag nächste Seite: %1$s</string>
+    <string name="feeding_summary_suggested_hint">Die Seite, die zuletzt nicht zum Schluss dran war. Nur ein Hinweis.</string>
+    <string name="feeding_open_history">Still-Verlauf</string>
+    <string name="feeding_open_reminders">Still-Erinnerungen</string>
+    <string name="feeding_none_today">Heute noch kein Stillen eingetragen.</string>
+
+    <!-- History -->
+    <string name="feeding_history_title">Still-Verlauf</string>
+    <string name="feeding_filter_today">Heute</string>
+    <string name="feeding_filter_week">7 Tage</string>
+    <string name="feeding_filter_custom">Zeitraum…</string>
+    <string name="feeding_filter_custom_range">%1$s – %2$s</string>
+    <string name="feeding_summary_title">Übersicht · %1$s</string>
+    <string name="feeding_day_totals">%1$s · %2$s</string>
+    <string name="feeding_row_sides_both">L %1$s · R %2$s</string>
+    <string name="feeding_row_side_left">L %1$s</string>
+    <string name="feeding_row_side_right">R %1$s</string>
+    <string name="feeding_row_no_side">Keine Seite erfasst</string>
+    <string name="feeding_row_in_progress">Läuft gerade</string>
+    <string name="feeding_row_since_previous">%1$s seit dem vorherigen Start</string>
+    <string name="feeding_history_empty">Keine Mahlzeiten in diesem Zeitraum.</string>
+    <string name="feeding_history_empty_body">Eingetragene Mahlzeiten erscheinen hier.</string>
+    <string name="feeding_add_past">Früheres Stillen eintragen</string>
+    <string name="feeding_edit">Bearbeiten</string>
+    <string name="feeding_deleted">Stillen gelöscht</string>
+    <string name="feeding_pick_range">Zeitraum wählen</string>
+
+    <!-- Edit -->
+    <string name="feeding_edit_title">Stillen bearbeiten</string>
+    <string name="feeding_add_title">Früheres Stillen eintragen</string>
+    <string name="feeding_edit_start">Beginn</string>
+    <string name="feeding_edit_duration_left">Links (Minuten)</string>
+    <string name="feeding_edit_duration_right">Rechts (Minuten)</string>
+    <string name="feeding_edit_minus">Eine Minute weniger</string>
+    <string name="feeding_edit_plus">Eine Minute mehr</string>
+    <string name="feeding_edit_finishing_side">Zuletzt gestillte Seite</string>
+    <string name="feeding_edit_not_sure">Unsicher</string>
+    <string name="feeding_edit_error_future">Das Stillen kann nicht in der Zukunft enden.</string>
+    <string name="feeding_edit_error_duration">Gib ganze Minuten ein (0 oder mehr).</string>
+    <string name="feeding_edit_error_running">Ein anderes Stillen läuft noch. Beende es zuerst.</string>
+    <string name="feeding_edit_error_not_found">Dieses Stillen gibt es nicht mehr.</string>
+    <string name="feeding_edit_running_hint">Dieses Stillen läuft noch. Beende es im Timer, um die Zeiten zu ändern.</string>
+    <string name="feeding_edited">Stillen aktualisiert</string>
+    <string name="feeding_added">Früheres Stillen eingetragen</string>
+</resources>

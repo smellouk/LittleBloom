@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Reminder card (DESIGN_SYSTEM §8.7) -->
+    <string name="reminders_line_scheduled">Next feeding reminder · %1$s</string>
+    <string name="reminders_line_not_set_up">Reminders not set up</string>
+    <string name="reminders_line_off">Reminders are off</string>
+    <string name="reminders_line_paused">Paused until %1$s</string>
+    <string name="reminders_line_no_feeding_yet">Reminder starts after the first recorded feeding</string>
+    <string name="reminders_line_after_this_feeding">Next reminder is set after this feeding</string>
+    <string name="reminders_line_none_scheduled">No reminder scheduled · set after the next feeding</string>
+    <string name="reminders_line_no_times">No reminder scheduled · no times added</string>
+    <string name="reminders_line_snoozed">Snoozed reminder · %1$s</string>
+    <string name="reminders_action_set_up">Set up</string>
+    <string name="reminders_action_turn_on">Turn on</string>
+    <string name="reminders_action_resume">Resume</string>
+    <string name="reminders_action_add_time">Add time</string>
+
+    <!-- Delivery banner -->
+    <string name="reminders_banner_title">Reminders may not ring</string>
+    <plurals name="reminders_banner_summary">
+        <item quantity="one">%1$d setting to check</item>
+        <item quantity="other">%1$d settings to check</item>
+    </plurals>
+    <string name="reminders_banner_check">Check</string>
+    <string name="reminders_banner_open_settings">Open settings</string>
+    <string name="reminders_banner_footnote">Silent mode, Do Not Disturb and some battery savers can still delay reminders.</string>
+    <string name="reminders_issue_notifications">Notifications are off.</string>
+    <string name="reminders_issue_exact_alarms">Exact alarms are not allowed.</string>
+    <string name="reminders_issue_channel_muted">The reminder notification category is muted.</string>
+    <string name="reminders_issue_full_screen">Alarms may show as a notification instead of full screen.</string>
+    <string name="reminders_issue_battery">Battery optimisation may delay reminders.</string>
+
+    <!-- Settings screen -->
+    <string name="reminders_title">Feeding reminders</string>
+    <string name="reminders_enable">Reminders</string>
+    <string name="reminders_enable_helper">Set an interval or a time first, then turn reminders on.</string>
+    <string name="reminders_enable_error">Add an interval or at least one time to turn reminders on.</string>
+    <string name="reminders_mode">Mode</string>
+    <string name="reminders_mode_interval">Interval</string>
+    <string name="reminders_mode_fixed">Fixed times</string>
+    <string name="reminders_interval">Interval</string>
+    <string name="reminders_interval_hours">Hours</string>
+    <string name="reminders_interval_minutes">Minutes</string>
+    <string name="reminders_interval_helper">Use the interval from your doctor or midwife.</string>
+    <string name="reminders_interval_words">Every %1$s</string>
+    <string name="reminders_interval_error">Enter hours (0–24) and minutes (0–59), more than 0 in total.</string>
+    <string name="reminders_anchor">Count from</string>
+    <string name="reminders_anchor_start">Start of feeding</string>
+    <string name="reminders_anchor_end">End of feeding</string>
+    <string name="reminders_fixed_title">Times</string>
+    <string name="reminders_fixed_empty">No times added yet.</string>
+    <string name="reminders_fixed_add">Add time</string>
+    <string name="reminders_fixed_remove">Remove %1$s</string>
+    <string name="reminders_pause_title">Pause reminders</string>
+    <string name="reminders_pause_1h">1 h</string>
+    <string name="reminders_pause_until_6">Until 06:00</string>
+    <string name="reminders_pause_until_tomorrow">Until tomorrow</string>
+    <string name="reminders_pause_pick">Choose time…</string>
+    <string name="reminders_paused_chip">Paused until %1$s</string>
+    <string name="reminders_next_title">Next reminder</string>
+    <string name="reminders_snooze_helper">Snoozing an alert doesn\'t change later reminders.</string>
+    <string name="reminders_notifications_title">Notifications</string>
+    <string name="reminders_notifications_off">Notifications are not allowed yet.</string>
+    <string name="reminders_notifications_allow">Allow</string>
+    <string name="reminders_pick_time">Choose a time</string>
+    <string name="reminders_saved">Reminder settings saved</string>
+
+    <!-- Alarm screen (SCREENS §6) -->
+    <string name="reminders_alarm_title">Feeding reminder</string>
+    <string name="reminders_alarm_last_feeding">Last feeding started %1$s ago · %2$s</string>
+    <string name="reminders_alarm_last_feeding_no_side">Last feeding started %1$s ago</string>
+    <string name="reminders_alarm_no_feeding">No feeding recorded yet</string>
+    <string name="reminders_alarm_start_suggested">Start feeding · %1$s</string>
+    <string name="reminders_alarm_start_left">Start left</string>
+    <string name="reminders_alarm_start_right">Start right</string>
+    <string name="reminders_alarm_snooze">Snooze 10 min</string>
+    <string name="reminders_alarm_dismiss">Dismiss</string>
+    <string name="reminders_alarm_snoozed">Snoozed for 10 min. Later reminders are unchanged.</string>
+</resources>

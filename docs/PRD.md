@@ -331,6 +331,72 @@ Five primary sections:
 
 None of these may introduce automated medical diagnosis or claims of breathing surveillance.
 
+## 9a. Planned after MVP (from parent research)
+
+Evidence and sources: [research/PARENT_PAIN_POINTS.md](research/PARENT_PAIN_POINTS.md).
+All items record facts or show the parents' own doctor's instructions — no interpretation.
+
+### v1.1 — "Show the doctor what happens at home"
+
+**FR-17: Breathing-episode capture.** One tap (Home, home-screen widget, Android Quick Settings
+tile) starts a video or audio recording immediately — no form first. Afterwards, optional
+one-tap context chips: *during feeding · asleep · crying · after feeding · on back · on side*.
+Saved encrypted into the symptom journal, auto-linked to the running feeding/sleep.
+
+**FR-18: Feed quick-tags.** Optional one-tap tags on a feeding: *paused to breathe · coughed ·
+choked · spit-up/reflux · kept upright after*. Never required; never scored.
+
+**FR-19: Visit report.** "Prepare for appointment" builds a timeline since the last visit: weight
+trend, feeds per day and durations, wet/dirty diapers, observations with clips playable on the
+phone (they don't leave the device), and a "Questions for the doctor" notepad filled during the
+week. Exportable as PDF (without media).
+
+### v1.2
+
+**FR-20: Medication log & reminders.** Parents enter what their doctor prescribed (name, dose as
+free text, times); log given/skipped; reuses the reminder engine. The app never suggests
+medications or doses.
+
+**FR-21: "When to call" card.** Parents write down their own doctor's instructions on when to
+call; shown next to the 112 emergency signs. No app-authored medical thresholds.
+
+**FR-22: Faster night logging.** Home-screen widgets, lock-screen controls, iOS Live Activity for
+the running timer.
+
+**FR-23: Oximeter reading log** (for families whose doctor prescribed a pulse oximeter).
+Intended purpose: **documentation for later review** — the app records what the parent's own
+monitor displays; it does not monitor the baby.
+
+- *Snapshot:* "Log reading" → one photo → OCR suggests SpO2 % and pulse → parent confirms/edits →
+  saved with optional context chips (asleep · feeding · crying · awake · position).
+- *Recording session:* parent starts a session and chooses its length; the phone, on a stand
+  pointed at the monitor (never in the cot), reads the display at a fixed interval and stores
+  values with timestamps plus periodic verification frames. Session stops automatically at the
+  chosen end or when the parent stops it.
+- Processing: each captured frame is processed on-device (OCR) into SpO2 % and pulse values with
+  timestamps; the app builds the **timeline automatically** — one point per reading, gaps where
+  the display was unreadable, session context (start/end, chips) attached.
+- Review: the session opens as a timeline/chart (SpO2 and pulse over time, zoomable), linked to
+  feedings/sleep that overlapped; parent can correct values or tap a point to see its frame;
+  sessions appear in the visit report (FR-19) and are exportable (PDF/CSV).
+- *Import:* monitor export files (CSV) where the device provides them.
+
+Hard rules (keep the app a recorder, not a monitor):
+- No alerts, alarms, notifications, thresholds, "normal" ranges, colour-coded zones or analysis —
+  ever. During a session the screen shows only "Recording · ends at 06:30", not a live readout.
+- Unreadable frames are stored as gaps, never guessed. Every OCR value keeps its confidence and a
+  frame for verification.
+- Clear in-app statement before each session: "This records your monitor's display for later
+  review. It does not watch your baby — your monitor's alarms do."
+- Session warnings: keep phone charging, screen stays on, phone outside the sleep space.
+- Platform: foreground only (iOS does not allow background camera). OCR via Apple Vision (iOS)
+  and ML Kit (Android `play` flavor); the `foss` flavor records verification frames + manual entry.
+- Before release: regulatory check of the intended-purpose wording (EU MDR / MDCG 2019-11).
+
+### v2
+
+Shared parent access (§9) — the #1 complaint about baby trackers in app reviews.
+
 ## 10. Success criteria
 
 - Parents consistently record breastfeeding sessions.
