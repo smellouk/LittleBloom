@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChipOption
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChipSet
@@ -40,7 +41,6 @@ import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.feeding_add_past
 import io.github.smellouk.littlebloom.resources.feeding_common_cancel
 import io.github.smellouk.littlebloom.resources.feeding_common_delete
-import io.github.smellouk.littlebloom.resources.feeding_common_more_options
 import io.github.smellouk.littlebloom.resources.feeding_common_ok
 import io.github.smellouk.littlebloom.resources.feeding_day_totals
 import io.github.smellouk.littlebloom.resources.feeding_edit
@@ -54,14 +54,19 @@ import io.github.smellouk.littlebloom.resources.feeding_history_title
 import io.github.smellouk.littlebloom.resources.feeding_pick_range
 import io.github.smellouk.littlebloom.resources.feeding_row_in_progress
 import io.github.smellouk.littlebloom.resources.feeding_row_no_side
+import io.github.smellouk.littlebloom.resources.feeding_row_options_date
+import io.github.smellouk.littlebloom.resources.feeding_row_options_today
+import io.github.smellouk.littlebloom.resources.feeding_row_options_yesterday
 import io.github.smellouk.littlebloom.resources.feeding_row_side_left
 import io.github.smellouk.littlebloom.resources.feeding_row_side_right
 import io.github.smellouk.littlebloom.resources.feeding_row_sides_both
 import io.github.smellouk.littlebloom.resources.feeding_row_since_previous
 import io.github.smellouk.littlebloom.resources.feeding_summary_title
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
@@ -101,7 +106,13 @@ fun FeedingHistoryScreen(
                     start = LbSpacing.screenPaddingCompact,
                     end = LbSpacing.screenPaddingCompact,
                     top = LbSpacing.s2,
-                    bottom = LbSpacing.fabListBottomPadding,
+                    // The FAB grows with the font scale; leave room so the last row and its menu
+                    // scroll fully above it.
+                    bottom =
+                        LbSpacing.fabListBottomPadding *
+                            LocalDensity.current.fontScale.coerceAtLeast(
+                                1f,
+                            ) + LbSpacing.s4,
                 ),
             verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),
         ) {
@@ -122,7 +133,8 @@ fun FeedingHistoryScreen(
                     average = state.average,
                     lastAt = state.lastAt?.time,
                     lastAtText = state.lastAt?.let { dateTimeText(it, state.today) },
-                    suggestedSide = state.suggestedSide,
+                    // The suggested side lives on the Feeding tab only; history just records.
+                    suggestedSide = null,
                 )
             }
             if (!state.loading && state.days.isEmpty()) {
@@ -143,6 +155,8 @@ fun FeedingHistoryScreen(
                 items(day.entries, key = { it.id }) { entry ->
                     FeedingHistoryRow(
                         entry = entry,
+                        date = day.date,
+                        today = state.today,
                         onEdit = { onAction(FeedingHistoryAction.Edit(entry.id)) },
                         onDelete = { onAction(FeedingHistoryAction.Delete(entry.id)) },
                     )
@@ -201,24 +215,42 @@ private fun FilterChips(
 @Composable
 private fun FeedingHistoryRow(
     entry: FeedingHistoryEntryUi,
+    date: LocalDate,
+    today: LocalDate,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
+    val time = timeText(entry.startedAt)
+    // Lead with when the feeding started, then the sides, then the start-to-start interval.
     val supporting =
         buildList {
-            add(if (entry.running) stringResource(Res.string.feeding_row_in_progress) else durationText(entry.total))
+            add(
+                if (entry.running) {
+                    stringResource(
+                        Res.string.feeding_row_in_progress,
+                    )
+                } else {
+                    sidesText(entry.left, entry.right)
+                },
+            )
             entry.sincePrevious?.let { add(stringResource(Res.string.feeding_row_since_previous, durationText(it))) }
-        }.joinToString(" · ")
+        }.joinToString("\n")
+    val menuDescription =
+        when (date) {
+            today -> stringResource(Res.string.feeding_row_options_today, time)
+            today.minus(DatePeriod(days = 1)) -> stringResource(Res.string.feeding_row_options_yesterday, time)
+            else -> stringResource(Res.string.feeding_row_options_date, dateText(date), time)
+        }
     Box {
         LbTimelineRow(
-            headline = sidesText(entry.left, entry.right),
-            time = timeText(entry.startedAt),
+            headline = time,
+            time = null,
             type = LbRecordType.Feeding,
             onClick = onEdit,
             supporting = supporting,
             onMoreClick = { menuOpen = true },
-            moreContentDescription = stringResource(Res.string.feeding_common_more_options),
+            moreContentDescription = menuDescription,
         )
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             DropdownMenuItem(
