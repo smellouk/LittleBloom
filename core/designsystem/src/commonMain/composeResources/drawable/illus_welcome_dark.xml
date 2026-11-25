@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from art/illus_welcome_dark.svg by art/tools/svg2vd.py. Apache-2.0. Do not edit by hand. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="90dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path
+        android:pathData="M19,65a61,43 0,1 1,122,0a61,43 0,1 1,-122,0Z"
+        android:fillColor="#2A2436" />
+    <path
+        android:pathData="M45 94Q57 83 80 88Q102 83 115 94Q100 105 80 104Q60 105 45 94Z"
+        android:fillColor="#7FA88D" />
+    <path
+        android:pathData="M80 78V43"
+        android:strokeColor="#7FA88D"
+        android:strokeWidth="6"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M79 63 Q57 65 54 47 Q75 44 79 63Z"
+        android:fillColor="#7FA88D" />
+    <path
+        android:pathData="M82 56 Q83 36 103 38 Q104 55 82 56Z"
+        android:fillColor="#7FA88D" />
+    <path
+        android:pathData="M80 45 C62 42 66 24 76 29 Q80 19 86 28 C100 24 99 44 80 45Z"
+        android:fillColor="#C78AA3" />
+    <path
+        android:pathData="M58 75H102L98 94Q97 100 90 100H70Q63 100 62 94Z"
+        android:fillColor="#D08E5E" />
+    <path
+        android:pathData="M60,72h40a5,5 0,0 1,5,5v0a5,5 0,0 1,-5,5h-40a5,5 0,0 1,-5,-5v0a5,5 0,0 1,5,-5Z"
+        android:fillColor="#D69D76" />
+    <path
+        android:pathData="M73 89Q80 94 87 89"
+        android:strokeColor="#8B4F24"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M123 29Q110 34 117 45Q105 44 105 34Q106 23 116 22Q119 22 123 24Q119 25 123 29Z"
+        android:fillColor="#9C8BC4" />
+    <path
+        android:pathData="M36,36a3,3 0,1 1,6,0a3,3 0,1 1,-6,0Z"
+        android:fillColor="#D08E5E" />
+    <path
+        android:pathData="M128.5,58a2.5,2.5 0,1 1,5,0a2.5,2.5 0,1 1,-5,0Z"
+        android:fillColor="#9C8BC4" />
+</vector>

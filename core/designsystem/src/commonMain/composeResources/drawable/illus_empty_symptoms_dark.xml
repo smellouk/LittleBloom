@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from art/illus_empty_symptoms_dark.svg by art/tools/svg2vd.py. Apache-2.0. Do not edit by hand. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="90dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+    <path
+        android:pathData="M19,65a61,43 0,1 1,122,0a61,43 0,1 1,-122,0Z"
+        android:fillColor="#2A2436" />
+    <path
+        android:pathData="M114 32Q119 34 119 40V93Q119 102 110 102H55Q49 102 47 97H105Q114 97 114 88Z"
+        android:fillColor="#9C8BC4" />
+    <path
+        android:pathData="M50 24H105Q114 24 114 33V88Q114 97 105 97H50Q41 97 41 88V33Q41 24 50 24ZM53 37Q47 37 47 43V85Q47 91 53 91H102Q108 91 108 85V43Q108 37 102 37Z"
+        android:fillColor="#D08E5E"
+        android:fillType="evenOdd" />
+    <path
+        android:pathData="M53,37h49a6,6 0,0 1,6,6v42a6,6 0,0 1,-6,6h-49a6,6 0,0 1,-6,-6v-42a6,6 0,0 1,6,-6Z"
+        android:fillColor="#9C8BC4"
+        android:fillAlpha="0.35" />
+    <path
+        android:pathData="M56 21V31M73 21V31M90 21V31"
+        android:strokeColor="#8B4F24"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M54 56C62 44 67 68 76 56C85 44 90 68 101 56M54 75C62 63 67 87 76 75C85 63 90 87 101 75"
+        android:strokeColor="#9A929F"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M108 43Q92 23 112 15Q131 33 108 43Z"
+        android:fillColor="#7FA88D" />
+    <path
+        android:pathData="M108 37L112 26"
+        android:strokeColor="#4A6A2C"
+        android:strokeWidth="3"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M26,72a3,3 0,1 1,6,0a3,3 0,1 1,-6,0Z"
+        android:fillColor="#7FA88D" />
+</vector>
