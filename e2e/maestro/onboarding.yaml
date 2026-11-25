@@ -25,6 +25,12 @@ name: onboarding
 - back
 - tapOn:
     id: "onboarding_accept_terms"
+# Resume after process death: back on the profile step.
+- stopApp
+- launchApp
+- assertVisible:
+    id: "onboarding_baby_name"
+- takeScreenshot: m05_resume_profile
 - tapOn:
     id: "onboarding_baby_name"
 - inputText: "Mila"
@@ -33,22 +39,11 @@ name: onboarding
     id: "onboarding_baby_birthdate"
 - tapOn:
     id: "date_picker_confirm"
-- takeScreenshot: m05_profile
 - tapOn:
-    id: "onboarding_next"
-- stopApp
-- launchApp
-- takeScreenshot: m06_resume_notifications
-- tapOn:
-    id: "onboarding_allow_notifications"
-- runFlow:
-    when:
-      visible: "Allow"
-    commands:
-      - tapOn: "Allow"
-- takeScreenshot: m07_notifications_result
-- tapOn:
-    id: "onboarding_next"
+    id: "onboarding_baby_measurements"
+- assertVisible:
+    id: "onboarding_baby_weight"
+- takeScreenshot: m06_profile
 - tapOn:
     id: "onboarding_done"
 - assertVisible:
@@ -56,6 +51,12 @@ name: onboarding
 - tapOn:
     id: "nav_settings"
 - takeScreenshot: m08_settings
+- tapOn:
+    id: "settings_theme"
+- assertVisible:
+    id: "settings_theme_night"
+- tapOn:
+    id: "settings_theme_system"
 - tapOn:
     id: "emergency_button"
 - assertVisible:

@@ -15,6 +15,7 @@ class SettingsScreenshotTest : LbScreenshotTest() {
             themeMode = ThemeMode.SYSTEM,
             hasCrashReporting = hasCrashReporting,
             secureScreenEnabled = true,
+            reminderSummary = ReminderSummary.ON,
             versionName = "0.1.0",
             versionCode = 100,
             flavor = if (hasCrashReporting) "play" else "foss",
@@ -31,10 +32,16 @@ class SettingsScreenshotTest : LbScreenshotTest() {
     fun settings_foss() =
         captureThemed("settings/settings_foss", padding = 0) {
             SettingsScreen(
-                settings(hasCrashReporting = false).copy(baby = null),
+                settings(hasCrashReporting = false).copy(baby = null, reminderSummary = ReminderSummary.NOT_SET_UP),
                 onAction = {},
                 navigation = SettingsNavigation(),
             )
+        }
+
+    @Test
+    fun themeDialog() =
+        captureThemed("settings/theme_dialog") {
+            ThemeDialogContent(selected = ThemeMode.SYSTEM, onSelect = {}, onDismiss = {})
         }
 
     @Test

@@ -40,6 +40,7 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
  *
  * @param label "Emergency" / "Notfall".
  * @param contentDescription "Emergency information" / "Notfall-Informationen".
+ * @param contentPadding inner padding; callers may tighten it (the 48 dp height is kept).
  */
 @Composable
 public fun LbEmergencyAction(
@@ -47,6 +48,7 @@ public fun LbEmergencyAction(
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = LbEmergencyActionPadding,
 ) {
     val role = LittleBloomTheme.colors.emergency
     Button(
@@ -57,13 +59,7 @@ public fun LbEmergencyAction(
                 .semantics { this.contentDescription = contentDescription },
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(containerColor = role.container, contentColor = role.onContainer),
-        contentPadding =
-            PaddingValues(
-                start = LbSpacing.s3,
-                end = LbSpacing.s4,
-                top = LbSpacing.s2,
-                bottom = LbSpacing.s2,
-            ),
+        contentPadding = contentPadding,
     ) {
         Icon(LbIcons.Emergency, contentDescription = null, modifier = Modifier.size(20.dp))
         Text(
@@ -73,6 +69,9 @@ public fun LbEmergencyAction(
         )
     }
 }
+
+private val LbEmergencyActionPadding =
+    PaddingValues(start = LbSpacing.s3, end = LbSpacing.s4, top = LbSpacing.s2, bottom = LbSpacing.s2)
 
 /**
  * Moon / sun quick toggle (Home and Feeding top bars, onboarding header). 48 dp icon button.

@@ -18,18 +18,6 @@ appId: io.github.smellouk.littlebloom.debug
 - tapOn:
     id: "date_picker_confirm"
 - tapOn:
-    id: "onboarding_next"
-# Notifications step: skip (permission handled in reminder flows)
-- tapOn:
-    id: "onboarding_later"
-- repeat:
-    while:
-      notVisible:
-        id: "onboarding_done"
-    commands:
-      - tapOn:
-          id: "onboarding_next"
-- tapOn:
     id: "onboarding_done"
 - assertVisible:
     id: "nav_home"

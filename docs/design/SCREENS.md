@@ -35,112 +35,67 @@ Tap budget summary (from a cold app launch, landing on Home):
 
 ## 1. Onboarding (PRD FR-14)
 
-**Purpose:** set up the app in about a minute, make the parent consciously accept the disclaimer and
-terms, set up the profile, optionally allow notifications — without feeling like a legal wall.
+**Purpose:** set up the app quickly, make the parent consciously accept the disclaimer and terms,
+and enter the baby's name and birth date — without feeling like a legal wall. Four steps since the
+2026-11-25 UX review: notification permission is asked when reminders are first set up, the
+crash-report opt-in lives only in Settings → Privacy (off by default), and the backup tip is a
+later Home card.
 
 **Shell (all steps)** — `LbOnboardingScaffold` (DS §8.15):
-- Content-sized header: row 1 = Back (from step 2) · Night toggle · **Emergency** pill (FR-14);
-  row 2 = "Schritt 2 von 7" / "Step 2 of 7" (wraps); row 3 = segmented progress indicator.
-- Bottom: pinned, content-sized area with one primary button (min 56 dp, full width, label wraps)
-  and an optional secondary text button above it. Body scrolls, inset by the pinned area's
-  measured height. At font scale ≥ 1.5 illustrations are dropped.
-- **Resume after kill:** the step index is kept in preferences; entered profile values are kept as
-  an encrypted draft in the database (cleared on completion / "Delete all data"). Relaunch resumes
-  at the same step with values restored. Acceptance is only recorded when the step's button is
-  pressed.
-- Required vs skippable: steps 2 and 3 can't be skipped (Back goes to the previous step). Step 4
-  requires name and date of birth; birth weight/length are optional. Steps 5 and 6 can be passed
-  without granting/enabling anything. Step 7 is informational.
+- Content-sized header: row 1 = Back (from step 2) · Night toggle ("Turn on/off Night theme") ·
+  **Emergency** pill (FR-14); row 2 = "Schritt 2 von 4" / "Step 2 of 4" (wraps); row 3 =
+  segmented progress indicator.
+- Bottom: pinned, content-sized area with one primary button (min 56 dp, full width, label wraps).
+  Body scrolls, inset by the pinned area's measured height. At font scale ≥ 1.5 illustrations
+  are dropped.
+- **Resume after kill:** the step is kept in preferences; relaunch resumes at the same step.
+  Acceptance is only recorded when the step's button is pressed. A stored step from the old
+  7-step flow (notifications, crash reports, backup tip) resolves to done: those steps came after
+  the profile, which could only be left by saving it.
+- Required: steps 2 and 3 can't be skipped (Back goes to the previous step). Step 4 requires name
+  and date of birth; birth weight/length are optional.
 - Theme: follows system by default; the **Night toggle** in the header switches to Night for the
   whole onboarding (incl. legal reading) and is kept as the app setting afterwards.
 
-| # | Step | Required? | Primary / secondary action |
+| # | Step | Required? | Primary action |
 |---|---|---|---|
 | 1 | Welcome | — | `[Los geht's / Get started]` |
 | 2 | Disclaimer | **Yes, not skippable** | `[Ich verstehe / I understand]` |
 | 3 | Terms & privacy summary | **Yes, not skippable** | `[Akzeptieren und weiter / Accept and continue]` |
-| 4 | Baby profile | **required** (name + DOB); measurements optional | `[Weiter / Continue]` |
-| 5 | Reminders & notifications | skippable | `[Benachrichtigungen erlauben]` → then `[Weiter]` / `Später` |
-| 6 | Crash reports (play + iOS only) | optional, **off** | `[Weiter]` (switch "Absturzberichte senden") |
-| 7 | Backup tip | — | `[Fertig / Done]` → Home |
+| 4 | Baby profile | **required** (name + DOB); measurements optional | `[Speichern und loslegen / Save and start]` → Home |
 
-**1 · Welcome** — app name, small in-house illustration, one sentence: "Little Bloom helps you keep
-track of feedings, diapers, sleep, growth and your own observations." Second line with `lock`
-icon: "Works fully offline. Your records are stored only on this phone — nothing is sent anywhere
-unless you choose to export or back up." Language follows the system; a small
-"Sprache: Deutsch ▾" text button (48 dp) lets the parent switch EN/DE right here.
+**1 · Welcome** — app name, small in-house illustration, "Track feeds, diapers, sleep, growth and
+observations." Second line with `lock` icon: "Works offline; your records stay on this phone."
+(Exceptions such as exports are explained in the privacy notice, not here.) Language follows the
+system.
 
 **2 · Disclaimer** — renders the **full** bundled disclaimer (`legal/{lang}/disclaimer.md`) inline
-with the Legal reader component (§15) — calm intro card on top:
-
-```
-┌────────────────────────────────────┐
-│ ←   Step 2 of 7  ▰▰▱▱▱▱▱  [✚ Emergency]
-├────────────────────────────────────┤
-│ ▣ (primaryContainer, `favorite`)   │
-│ Additional support —               │  headlineSmall (Nunito)
-│ not a medical app                  │
-│                                    │
-│ Little Bloom helps you organise    │  bodyLarge, rendered from
-│ your baby's everyday care…         │  disclaimer.md (front matter
-│ • not a medical app and not a      │  stripped; H1 hidden because
-│   medical device                   │  the card title replaces it)
-│ • does not give medical advice…    │
-│ • does not replace your            │
-│   paediatrician…                   │
-│ ┌ In an emergency ───────────────┐ │  emergencyContainer box
-│ │ … call 112 immediately         │ │  (from the "## In an emergency"
-│ └────────────────────────────────┘ │   section, styled by the reader)
-├────────────────────────────────────┤
-│ [          I understand          ] │  pinned
-└────────────────────────────────────┘
-```
+with the Legal reader component (§15), under a `favorite` bubble and the title "Additional
+support — not a medical app"; the "In an emergency" section is styled as an emergency box.
 - The button is enabled immediately (no forced scroll-to-bottom: hostile at night and with screen
   readers); the full text is on the screen, not behind a link.
-- Tone: friendly, short headline; the emergency box is the only tinted-red element.
 - Stores `disclaimerAcceptedVersion` + timestamp.
 
-**3 · Terms of use & privacy notice** — two summary cards, each 3 bullets max, each with
-`Volltext lesen / Read full text →` (opens Legal reader, returns to this step):
-- Terms: "Free, open-source, provided as is" · "Not for medical use" · "You're responsible for backups
-  — reminders can't be guaranteed".
-- Privacy: "No accounts, no servers" · "Nothing leaves your phone unless you export or back up" ·
-  "Crash reports only if you turn them on".
-- Primary `[Accept and continue]`. Stores `termsAcceptedVersion`, `privacyAcceptedVersion`
-  (privacy notice is "acknowledged", wording in the button covers both: DE
-  "Akzeptieren und weiter").
-- No checkbox (one clear button is the act of acceptance).
+**3 · Terms of use & privacy notice** — first line: "You accept the terms and acknowledge the
+privacy notice." Then two summary cards with links `Read terms` / `Read privacy notice` (open the
+Legal reader, return to this step):
+- Terms: "Free, open source, provided as is" · "Not for medical use" · "Keep a backup of your
+  records" · "Phone settings can stop reminders".
+- Privacy: "No accounts, no servers" · "Your records stay on this phone unless you export or back
+  them up" · "Crash reports only if you turn them on".
+- Footer: "You can read both again any time in Settings → About & legal."
+- Primary `[Accept and continue]`. Stores `termsAcceptedVersion`, `privacyAcceptedVersion`.
+  No checkbox (one clear button is the act of acceptance).
 
-**4 · Baby profile** — name (required), date of birth (required, not in the future), birth weight
-(optional, kg/g toggle), birth length (optional, cm). Inline validation only after the field was
-touched or Continue pressed.
+**4 · Baby profile** — "Just a name and date of birth. You can change this later in Settings."
+Name (required), date of birth (required, not in the future), then a left-aligned
+`+ Add birth measurements (optional)` row that reveals "Birth weight (kg)" (label follows the kg/g
+toggle) and "Birth length (cm)". Already filled-in measurements are shown from the start. Inline
+validation only after the field was touched or the button pressed. Saving completes onboarding.
 
-**5 · Reminders & notifications** — explains: "Little Bloom can remind you about feedings. You set
-the times yourself, as advised by your healthcare team. There is no preset interval."
-Sequence:
-1. Primary `[Allow notifications]` → OS prompt (Android 13+ `POST_NOTIFICATIONS`; iOS prompt).
-2. Android 12+ only, if exact alarms aren't allowed: a second row "Allow exact timing" with
-   `[Open settings]` (`SCHEDULE_EXACT_ALARM` screen); on return (`ON_RESUME`) the row updates.
-3. Result rows (text + icon, not colour only): "Notifications: allowed ✓ / not allowed",
-   "Exact timing: allowed ✓ / not allowed". Wording makes clear this is permission only:
-   "Reminders aren't set up yet — you can add your times in Feeding → Reminders."
-4. After the first attempt (granted **or** denied) the primary button becomes `[Weiter / Continue]`.
-   `Später / Later` is available at any point. **No interval input here.**
-
-**6 · Crash reports** (play flavour + iOS; step absent in `foss`, indicator then shows 6 steps) —
-switch **off** by default, label "Send crash reports" / "Absturzberichte senden" (not "anonymous":
-Crashlytics uses an installation identifier). Text: what is sent / never sent
-(2 bullet lists; "sent" includes device model, OS and app version, error details and a random
-installation ID), link "Privacy notice →". `[Continue]` regardless of the switch.
-
-**7 · Backup tip** — `backup` icon, "Your data lives only on this phone", "If you lose or reset your
-phone, it's gone — unless you made a backup. Backups are encrypted with a password you choose."
-Secondary `Backup reminder: weekly (change in Settings)`. `[Done]` → Home (first-day empty state).
-No backup is forced here (no data yet).
-
-States: validation errors inline; permission denied → no nag; process death → resume (above);
-language switch on step 1 re-renders all later steps; legal file missing/corrupt (build error,
-should never ship) → fallback text "The legal text couldn't be loaded. Please reinstall." and block.
+States: validation errors inline; process death → resume (above); legal file missing/corrupt
+(build error, should never ship) → fallback text "The legal text couldn't be loaded. Please
+reinstall." and block.
 
 ---
 
@@ -595,19 +550,21 @@ Growth tab with a segmented control at top: `( Growth )( Sleep )` (DE: Wachstum 
 │ Baby                               │
 │  Mila · born 20.10.2026        >   │
 │ Reminders                          │
-│  Feeding reminders · every 2 h 30 >│
+│  Feeding reminders · On        >   │
 │ Appearance                         │
-│  Theme · Night on schedule     >   │
+│  Theme · System                >   │  opens 4 choices
 │  Keep screen on while feeding (○)  │
 │  Haptic feedback              (●)  │
 │ Data                               │
 │  Backup & restore              >   │
-│  Export (PDF / CSV)            >   │
+│   Save a password-protected copy   │
+│  Export                        >   │
+│   Create a report to share         │
 │  Backup reminder · weekly      >   │
 │ Privacy & security                 │
 │  App lock                     (○)  │
 │  Delete all data               >   │
-│  Hide content in app switcher (●)  │
+│  Hide app preview             (●)  │
 │  Crash reports (off)          (○)  │  play/iOS only
 │ Language · System (Deutsch)    >   │
 │ Safety                             │

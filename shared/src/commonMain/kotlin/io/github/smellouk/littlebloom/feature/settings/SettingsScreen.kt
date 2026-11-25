@@ -4,22 +4,27 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,11 +32,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import io.github.smellouk.littlebloom.core.designsystem.component.LbChipOption
-import io.github.smellouk.littlebloom.core.designsystem.component.LbChipSet
 import io.github.smellouk.littlebloom.core.designsystem.component.LbConfirmDialog
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
@@ -42,11 +46,14 @@ import io.github.smellouk.littlebloom.feature.legal.formatDate
 import io.github.smellouk.littlebloom.navigation.MainScreenScaffold
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.common_cancel
+import io.github.smellouk.littlebloom.resources.common_off
+import io.github.smellouk.littlebloom.resources.common_on
 import io.github.smellouk.littlebloom.resources.settings_about
 import io.github.smellouk.littlebloom.resources.settings_about_version
 import io.github.smellouk.littlebloom.resources.settings_baby_add
 import io.github.smellouk.littlebloom.resources.settings_baby_born
 import io.github.smellouk.littlebloom.resources.settings_backup
+import io.github.smellouk.littlebloom.resources.settings_backup_supporting
 import io.github.smellouk.littlebloom.resources.settings_crash_explainer_text
 import io.github.smellouk.littlebloom.resources.settings_crash_explainer_title
 import io.github.smellouk.littlebloom.resources.settings_crash_reports
@@ -60,6 +67,7 @@ import io.github.smellouk.littlebloom.resources.settings_delete_text
 import io.github.smellouk.littlebloom.resources.settings_delete_title
 import io.github.smellouk.littlebloom.resources.settings_emergency_info
 import io.github.smellouk.littlebloom.resources.settings_export
+import io.github.smellouk.littlebloom.resources.settings_export_supporting
 import io.github.smellouk.littlebloom.resources.settings_flavor_foss
 import io.github.smellouk.littlebloom.resources.settings_flavor_ios
 import io.github.smellouk.littlebloom.resources.settings_flavor_play
@@ -70,6 +78,8 @@ import io.github.smellouk.littlebloom.resources.settings_group_privacy
 import io.github.smellouk.littlebloom.resources.settings_group_reminders
 import io.github.smellouk.littlebloom.resources.settings_group_safety
 import io.github.smellouk.littlebloom.resources.settings_reminders
+import io.github.smellouk.littlebloom.resources.settings_reminders_not_set_up
+import io.github.smellouk.littlebloom.resources.settings_reminders_paused
 import io.github.smellouk.littlebloom.resources.settings_secure_screen
 import io.github.smellouk.littlebloom.resources.settings_secure_screen_supporting
 import io.github.smellouk.littlebloom.resources.settings_secure_screen_supporting_ios
@@ -80,6 +90,7 @@ import io.github.smellouk.littlebloom.resources.settings_theme_night
 import io.github.smellouk.littlebloom.resources.settings_theme_system
 import io.github.smellouk.littlebloom.resources.settings_title
 import io.github.smellouk.littlebloom.testTagsAsResourceIds
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Test tags of the Settings screen (Maestro). */
@@ -147,23 +158,32 @@ fun SettingsScreen(
             SettingsGroupHeader(stringResource(Res.string.settings_group_reminders))
             SettingsNavRow(
                 title = stringResource(Res.string.settings_reminders),
+                supporting = state.reminderSummary?.let { stringResource(it.label()) },
                 icon = LbIcons.Reminder,
                 onClick = navigation.onReminders,
                 modifier = Modifier.testTag(SettingsTags.REMINDERS),
             )
 
             SettingsGroupHeader(stringResource(Res.string.settings_group_appearance))
-            ThemeChooser(state.themeMode, onSelect = { onAction(SettingsAction.SetThemeMode(it)) })
+            SettingsNavRow(
+                title = stringResource(Res.string.settings_theme),
+                supporting = stringResource(state.themeMode.label()),
+                icon = if (state.themeMode == ThemeMode.NIGHT) LbIcons.NightMode else Icons.Rounded.Palette,
+                onClick = { onAction(SettingsAction.OpenTheme) },
+                modifier = Modifier.testTag(SettingsTags.THEME),
+            )
 
             SettingsGroupHeader(stringResource(Res.string.settings_group_data))
             SettingsNavRow(
                 title = stringResource(Res.string.settings_backup),
+                supporting = stringResource(Res.string.settings_backup_supporting),
                 icon = LbIcons.Backup,
                 onClick = navigation.onBackup,
                 modifier = Modifier.testTag(SettingsTags.BACKUP),
             )
             SettingsNavRow(
                 title = stringResource(Res.string.settings_export),
+                supporting = stringResource(Res.string.settings_export_supporting),
                 icon = Icons.Rounded.Download,
                 onClick = navigation.onExport,
                 modifier = Modifier.testTag(SettingsTags.EXPORT),
@@ -229,6 +249,12 @@ fun SettingsScreen(
     }
     when (state.dialog) {
         SettingsDialog.NONE -> Unit
+        SettingsDialog.THEME ->
+            ThemeDialog(
+                selected = state.themeMode,
+                onSelect = { onAction(SettingsAction.SetThemeMode(it)) },
+                onDismiss = { onAction(SettingsAction.DismissDialog) },
+            )
         SettingsDialog.CRASH_REPORTS_EXPLAINER ->
             LbConfirmDialog(
                 title = stringResource(Res.string.settings_crash_explainer_title),
@@ -252,32 +278,80 @@ fun SettingsScreen(
     }
 }
 
+private fun ThemeMode.label(): StringResource =
+    when (this) {
+        ThemeMode.SYSTEM -> Res.string.settings_theme_system
+        ThemeMode.LIGHT -> Res.string.settings_theme_light
+        ThemeMode.DARK -> Res.string.settings_theme_dark
+        ThemeMode.NIGHT -> Res.string.settings_theme_night
+    }
+
+private fun ReminderSummary.label(): StringResource =
+    when (this) {
+        ReminderSummary.NOT_SET_UP -> Res.string.settings_reminders_not_set_up
+        ReminderSummary.OFF -> Res.string.common_off
+        ReminderSummary.ON -> Res.string.common_on
+        ReminderSummary.PAUSED -> Res.string.settings_reminders_paused
+    }
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ThemeChooser(
+private fun ThemeDialog(
     selected: ThemeMode,
     onSelect: (ThemeMode) -> Unit,
+    onDismiss: () -> Unit,
 ) {
-    Column(
-        Modifier.padding(horizontal = LbSpacing.s4).testTag(SettingsTags.THEME),
-        verticalArrangement = Arrangement.spacedBy(LbSpacing.s1),
+    BasicAlertDialog(onDismissRequest = onDismiss) {
+        ThemeDialogContent(selected, onSelect, onDismiss)
+    }
+}
+
+/** The four theme choices as radio rows; picking one applies it and closes. Public for screenshots. */
+@Composable
+fun ThemeDialogContent(
+    selected: ThemeMode,
+    onSelect: (ThemeMode) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.testTagsAsResourceIds().widthIn(min = 280.dp, max = 560.dp),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
-        Text(
-            stringResource(Res.string.settings_theme),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(top = LbSpacing.s2),
-        )
-        LbChipSet(
-            options =
-                listOf(
-                    LbChipOption(ThemeMode.SYSTEM, stringResource(Res.string.settings_theme_system)),
-                    LbChipOption(ThemeMode.LIGHT, stringResource(Res.string.settings_theme_light)),
-                    LbChipOption(ThemeMode.DARK, stringResource(Res.string.settings_theme_dark)),
-                    LbChipOption(ThemeMode.NIGHT, stringResource(Res.string.settings_theme_night), LbIcons.NightMode),
-                ),
-            selected = setOf(selected),
-            onToggle = onSelect,
-        )
+        Column(Modifier.padding(vertical = LbSpacing.s6)) {
+            Text(
+                stringResource(Res.string.settings_theme),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.padding(horizontal = LbSpacing.s6).semantics { heading() },
+            )
+            Column(Modifier.padding(vertical = LbSpacing.s3).selectableGroup()) {
+                ThemeMode.entries.forEach { mode ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = LbSizes.minTouchTarget)
+                            .selectable(selected = mode == selected, role = Role.RadioButton) { onSelect(mode) }
+                            .padding(horizontal = LbSpacing.s6)
+                            .testTag("${SettingsTags.THEME}_${mode.name.lowercase()}"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+                    ) {
+                        RadioButton(selected = mode == selected, onClick = null)
+                        Text(stringResource(mode.label()), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+            TextButton(
+                onClick = onDismiss,
+                modifier =
+                    Modifier
+                        .align(Alignment.End)
+                        .padding(end = LbSpacing.s4)
+                        .heightIn(min = LbSizes.minTouchTarget),
+            ) { Text(stringResource(Res.string.common_cancel), style = MaterialTheme.typography.labelLarge) }
+        }
     }
 }
 
