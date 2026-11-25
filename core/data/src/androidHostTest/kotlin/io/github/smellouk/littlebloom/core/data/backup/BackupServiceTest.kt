@@ -378,6 +378,25 @@ class BackupServiceTest {
         }
 
     @Test
+    fun restore_snapshotCannotBePromoted_offersNoStaleUndo() =
+        runTest {
+            seed()
+            val backup = backupFile()
+            assertEquals(RestoreResult.Success, service().restore(backup.path, password))
+            assertNotNull(service().lastSnapshotAt())
+            // Block promotion of the next snapshot: its target is now a non-empty directory.
+            val target = File(temp.dirs.filesDir, "recovery/last-restore.lbsnap")
+            target.delete()
+            File(target, "blocker").apply { parentFile!!.mkdirs() }.writeText("x")
+
+            assertEquals(RestoreResult.Success, service().restore(backup.path, password))
+
+            // The older snapshot's time must not be advertised as "before this restore".
+            assertNull(service().lastSnapshotAt())
+            assertFalse(File(temp.dirs.filesDir, "recovery/pending-restore.lbsnap").exists())
+        }
+
+    @Test
     fun deleteExpiredSnapshot_removesSnapshotAfterSevenDays() =
         runTest {
             seed()
