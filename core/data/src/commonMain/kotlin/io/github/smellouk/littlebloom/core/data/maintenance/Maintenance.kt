@@ -84,9 +84,9 @@ internal fun DataDirectories.deletePlaintextCaches() {
 }
 
 /**
- * Hard-deletes all record rows. [includeDeviceState] also clears rows that describe this device
- * rather than the baby (reminder firing state, legal consents) — kept on restore, wiped on delete.
- * Must run inside a transaction.
+ * Hard-deletes all record rows of every baby. [includeDeviceState] also clears rows that describe
+ * this device rather than the babies (reminder firing state, legal consents) — kept on restore,
+ * wiped on delete. Must run inside a transaction.
  */
 internal fun LittleBloomDatabase.deleteAllRows(includeDeviceState: Boolean) {
     attachmentQueries.deleteAll()

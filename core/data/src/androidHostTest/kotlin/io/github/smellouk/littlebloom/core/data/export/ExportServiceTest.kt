@@ -22,6 +22,8 @@ import io.github.smellouk.littlebloom.core.model.Observation
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.Sleep
+import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
+import io.github.smellouk.littlebloom.core.testing.SecondBabyId
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -43,6 +45,21 @@ class ExportServiceTest {
     private val db = inMemoryDatabase()
     private val clock = TestClock(Instant.parse("2026-02-01T12:00:00Z"))
 
+    init {
+        // Every table belongs to a named baby; these tests export the single baby "Mila".
+        db.babyQueries.upsert(
+            id = FixtureBabyId.value,
+            name = "Mila",
+            birth_date = "2026-01-01",
+            birth_weight_g = null,
+            birth_length_mm = null,
+            color = null,
+            archived_at = null,
+            position = 0,
+            now = 0,
+        )
+    }
+
     @AfterTest
     fun tearDown() = temp.close()
 
@@ -58,6 +75,7 @@ class ExportServiceTest {
         feedings.upsert(
             Feeding(
                 RecordId("f1"),
+                FixtureBabyId,
                 Instant.parse("2026-01-14T23:50:00Z"),
                 Instant.parse("2026-01-15T00:15:00Z"),
                 12.minutes + 5.seconds,
@@ -67,23 +85,40 @@ class ExportServiceTest {
         )
         // 22:59 UTC on Jan 14 is 23:59 local on Jan 14: outside the range.
         feedings.upsert(
-            Feeding(RecordId("f0"), Instant.parse("2026-01-14T22:59:00Z"), Instant.parse("2026-01-14T23:10:00Z")),
+            Feeding(
+                RecordId("f0"),
+                FixtureBabyId,
+                Instant.parse("2026-01-14T22:59:00Z"),
+                Instant.parse("2026-01-14T23:10:00Z"),
+            ),
         )
-        feedings.upsert(Feeding(RecordId("f2"), Instant.parse("2026-01-15T10:00:00Z"), note = "=cmd()"))
+        feedings.upsert(Feeding(RecordId("f2"), FixtureBabyId, Instant.parse("2026-01-15T10:00:00Z"), note = "=cmd()"))
         SqlDiaperRepository(
             db,
             clock,
             d,
-        ).upsert(Diaper(RecordId("d1"), Instant.parse("2026-01-15T07:00:00Z"), DiaperKind.BOTH))
+        ).upsert(Diaper(RecordId("d1"), FixtureBabyId, Instant.parse("2026-01-15T07:00:00Z"), DiaperKind.BOTH))
         SqlSleepRepository(db, clock, d).upsert(
-            Sleep(RecordId("s1"), Instant.parse("2026-01-15T22:30:00Z"), Instant.parse("2026-01-16T01:00:00Z")),
+            Sleep(
+                RecordId("s1"),
+                FixtureBabyId,
+                Instant.parse("2026-01-15T22:30:00Z"),
+                Instant.parse("2026-01-16T01:00:00Z"),
+            ),
         )
         SqlMeasurementRepository(db, clock, d).upsert(
-            Measurement(RecordId("m1"), Instant.parse("2026-01-15T09:00:00Z"), weightGrams = 3650, lengthMm = 520),
+            Measurement(
+                RecordId("m1"),
+                FixtureBabyId,
+                Instant.parse("2026-01-15T09:00:00Z"),
+                weightGrams = 3650,
+                lengthMm = 520,
+            ),
         )
         SqlObservationRepository(db, AttachmentFiles(temp.dirs), clock, d).upsert(
             Observation(
                 RecordId("o1"),
+                FixtureBabyId,
                 Instant.parse("2026-01-15T09:30:00Z"),
                 ObservationCategory.NOISY_BREATHING,
                 "Stridor, laut; Grüße",
@@ -112,25 +147,25 @@ class ExportServiceTest {
                     "Little Bloom — not a medical device",
                     "Period,2026-01-15 – 2026-01-15",
                     "",
-                    "Feeding",
+                    "Feeding · Mila",
                     "Date,Start,End,Left,Right,Total,Note",
                     "2026-01-15,00:50,01:15,0:12:05,0:08:00,0:20:05,\"spit up, then \"\"calm\"\"\"",
                     // No side chosen yet: the total is the elapsed time, as in the summaries.
                     "2026-01-15,11:00,running,0:00:00,0:00:00,410:00:00,'=cmd()",
                     "",
-                    "Diapers",
+                    "Diapers · Mila",
                     "Date,Time,Type,Note",
                     "2026-01-15,08:00,Both,",
                     "",
-                    "Sleep",
+                    "Sleep · Mila",
                     "Date,Start,End,Duration,Note",
                     "2026-01-15,23:30,2026-01-16 02:00,2:30:00,",
                     "",
-                    "Growth",
+                    "Growth · Mila",
                     "Date,Time,Weight (g),Length (mm),Head (mm),Note",
                     "2026-01-15,10:00,3650,520,,",
                     "",
-                    "Symptoms",
+                    "Symptoms · Mila",
                     "Date,Time,Category,Description,Note,Attachments",
                     "2026-01-15,10:30,Noisy breathing,\"Stridor, laut; Grüße\",,0",
                     "",
@@ -142,7 +177,12 @@ class ExportServiceTest {
     fun csv_feedingWithoutChosenSide_totalIsTheRecordedDuration() =
         runTest {
             SqlFeedingRepository(db, clock, dispatchers()).upsert(
-                Feeding(RecordId("f"), Instant.parse("2026-01-15T08:00:00Z"), Instant.parse("2026-01-15T08:25:30Z")),
+                Feeding(
+                    RecordId("f"),
+                    FixtureBabyId,
+                    Instant.parse("2026-01-15T08:00:00Z"),
+                    Instant.parse("2026-01-15T08:25:30Z"),
+                ),
             )
             val result =
                 service().export(
@@ -169,8 +209,59 @@ class ExportServiceTest {
                 )
             assertIs<BackupResult.Success>(result)
             val text = File(result.path).readText()
-            assertTrue(text.contains("\r\nDiapers\r\n"))
+            assertTrue(text.contains("\r\nDiapers · Mila\r\n"))
             assertFalse(text.contains("Feeding"))
+        }
+
+    @Test
+    fun csv_twoBabies_allBabiesHaveOwnSectionsAndOneBabyOnlyItsOwn() =
+        runTest {
+            seed()
+            db.babyQueries.upsert(
+                id = SecondBabyId.value,
+                name = "Leo",
+                birth_date = "2026-01-01",
+                birth_weight_g = null,
+                birth_length_mm = null,
+                color = null,
+                archived_at = null,
+                position = 1,
+                now = 0,
+            )
+            SqlDiaperRepository(db, clock, dispatchers())
+                .upsert(
+                    Diaper(RecordId("d-leo"), SecondBabyId, Instant.parse("2026-01-15T09:15:00Z"), DiaperKind.DIRTY),
+                )
+            val all =
+                File(
+                    (
+                        service().export(
+                            ExportFormat.CSV,
+                            setOf(ExportSection.DIAPERS),
+                            LocalDate(2026, 1, 1),
+                            LocalDate(2026, 1, 31),
+                        ) as BackupResult.Success
+                    ).path,
+                ).readText()
+            assertTrue(all.contains("\r\nDiapers · Mila\r\nDate,Time,Type,Note\r\n2026-01-15,08:00,Both,\r\n"))
+            assertTrue(all.contains("\r\nDiapers · Leo\r\nDate,Time,Type,Note\r\n2026-01-15,10:15,Dirty,\r\n"))
+
+            val leoOnly =
+                File(
+                    (
+                        service().export(
+                            ExportFormat.CSV,
+                            setOf(ExportSection.DIAPERS),
+                            LocalDate(2026, 1, 1),
+                            LocalDate(2026, 1, 31),
+                            englishReportStrings,
+                            SecondBabyId,
+                        ) as BackupResult.Success
+                    ).path,
+                ).readText()
+            assertTrue(leoOnly.contains("Diapers · Leo"))
+            assertFalse(leoOnly.contains("Mila"))
+            assertFalse(leoOnly.contains("Both"))
         }
 
     @Test
@@ -191,7 +282,7 @@ class ExportServiceTest {
             assertTrue(text.trimEnd().endsWith("%%EOF"))
             // "—" is WinAnsi 0x97, written as an octal escape.
             assertTrue(text.contains("(Little Bloom \\227 not a medical device) Tj"))
-            assertTrue(text.contains("(Feeding) Tj"))
+            assertTrue(text.contains("(Feeding \\267 Mila) Tj"))
             assertTrue(text.contains("Gr\\374\\337e"))
             val xref = text.substringAfter("startxref\n").substringBefore("\n").toInt()
             assertTrue(text.substring(xref).startsWith("xref"))
@@ -206,6 +297,7 @@ class ExportServiceTest {
                 diapers.upsert(
                     Diaper(
                         RecordId("d$it"),
+                        FixtureBabyId,
                         Instant.parse("2026-01-15T00:00:00Z") + (it * 5).minutes,
                         DiaperKind.WET,
                     ),
@@ -239,6 +331,7 @@ class ExportServiceTest {
             SqlObservationRepository(db, AttachmentFiles(temp.dirs), clock, dispatchers()).upsert(
                 Observation(
                     RecordId("o1"),
+                    FixtureBabyId,
                     Instant.parse("2026-01-15T09:30:00Z"),
                     ObservationCategory.CHOKING,
                     description,
