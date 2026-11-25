@@ -51,14 +51,14 @@ final class ReminderAlarmRouter {
                     print("LittleBloom/ReminderAlarmRouter: AlarmKit scheduling failed, using a notification")
                 }
             }
-            alarmKit.cancel(slot: slot)
+            await alarmKit.cancel(slot: slot)
         }
         try await notifications.schedule(slot: slot, at: date)
     }
 
-    func cancel(slot: String) {
+    func cancel(slot: String) async {
         if #available(iOS 26, *) {
-            AlarmKitReminderBackend.shared.cancel(slot: slot)
+            await AlarmKitReminderBackend.shared.cancel(slot: slot)
         }
         notifications.cancel(slot: slot)
     }
@@ -76,7 +76,7 @@ final class ReminderAlarmRouter {
                     print("LittleBloom/ReminderAlarmRouter: AlarmKit refused \(remaining.count) upcoming alarms")
                 }
             } else {
-                alarmKit.cancelUpcoming()
+                await alarmKit.cancelUpcoming()
             }
         }
         try await notifications.syncUpcoming(remaining)
@@ -84,7 +84,7 @@ final class ReminderAlarmRouter {
 
     func cancelUpcoming() async {
         if #available(iOS 26, *) {
-            AlarmKitReminderBackend.shared.cancelUpcoming()
+            await AlarmKitReminderBackend.shared.cancelUpcoming()
         }
         await notifications.cancelUpcoming()
     }

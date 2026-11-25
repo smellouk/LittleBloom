@@ -50,14 +50,16 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         // AlarmKit doesn't tell the app it was opened from an alarm. A ringing alarm while we
         // become active means the parent most likely tapped it: silence it and let the in-app
         // alarm screen take over.
-        if #available(iOS 26, *),
-           let slotName = AlarmKitReminderBackend.shared.stopAlerting(),
-           let slot = AlarmSlot.named(slotName) {
-            IosReminderBridge.shared.openAlarmScreen()
-            IosReminderBridge.shared.onAlarmFired(slot: slot, completion: nil)
-        }
-        IosReminderBridge.shared.reconcile()
         healthProvider.refresh()
+        Task { @MainActor in
+            if #available(iOS 26, *),
+               let slotName = await AlarmKitReminderBackend.shared.stopAlerting(),
+               let slot = AlarmSlot.named(slotName) {
+                IosReminderBridge.shared.openAlarmScreen()
+                IosReminderBridge.shared.onAlarmFired(slot: slot, completion: nil)
+            }
+            IosReminderBridge.shared.reconcile()
+        }
     }
 
     private static var isDebug: Bool {
