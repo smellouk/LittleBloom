@@ -9,6 +9,14 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 
 ## [Unreleased]
 
+### Changed
+- Simplified after an expert UX review: onboarding is 4 steps (notifications, crash-report
+  choice and backup tip now appear when they matter); Home separates the previous feed from the
+  one running; reminder card says plainly when a reminder may not sound; alarm offers exactly two
+  start buttons; "Stop & save" everywhere; neutral "Last finished" side wording; Journal tab with
+  "Observations"; visible recording strip; plainer backup/restore/export; Emergency leads with
+  "Call 112 immediately if your baby has:"; Night-theme buttons are outlined; better 200 % text.
+
 ### Added
 - Android and iOS apps (Kotlin Multiplatform + Compose Multiplatform), fully offline.
 - Four-step onboarding: welcome, disclaimer, terms and privacy acceptance, baby profile; legal
