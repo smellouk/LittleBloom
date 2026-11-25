@@ -58,14 +58,11 @@ data class ReminderSettingsUiState(
     val enableError: Boolean = false,
     val notificationsGranted: Boolean = true,
 ) {
-    /** Issues for the banner; "notifications off" is covered by the Allow row while it can still be asked. */
-    val bannerIssues: List<ReminderIssue>
-        get() =
-            if (notificationsGranted) {
-                status.issues
-            } else {
-                status.issues - ReminderIssue.NOTIFICATIONS_DISABLED
-            }
+    /**
+     * Issues for the banner. "Notifications off" keeps its settings link even when the Allow row is
+     * shown, because the system prompt may not be shown again after a denial.
+     */
+    val bannerIssues: List<ReminderIssue> get() = status.issues
 }
 
 sealed interface ReminderSettingsAction {
@@ -235,6 +232,8 @@ class ReminderSettingsViewModel(
             mutex.withLock {
                 val plan = repository.observePlan().first()
                 val current = draft.value ?: Draft.from(plan)
+                // Re-selecting the active mode must not touch the saved plan.
+                if (current.mode == mode) return@withLock
                 draft.value = current.copy(mode = mode, enableError = false)
                 val updated =
                     when (mode) {

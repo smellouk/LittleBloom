@@ -3,6 +3,7 @@ package io.github.smellouk.littlebloom.feature.home
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.LbCompactFeedingCard
 import io.github.smellouk.littlebloom.core.designsystem.component.LbEmergencyEntryRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbIconBubble
@@ -70,6 +75,7 @@ import io.github.smellouk.littlebloom.resources.home_emergency_entry
 import io.github.smellouk.littlebloom.resources.home_feeding_card_title
 import io.github.smellouk.littlebloom.resources.home_feeding_details
 import io.github.smellouk.littlebloom.resources.home_feeding_in_progress
+import io.github.smellouk.littlebloom.resources.home_feeding_last_side
 import io.github.smellouk.littlebloom.resources.home_feeding_none
 import io.github.smellouk.littlebloom.resources.home_feeding_started_ago
 import io.github.smellouk.littlebloom.resources.home_feeding_started_just_now
@@ -354,16 +360,43 @@ private fun LastFeedingDetails(
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    last.finishingSide?.let { side ->
+        Text(
+            stringResource(Res.string.home_feeding_last_side, sideText(side)),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+    }
 }
 
-/** Two equal tiles per row; one per row at large font scale so labels never truncate. */
+/**
+ * Two equal tiles per row; one per row when a [labels] entry wouldn't fit half the width (more than
+ * two lines or a word that would break) or at large font scale, so labels never truncate or split.
+ */
 @Composable
-private fun TwoByTwo(cells: List<@Composable (Modifier) -> Unit>) {
-    val perRow = if (LocalDensity.current.fontScale >= 1.5f) 1 else 2
-    Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.cardGap)) {
-        cells.chunked(perRow).forEach { row ->
-            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(LbSpacing.cardGap)) {
-                row.forEach { cell -> cell(Modifier.weight(1f).fillMaxHeight()) }
+private fun TwoByTwo(
+    cells: List<@Composable (Modifier) -> Unit>,
+    labels: List<String> = emptyList(),
+    chrome: Dp = 0.dp,
+) {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val style = MaterialTheme.typography.titleMedium
+    BoxWithConstraints {
+        val slotPx = with(density) { ((maxWidth - LbSpacing.cardGap) / 2 - chrome).roundToPx() }.coerceAtLeast(1)
+        val tooWide =
+            labels.any { label ->
+                measurer.measure(label, style, constraints = Constraints(maxWidth = slotPx)).lineCount > 2 ||
+                    label.split(' ').any { word -> measurer.measure(word, style).size.width > slotPx }
+            }
+        val perRow = if (tooWide || density.fontScale >= 1.5f) 1 else 2
+        Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.cardGap)) {
+            cells.chunked(perRow).forEach { row ->
+                Row(
+                    Modifier.height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(LbSpacing.cardGap),
+                ) {
+                    row.forEach { cell -> cell(Modifier.weight(1f).fillMaxHeight()) }
+                }
             }
         }
     }
@@ -376,51 +409,69 @@ private fun QuickActions(
 ) {
     val sleeping = state.sleepRunning
     TwoByTwo(
-        listOf(
-            { m ->
-                LbQuickActionTile(
-                    stringResource(Res.string.home_tile_diaper),
-                    LbRecordType.DiaperWet,
-                    onClick = { onAction(HomeAction.OpenDiaperSheet) },
-                    modifier = m.testTag(HomeTestTags.DIAPER),
-                    icon = LbIcons.Diaper,
-                )
-            },
-            { m ->
-                LbQuickActionTile(
-                    stringResource(
-                        if (sleeping !=
-                            null
-                        ) {
-                            Res.string.home_tile_sleep_running
-                        } else {
-                            Res.string.home_tile_sleep_start
-                        },
-                    ),
-                    LbRecordType.Sleep,
-                    onClick = { onAction(HomeAction.ToggleSleep) },
-                    modifier = m.testTag(HomeTestTags.SLEEP),
-                    supportingText = sleeping?.let { durationText(it) },
-                )
-            },
-            { m ->
-                LbQuickActionTile(
-                    stringResource(Res.string.home_tile_observation),
-                    LbRecordType.Symptom,
-                    onClick = { onAction(HomeAction.AddObservation) },
-                    modifier = m.testTag(HomeTestTags.OBSERVATION),
-                )
-            },
-            { m ->
-                LbQuickActionTile(
-                    stringResource(Res.string.home_tile_feeding_history),
-                    LbRecordType.Feeding,
-                    onClick = { onAction(HomeAction.OpenFeedingHistory) },
-                    modifier = m.testTag(HomeTestTags.FEEDING_HISTORY),
-                    icon = LbIcons.Timer,
-                )
-            },
-        ),
+        labels =
+            listOf(
+                stringResource(Res.string.home_tile_diaper),
+                stringResource(
+                    if (sleeping !=
+                        null
+                    ) {
+                        Res.string.home_tile_sleep_running
+                    } else {
+                        Res.string.home_tile_sleep_start
+                    },
+                ),
+                stringResource(Res.string.home_tile_observation),
+                stringResource(Res.string.home_tile_feeding_history),
+            ),
+        // Tile padding (2 x 16) + icon bubble (40) + gap (12).
+        chrome = 84.dp,
+        cells =
+            listOf(
+                { m ->
+                    LbQuickActionTile(
+                        stringResource(Res.string.home_tile_diaper),
+                        LbRecordType.DiaperWet,
+                        onClick = { onAction(HomeAction.OpenDiaperSheet) },
+                        modifier = m.testTag(HomeTestTags.DIAPER),
+                        icon = LbIcons.Diaper,
+                    )
+                },
+                { m ->
+                    LbQuickActionTile(
+                        stringResource(
+                            if (sleeping !=
+                                null
+                            ) {
+                                Res.string.home_tile_sleep_running
+                            } else {
+                                Res.string.home_tile_sleep_start
+                            },
+                        ),
+                        LbRecordType.Sleep,
+                        onClick = { onAction(HomeAction.ToggleSleep) },
+                        modifier = m.testTag(HomeTestTags.SLEEP),
+                        supportingText = sleeping?.let { durationText(it) },
+                    )
+                },
+                { m ->
+                    LbQuickActionTile(
+                        stringResource(Res.string.home_tile_observation),
+                        LbRecordType.Symptom,
+                        onClick = { onAction(HomeAction.AddObservation) },
+                        modifier = m.testTag(HomeTestTags.OBSERVATION),
+                    )
+                },
+                { m ->
+                    LbQuickActionTile(
+                        stringResource(Res.string.home_tile_feeding_history),
+                        LbRecordType.Feeding,
+                        onClick = { onAction(HomeAction.OpenFeedingHistory) },
+                        modifier = m.testTag(HomeTestTags.FEEDING_HISTORY),
+                        icon = LbIcons.Timer,
+                    )
+                },
+            ),
     )
 }
 

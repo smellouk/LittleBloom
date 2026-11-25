@@ -43,6 +43,8 @@ data class FeedingEditUiState(
     /** A running session: only the note can be changed here. */
     val running: Boolean = false,
     val loading: Boolean = false,
+    /** A save is in flight (or done); further taps are ignored. */
+    val saving: Boolean = false,
     val errors: Set<FeedingEditError> = emptySet(),
 ) {
     /** What the finishing-side selector shows: the explicit choice, else the only side with time. */
@@ -186,12 +188,14 @@ class FeedingEditViewModel(
 
     private fun save() {
         val current = _state.value
+        if (current.saving || current.loading) return
         val left = current.leftMinutes.toIntOrNull()
         val right = current.rightMinutes.toIntOrNull()
         if (!current.running && (left == null || right == null || left > MAX_MINUTES || right > MAX_MINUTES)) {
             _state.update { it.copy(errors = setOf(FeedingEditError.DURATION)) }
             return
         }
+        _state.update { it.copy(saving = true) }
         viewModelScope.launch {
             val result =
                 when {
@@ -200,8 +204,8 @@ class FeedingEditViewModel(
                 }
             when (result) {
                 is SaveResult.Saved -> _events.send(FeedingEditEvent.Saved)
-                is SaveResult.Invalid -> _state.update { it.copy(errors = result.errors.toUi()) }
-                null -> _state.update { it.copy(errors = setOf(FeedingEditError.NOT_FOUND)) }
+                is SaveResult.Invalid -> _state.update { it.copy(errors = result.errors.toUi(), saving = false) }
+                null -> _state.update { it.copy(errors = setOf(FeedingEditError.NOT_FOUND), saving = false) }
             }
         }
     }

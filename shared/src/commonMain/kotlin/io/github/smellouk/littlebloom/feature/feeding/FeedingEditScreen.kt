@@ -74,7 +74,7 @@ fun FeedingEditScreen(
                 LbPrimaryButton(
                     stringResource(Res.string.feeding_common_save),
                     onClick = { onAction(FeedingEditAction.Save) },
-                    enabled = !state.loading && FeedingEditError.NOT_FOUND !in state.errors,
+                    enabled = !state.loading && !state.saving && FeedingEditError.NOT_FOUND !in state.errors,
                     modifier = Modifier.testTag(FeedingTestTags.EDIT_SAVE),
                 )
             }

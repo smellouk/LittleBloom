@@ -19,9 +19,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -116,14 +118,17 @@ class FeedingHistoryViewModel(
     private val timeZoneProvider: TimeZoneProvider,
     ticks: Flow<Unit> = everySecond(),
 ) : ViewModel() {
-    private val range = MutableStateFlow(rangeFor(FeedingHistoryFilter.TODAY, null))
+    private val selection = MutableStateFlow(Selection(FeedingHistoryFilter.TODAY, null))
     private val _events = Channel<FeedingDeleted>(Channel.BUFFERED)
     val events: Flow<FeedingDeleted> = _events.receiveAsFlow()
 
     private val minuteTicks = ticks.map { clock.now().epochSeconds / SECONDS_PER_MINUTE }.distinctUntilChanged().map { }
 
     val state: StateFlow<FeedingHistoryUiState> =
-        range
+        // Relative filters (Today, 7 days) follow the date: re-resolved whenever the local day changes.
+        combine(selection, minuteTicks.map { today() }.onStart { emit(today()) }.distinctUntilChanged()) { sel, today ->
+            rangeFor(sel.filter, sel.custom, today)
+        }.distinctUntilChanged()
             .flatMapLatest { r ->
                 observeHistory(r.from, r.to, minuteTicks).map { history -> history.toUi(r) }
             }.stateIn(
@@ -135,10 +140,10 @@ class FeedingHistoryViewModel(
     fun onAction(action: FeedingHistoryAction) {
         when (action) {
             is FeedingHistoryAction.SelectFilter ->
-                if (action.filter != FeedingHistoryFilter.CUSTOM) range.value = rangeFor(action.filter, null)
+                if (action.filter != FeedingHistoryFilter.CUSTOM) selection.value = Selection(action.filter, null)
             is FeedingHistoryAction.SetCustomRange -> {
                 val (from, to) = if (action.from <= action.to) action.from to action.to else action.to to action.from
-                range.value = Range(FeedingHistoryFilter.CUSTOM, from, to)
+                selection.value = Selection(FeedingHistoryFilter.CUSTOM, from to to)
             }
             is FeedingHistoryAction.Delete -> delete(RecordId(action.id))
             is FeedingHistoryAction.Edit, FeedingHistoryAction.Add, FeedingHistoryAction.Back,
@@ -164,14 +169,13 @@ class FeedingHistoryViewModel(
     private fun rangeFor(
         filter: FeedingHistoryFilter,
         custom: Pair<LocalDate, LocalDate>?,
-    ): Range {
-        val today = today()
-        return when (filter) {
+        today: LocalDate,
+    ): Range =
+        when (filter) {
             FeedingHistoryFilter.TODAY -> Range(filter, today, today)
             FeedingHistoryFilter.WEEK -> Range(filter, today.minus(DatePeriod(days = WEEK_DAYS - 1)), today)
             FeedingHistoryFilter.CUSTOM -> Range(filter, custom?.first ?: today, custom?.second ?: today)
         }
-    }
 
     private fun FeedingHistory.toUi(range: Range): FeedingHistoryUiState {
         val timeZone = timeZoneProvider.current()
@@ -198,6 +202,11 @@ class FeedingHistoryViewModel(
             loading = false,
         )
     }
+
+    private data class Selection(
+        val filter: FeedingHistoryFilter,
+        val custom: Pair<LocalDate, LocalDate>?,
+    )
 
     private data class Range(
         val filter: FeedingHistoryFilter,
