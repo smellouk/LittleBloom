@@ -1,0 +1,90 @@
+package io.github.smellouk.littlebloom.core.data.settings
+
+import com.russhwolf.settings.Settings
+import io.github.smellouk.littlebloom.core.domain.common.DispatcherProvider
+import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
+import io.github.smellouk.littlebloom.core.model.AppSettings
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+
+/**
+ * Non-sensitive app settings in SharedPreferences / NSUserDefaults. This repository is the only
+ * writer of these keys, so an in-memory StateFlow mirrors them for observation.
+ */
+internal class SettingsRepositoryImpl(
+    private val settings: Settings,
+    private val dispatchers: DispatcherProvider,
+) : SettingsRepository {
+    private val mutex = Mutex()
+    private val state by lazy { MutableStateFlow(read()) }
+
+    override fun observeSettings(): Flow<AppSettings> = state.asStateFlow()
+
+    override suspend fun update(transform: (AppSettings) -> AppSettings): Unit =
+        mutex.withLock {
+            val updated = transform(state.value)
+            withContext(dispatchers.io) { write(updated) }
+            state.value = updated
+        }
+
+    /** Removes every stored setting (Delete all data). */
+    suspend fun clear(): Unit =
+        mutex.withLock {
+            withContext(dispatchers.io) { settings.clear() }
+            state.value = AppSettings()
+        }
+
+    private fun read(): AppSettings {
+        val defaults = AppSettings()
+        return AppSettings(
+            themeMode = enumOrDefault(settings.getStringOrNull(THEME), defaults.themeMode),
+            onboardingStep = enumOrDefault(settings.getStringOrNull(ONBOARDING_STEP), defaults.onboardingStep),
+            crashReportingEnabled = settings.getBoolean(CRASH_REPORTING, defaults.crashReportingEnabled),
+            backupReminderInterval =
+                when (val seconds = settings.getLongOrNull(BACKUP_REMINDER_SEC)) {
+                    null -> defaults.backupReminderInterval
+                    BACKUP_REMINDER_OFF -> null
+                    else -> seconds.seconds
+                },
+            lastBackupAt = settings.getLongOrNull(LAST_BACKUP_AT)?.let { Instant.fromEpochMilliseconds(it) },
+            lastSeenVersionCode = settings.getIntOrNull(LAST_SEEN_VERSION),
+            appLockEnabled = settings.getBoolean(APP_LOCK, defaults.appLockEnabled),
+            secureScreenEnabled = settings.getBoolean(SECURE_SCREEN, defaults.secureScreenEnabled),
+        )
+    }
+
+    private fun write(value: AppSettings) {
+        settings.putString(THEME, value.themeMode.name)
+        settings.putString(ONBOARDING_STEP, value.onboardingStep.name)
+        settings.putBoolean(CRASH_REPORTING, value.crashReportingEnabled)
+        settings.putLong(BACKUP_REMINDER_SEC, value.backupReminderInterval?.inWholeSeconds ?: BACKUP_REMINDER_OFF)
+        value.lastBackupAt?.let { settings.putLong(LAST_BACKUP_AT, it.toEpochMilliseconds()) }
+            ?: settings.remove(LAST_BACKUP_AT)
+        value.lastSeenVersionCode?.let { settings.putInt(LAST_SEEN_VERSION, it) } ?: settings.remove(LAST_SEEN_VERSION)
+        settings.putBoolean(APP_LOCK, value.appLockEnabled)
+        settings.putBoolean(SECURE_SCREEN, value.secureScreenEnabled)
+    }
+
+    private inline fun <reified E : Enum<E>> enumOrDefault(
+        name: String?,
+        default: E,
+    ): E = name?.let { n -> enumValues<E>().firstOrNull { it.name == n } } ?: default
+
+    private companion object {
+        const val THEME = "theme_mode"
+        const val ONBOARDING_STEP = "onboarding_step"
+        const val CRASH_REPORTING = "crash_reporting_enabled"
+        const val BACKUP_REMINDER_SEC = "backup_reminder_interval_sec"
+        const val BACKUP_REMINDER_OFF = -1L
+        const val LAST_BACKUP_AT = "last_backup_at"
+        const val LAST_SEEN_VERSION = "last_seen_version_code"
+        const val APP_LOCK = "app_lock_enabled"
+        const val SECURE_SCREEN = "secure_screen_enabled"
+    }
+}

@@ -1,0 +1,54 @@
+CREATE TABLE measurement (
+    id TEXT NOT NULL PRIMARY KEY,
+    at INTEGER NOT NULL,
+    weight_g INTEGER,
+    length_mm INTEGER,
+    head_circ_mm INTEGER,
+    note TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+);
+
+CREATE INDEX measurement_at ON measurement(at);
+CREATE INDEX measurement_deleted_at ON measurement(deleted_at);
+
+selectAll:
+SELECT * FROM measurement WHERE deleted_at IS NULL ORDER BY at DESC, created_at DESC;
+
+selectBetween:
+SELECT * FROM measurement
+WHERE deleted_at IS NULL AND at >= :from AND at < :to
+ORDER BY at DESC, created_at DESC;
+
+selectLatestWeight:
+SELECT * FROM measurement
+WHERE deleted_at IS NULL AND weight_g IS NOT NULL
+ORDER BY at DESC, created_at DESC LIMIT 1;
+
+selectById:
+SELECT * FROM measurement WHERE id = :id AND deleted_at IS NULL;
+
+upsert:
+INSERT INTO measurement (id, at, weight_g, length_mm, head_circ_mm, note, created_at, updated_at, deleted_at)
+VALUES (:id, :at, :weight_g, :length_mm, :head_circ_mm, :note, :now, :now, NULL)
+ON CONFLICT(id) DO UPDATE SET
+    at = excluded.at,
+    weight_g = excluded.weight_g,
+    length_mm = excluded.length_mm,
+    head_circ_mm = excluded.head_circ_mm,
+    note = excluded.note,
+    updated_at = excluded.updated_at,
+    deleted_at = NULL;
+
+insertRaw:
+INSERT INTO measurement VALUES ?;
+
+softDelete:
+UPDATE measurement SET deleted_at = :now, updated_at = :now WHERE id = :id AND deleted_at IS NULL;
+
+purgeDeletedBefore:
+DELETE FROM measurement WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff;
+
+deleteAll:
+DELETE FROM measurement;
