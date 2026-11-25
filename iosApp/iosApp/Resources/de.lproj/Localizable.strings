@@ -1,0 +1,8 @@
+/* Erinnerungs-Alarm (Mitteilung und AlarmKit). Textregeln: docs/design/SCREENS.md §6. */
+"reminder.title" = "Still-Erinnerung";
+"reminder.action.startFeeding" = "Stillen starten";
+"reminder.action.snooze" = "Schlummern";
+"reminder.action.stop" = "Stopp";
+"reminder.intent.startFeeding.description" = "Öffnet Little Bloom und startet eine Mahlzeit.";
+"reminder.intent.snooze.description" = "Verschiebt die aktuelle Still-Erinnerung einmalig.";
+"reminder.intent.stop.description" = "Beendet die aktuelle Still-Erinnerung.";
