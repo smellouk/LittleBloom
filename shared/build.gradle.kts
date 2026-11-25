@@ -31,6 +31,7 @@ kotlin {
             implementation(libs.androidx.navigation.compose)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.compose.material.icons.extended)
+            implementation(libs.kermit)
         }
         commonTest.dependencies {
             implementation(projects.core.testing)

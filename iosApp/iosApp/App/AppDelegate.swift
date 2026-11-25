@@ -31,6 +31,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
                 hasCrashReporting: crashReporting.isAvailable
             )
         )
+        AppStartup.shared.run()
 
         let healthProvider = self.healthProvider
         systemTimeObserver = SystemTimeObserver {
