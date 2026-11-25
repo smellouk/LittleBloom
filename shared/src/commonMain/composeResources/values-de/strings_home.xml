@@ -15,30 +15,21 @@
         <item quantity="other">%1$d Monate</item>
     </plurals>
 
-    <string name="home_feeding_card_title">Letztes Stillen</string>
     <string name="home_feeding_none">Noch kein Stillen eingetragen.</string>
-    <string name="home_feeding_started_ago">Begonnen vor %1$s</string>
-    <string name="home_feeding_started_just_now">Gerade begonnen</string>
     <string name="home_feeding_details">%1$s · %2$s</string>
 
     <string name="home_tile_diaper">Windel eintragen</string>
     <string name="home_tile_sleep_start">Schlaf starten</string>
     <string name="home_tile_sleep_running">Schläft · %1$s</string>
     <string name="home_tile_observation">Beobachtung hinzufügen</string>
-    <string name="home_tile_feeding_history">Still-Verlauf</string>
 
     <string name="home_today">Heute</string>
-    <string name="home_stat_feedings">Stillen heute</string>
-    <string name="home_stat_feedings_meta">Gesamt %1$s</string>
     <string name="home_stat_diapers">Windeln</string>
     <string name="home_stat_diapers_value">%1$s nass · %2$s Stuhl</string>
-    <string name="home_stat_sleep">Schlaf heute</string>
     <string name="home_stat_weight">Zuletzt gewogen</string>
     <string name="home_stat_weight_value">%1$s,%2$s kg</string>
 
     <string name="home_recent_observations">Letzte Beobachtungen</string>
-    <string name="home_see_all">Alle ansehen</string>
-    <string name="home_emergency_entry">Notfall-Informationen</string>
     <string name="home_not_medical_device">Keine medizinische App</string>
 
     <string name="home_whats_new_title">Neu in %1$s</string>
@@ -56,15 +47,30 @@
 
     <string name="home_sleep_started">Schlaf gestartet</string>
     <string name="home_sleep_saved">Schlaf gespeichert · %1$s</string>
-    <string name="home_feeding_previous_title">Vorheriges Stillen</string>
     <string name="home_feeding_no_previous">Kein früheres Stillen eingetragen.</string>
-    <string name="home_tile_sleep_stop">Beenden &amp; speichern</string>
-    <string name="home_tile_sleep_stop_description">Schlaf beenden und speichern</string>
-    <string name="home_stat_sleep_none">Kein Schlaf eingetragen</string>
-    <string name="home_stat_weight_none">Kein Gewicht eingetragen</string>
+    <string name="home_tile_sleep_stop">Schlaf beenden &amp; speichern</string>
     <string name="home_view_timer">Timer ansehen</string>
     <string name="home_backup_tip_title">Leg eine Sicherung an</string>
     <string name="home_backup_tip_body">Speichere eine Kopie deiner Einträge, falls du dein Handy wechselst oder verlierst. Backups passieren nicht automatisch.</string>
     <string name="home_backup_tip_action">Jetzt sichern</string>
     <string name="home_backup_tip_dismiss">Ausblenden</string>
+    <string name="home_start_feeding">Stillen starten</string>
+    <string name="home_record_something">Etwas eintragen</string>
+    <string name="home_last_feed_started_ago">Letztes Stillen begann vor %1$s</string>
+    <string name="home_last_feed_started_just_now">Letztes Stillen hat gerade begonnen</string>
+    <string name="home_previous_feed">Vorheriges Stillen · %1$s</string>
+    <string name="home_row_feedings">Stillen</string>
+    <string name="home_row_sleep">Schlaf</string>
+    <string name="home_nothing_recorded">Nichts eingetragen</string>
+    <string name="home_weight_with_day">%1$s · %2$s</string>
+    <string name="home_weight_none_add">Kein Gewicht eingetragen · Gewicht eintragen</string>
+    <string name="home_observations_none">Noch keine Beobachtungen eingetragen</string>
+    <string name="home_journal">Tagebuch</string>
+    <string name="home_observation_has_attachment">Mit Anhang</string>
+    <string name="home_running_strip">Stillen · %1$s · %2$s</string>
+    <string name="home_running_strip_no_side">Stillen · %1$s</string>
+    <string name="home_running_strip_paused">Stillen pausiert · %1$s</string>
+    <string name="home_reminder_not_set_up">Erinnerungen nicht eingerichtet · Einrichten</string>
+    <string name="home_reminder_off">Erinnerungen aus</string>
+    <string name="home_reminder_paused">Erinnerungen pausiert bis %1$s</string>
 </resources>

@@ -91,6 +91,33 @@ No third round was run (the brief allowed up to two). Remaining items are verifi
 
 ---
 
+## Home redesign re-review — 2026-11-25
+
+Prompt: does the implemented Home redesign (owner decisions: Left/Right start only on Feeding,
+one "Start feeding" on Home, a running status strip, a Home/Feeding start page) resolve the
+diagnosis in `HOME_REVIEW_2026-11-25.md`, and what still confuses a tired parent? Run as
+`codex exec --sandbox read-only - --image …` with 7 screenshots (Home normal / running Night /
+empty / Night / running 200 % DE, Feeding idle with a delivery problem, Settings start page) and
+read access to the code and specs.
+
+Diagnosis verdict: resolved — Feeding dominating twice, history competing with recording, empty
+states, duplicated Feeding warnings; partly — daily picture arriving late, 200 % scanning, past
+above present while running, Night visual noise. Codex found no P0 and no rule violation in
+medical wording, targets, Night contrast (muted ≈ 6.1:1, text ≈ 7.8:1, strip ≈ 8.9:1, outlines
+≈ 3.8:1) or DE/EN strings.
+
+| ID | P | Finding (summary) | Decision | What changed |
+|---|---|---|---|---|
+| H-01 | bug | `openFeedingRequest` stays positive after handling, so a nav host re-entering composition (e.g. after legal re-acceptance) replays an old alarm "Start feeding" | ✅ | App resets the request once the nav host has opened the Feeding root (`onFeedingRequestHandled`) |
+| H-02 | P2 | "Last feed started 2 h 10 min ago" wraps "ago" onto its own line | ✅ | Headline uses `titleMedium`; fits one line at 360 dp in EN and DE |
+| H-03 | P2 | "Add observation" wraps while neighbours don't, enlarging both lower tiles | ✅ | One column as soon as any label would wrap at half width; secondary tiles compacted to 48 dp (primary Start feeding stays 56 dp), so Today and Latest weight are still on the first screen |
+| H-04 | P1 | Daily picture still partly late: big last-feed card and spacing | ◐ | Addressed through H-02/H-03 (Today + weight now above the fold at 100 %). No further cuts: the card is the first question at 3 am |
+| H-05 | P1 | At 200 % the header and previous-feed card dominate; only two actions visible | ◐ | Not changed here: the large-font top bar (title moves under the actions) is the shared `LbTopAppBar` behaviour on every tab. Recorded for a design-system pass |
+| H-06 | P1 | Bottom navigation labels shrink at 200 % instead of wrapping | ✗ (deferred) | Pre-existing, app-wide `LbNavigationBar` trade-off: M3's bar is fixed height and wrapping breaks words ("Feedi/ng"). Needs a custom bar; out of scope for the Home change. Open item for a design-system pass |
+| H-07 | P2 | Night: many similarly outlined surfaces | ✗ | Outlines are the DS rule for tappable surfaces in Night (fill ≈ 1.04:1 against the background, outline ≈ 3.8:1). Already reduced: no icon bubbles, one Today surface instead of four cards, borderless primary action and housekeeping |
+
+---
+
 ## Open questions for the user
 
 1. **Settings nav label in German:** "Einstellungen" doesn't fit a 5-item nav bar on a 360 dp

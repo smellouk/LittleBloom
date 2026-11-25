@@ -21,15 +21,17 @@ import io.github.smellouk.littlebloom.feature.diaper.DiaperLogSheet
 import io.github.smellouk.littlebloom.feature.diaper.DiaperLogViewModel
 import io.github.smellouk.littlebloom.feature.diaper.diaperDestinations
 import io.github.smellouk.littlebloom.feature.emergency.EmergencyRoute
-import io.github.smellouk.littlebloom.feature.feeding.FeedingRoute
 import io.github.smellouk.littlebloom.feature.feeding.SnackbarEvents
 import io.github.smellouk.littlebloom.feature.feeding.insetsHandledByHost
+import io.github.smellouk.littlebloom.feature.feeding.navigateToFeedingStart
 import io.github.smellouk.littlebloom.feature.growth.GrowthRoute
 import io.github.smellouk.littlebloom.feature.reminders.ReminderCardAction
 import io.github.smellouk.littlebloom.feature.symptoms.SymptomsRoute
 import io.github.smellouk.littlebloom.navigation.BackupRoute
+import io.github.smellouk.littlebloom.navigation.FeedingEditRoute
 import io.github.smellouk.littlebloom.navigation.FeedingHistoryRoute
 import io.github.smellouk.littlebloom.navigation.LegalDocumentRoute
+import io.github.smellouk.littlebloom.navigation.MeasurementEditRoute
 import io.github.smellouk.littlebloom.navigation.ObservationDetailRoute
 import io.github.smellouk.littlebloom.navigation.ObservationEditRoute
 import io.github.smellouk.littlebloom.navigation.ReminderSettingsRoute
@@ -56,7 +58,7 @@ private fun HomeDestination(navController: NavController) {
     val diaperState by diaperViewModel.state.collectAsStateWithLifecycle()
     var showDiaperSheet by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
-    SnackbarEvents(viewModel.events, snackbarHostState, onUndo = viewModel::undo)
+    SnackbarEvents(viewModel.events, snackbarHostState, onUndo = {})
     SnackbarEvents(diaperViewModel.events, snackbarHostState, onUndo = diaperViewModel::undo)
     LifecycleResumeEffect(viewModel) {
         viewModel.onAction(HomeAction.Resumed)
@@ -74,7 +76,8 @@ private fun HomeDestination(navController: NavController) {
                     diaperViewModel.onAction(DiaperLogAction.Reset)
                     showDiaperSheet = true
                 }
-                HomeAction.OpenFeeding -> navController.navigateToTab(FeedingRoute)
+                HomeAction.StartFeeding, HomeAction.OpenFeeding -> navController.navigateToFeedingStart()
+                is HomeAction.OpenLastFeeding -> navController.navigate(FeedingEditRoute(action.id))
                 HomeAction.OpenFeedingHistory -> navController.navigate(FeedingHistoryRoute)
                 HomeAction.OpenReminderSettings -> navController.navigate(ReminderSettingsRoute)
                 HomeAction.AddObservation -> navController.navigate(ObservationEditRoute())
@@ -84,6 +87,7 @@ private fun HomeDestination(navController: NavController) {
                 HomeAction.OpenSleepHistory -> navController.navigate(SleepHistoryRoute)
                 HomeAction.OpenBackup -> navController.navigateIfRegistered(BackupRoute)
                 HomeAction.OpenGrowth -> navController.navigateToTab(GrowthRoute)
+                HomeAction.AddWeight -> navController.navigateIfRegistered(MeasurementEditRoute())
                 HomeAction.OpenWhatsNewHistory -> navController.navigate(WhatsNewHistoryRoute)
                 HomeAction.OpenEmergency -> navController.navigate(EmergencyRoute)
                 HomeAction.OpenDisclaimer -> navController.navigate(LegalDocumentRoute(LegalDocument.DISCLAIMER.name))

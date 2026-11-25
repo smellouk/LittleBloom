@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Version | 1.3 |
+| Version | 1.4 |
 | Status | Approved for MVP |
 | Platforms | Android, iOS (Kotlin Multiplatform + Compose Multiplatform) |
 | License | Apache-2.0 (open source) |
@@ -16,6 +16,9 @@
 > **v1.2:** added onboarding (FR-14), legal texts & About (FR-15), What's new (FR-16).
 > **v1.3:** onboarding shortened to 4 steps after UX review; notifications, crash-report opt-in
 > and backup tip moved to the moment they matter.
+> **v1.4:** Home redesign (FR-02: one Start feeding shortcut, running status strip, no duplicated
+> feeding controls), explicit start opens the Feeding root (FR-03), start page setting (FR-17),
+> app-wide first use (FR-14).
 
 ---
 
@@ -65,27 +68,48 @@ Parents must be able to:
 
 ### FR-02: Home dashboard
 
+Home is the place to **see the day and record the next thing**; the Feeding tab is the place to
+choose a side and manage a feed (2026-11-25 Home review). Home never repeats Feeding's controls.
+
 The dashboard must display:
-- Number of feedings today.
-- Last breastfeeding session (time since, side, duration).
-- Next scheduled breastfeeding reminder (or a clear "reminders off/paused" state).
+- Number of feedings today (count only; totals and averages live on the Feeding tab).
+- Last breastfeeding session (time since start, time and per-side durations, last finished side).
+  It opens that record.
+- Next scheduled breastfeeding reminder, or a clear one-row state ("Reminders not set up",
+  "Reminders off", "Reminders paused until …").
 - Wet and dirty diaper counts today.
 - Sleep duration today (and a running sleep session, if any).
-- Latest recorded weight.
-- Recent symptom observations.
-- A warning banner whenever device settings would prevent reminders from firing (see FR-04).
+- Latest recorded weight **with its date** (it may be older than today).
+- The two most recent symptom observations (with an attachment marker) and a link to the Journal.
+- At most **one** delivery warning whenever device settings would prevent reminders from firing
+  (see FR-04).
 
-Quick actions:
-- Record breastfeeding (must start a feeding in **≤ 2 taps** from app launch).
-- Record diaper.
-- Start / stop sleep tracking.
+While a feeding runs, Home shows a small persistent status strip above the navigation ("Feeding ·
+Left · 7:42 — View timer"; "Feeding paused" when paused). It opens the timer; switching, pausing
+and stopping live on the Feeding tab only.
+
+Quick actions ("Record something"):
+- **Start feeding** — the primary action; opens the Feeding tab's start controls. Starting takes
+  **2 taps** from Home (Start feeding → Start left/right), and **1 tap** when the start page is
+  Feeding (see Settings, FR-17). Hidden while a feeding runs.
+- Log diaper.
+- Start / stop sleep tracking (stop is a separate control from the running state).
 - Add symptom observation.
-- View feeding history.
-- Emergency information (always reachable).
+
+The daily summary rows open their histories (Feedings → feeding history, Diapers, Sleep); there is
+no separate "Feeding history" action. Emergency stays one labelled tap away in the header.
+Empty states say "recorded" ("No feedings recorded yet"): an empty log does not mean the baby has
+not fed or slept. Occasional housekeeping (backup tip, What's new) comes after the care content.
 
 ### FR-03: Breastfeeding tracker
 
 **Record a feeding**
+- The idle Feeding tab shows the Start left / Start right controls immediately (with "Last
+  finished: …"), then the suggested-side explanation and today's summary, the reminder state with
+  a single delivery warning, the history entry and "Add past feeding".
+- An explicit start request (Home's Start feeding, the reminder alarm's Start feeding, the running
+  strip) opens the **Feeding root**: the start controls when idle, the timer while a session runs.
+  It never restores a previously open history or edit screen.
 - Start and finish a feeding session with a timer.
 - Record left breast, right breast, or both; switch sides during a session.
 - Record duration for each breast.
@@ -235,6 +259,8 @@ Deferred to the moment they matter (no longer onboarding steps):
   default; never prompted on first launch.
 - **Backup tip** — a dismissible Home card once there is something worth protecting (after 7 days
   of use or the first backup reminder interval), explaining that data lives only on this phone.
+  "First use" is app-wide: it is recorded when the main app is first reached after onboarding,
+  whatever the start page.
 
 Rules:
 - Accepted disclaimer/terms/privacy **versions** and acceptance timestamps are stored locally.
@@ -242,6 +268,8 @@ Rules:
   again on next launch.
 - Onboarding progress survives process death; interrupting it resumes at the same step.
 - The Emergency screen is reachable from onboarding too.
+- First completion of onboarding always lands on Home, whatever the start page setting; the start
+  page is never asked during onboarding.
 
 ### FR-15: Legal texts and About
 
@@ -271,17 +299,35 @@ and Home (small "Not a medical device" link).
   `CHANGELOG.md`).
 - Last-seen version is stored locally.
 
+### FR-17: Start page
+
+Settings → Appearance → **Start page: Home / Feeding** (default Home). Copy: "Used when opening
+the app afresh. Returning to the app keeps your place." Two choices only: no "last used" option
+and no automatic change based on behaviour.
+
+Routing precedence:
+1. Onboarding (resumes its saved step) and legal re-acceptance (with its "Record a feeding first"
+   exception, which opens Feeding) come first; the setting cannot bypass them.
+2. An active reminder alarm and explicit notification actions win (Start feeding from the alarm
+   opens the Feeding root; Snooze/Dismiss return to the interrupted screen).
+3. A fresh launch opens the selected tab. Feeding opens its root: start controls, or the timer if a
+   feed runs.
+4. Returning from the background, or restoring after process death, keeps the current screen.
+5. First onboarding completion lands on Home.
+6. Changing the setting saves at once and applies on the next fresh launch; it does not navigate
+   away from Settings.
+
 ## 5. Main navigation
 
 Five primary sections:
 
 | Tab | Content |
 |---|---|
-| **Home** | Daily overview, quick actions, diaper logging, emergency access |
+| **Home** | Daily overview, quick recording ("Start feeding" shortcut, diaper, sleep, observation), running-feed status, emergency access |
 | **Feeding** | Timer, history, summary, reminder settings |
 | **Symptoms** | Laryngomalacia journal |
 | **Growth** | Weight, length, head circumference, sleep history |
-| **Settings** | Baby profile, reminders, backup/export, privacy & crash reporting, language, About & legal (disclaimer, terms, privacy notice, licences, what's new) |
+| **Settings** | Baby profile, reminders, theme and start page, backup/export, privacy & crash reporting, language, About & legal (disclaimer, terms, privacy notice, licences, what's new) |
 
 ## 6. Non-functional requirements
 

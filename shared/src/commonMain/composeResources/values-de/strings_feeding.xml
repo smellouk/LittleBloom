@@ -67,9 +67,6 @@
     <string name="feeding_timer_description_paused">Stillen pausiert, %1$s</string>
     <string name="feeding_side_active_description">%1$s aktiv</string>
     <string name="feeding_saved">Stillen gespeichert · %1$s</string>
-    <string name="feeding_running_title">Stillen · %1$s</string>
-    <string name="feeding_running_title_paused">Stillen · pausiert</string>
-    <string name="feeding_running_title_no_side">Stillen · noch keine Seite</string>
     <string name="feeding_note_saved_hint">Wird mit diesem Stillen gespeichert.</string>
 
     <string name="feeding_summary_today">Heute</string>
@@ -80,7 +77,6 @@
     <string name="feeding_summary_suggested">Vorschlag nächste Seite: %1$s</string>
     <string name="feeding_summary_suggested_hint">Zuletzt beendet: %1$s. Nur ein Hinweis.</string>
     <string name="feeding_open_history">Still-Verlauf</string>
-    <string name="feeding_open_reminders">Still-Erinnerungen</string>
     <string name="feeding_none_today">Heute noch kein Stillen eingetragen.</string>
 
     <!-- History -->

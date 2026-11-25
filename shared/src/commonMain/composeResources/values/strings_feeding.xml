@@ -67,9 +67,6 @@
     <string name="feeding_timer_description_paused">Feeding paused, %1$s</string>
     <string name="feeding_side_active_description">%1$s active</string>
     <string name="feeding_saved">Feeding saved · %1$s</string>
-    <string name="feeding_running_title">Feeding · %1$s</string>
-    <string name="feeding_running_title_paused">Feeding · paused</string>
-    <string name="feeding_running_title_no_side">Feeding · no side yet</string>
     <string name="feeding_note_saved_hint">Saved with this feeding.</string>
 
     <string name="feeding_summary_today">Today</string>
@@ -80,7 +77,6 @@
     <string name="feeding_summary_suggested">Suggested next side: %1$s</string>
     <string name="feeding_summary_suggested_hint">Last finished: %1$s. Just a hint.</string>
     <string name="feeding_open_history">Feeding history</string>
-    <string name="feeding_open_reminders">Feeding reminders</string>
     <string name="feeding_none_today">No feedings recorded today.</string>
 
     <!-- History -->

@@ -48,6 +48,7 @@ object HomeFixtures {
             babyAge = BabyAge(5, AgeUnit.WEEKS),
             lastFeeding =
                 LastFeedingUi(
+                    id = "f1",
                     startedAt = LocalDateTime(2026, 11, 25, 11, 45),
                     sinceStart = 2.hours + 10.minutes,
                     left = 12.minutes,
@@ -55,7 +56,6 @@ object HomeFixtures {
                     total = 20.minutes,
                     finishingSide = BreastSide.LEFT,
                 ),
-            suggestedSide = BreastSide.RIGHT,
             reminder =
                 ReminderStatus(
                     line = ReminderLine.Scheduled(LocalDateTime(2026, 11, 25, 14, 30)),
@@ -64,7 +64,6 @@ object HomeFixtures {
             stats =
                 TodayStatsUi(
                     feedings = 6,
-                    feedingTotal = 1.hours + 52.minutes,
                     wet = 4,
                     dirty = 2,
                     sleep = 9.hours + 20.minutes,
@@ -74,7 +73,12 @@ object HomeFixtures {
             recentObservations =
                 listOf(
                     RecentObservationUi("o1", ObservationCategory.NOISY_BREATHING, LocalDateTime(2026, 11, 25, 10, 5)),
-                    RecentObservationUi("o2", ObservationCategory.REFLUX_VOMITING, LocalDateTime(2026, 11, 24, 21, 40)),
+                    RecentObservationUi(
+                        "o2",
+                        ObservationCategory.REFLUX_VOMITING,
+                        LocalDateTime(2026, 11, 24, 21, 40),
+                        hasAttachments = true,
+                    ),
                 ),
         )
 
@@ -99,6 +103,11 @@ object HomeFixtures {
             sleepRunning = null,
         )
 
+    val feedingPaused =
+        feedingRunning.copy(running = feedingRunning.running!!.copy(paused = true))
+
+    val sleepRunning = typical.copy(sleepRunning = 42.minutes)
+
     val permissionProblem =
         typical.copy(
             reminder =
@@ -108,7 +117,6 @@ object HomeFixtures {
                     enabled = true,
                     snoozedUntil = LocalDateTime(2026, 11, 25, 14, 40),
                 ),
-            sleepRunning = 42.minutes,
         )
 
     val whatsNewState = typical.copy(whatsNewVersions = listOf(100))
@@ -162,6 +170,24 @@ class HomeScreenshotTest : LbScreenshotTest() {
         }
 
     @Test
+    fun feedingPaused() =
+        captureThemed("home/feeding_paused", padding = 0) {
+            HomeScreen(HomeFixtures.feedingPaused, onAction = {})
+        }
+
+    @Test
+    fun sleepRunning() =
+        captureThemed("home/sleep_running", padding = 0, fontScales = listOf(1f, 2f)) {
+            HomeScreen(HomeFixtures.sleepRunning, onAction = {})
+        }
+
+    @Test
+    fun emptyWithNavigation() =
+        captureThemed("home/empty_with_navigation", padding = 0, fontScales = listOf(1f, 2f)) {
+            WithNavigation { HomeScreen(HomeFixtures.empty, onAction = {}) }
+        }
+
+    @Test
     fun permissionProblem() =
         captureThemed("home/permission_problem", padding = 0) {
             HomeScreen(HomeFixtures.permissionProblem, onAction = {})
@@ -187,7 +213,7 @@ class HomeScreenshotTest : LbScreenshotTest() {
 
     @Test
     fun runningWithNavigation() =
-        captureThemed("home/running_with_navigation", padding = 0, fontScales = listOf(2f)) {
+        captureThemed("home/running_with_navigation", padding = 0, fontScales = listOf(1f, 2f)) {
             WithNavigation { HomeScreen(HomeFixtures.feedingRunning, onAction = {}) }
         }
 

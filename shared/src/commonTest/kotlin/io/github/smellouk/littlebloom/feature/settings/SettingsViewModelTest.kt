@@ -10,6 +10,7 @@ import io.github.smellouk.littlebloom.core.domain.common.BuildInfo
 import io.github.smellouk.littlebloom.core.domain.reminder.NoReminderReason
 import io.github.smellouk.littlebloom.core.model.AppSettings
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
+import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.core.testing.FakeBabyRepository
 import io.github.smellouk.littlebloom.core.testing.FakeDataWiper
@@ -101,6 +102,22 @@ class SettingsViewModelTest {
             viewModel().onAction(SettingsAction.SetThemeMode(ThemeMode.NIGHT))
 
             assertThat(settings.settings.value.themeMode).isEqualTo(ThemeMode.NIGHT)
+        }
+
+    @Test
+    fun startPage_openThenPick_persistsAndClosesDialog() =
+        runTest {
+            val vm = viewModel()
+            vm.state.test {
+                vm.onAction(SettingsAction.OpenStartPage)
+                assertThat(expectMostRecentItem().dialog).isEqualTo(SettingsDialog.START_PAGE)
+
+                vm.onAction(SettingsAction.SetStartPage(StartPage.FEEDING))
+                val state = expectMostRecentItem()
+                assertThat(state.dialog).isEqualTo(SettingsDialog.NONE)
+                assertThat(state.startPage).isEqualTo(StartPage.FEEDING)
+            }
+            assertThat(settings.settings.value.startPage).isEqualTo(StartPage.FEEDING)
         }
 
     @Test

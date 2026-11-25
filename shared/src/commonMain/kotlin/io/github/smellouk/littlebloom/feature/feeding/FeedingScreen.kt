@@ -25,24 +25,23 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import io.github.smellouk.littlebloom.core.designsystem.component.LbQuickActionTile
+import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbRunningChip
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimerDisplay
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
-import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.feature.reminders.ReminderDeliveryBanner
 import io.github.smellouk.littlebloom.feature.reminders.ReminderStatusCard
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.feeding_add_note
+import io.github.smellouk.littlebloom.resources.feeding_add_past
 import io.github.smellouk.littlebloom.resources.feeding_common_note
 import io.github.smellouk.littlebloom.resources.feeding_long_running
 import io.github.smellouk.littlebloom.resources.feeding_note_saved_hint
 import io.github.smellouk.littlebloom.resources.feeding_open_history
-import io.github.smellouk.littlebloom.resources.feeding_open_reminders
 import io.github.smellouk.littlebloom.resources.feeding_started_at
 import io.github.smellouk.littlebloom.resources.feeding_status_paused
 import io.github.smellouk.littlebloom.resources.feeding_status_running
@@ -176,11 +175,26 @@ private fun RunningTimerContent(
     }
 }
 
+/**
+ * Idle Feeding tab (SCREENS.md §3). The Start left / Start right controls with "Last finished" are
+ * pinned at the bottom, visible on arrival; above them: the suggested-side explanation with
+ * today's numbers, the reminder state with exactly one delivery warning, then history and
+ * "Add past feeding".
+ */
 @Composable
 private fun IdleContent(
     state: FeedingUiState,
     onAction: (FeedingAction) -> Unit,
 ) {
+    FeedingSummaryCard(
+        title = stringResource(Res.string.feeding_summary_today),
+        count = state.summary.count,
+        total = state.summary.total,
+        average = state.summary.average,
+        lastAt = state.summary.lastAt,
+        suggestedSide = state.suggestedSide,
+    )
+    // One delivery warning: the full banner (a link per problem) replaces the card's qualifier.
     if (state.reminder.showDeliveryProblems) {
         ReminderDeliveryBanner(
             issues = state.reminder.issues,
@@ -192,29 +206,18 @@ private fun IdleContent(
         today = state.today,
         onAction = { onAction(FeedingAction.Reminder(it)) },
         onOpenSettings = { onAction(FeedingAction.OpenReminderSettings) },
+        showQualifier = false,
     )
-    FeedingSummaryCard(
-        title = stringResource(Res.string.feeding_summary_today),
-        count = state.summary.count,
-        total = state.summary.total,
-        average = state.summary.average,
-        lastAt = state.summary.lastAt,
-        suggestedSide = state.suggestedSide,
-    )
-    LbQuickActionTile(
+    LbNavigationRow(
         label = stringResource(Res.string.feeding_open_history),
-        type = LbRecordType.Feeding,
-        onClick = { onAction(FeedingAction.OpenHistory) },
-        modifier = Modifier.fillMaxWidth().testTag(FeedingTestTags.OPEN_HISTORY),
         icon = LbIcons.Timer,
-        showChevron = true,
+        onClick = { onAction(FeedingAction.OpenHistory) },
+        modifier = Modifier.testTag(FeedingTestTags.OPEN_HISTORY),
     )
-    LbQuickActionTile(
-        label = stringResource(Res.string.feeding_open_reminders),
-        type = LbRecordType.Feeding,
-        onClick = { onAction(FeedingAction.OpenReminderSettings) },
-        modifier = Modifier.fillMaxWidth().testTag(FeedingTestTags.OPEN_REMINDERS),
-        icon = LbIcons.Reminder,
-        showChevron = true,
+    LbNavigationRow(
+        label = stringResource(Res.string.feeding_add_past),
+        icon = LbIcons.Observation,
+        onClick = { onAction(FeedingAction.AddPastFeeding) },
+        modifier = Modifier.testTag(FeedingTestTags.ADD_PAST),
     )
 }

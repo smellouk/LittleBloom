@@ -10,6 +10,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
@@ -29,6 +30,19 @@ data object FeedingRoute
 
 /** Key on the previous back-stack entry: the edit screen asks the list to delete (with Undo). */
 internal const val DELETE_RESULT_KEY = "teamb_delete_record_id"
+
+/**
+ * An explicit "start a feeding" request (Home's Start feeding, the running strip, the reminder
+ * alarm): the Feeding tab's root — start controls when idle, the timer while one runs — never a
+ * restored history or edit screen, so starting stays two taps from Home (PRD FR-02).
+ */
+fun NavController.navigateToFeedingStart() {
+    navigate(FeedingRoute) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = false
+    }
+}
 
 fun NavGraphBuilder.feedingGraph(navController: NavController) {
     composable<FeedingRoute> { FeedingDestination(navController) }
@@ -56,6 +70,7 @@ private fun FeedingDestination(navController: NavController) {
         onAction = { action ->
             when (action) {
                 FeedingAction.OpenHistory -> navController.navigate(FeedingHistoryRoute)
+                FeedingAction.AddPastFeeding -> navController.navigate(FeedingEditRoute())
                 FeedingAction.OpenReminderSettings -> navController.navigate(ReminderSettingsRoute)
                 FeedingAction.OpenEmergency -> navController.navigate(EmergencyRoute)
                 is FeedingAction.Reminder ->

@@ -7,6 +7,8 @@ import io.github.smellouk.littlebloom.core.domain.platform.ScreenSecurity
 import io.github.smellouk.littlebloom.core.domain.repository.FeedingRepository
 import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.domain.repository.SleepRepository
+import io.github.smellouk.littlebloom.core.model.AppSettings
+import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.core.model.ThemeMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -16,6 +18,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
 
 /** What the app root shows. */
 enum class AppGate { LOADING, ONBOARDING, REACCEPTANCE, MAIN }
@@ -23,8 +26,11 @@ enum class AppGate { LOADING, ONBOARDING, REACCEPTANCE, MAIN }
 data class AppUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val gate: AppGate = AppGate.LOADING,
-    /** Main opens on the Feeding tab ("Record a feeding first" on re-acceptance). */
-    val startOnFeeding: Boolean = false,
+    /**
+     * The tab main opens on when it is composed afresh ([mainStartPage]). The nav host reads it
+     * once per fresh launch, so changing the setting never navigates away from the current screen.
+     */
+    val startPage: StartPage = StartPage.HOME,
     /** Dot badges on the Feeding / Growth tabs while a timer runs (DESIGN_SYSTEM.md §8.2). */
     val feedingRunning: Boolean = false,
     val sleepRunning: Boolean = false,
@@ -36,9 +42,28 @@ sealed interface AppAction {
 }
 
 /**
+ * Where main opens when it is composed afresh (SCREENS.md §2 "Start page" table). The onboarding
+ * and re-acceptance gates are decided before this; the reminder alarm overlays whatever is shown.
+ *
+ * @param deferredForFeeding re-acceptance → "Record a feeding first": open Feeding.
+ * @param onboardedThisLaunch onboarding was completed in this launch: first completion lands on Home.
+ */
+internal fun mainStartPage(
+    settings: AppSettings,
+    deferredForFeeding: Boolean,
+    onboardedThisLaunch: Boolean,
+): StartPage =
+    when {
+        deferredForFeeding -> StartPage.FEEDING
+        onboardedThisLaunch -> StartPage.HOME
+        else -> settings.startPage
+    }
+
+/**
  * App root state: theme and the gate (onboarding → re-acceptance → main). Re-acceptance is never
  * shown on top of a running feeding (SCREENS.md §13); it returns once the timer is stopped.
- * Also applies the secure-screen setting at startup.
+ * Also applies the secure-screen setting at startup and records the app-wide first use (the clock
+ * of the deferred backup tip, PRD FR-14) once onboarding is done, whatever the start page.
  */
 class AppGateViewModel(
     settingsRepository: SettingsRepository,
@@ -46,9 +71,13 @@ class AppGateViewModel(
     feedingRepository: FeedingRepository,
     sleepRepository: SleepRepository,
     private val screenSecurity: ScreenSecurity,
+    private val clock: Clock,
 ) : ViewModel() {
     private val deferredForFeeding = MutableStateFlow(false)
     private var sawRunningWhileDeferred = false
+
+    /** Onboarding was shown in this launch (so its completion lands on Home). */
+    private var sawOnboarding = false
 
     private val running = feedingRepository.observeRunning().map { it != null }.distinctUntilChanged()
     private val sleepRunning = sleepRepository.observeRunning().map { it != null }.distinctUntilChanged()
@@ -61,6 +90,7 @@ class AppGateViewModel(
             deferredForFeeding,
             sleepRunning,
         ) { settings, required, isRunning, deferred, isSleeping ->
+            if (!settings.onboardingCompleted) sawOnboarding = true
             val gate =
                 when {
                     !settings.onboardingCompleted -> AppGate.ONBOARDING
@@ -70,13 +100,34 @@ class AppGateViewModel(
             AppUiState(
                 themeMode = settings.themeMode,
                 gate = gate,
-                startOnFeeding = deferred,
+                startPage = mainStartPage(settings, deferred, sawOnboarding),
                 feedingRunning = isRunning,
                 sleepRunning = isSleeping,
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, AppUiState())
 
     init {
+        viewModelScope.launch {
+            // Starts the 7 days before the backup tip; set once, when the main app is first reached.
+            // Collected (not taken once) so it also restarts after "Delete all data" and a new onboarding.
+            settingsRepository
+                .observeSettings()
+                .map { it.onboardingCompleted && it.firstUseAt == null }
+                .distinctUntilChanged()
+                .collect { missing ->
+                    if (missing) {
+                        settingsRepository.update {
+                            if (it.firstUseAt ==
+                                null
+                            ) {
+                                it.copy(firstUseAt = clock.now())
+                            } else {
+                                it
+                            }
+                        }
+                    }
+                }
+        }
         viewModelScope.launch {
             settingsRepository
                 .observeSettings()

@@ -21,15 +21,11 @@ import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.ReminderIssue
 import io.github.smellouk.littlebloom.core.model.ThemeMode
-import io.github.smellouk.littlebloom.feature.feeding.FeedingSaved
 import io.github.smellouk.littlebloom.feature.feeding.RunningFeedingNotificationSync
 import io.github.smellouk.littlebloom.feature.feeding.RunningFeedingUi
 import io.github.smellouk.littlebloom.feature.feeding.SnackbarMessage
 import io.github.smellouk.littlebloom.feature.feeding.durationTextSuspend
 import io.github.smellouk.littlebloom.feature.feeding.everySecond
-import io.github.smellouk.littlebloom.feature.feeding.stopAndSave
-import io.github.smellouk.littlebloom.feature.feeding.switchOrSelect
-import io.github.smellouk.littlebloom.feature.feeding.undoStop
 import io.github.smellouk.littlebloom.feature.reminders.ReminderCardAction
 import io.github.smellouk.littlebloom.feature.reminders.ReminderStatus
 import io.github.smellouk.littlebloom.feature.reminders.ReminderStatusProvider
@@ -70,6 +66,8 @@ data class BabyAge(
 )
 
 data class LastFeedingUi(
+    /** Record id: the summary opens this feeding. */
+    val id: String = "",
     val startedAt: LocalDateTime,
     /** Counted from the start, matching the reminder default ("Started 2 h 10 min ago"). */
     val sinceStart: Duration,
@@ -82,7 +80,6 @@ data class LastFeedingUi(
 
 data class TodayStatsUi(
     val feedings: Int = 0,
-    val feedingTotal: Duration = Duration.ZERO,
     val wet: Int = 0,
     val dirty: Int = 0,
     val sleep: Duration = Duration.ZERO,
@@ -95,6 +92,7 @@ data class RecentObservationUi(
     val id: String,
     val category: ObservationCategory,
     val at: LocalDateTime,
+    val hasAttachments: Boolean = false,
 )
 
 data class HomeUiState(
@@ -103,8 +101,8 @@ data class HomeUiState(
     val babyAge: BabyAge? = null,
     val isNight: Boolean = false,
     val lastFeeding: LastFeedingUi? = null,
+    /** The running feeding, shown only as the status strip above the navigation. */
     val running: RunningFeedingUi? = null,
-    val suggestedSide: BreastSide? = null,
     val reminder: ReminderStatus = ReminderStatus.Initial,
     val stats: TodayStatsUi = TodayStatsUi(),
     /** Elapsed time of a running sleep session. */
@@ -117,14 +115,6 @@ data class HomeUiState(
 )
 
 sealed interface HomeAction {
-    data class StartFeeding(
-        val side: BreastSide,
-    ) : HomeAction
-
-    data object SwitchSide : HomeAction
-
-    data object StopFeeding : HomeAction
-
     data object StartSleep : HomeAction
 
     data object StopSleep : HomeAction
@@ -144,7 +134,15 @@ sealed interface HomeAction {
     // Navigation and sheet, handled by the route.
     data object OpenDiaperSheet : HomeAction
 
+    /** "Start feeding": opens the Feeding root with its start controls (two taps to a feed). */
+    data object StartFeeding : HomeAction
+
+    /** The running strip: opens the Feeding timer. */
     data object OpenFeeding : HomeAction
+
+    data class OpenLastFeeding(
+        val id: String,
+    ) : HomeAction
 
     data object OpenFeedingHistory : HomeAction
 
@@ -165,6 +163,8 @@ sealed interface HomeAction {
     data object OpenBackup : HomeAction
 
     data object OpenGrowth : HomeAction
+
+    data object AddWeight : HomeAction
 
     data object OpenWhatsNewHistory : HomeAction
 
@@ -188,7 +188,7 @@ data class SleepMessage(
 class HomeViewModel(
     babyRepository: BabyRepository,
     private val settingsRepository: SettingsRepository,
-    private val feedingSession: FeedingSessionUseCases,
+    feedingSession: FeedingSessionUseCases,
     feedingRepository: FeedingRepository,
     private val sleepSession: SleepSessionUseCases,
     observeDailySummary: ObserveDailySummary,
@@ -215,8 +215,7 @@ class HomeViewModel(
         combine(
             feedingSession.observeRunning(),
             feedingRepository.observeAll().map { it.latestFinished() },
-            feedingSession.observeSuggestedNextSide(),
-        ) { running, last, suggested -> Triple(running, last, suggested) }
+        ) { running, last -> running to last }
 
     private val extras =
         combine(
@@ -233,7 +232,7 @@ class HomeViewModel(
             observeDailySummary.today(minuteTicks),
             extras,
             ticks.onStart { emit(Unit) },
-        ) { (baby, night, settings), (running, last, suggested), summary, extras, _ ->
+        ) { (baby, night, settings), (running, last), summary, extras, _ ->
             val now = clock.now()
             val timeZone = timeZoneProvider.current()
             val today = clock.today(timeZone)
@@ -245,6 +244,7 @@ class HomeViewModel(
                 lastFeeding =
                     last?.let {
                         LastFeedingUi(
+                            id = it.id.value,
                             startedAt = it.startedAt.toLocalDateTime(timeZone),
                             sinceStart = now - it.startedAt,
                             left = it.durationOn(BreastSide.LEFT, now),
@@ -254,7 +254,6 @@ class HomeViewModel(
                         )
                     },
                 running = running?.let { RunningFeedingUi.of(it, now, timeZone) },
-                suggestedSide = suggested,
                 reminder = extras.reminder,
                 stats = summary.toStats(timeZone),
                 sleepRunning = extras.sleepStartedAt?.let { (now - it).coerceAtLeast(Duration.ZERO) },
@@ -264,6 +263,7 @@ class HomeViewModel(
                             it.id.value,
                             it.category,
                             it.at.toLocalDateTime(timeZone),
+                            hasAttachments = it.attachments.isNotEmpty(),
                         )
                     },
                 whatsNewVersions = extras.whatsNewVersions,
@@ -277,19 +277,10 @@ class HomeViewModel(
 
     init {
         notificationSync.start()
-        viewModelScope.launch {
-            // Starts the 7 days before the backup tip; set once, on the first Home visit.
-            if (settingsRepository.observeSettings().first().firstUseAt == null) {
-                settingsRepository.update { if (it.firstUseAt == null) it.copy(firstUseAt = clock.now()) else it }
-            }
-        }
     }
 
     fun onAction(action: HomeAction) {
         when (action) {
-            is HomeAction.StartFeeding -> launchLocked { feedingSession.start(action.side) }
-            HomeAction.SwitchSide -> launchLocked { feedingSession.switchOrSelect() }
-            HomeAction.StopFeeding -> launchLocked { feedingSession.stopAndSave()?.let { _events.send(it) } }
             HomeAction.StartSleep -> launchLocked { startSleep() }
             HomeAction.StopSleep -> launchLocked { stopSleep() }
             HomeAction.DismissBackupTip ->
@@ -310,10 +301,6 @@ class HomeViewModel(
             HomeAction.Resumed -> reminderStatus.refreshHealth()
             else -> Unit
         }
-    }
-
-    fun undo(message: SnackbarMessage) {
-        if (message is FeedingSaved) launchLocked { feedingSession.undoStop(message) }
     }
 
     /** For the Home banner: the issue list is in [HomeUiState.reminder]. */
@@ -386,7 +373,6 @@ internal fun AppSettings.shouldShowBackupTip(now: Instant): Boolean {
 private fun DailySummary.toStats(timeZone: TimeZone): TodayStatsUi =
     TodayStatsUi(
         feedings = feedingCount,
-        feedingTotal = totalFeedingDuration,
         wet = wetCount,
         dirty = dirtyCount,
         sleep = sleepDuration,

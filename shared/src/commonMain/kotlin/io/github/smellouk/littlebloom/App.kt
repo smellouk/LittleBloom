@@ -30,7 +30,9 @@ import org.koin.compose.viewmodel.koinViewModel
 fun App() {
     val viewModel = koinViewModel<AppGateViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
-    // Bumped when a feeding is started from the reminder alarm: the main app shows the Feeding tab.
+    // Set when a feeding is started from the reminder alarm: the main app opens the Feeding root.
+    // Reset once handled, so a nav host that re-enters composition (e.g. after re-acceptance)
+    // doesn't replay an old request.
     var openFeedingRequest by remember { mutableIntStateOf(0) }
     LittleBloomTheme(themeMode = state.themeMode) {
         Box(
@@ -49,10 +51,11 @@ fun App() {
                     )
                 AppGate.MAIN ->
                     LittleBloomNavHost(
-                        startOnFeeding = state.startOnFeeding,
+                        startPage = state.startPage,
                         feedingRunning = state.feedingRunning,
                         sleepRunning = state.sleepRunning,
                         openFeedingRequest = openFeedingRequest,
+                        onFeedingRequestHandled = { openFeedingRequest = 0 },
                     )
             }
             ReminderAlarmGate(
