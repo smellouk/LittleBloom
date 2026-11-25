@@ -3,6 +3,7 @@ package io.github.smellouk.littlebloom.core.data.maintenance
 import io.github.smellouk.littlebloom.core.data.db.LittleBloomDatabase
 import io.github.smellouk.littlebloom.core.data.io.DataDirectories
 import io.github.smellouk.littlebloom.core.data.io.Files
+import io.github.smellouk.littlebloom.core.data.repository.AttachmentFiles
 import io.github.smellouk.littlebloom.core.data.settings.SettingsRepositoryImpl
 import io.github.smellouk.littlebloom.core.domain.common.DispatcherProvider
 import io.github.smellouk.littlebloom.core.domain.repository.DataWiper
@@ -23,14 +24,20 @@ public interface DataPurger {
 
 internal class SqlDataPurger(
     private val db: LittleBloomDatabase,
+    private val files: AttachmentFiles,
     private val clock: Clock,
     private val dispatchers: DispatcherProvider,
 ) : DataPurger {
     override suspend fun purgeDeleted(retention: Duration): Long =
         withContext(dispatchers.io) {
+            // Files of attachments deleted with undo (e.g. a symptom deleted from the list) are kept
+            // during the undo window; on app start no undo is possible anymore, so remove them all.
+            db.attachmentQueries
+                .selectAllDeleted()
+                .executeAsList()
+                .forEach { files.deleteEncrypted(it.file_name) }
             val cutoff = (clock.now() - retention).toEpochMilliseconds()
             db.transactionWithResult {
-                // Attachment files are deleted together with the soft delete, so only rows remain.
                 listOf(
                     db.attachmentQueries.purgeDeletedBefore(cutoff),
                     db.observationQueries.purgeDeletedBefore(cutoff),

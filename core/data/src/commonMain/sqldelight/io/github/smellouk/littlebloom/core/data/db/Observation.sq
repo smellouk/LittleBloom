@@ -43,6 +43,12 @@ INSERT INTO observation VALUES ?;
 softDelete:
 UPDATE observation SET deleted_at = :now, updated_at = :now WHERE id = :id AND deleted_at IS NULL;
 
+selectDeletedAt:
+SELECT deleted_at FROM observation WHERE id = :id AND deleted_at IS NOT NULL;
+
+undoSoftDelete:
+UPDATE observation SET deleted_at = NULL, updated_at = :now WHERE id = :id AND deleted_at IS NOT NULL;
+
 purgeDeletedBefore:
 DELETE FROM observation WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff;
 

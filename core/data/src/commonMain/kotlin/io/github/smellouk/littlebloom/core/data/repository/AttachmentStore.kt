@@ -28,6 +28,8 @@ internal class AttachmentFiles(
         return Path(encryptedDir(), fileName)
     }
 
+    fun exists(fileName: String): Boolean = isSafeFileName(fileName) && Files.exists(Path(dirs.attachments, fileName))
+
     fun deleteEncrypted(fileName: String) {
         if (isSafeFileName(fileName)) Files.delete(Path(dirs.attachments, fileName))
     }

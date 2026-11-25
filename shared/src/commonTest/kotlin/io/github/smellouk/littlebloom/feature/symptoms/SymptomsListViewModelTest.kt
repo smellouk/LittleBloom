@@ -114,6 +114,47 @@ class SymptomsListViewModelTest : ViewModelTest() {
         }
 
     @Test
+    fun delete_isPersistedRightAway_butKeepsAttachmentsForUndo() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            backgroundScope.launch { vm.state.collect {} }
+            vm.onAction(SymptomsListAction.Delete(todayId))
+            runCurrent()
+
+            // Survives process death inside the undo window: the record is already soft-deleted.
+            assertThat(repository.deletedIds).isEqualTo(setOf(todayId))
+            assertThat(repository.attachmentStore.attachments.value.size).isEqualTo(1)
+            assertThat(repository.finishedDeletes).isEmpty()
+
+            vm.onAction(SymptomsListAction.UndoDelete)
+            advanceTimeBy(UNDO_WINDOW_MILLIS * 2)
+            runCurrent()
+            assertThat(repository.deletedIds).isEmpty()
+            assertThat(repository.finishedDeletes).isEmpty()
+            assertThat(repository.attachmentStore.attachments.value.size).isEqualTo(1)
+            assertThat(
+                vm.state.value.days
+                    .flatMap { d -> d.items.map { it.id } },
+            ).containsExactly(todayId, yesterdayId)
+        }
+
+    @Test
+    fun secondDelete_endsFirstUndoWindow() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            backgroundScope.launch { vm.state.collect {} }
+            vm.onAction(SymptomsListAction.Delete(todayId))
+            runCurrent()
+            vm.onAction(SymptomsListAction.Delete(yesterdayId))
+            runCurrent()
+            assertThat(repository.finishedDeletes).containsExactly(todayId)
+
+            vm.onAction(SymptomsListAction.UndoDelete)
+            runCurrent()
+            assertThat(repository.deletedIds).isEqualTo(setOf(todayId))
+        }
+
+    @Test
     fun dismissInfo_hidesInfoLine() =
         runTest(dispatcher) {
             val vm = viewModel()
