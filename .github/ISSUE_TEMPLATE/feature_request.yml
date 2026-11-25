@@ -1,0 +1,14 @@
+name: Feature request
+description: Suggest an idea
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: "Little Bloom will not add medical diagnosis, severity scoring, or prescribed feeding intervals (see docs/PRD.md)."
+  - type: textarea
+    id: problem
+    attributes: { label: What problem would this solve? }
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: Your idea }

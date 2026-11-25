@@ -1,0 +1,13 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "semanticCommits": "enabled",
+  "commitMessagePrefix": "build(deps):",
+  "schedule": ["before 6am on monday"],
+  "packageRules": [
+    {
+      "matchPackagePatterns": ["^org.jetbrains.kotlin", "^com.google.devtools.ksp", "^org.jetbrains.compose"],
+      "groupName": "kotlin and compose"
+    }
+  ]
+}
