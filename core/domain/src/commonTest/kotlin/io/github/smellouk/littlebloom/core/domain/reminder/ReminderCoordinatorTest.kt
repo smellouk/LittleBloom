@@ -229,7 +229,39 @@ class ReminderCoordinatorTest {
 
             // The interval candidate (07:00) already fired, so only the next fixed time remains.
             assertEquals(previouslyFired, reminders.state.value.lastFiredAt)
+            assertEquals(berlin("2026-05-10T14:00"), reminders.state.value.lastFixedFiredAt)
             assertEquals(berlin("2026-05-11T14:00"), alarms.scheduledAt(AlarmSlot.PLANNED))
+        }
+
+    @Test
+    fun onAlarmFired_fixedTimeDeliveredTwice_secondIsStale() =
+        runTest {
+            reminders.plan.value = ReminderPlan(enabled = true, fixedTimes = listOf(LocalTime(14, 0)))
+            val c = subject()
+            clock.current = berlin("2026-05-10T14:00")
+
+            assertTrue(c.onAlarmFired(AlarmSlot.PLANNED))
+            clock.advanceBy(1.minutes)
+            assertFalse(c.onAlarmFired(AlarmSlot.PLANNED))
+        }
+
+    @Test
+    fun onAlarmFired_staleIntervalAfterFixedTimeFired_rejected() =
+        runTest {
+            reminders.plan.value = intervalPlan(fixed = listOf(LocalTime(10, 0)))
+            feedings.upsert(aFeeding(startedAt = berlin("2026-05-10T08:00")))
+            val c = subject()
+            clock.current = berlin("2026-05-10T10:00")
+            assertTrue(c.onAlarmFired(AlarmSlot.PLANNED))
+            // A feeding at 10:40 moves the interval reminder from 11:00 to 13:40 …
+            clock.current = berlin("2026-05-10T10:40")
+            feedings.upsert(aFeeding(startedAt = clock.now(), leftDuration = 0.minutes))
+            c.reconcile()
+            // … but the old 11:00 alarm is still delivered: it must not be taken for the 10:00 fixed time.
+            clock.current = berlin("2026-05-10T11:00")
+
+            assertFalse(c.onAlarmFired(AlarmSlot.PLANNED))
+            assertEquals(berlin("2026-05-10T13:40"), alarms.scheduledAt(AlarmSlot.PLANNED))
         }
 
     @Test

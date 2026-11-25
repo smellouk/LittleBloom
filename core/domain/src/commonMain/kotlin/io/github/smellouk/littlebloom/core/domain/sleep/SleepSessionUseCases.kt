@@ -7,8 +7,13 @@ import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.Sleep
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 import kotlin.time.Instant
+
+/** Process-wide lock so two callers can never both start a sleep session. */
+private val sleepLock = Mutex()
 
 /** Sleep session actions. At most one session runs at a time. */
 public class SleepSessionUseCases(
@@ -19,20 +24,22 @@ public class SleepSessionUseCases(
     public fun observeRunning(): Flow<Sleep?> = repository.observeRunning()
 
     /** Starts a sleep session, or returns the one already running. */
-    public suspend fun start(): Sleep {
-        repository.observeRunning().first()?.let { return it }
-        val sleep = Sleep(id = newId(), startedAt = clock.now())
-        repository.upsert(sleep)
-        return sleep
-    }
+    public suspend fun start(): Sleep =
+        sleepLock.withLock {
+            repository.observeRunning().first()?.let { return it }
+            val sleep = Sleep(id = newId(), startedAt = clock.now())
+            repository.upsert(sleep)
+            sleep
+        }
 
     /** Stops the running session, if any. */
-    public suspend fun stop(): Sleep? {
-        val running = repository.observeRunning().first() ?: return null
-        val stopped = running.copy(endedAt = maxOf(clock.now(), running.startedAt))
-        repository.upsert(stopped)
-        return stopped
-    }
+    public suspend fun stop(): Sleep? =
+        sleepLock.withLock {
+            val running = repository.observeRunning().first() ?: return null
+            val stopped = running.copy(endedAt = maxOf(clock.now(), running.startedAt))
+            repository.upsert(stopped)
+            stopped
+        }
 
     public suspend fun addManual(
         startedAt: Instant,
@@ -47,7 +54,9 @@ public class SleepSessionUseCases(
         return SaveResult.Saved(sleep)
     }
 
-    public suspend fun edit(sleep: Sleep): SaveResult<Sleep> {
+    public suspend fun edit(sleep: Sleep): SaveResult<Sleep> = sleepLock.withLock { editLocked(sleep) }
+
+    private suspend fun editLocked(sleep: Sleep): SaveResult<Sleep> {
         val errors = validate(sleep.startedAt, sleep.endedAt).toMutableSet()
         if (repository.get(sleep.id) == null) errors += ValidationError.NOT_FOUND
         if (sleep.endedAt == null) {

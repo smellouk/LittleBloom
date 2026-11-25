@@ -10,6 +10,8 @@ import io.github.smellouk.littlebloom.core.model.RecordId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -39,61 +41,67 @@ public class FeedingSessionUseCases(
      * the session start). If a session is already running it is returned unchanged — there is never
      * a second running session.
      */
-    public suspend fun start(side: BreastSide?): Feeding {
-        repository.observeRunning().first()?.let { return it }
-        val now = clock.now()
-        val feeding =
-            Feeding(
-                id = newId(),
-                startedAt = now,
-                activeSide = side,
-                activeSideStartedAt = side?.let { now },
-            )
-        repository.upsert(feeding)
-        return feeding
-    }
+    public suspend fun start(side: BreastSide?): Feeding =
+        feedingLock.withLock {
+            repository.observeRunning().first()?.let { return it }
+            val now = clock.now()
+            val feeding =
+                Feeding(
+                    id = newId(),
+                    startedAt = now,
+                    activeSide = side,
+                    activeSideStartedAt = side?.let { now },
+                )
+            repository.upsert(feeding)
+            feeding
+        }
 
     /** Makes the other side active. No-op (returns the session) if no side was chosen yet. */
-    public suspend fun switchSide(): Feeding? {
-        val running = repository.observeRunning().first() ?: return null
-        val current = running.activeSide ?: return running
-        return activate(running, current.opposite)
-    }
+    public suspend fun switchSide(): Feeding? =
+        feedingLock.withLock {
+            val running = repository.observeRunning().first() ?: return null
+            val current = running.activeSide ?: return running
+            activate(running, current.opposite)
+        }
 
     /** Makes [side] the active side, resuming if paused. */
-    public suspend fun selectSide(side: BreastSide): Feeding? {
-        val running = repository.observeRunning().first() ?: return null
-        return activate(running, side)
-    }
+    public suspend fun selectSide(side: BreastSide): Feeding? =
+        feedingLock.withLock {
+            val running = repository.observeRunning().first() ?: return null
+            activate(running, side)
+        }
 
     /** Pauses the active side; paused time is not counted. */
-    public suspend fun pauseSide(): Feeding? {
-        val running = repository.observeRunning().first() ?: return null
-        if (running.activeSide == null || running.activeSideStartedAt == null) return running
-        val paused = running.accumulate(clock.now())
-        repository.upsert(paused)
-        return paused
-    }
+    public suspend fun pauseSide(): Feeding? =
+        feedingLock.withLock {
+            val running = repository.observeRunning().first() ?: return null
+            if (running.activeSide == null || running.activeSideStartedAt == null) return running
+            val paused = running.accumulate(clock.now())
+            repository.upsert(paused)
+            paused
+        }
 
     /** Resumes on [side], or on the side that was active before the pause when null. */
-    public suspend fun resumeSide(side: BreastSide? = null): Feeding? {
-        val running = repository.observeRunning().first() ?: return null
-        val target = side ?: running.activeSide ?: return running
-        if (!running.isPaused && running.activeSide == target) return running
-        return activate(running, target)
-    }
+    public suspend fun resumeSide(side: BreastSide? = null): Feeding? =
+        feedingLock.withLock {
+            val running = repository.observeRunning().first() ?: return null
+            val target = side ?: running.activeSide ?: return running
+            if (!running.isPaused && running.activeSide == target) return running
+            activate(running, target)
+        }
 
     /**
      * Stops and saves the running session — every session is saved, there is no minimum duration.
      * The last active side is kept as the finishing side.
      */
-    public suspend fun stop(): Feeding? {
-        val running = repository.observeRunning().first() ?: return null
-        val now = clock.now()
-        val stopped = running.accumulate(now).copy(endedAt = maxOf(now, running.startedAt))
-        repository.upsert(stopped)
-        return stopped
-    }
+    public suspend fun stop(): Feeding? =
+        feedingLock.withLock {
+            val running = repository.observeRunning().first() ?: return null
+            val now = clock.now()
+            val stopped = running.accumulate(now).copy(endedAt = maxOf(now, running.startedAt))
+            repository.upsert(stopped)
+            stopped
+        }
 
     /**
      * Adds a past feeding. The session ends at `startedAt + leftDuration + rightDuration`.
@@ -129,7 +137,9 @@ public class FeedingSessionUseCases(
     }
 
     /** Saves a corrected feeding (times, durations, finishing side, note). */
-    public suspend fun edit(feeding: Feeding): SaveResult<Feeding> {
+    public suspend fun edit(feeding: Feeding): SaveResult<Feeding> = feedingLock.withLock { editLocked(feeding) }
+
+    private suspend fun editLocked(feeding: Feeding): SaveResult<Feeding> {
         val now = clock.now()
         val errors = mutableSetOf<ValidationError>()
         if (repository.get(feeding.id) == null) errors += ValidationError.NOT_FOUND
@@ -187,6 +197,12 @@ public class FeedingSessionUseCases(
             else -> null
         }
 }
+
+/**
+ * Process-wide lock for read-modify-write on the running session. Shared by every instance (the
+ * reminder coordinator has its own), so two starts can never both see "nothing running".
+ */
+private val feedingLock = Mutex()
 
 /** Moves the active side's elapsed time into the stored durations; the side stays selected (paused). */
 internal fun Feeding.accumulate(now: Instant): Feeding {

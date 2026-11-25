@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.core.domain.feeding
 
 import io.github.smellouk.littlebloom.core.domain.common.SaveResult
 import io.github.smellouk.littlebloom.core.domain.common.ValidationError
+import io.github.smellouk.littlebloom.core.domain.repository.FeedingRepository
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.Feeding
 import io.github.smellouk.littlebloom.core.model.FeedingSides
@@ -9,6 +10,8 @@ import io.github.smellouk.littlebloom.core.testing.FakeFeedingRepository
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.aFeeding
 import io.github.smellouk.littlebloom.core.testing.aRunningFeeding
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -35,6 +38,27 @@ class FeedingSessionUseCasesTest {
             assertEquals(BreastSide.LEFT, feeding.activeSide)
             assertEquals(clock.now(), feeding.activeSideStartedAt)
             assertEquals(listOf(feeding), repo.current)
+        }
+
+    @Test
+    fun start_concurrentFromTwoInstances_createsOnlyOne() =
+        runTest {
+            // Writes suspend, so without a shared lock both callers would see "nothing running".
+            val slowRepo =
+                object : FeedingRepository by repo {
+                    override suspend fun upsert(feeding: Feeding) {
+                        delay(100)
+                        repo.upsert(feeding)
+                    }
+                }
+            val fromUi = FeedingSessionUseCases(slowRepo, clock)
+            val fromReminder = FeedingSessionUseCases(slowRepo, clock)
+
+            val a = async { fromUi.start(BreastSide.LEFT) }
+            val b = async { fromReminder.start(BreastSide.RIGHT) }
+
+            assertEquals(a.await(), b.await())
+            assertEquals(1, repo.current.size)
         }
 
     @Test

@@ -2,9 +2,13 @@ package io.github.smellouk.littlebloom.core.domain.sleep
 
 import io.github.smellouk.littlebloom.core.domain.common.SaveResult
 import io.github.smellouk.littlebloom.core.domain.common.ValidationError
+import io.github.smellouk.littlebloom.core.domain.repository.SleepRepository
+import io.github.smellouk.littlebloom.core.model.Sleep
 import io.github.smellouk.littlebloom.core.testing.FakeSleepRepository
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.aSleep
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -36,6 +40,24 @@ class SleepSessionUseCasesTest {
             clock.advanceBy(5.minutes)
 
             assertEquals(first, useCases.start())
+            assertEquals(1, repo.current.size)
+        }
+
+    @Test
+    fun start_concurrentFromTwoInstances_createsOnlyOne() =
+        runTest {
+            val slowRepo =
+                object : SleepRepository by repo {
+                    override suspend fun upsert(sleep: Sleep) {
+                        delay(100)
+                        repo.upsert(sleep)
+                    }
+                }
+
+            val a = async { SleepSessionUseCases(slowRepo, clock).start() }
+            val b = async { SleepSessionUseCases(slowRepo, clock).start() }
+
+            assertEquals(a.await(), b.await())
             assertEquals(1, repo.current.size)
         }
 

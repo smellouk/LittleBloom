@@ -95,10 +95,15 @@ public class ReminderCoordinator(
                                 now = snapshot.now,
                                 timeZone = timeZoneProvider.current(),
                                 lastFiredAnchor = snapshot.state.lastFiredAt,
+                                lastFixedFired = snapshot.state.lastFixedFiredAt,
                             )
-                        val candidate = due?.intervalCandidate
-                        if (candidate != null) {
-                            reminderRepository.saveState(snapshot.state.copy(lastFiredAt = candidate))
+                        if (due != null) {
+                            reminderRepository.saveState(
+                                snapshot.state.copy(
+                                    lastFiredAt = due.intervalCandidate ?: snapshot.state.lastFiredAt,
+                                    lastFixedFiredAt = due.fixedOccurrence ?: snapshot.state.lastFixedFiredAt,
+                                ),
+                            )
                         }
                         due != null
                     }
