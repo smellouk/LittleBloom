@@ -51,13 +51,13 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbChipOption
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChipSet
 import io.github.smellouk.littlebloom.core.designsystem.component.LbEmptyState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbExtendedFab
+import io.github.smellouk.littlebloom.core.designsystem.component.LbIllustration
 import io.github.smellouk.littlebloom.core.designsystem.component.LbLineChart
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSectionHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimelineRow
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
-import io.github.smellouk.littlebloom.core.designsystem.resources.illus_empty_growth
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
@@ -103,9 +103,7 @@ import io.github.smellouk.littlebloom.resources.sleep_deleted
 import io.github.smellouk.littlebloom.resources.sleep_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
-import io.github.smellouk.littlebloom.core.designsystem.resources.Res as DsRes
 
 enum class GrowthTab { GROWTH, SLEEP }
 
@@ -264,7 +262,7 @@ private fun LazyListScope.growthContent(
             LbEmptyState(
                 title = stringResource(Res.string.growth_empty_title),
                 body = stringResource(Res.string.growth_empty_body),
-                illustration = vectorResource(DsRes.drawable.illus_empty_growth),
+                illustration = LbIllustration.EmptyGrowth,
                 actionLabel = stringResource(Res.string.growth_add),
                 onAction = navigation.onAddMeasurement,
             )

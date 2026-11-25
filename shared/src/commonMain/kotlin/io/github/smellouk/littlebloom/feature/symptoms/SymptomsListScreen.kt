@@ -36,9 +36,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.smellouk.littlebloom.core.designsystem.component.LbDayHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbEmptyState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbExtendedFab
+import io.github.smellouk.littlebloom.core.designsystem.component.LbIllustration
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimelineRow
-import io.github.smellouk.littlebloom.core.designsystem.resources.illus_empty_symptoms
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
@@ -72,9 +72,7 @@ import io.github.smellouk.littlebloom.resources.symptoms_info_dismiss
 import io.github.smellouk.littlebloom.resources.symptoms_title
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
-import io.github.smellouk.littlebloom.core.designsystem.resources.Res as DsRes
 
 /** Key under which the detail screen hands a deleted observation id back to the list. */
 internal const val DELETED_OBSERVATION_KEY = "deleted_observation"
@@ -169,7 +167,7 @@ internal fun SymptomsListScreen(
                         LbEmptyState(
                             title = stringResource(Res.string.symptoms_empty_title),
                             body = stringResource(Res.string.symptoms_empty_body),
-                            illustration = vectorResource(DsRes.drawable.illus_empty_symptoms),
+                            illustration = LbIllustration.EmptySymptoms,
                             // The FAB is the single "Add observation" action (no duplicate button).
                         )
                     }
