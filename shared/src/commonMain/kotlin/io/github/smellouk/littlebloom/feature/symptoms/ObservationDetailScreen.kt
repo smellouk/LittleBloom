@@ -44,6 +44,7 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.model.Attachment
 import io.github.smellouk.littlebloom.core.model.AttachmentKind
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
 import io.github.smellouk.littlebloom.feature.growth.common.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.growth.common.InfoNote
 import io.github.smellouk.littlebloom.feature.growth.common.LbFormats
@@ -106,7 +107,14 @@ internal fun ObservationDetailScreen(
     val observation = state.observation
     Scaffold(
         modifier = Modifier.exposeTestTags(),
-        topBar = { FeatureTopBar(stringResource(Res.string.symptoms_detail_title), onEmergency, onBack = onBack) },
+        topBar = {
+            FeatureTopBar(
+                stringResource(Res.string.symptoms_detail_title),
+                onEmergency,
+                onBack = onBack,
+                baby = BabyHeaderMode.LABEL,
+            )
+        },
         bottomBar = {
             if (observation != null) {
                 LbPinnedBottomBar {

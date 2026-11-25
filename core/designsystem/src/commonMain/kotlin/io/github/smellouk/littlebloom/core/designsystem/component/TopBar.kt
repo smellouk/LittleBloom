@@ -105,6 +105,8 @@ public fun LbNightModeToggle(
  * @param navigationIcon e.g. back button.
  * @param actions extra actions placed *before* the emergency action (e.g. [LbNightModeToggle]).
  * @param emergencyAction usually [LbEmergencyAction].
+ * @param titleContent replaces the plain [title] text (e.g. the title plus the active baby's
+ *   [LbBabyChip]); [title] is then unused.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,13 +117,14 @@ public fun LbTopAppBar(
     centered: Boolean = false,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
+    titleContent: (@Composable () -> Unit)? = null,
 ) {
     val colors =
         TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.surface,
             scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
         )
-    val titleContent: @Composable () -> Unit = { Text(title) }
+    val resolvedTitle: @Composable () -> Unit = titleContent ?: { Text(title) }
     val allActions: @Composable RowScope.() -> Unit = {
         actions()
         Row(Modifier.padding(end = LbSpacing.s2)) { emergencyAction() }
@@ -129,7 +132,7 @@ public fun LbTopAppBar(
     when {
         LocalDensity.current.fontScale >= LARGE_FONT_SCALE ->
             MediumTopAppBar(
-                title = titleContent,
+                title = resolvedTitle,
                 modifier = modifier,
                 navigationIcon = navigationIcon,
                 actions = allActions,
@@ -137,7 +140,7 @@ public fun LbTopAppBar(
             )
         centered ->
             CenterAlignedTopAppBar(
-                title = titleContent,
+                title = resolvedTitle,
                 modifier = modifier,
                 navigationIcon = navigationIcon,
                 actions = allActions,
@@ -145,7 +148,7 @@ public fun LbTopAppBar(
             )
         else ->
             TopAppBar(
-                title = titleContent,
+                title = resolvedTitle,
                 modifier = modifier,
                 navigationIcon = navigationIcon,
                 actions = allActions,

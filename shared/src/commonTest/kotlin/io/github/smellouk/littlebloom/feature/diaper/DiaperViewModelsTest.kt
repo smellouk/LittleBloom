@@ -27,7 +27,7 @@ class DiaperViewModelsTest {
     fun log_wet_savesNowAndEmitsUndoableEvent() =
         vmTest {
             val env = TeamBEnv(backgroundScope)
-            val viewModel = DiaperLogViewModel(env.diapers, env.clock, env.timeZone, env.ticks.ticks)
+            val viewModel = DiaperLogViewModel(env.activeBaby, env.diapers, env.clock, env.timeZone, env.ticks.ticks)
             keepCollecting(viewModel.state)
             val events = mutableListOf<DiaperSaved>()
             backgroundScope.launch { viewModel.events.collect { events += it } }
@@ -50,7 +50,7 @@ class DiaperViewModelsTest {
     fun log_withShortcutAndNote_usesAdjustedTime() =
         vmTest {
             val env = TeamBEnv(backgroundScope)
-            val viewModel = DiaperLogViewModel(env.diapers, env.clock, env.timeZone, env.ticks.ticks)
+            val viewModel = DiaperLogViewModel(env.activeBaby, env.diapers, env.clock, env.timeZone, env.ticks.ticks)
             keepCollecting(viewModel.state)
 
             viewModel.onAction(DiaperLogAction.ToggleExpanded)
@@ -75,7 +75,7 @@ class DiaperViewModelsTest {
     fun pickTime_inTheFuture_meansYesterday() =
         vmTest {
             val env = TeamBEnv(backgroundScope)
-            val viewModel = DiaperLogViewModel(env.diapers, env.clock, env.timeZone, env.ticks.ticks)
+            val viewModel = DiaperLogViewModel(env.activeBaby, env.diapers, env.clock, env.timeZone, env.ticks.ticks)
             keepCollecting(viewModel.state)
 
             viewModel.onAction(DiaperLogAction.PickTime(LocalTime(23, 30)))
@@ -101,7 +101,7 @@ class DiaperViewModelsTest {
                     aDiaper(id = RecordId("c"), at = now - 1.days, kind = DiaperKind.DIRTY),
                 ),
             )
-            val viewModel = DiaperHistoryViewModel(env.diapers, env.clock, env.timeZone)
+            val viewModel = DiaperHistoryViewModel(env.activeBaby, env.diapers, env.clock, env.timeZone)
             keepCollecting(viewModel.state)
             val events = mutableListOf<DiaperDeleted>()
             backgroundScope.launch { viewModel.events.collect { events += it } }
@@ -125,7 +125,7 @@ class DiaperViewModelsTest {
             val env = TeamBEnv(backgroundScope)
             val original = aDiaper(id = RecordId("d"), at = env.clock.now() - 30.minutes, kind = DiaperKind.WET)
             env.diapers.setAll(listOf(original))
-            val viewModel = DiaperEditViewModel("d", env.diapers, env.clock, env.timeZone)
+            val viewModel = DiaperEditViewModel("d", env.activeBaby, env.diapers, env.clock, env.timeZone)
             runCurrent()
 
             viewModel.onAction(DiaperEditAction.TimeChanged(LocalTime(12, 0))) // after now (11:00)

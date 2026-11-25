@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.feature.reminders
 
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderHealthProvider
 import io.github.smellouk.littlebloom.core.domain.reminder.NoReminderReason
@@ -94,10 +95,12 @@ data class ReminderStatus(
 }
 
 /**
- * Combines the coordinator's outlook with the plan, the reminder state and the device health checks.
- * Only depends on core:domain, so view models can use it.
+ * Combines the coordinator's outlook with the plan, the reminder state and the device health checks
+ * for the active baby (reminders are per baby). Only depends on core:domain, so view models can
+ * use it.
  */
 class ReminderStatusProvider(
+    private val activeBaby: ActiveBabyProvider,
     private val coordinator: ReminderCoordinator,
     private val repository: ReminderRepository,
     private val health: ReminderHealthProvider,
@@ -106,17 +109,23 @@ class ReminderStatusProvider(
 ) {
     /** [ticks] re-evaluates pause/snooze expiry and the time zone. */
     fun observe(ticks: Flow<Unit>): Flow<ReminderStatus> =
-        combine(
-            coordinator.observeOutlook(),
-            repository.observePlan(),
-            repository.observeState(),
-            health.observeIssues(),
-            ticks.onStart { emit(Unit) },
-        ) { outlook, plan, state, issues, _ ->
-            ReminderStatus.of(outlook, plan, state, issues, clock.now(), timeZoneProvider.current())
-        }.distinctUntilChanged()
+        activeBaby
+            .flatMapActive(ReminderStatus.Initial) { babyId ->
+                combine(
+                    coordinator.observeOutlook(babyId),
+                    repository.observePlan(babyId),
+                    repository.observeState(babyId),
+                    health.observeIssues(),
+                    ticks.onStart { emit(Unit) },
+                ) { outlook, plan, state, issues, _ ->
+                    ReminderStatus.of(outlook, plan, state, issues, clock.now(), timeZoneProvider.current())
+                }
+            }.distinctUntilChanged()
 
-    fun observePlan(): Flow<ReminderPlan> = repository.observePlan()
+    fun observePlan(): Flow<ReminderPlan> =
+        activeBaby.flatMapActive(
+            ReminderPlan.Initial,
+        ) { repository.observePlan(it) }
 
     fun refreshHealth() {
         health.refresh()
@@ -128,13 +137,17 @@ class ReminderStatusProvider(
 
     /** "Turn on" from the card: only if something is configured (no default interval exists). */
     suspend fun turnOn() {
-        val plan = repository.observePlan().first()
-        if (plan.interval != null || plan.fixedTimes.isNotEmpty()) repository.savePlan(plan.copy(enabled = true))
+        val babyId = activeBaby.activeBabyId() ?: return
+        val plan = repository.observePlan(babyId).first()
+        if (plan.interval != null || plan.fixedTimes.isNotEmpty()) {
+            repository.savePlan(babyId, plan.copy(enabled = true))
+        }
     }
 
-    /** "Resume" from the card: ends the pause now. */
+    /** "Resume" from the card: ends the active baby's pause now. */
     suspend fun resume() {
-        val plan = repository.observePlan().first()
-        if (plan.pausedUntil != null) repository.savePlan(plan.copy(pausedUntil = null))
+        val babyId = activeBaby.activeBabyId() ?: return
+        val plan = repository.observePlan(babyId).first()
+        if (plan.pausedUntil != null) repository.savePlan(babyId, plan.copy(pausedUntil = null))
     }
 }

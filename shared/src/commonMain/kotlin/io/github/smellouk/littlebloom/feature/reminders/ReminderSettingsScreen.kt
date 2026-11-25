@@ -44,6 +44,7 @@ import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.model.IntervalAnchor
+import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
 import io.github.smellouk.littlebloom.feature.feeding.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.feeding.TimePickerDialog
 import io.github.smellouk.littlebloom.feature.feeding.durationText
@@ -125,6 +126,7 @@ fun ReminderSettingsScreen(
                 title = stringResource(Res.string.reminders_title),
                 onEmergency = { onAction(ReminderSettingsAction.OpenEmergency) },
                 onBack = { onAction(ReminderSettingsAction.Back) },
+                baby = BabyHeaderMode.LABEL,
             )
         },
     ) { padding ->

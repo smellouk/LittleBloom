@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.feature.feeding
 
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.feeding.FeedingSessionUseCases
 import io.github.smellouk.littlebloom.core.domain.feeding.ObserveFeedingHistory
 import io.github.smellouk.littlebloom.core.domain.platform.NotificationPermissionRequester
@@ -11,6 +12,7 @@ import io.github.smellouk.littlebloom.core.domain.summary.ObserveDailySummary
 import io.github.smellouk.littlebloom.core.domain.whatsnew.WhatsNewUseCase
 import io.github.smellouk.littlebloom.core.model.AlarmSlot
 import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.testing.FakeAlarmScheduler
 import io.github.smellouk.littlebloom.core.testing.FakeBabyRepository
 import io.github.smellouk.littlebloom.core.testing.FakeDiaperRepository
@@ -21,8 +23,10 @@ import io.github.smellouk.littlebloom.core.testing.FakeReminderHealthProvider
 import io.github.smellouk.littlebloom.core.testing.FakeReminderRepository
 import io.github.smellouk.littlebloom.core.testing.FakeSettingsRepository
 import io.github.smellouk.littlebloom.core.testing.FakeSleepRepository
+import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.TestTimeZoneProvider
+import io.github.smellouk.littlebloom.core.testing.aBaby
 import io.github.smellouk.littlebloom.feature.reminders.AlarmScreenRequests
 import io.github.smellouk.littlebloom.feature.reminders.ReminderStatusProvider
 import kotlinx.coroutines.CoroutineScope
@@ -72,47 +76,63 @@ class TestTicks {
     }
 }
 
+/** Records calls; the baby defaults to [FixtureBabyId] so single-baby tests stay short. */
 class FakeReminderNotifier : ReminderNotifier {
     sealed interface Call {
         data class ShowReminder(
             val side: BreastSide?,
+            val babyId: RecordId = FixtureBabyId,
         ) : Call
 
-        data object CancelReminder : Call
+        data class CancelReminder(
+            val babyId: RecordId = FixtureBabyId,
+        ) : Call
 
         data class ShowRunning(
             val startedAt: Instant,
             val side: BreastSide?,
+            val babyId: RecordId = FixtureBabyId,
+            val babyName: String? = null,
         ) : Call
 
-        data object HideRunning : Call
+        data class HideRunning(
+            val babyId: RecordId = FixtureBabyId,
+        ) : Call
     }
 
     val calls = mutableListOf<Call>()
 
-    override fun showReminder(suggestedSide: BreastSide?) {
-        calls += Call.ShowReminder(suggestedSide)
+    override fun showReminder(
+        babyId: RecordId,
+        babyName: String,
+        suggestedSide: BreastSide?,
+    ) {
+        calls += Call.ShowReminder(suggestedSide, babyId)
     }
 
-    override fun cancelReminder() {
-        calls += Call.CancelReminder
+    override fun cancelReminder(babyId: RecordId) {
+        calls += Call.CancelReminder(babyId)
     }
 
     override fun showRunningFeeding(
+        babyId: RecordId,
+        babyName: String?,
         startedAt: Instant,
         side: BreastSide?,
     ) {
-        calls += Call.ShowRunning(startedAt, side)
+        calls += Call.ShowRunning(startedAt, side, babyId, babyName)
     }
 
-    override fun hideRunningFeeding() {
-        calls += Call.HideRunning
+    override fun hideRunningFeeding(babyId: RecordId) {
+        calls += Call.HideRunning(babyId)
     }
 }
 
 class FakeReminderActions : ReminderActions {
     val started = mutableListOf<BreastSide?>()
+    val startedBabies = mutableListOf<RecordId>()
     val snoozes = mutableListOf<Duration>()
+    val snoozedBabies = mutableListOf<RecordId>()
     var reconcileCount = 0
         private set
 
@@ -120,15 +140,28 @@ class FakeReminderActions : ReminderActions {
         reconcileCount++
     }
 
-    override suspend fun onAlarmFired(slot: AlarmSlot): Boolean = true
+    override suspend fun onAlarmFired(
+        babyId: RecordId,
+        slot: AlarmSlot,
+    ): Boolean = true
 
-    override suspend fun snooze(duration: Duration) {
+    override suspend fun snooze(
+        babyId: RecordId,
+        duration: Duration,
+    ) {
         snoozes += duration
+        snoozedBabies += babyId
     }
 
-    override suspend fun startFeedingFromReminder(side: BreastSide?) {
+    override suspend fun startFeedingFromReminder(
+        babyId: RecordId,
+        side: BreastSide?,
+    ) {
         started += side
+        startedBabies += babyId
     }
+
+    override suspend fun babyName(babyId: RecordId): String? = null
 }
 
 class FakeNotificationPermissionRequester(
@@ -149,14 +182,18 @@ class FakeNotificationPermissionRequester(
 
 class FakeAlarmScreenRequests(
     open: Boolean = false,
+    babyId: String? = null,
 ) : AlarmScreenRequests {
     private val state = MutableStateFlow(open)
+    private val baby = MutableStateFlow(babyId)
     var closedCount = 0
         private set
 
     override val openAlarmScreen: StateFlow<Boolean> = state.asStateFlow()
+    override val alarmBabyId: StateFlow<String?> = baby.asStateFlow()
 
-    fun open() {
+    fun open(babyId: String? = null) {
+        baby.value = babyId
         state.value = true
     }
 
@@ -177,8 +214,9 @@ class TeamBEnv(
     val sleeps = FakeSleepRepository()
     val measurements = FakeMeasurementRepository()
     val observations = FakeObservationRepository()
-    val babies = FakeBabyRepository()
+    val babies = FakeBabyRepository(aBaby())
     val settings = FakeSettingsRepository()
+    val activeBaby = ActiveBabyProvider(babies, settings)
     val reminders = FakeReminderRepository()
     val health = FakeReminderHealthProvider()
     val alarms = FakeAlarmScheduler()
@@ -189,9 +227,9 @@ class TeamBEnv(
     val sleepSession = SleepSessionUseCases(sleeps, clock)
     val dailySummary = ObserveDailySummary(feedings, diapers, sleeps, measurements, clock, timeZone)
     val feedingHistory = ObserveFeedingHistory(feedings, clock, timeZone)
-    val coordinator = ReminderCoordinator(feedings, reminders, alarms, clock, timeZone, scope)
-    val reminderStatus = ReminderStatusProvider(coordinator, reminders, health, clock, timeZone)
-    val notificationSync = RunningFeedingNotificationSync(feedingSession, notifier, scope)
+    val coordinator = ReminderCoordinator(babies, feedings, reminders, alarms, clock, timeZone, scope)
+    val reminderStatus = ReminderStatusProvider(activeBaby, coordinator, reminders, health, clock, timeZone)
+    val notificationSync = RunningFeedingNotificationSync(feedingSession, activeBaby, notifier, scope)
 
     fun whatsNew(
         current: Int = 100,

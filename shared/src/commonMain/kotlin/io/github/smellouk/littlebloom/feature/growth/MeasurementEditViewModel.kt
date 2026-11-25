@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.feature.growth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.common.ValidationError
 import io.github.smellouk.littlebloom.core.domain.repository.MeasurementRepository
@@ -83,6 +84,7 @@ sealed interface MeasurementEditEvent {
  */
 class MeasurementEditViewModel(
     private val measurementId: RecordId?,
+    private val activeBaby: ActiveBabyProvider,
     private val repository: MeasurementRepository,
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
@@ -209,9 +211,12 @@ class MeasurementEditViewModel(
             return
         }
         viewModelScope.launch {
+            // An edit keeps its baby; a new measurement goes to the active baby.
+            val babyId = existing?.babyId ?: activeBaby.activeBabyId() ?: return@launch
             repository.upsert(
                 Measurement(
                     id = measurementId ?: RecordId.random(),
+                    babyId = babyId,
                     at = at,
                     weightGrams = weight,
                     lengthMm = length,

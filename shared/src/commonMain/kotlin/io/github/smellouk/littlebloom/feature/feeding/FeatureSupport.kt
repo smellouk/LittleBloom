@@ -17,6 +17,8 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LB_UNDO_SNACKB
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTopAppBar
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
+import io.github.smellouk.littlebloom.feature.babies.babyAwareTitle
 import io.github.smellouk.littlebloom.navigation.EmergencyTopBarAction
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.feeding_common_back
@@ -197,10 +199,13 @@ internal fun FeatureTopBar(
     onEmergency: () -> Unit,
     onBack: (() -> Unit)? = null,
     centered: Boolean = false,
+    baby: BabyHeaderMode = BabyHeaderMode.NONE,
+    titleContent: (@Composable () -> Unit)? = null,
     actions: @Composable () -> Unit = {},
 ) {
     LbTopAppBar(
         title = title,
+        titleContent = titleContent ?: babyAwareTitle(title, baby),
         centered = centered,
         navigationIcon = {
             if (onBack != null) {

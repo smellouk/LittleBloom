@@ -11,6 +11,7 @@ import io.github.smellouk.littlebloom.core.testing.FakeAttachmentStore
 import io.github.smellouk.littlebloom.core.testing.FakeObservationRepository
 import io.github.smellouk.littlebloom.core.testing.FixtureNow
 import io.github.smellouk.littlebloom.core.testing.TestTimeZoneProvider
+import io.github.smellouk.littlebloom.core.testing.activeBabyOf
 import io.github.smellouk.littlebloom.core.testing.anObservation
 import io.github.smellouk.littlebloom.feature.growth.common.FakeAudioPlayer
 import io.github.smellouk.littlebloom.feature.growth.common.FakeTempFiles
@@ -32,6 +33,7 @@ class ObservationDetailViewModelTest : ViewModelTest() {
     private fun viewModel() =
         ObservationDetailViewModel(
             id,
+            activeBabyOf(),
             repository,
             store,
             player,

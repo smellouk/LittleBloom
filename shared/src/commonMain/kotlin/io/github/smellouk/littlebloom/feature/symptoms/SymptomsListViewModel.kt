@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.feature.symptoms
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.repository.ObservationRepository
 import io.github.smellouk.littlebloom.core.domain.time.today
@@ -68,6 +69,7 @@ sealed interface SymptomsListAction {
 }
 
 class SymptomsListViewModel(
+    activeBaby: ActiveBabyProvider,
     private val repository: ObservationRepository,
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
@@ -80,7 +82,11 @@ class SymptomsListViewModel(
     private val writes = Mutex()
 
     val state: StateFlow<SymptomsListUiState> =
-        combine(repository.observeAll(), local, infoNotice.dismissed) { all, l, infoDismissed ->
+        combine(
+            activeBaby.flatMapActive(emptyList()) { repository.observeAll(it) },
+            local,
+            infoNotice.dismissed,
+        ) { all, l, infoDismissed ->
             val zone = timeZoneProvider.current()
             val visible = all.filter { it.id != l.pendingDelete }
             val filtered = visible.filter { l.filter == null || it.category == l.filter }

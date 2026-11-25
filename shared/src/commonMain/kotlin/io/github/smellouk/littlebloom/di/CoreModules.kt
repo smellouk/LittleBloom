@@ -1,5 +1,7 @@
 package io.github.smellouk.littlebloom.di
 
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
+import io.github.smellouk.littlebloom.core.domain.baby.BabyManager
 import io.github.smellouk.littlebloom.core.domain.common.BuildInfo
 import io.github.smellouk.littlebloom.core.domain.common.DispatcherProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
@@ -43,8 +45,10 @@ internal val environmentModule =
 
 internal val domainModule =
     module {
-        single { ReminderCoordinator(get(), get(), get(), get(), get(), get(AppScope), getOrNull()) } bind
+        single { ReminderCoordinator(get(), get(), get(), get(), get(), get(), get(AppScope), getOrNull()) } bind
             ReminderActions::class
+        single { ActiveBabyProvider(get(), get()) }
+        single { BabyManager(get(), get(), get()) }
         single { FeedingSessionUseCases(get(), get()) }
         single { SleepSessionUseCases(get(), get()) }
         factory { ObserveDailySummary(get(), get(), get(), get(), get(), get()) }

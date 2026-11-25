@@ -25,6 +25,7 @@ import io.github.smellouk.littlebloom.core.testing.FixtureNow
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.TestTimeZoneProvider
 import io.github.smellouk.littlebloom.core.testing.aRunningFeeding
+import io.github.smellouk.littlebloom.core.testing.activeBabyOf
 import io.github.smellouk.littlebloom.feature.growth.common.FakeAudioRecorder
 import io.github.smellouk.littlebloom.feature.growth.common.FakeRestoreUndo
 import io.github.smellouk.littlebloom.feature.growth.common.FakeTempFiles
@@ -88,6 +89,7 @@ class ReviewRegressionTest : ViewModelTest() {
             val vm =
                 ObservationEditViewModel(
                     null,
+                    activeBabyOf(),
                     repo,
                     slowStore,
                     FakeAudioRecorder(),
@@ -124,7 +126,8 @@ class ReviewRegressionTest : ViewModelTest() {
                     clock,
                     zone,
                 )
-            val vm = SleepViewModel(SleepSessionUseCases(repository, clock), repository, weekly, clock, zone)
+            val vm =
+                SleepViewModel(activeBabyOf(), SleepSessionUseCases(repository, clock), repository, weekly, clock, zone)
             backgroundScope.launch { vm.state.collect {} }
             vm.onAction(SleepAction.Start)
             runCurrent()

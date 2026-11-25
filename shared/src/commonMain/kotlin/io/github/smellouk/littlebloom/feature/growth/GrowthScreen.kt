@@ -62,6 +62,7 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
 import io.github.smellouk.littlebloom.feature.growth.common.FAB_CLEARANCE
 import io.github.smellouk.littlebloom.feature.growth.common.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.growth.common.LbFormats
@@ -187,6 +188,7 @@ internal fun GrowthTabScreen(
             FeatureTopBar(
                 stringResource(if (tab == GrowthTab.SLEEP) Res.string.sleep_title else Res.string.growth_title),
                 navigation.onEmergency,
+                baby = BabyHeaderMode.SWITCH,
             )
         },
         snackbarHost = { LbSnackbarHost(snackbar) },
