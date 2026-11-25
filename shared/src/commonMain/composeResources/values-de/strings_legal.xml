@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="legal_title_disclaimer">Haftungsausschluss</string>
+    <string name="legal_title_terms">Nutzungsbedingungen</string>
+    <string name="legal_title_privacy">Datenschutzhinweise</string>
+    <string name="legal_meta_version_updated">Version %1$d · aktualisiert %2$s</string>
+    <string name="legal_meta_version">Version %1$d</string>
+    <string name="legal_only_english">Diese Seite ist nur auf Englisch verfügbar.</string>
+    <string name="legal_load_failed">Der Rechtstext konnte nicht geladen werden. Bitte installiere die App neu.</string>
+    <string name="legal_comfortable_reading">Angenehmes Lesen</string>
+    <string name="legal_language_label">Sprache dieses Textes</string>
+    <string name="legal_language_name_de">Deutsch</string>
+    <string name="legal_language_name_en">English</string>
+    <string name="legal_external_link_title">Öffnet sich im Browser</string>
+    <string name="legal_external_link_text">Little Bloom selbst verbindet sich nie mit dem Internet. %1$s wird in deinem Browser geöffnet.</string>
+    <string name="legal_external_link_open">Öffnen</string>
+
+    <string name="legal_reaccept_title">Aktualisierte Texte</string>
+    <string name="legal_reaccept_intro">Wir haben aktualisiert:</string>
+    <string name="legal_reaccept_doc_version">%1$s · Version %2$d</string>
+    <string name="legal_reaccept_what_changed">Dieser Text hat sich geändert. Bitte lies den ganzen Text, bevor du weitermachst.</string>
+    <string name="legal_reaccept_read_full">Volltext lesen →</string>
+    <string name="legal_reaccept_records_untouched">Deine Einträge bleiben unverändert.</string>
+    <string name="legal_reaccept_record_feeding">Erst Stillen eintragen</string>
+    <string name="legal_reaccept_not_now">Jetzt nicht – App schließen</string>
+    <string name="legal_reaccept_accept_to_continue">Akzeptiere die aktualisierten Texte, um weiterzumachen. Deine Einträge bleiben auf diesem Handy.</string>
+    <string name="legal_reaccept_button_understand">Ich habe es verstanden</string>
+    <string name="legal_reaccept_button_accept">Akzeptieren und weiter</string>
+    <string name="legal_reaccept_button_got_it">Zur Kenntnis genommen, weiter</string>
+    <string name="legal_reaccept_button_understand_accept">Verstanden und akzeptiert</string>
+    <string name="legal_reaccept_confirm_d">Mit „Weiter“ bestätigst du, dass du den Haftungsausschluss gelesen hast.</string>
+    <string name="legal_reaccept_confirm_t">Mit „Weiter“ akzeptierst du die Nutzungsbedingungen.</string>
+    <string name="legal_reaccept_confirm_p">Mit „Weiter“ bestätigst du, dass du die Datenschutzhinweise gelesen hast.</string>
+    <string name="legal_reaccept_confirm_tp">Mit „Weiter“ akzeptierst du die Nutzungsbedingungen und bestätigst, dass du die Datenschutzhinweise gelesen hast.</string>
+    <string name="legal_reaccept_confirm_dt">Mit „Weiter“ bestätigst du, dass du den Haftungsausschluss gelesen hast, und akzeptierst die Nutzungsbedingungen.</string>
+    <string name="legal_reaccept_confirm_dp">Mit „Weiter“ bestätigst du, dass du den Haftungsausschluss und die Datenschutzhinweise gelesen hast.</string>
+    <string name="legal_reaccept_confirm_dtp">Mit „Weiter“ bestätigst du, dass du den Haftungsausschluss und die Datenschutzhinweise gelesen hast, und akzeptierst die Nutzungsbedingungen.</string>
+
+    <string name="about_title">Über &amp; Rechtliches</string>
+    <string name="about_app_name">Little Bloom</string>
+    <string name="about_version_line">Version %1$s (%2$d) · %3$s</string>
+    <string name="about_whats_new">Neuigkeiten</string>
+    <string name="about_whats_new_version">%1$s · %2$s</string>
+    <string name="about_group_legal">Rechtliches</string>
+    <string name="about_accepted_on">Akzeptiert am %1$s (%2$s)</string>
+    <string name="about_group_open_source">Open Source</string>
+    <string name="about_licenses">Open-Source-Lizenzen</string>
+    <string name="about_licenses_libraries">Bibliotheken</string>
+    <string name="about_licenses_fonts">Schriften</string>
+    <string name="about_licenses_icons">Symbole</string>
+    <string name="about_licenses_inhouse_icons">Little-Bloom-Symbole und -Illustrationen</string>
+    <string name="about_source_code">Quellcode (GitHub)</string>
+    <string name="about_report_problem">Problem melden</string>
+    <string name="about_free_software">Little Bloom ist freie Software (Apache-2.0).</string>
+</resources>

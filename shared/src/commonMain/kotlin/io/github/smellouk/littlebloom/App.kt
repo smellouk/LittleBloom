@@ -1,12 +1,55 @@
 package io.github.smellouk.littlebloom
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.feature.legal.ReacceptanceFlow
+import io.github.smellouk.littlebloom.feature.onboarding.AppAction
+import io.github.smellouk.littlebloom.feature.onboarding.AppGate
+import io.github.smellouk.littlebloom.feature.onboarding.AppGateViewModel
+import io.github.smellouk.littlebloom.feature.onboarding.OnboardingFlow
+import io.github.smellouk.littlebloom.feature.reminders.ReminderAlarmGate
 import io.github.smellouk.littlebloom.navigation.LittleBloomNavHost
+import org.koin.compose.viewmodel.koinViewModel
 
+/**
+ * App root: applies the theme from settings and gates the content — onboarding until it is done,
+ * then legal re-acceptance if a bundled text is newer than the accepted one, then the main app.
+ * The reminder alarm (team B) is rendered above everything.
+ */
 @Composable
 fun App() {
-    LittleBloomTheme {
-        LittleBloomNavHost()
+    val viewModel = koinViewModel<AppGateViewModel>()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LittleBloomTheme(themeMode = state.themeMode) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.surface)
+                .testTagsAsResourceIds(),
+        ) {
+            when (state.gate) {
+                // Settings load from local storage within a frame; show only the surface meanwhile.
+                AppGate.LOADING -> Unit
+                AppGate.ONBOARDING -> OnboardingFlow()
+                AppGate.REACCEPTANCE ->
+                    ReacceptanceFlow(
+                        onRecordFeeding = { viewModel.onAction(AppAction.RecordFeedingFirst) },
+                    )
+                AppGate.MAIN ->
+                    LittleBloomNavHost(
+                        startOnFeeding = state.startOnFeeding,
+                        feedingRunning = state.feedingRunning,
+                        sleepRunning = state.sleepRunning,
+                    )
+            }
+            ReminderAlarmGate()
+        }
     }
 }

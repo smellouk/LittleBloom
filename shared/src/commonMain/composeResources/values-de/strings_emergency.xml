@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="emergency_title">Notfall</string>
+    <string name="emergency_call">112 anrufen</string>
+    <string name="emergency_call_description">112 anrufen, öffnet die Telefon-App</string>
+    <string name="emergency_not_medical_device">Little Bloom ist kein Medizinprodukt. Die App kann keine Notfälle erkennen und ersetzt keine medizinische Versorgung.</string>
+    <string name="emergency_read_disclaimer">Ganzen Haftungsausschluss lesen</string>
+    <string name="emergency_baby_line">Baby: %1$s, geboren am %2$s</string>
+</resources>
