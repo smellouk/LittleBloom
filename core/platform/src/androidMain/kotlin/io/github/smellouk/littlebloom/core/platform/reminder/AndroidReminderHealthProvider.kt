@@ -95,8 +95,9 @@ public class AndroidReminderHealthProvider(
     private fun reminderChannelMuted(): Boolean {
         val channel =
             notificationManager.getNotificationChannel(AndroidReminderNotifier.REMINDER_CHANNEL_ID) ?: return false
-        // Below DEFAULT the channel makes no sound and doesn't peek: a reminder would go unnoticed.
-        return channel.importance < NotificationManager.IMPORTANCE_DEFAULT
+        // Below DEFAULT the channel makes no sound and doesn't peek; with sound set to "None" it
+        // stays silent at any importance. Either way a reminder would go unnoticed.
+        return channel.importance < NotificationManager.IMPORTANCE_DEFAULT || channel.sound == null
     }
 
     private fun appNotificationSettings(): Intent =
