@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared by the symptoms, growth, sleep and backup screens (prefix c_). -->
+    <string name="c_emergency">Emergency</string>
+    <string name="c_emergency_description">Emergency information</string>
+    <string name="c_back">Back</string>
+    <string name="c_ok">OK</string>
+    <string name="c_cancel">Cancel</string>
+    <string name="c_save">Save</string>
+    <string name="c_delete">Delete</string>
+    <string name="c_edit">Edit</string>
+    <string name="c_undo">Undo</string>
+    <string name="c_more_options">More options</string>
+    <string name="c_date">Date</string>
+    <string name="c_time">Time</string>
+    <string name="c_today">Today</string>
+    <string name="c_yesterday">Yesterday</string>
+    <string name="c_decimal_separator">.</string>
+    <string name="c_date_short">%1$s %2$s</string>
+    <string name="c_date_long">%1$s %2$s %3$s</string>
+    <string name="c_date_weekday">%1$s, %2$s</string>
+    <string name="c_duration_hm">%1$s h %2$s min</string>
+    <string name="c_duration_m">%1$s min</string>
+    <string-array name="c_months_short">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>May</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Oct</item>
+        <item>Nov</item>
+        <item>Dec</item>
+    </string-array>
+    <string-array name="c_weekdays_short">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
+    </string-array>
+    <string name="growth_title">Growth</string>
+    <string name="growth_segment_growth">Growth</string>
+    <string name="growth_segment_sleep">Sleep</string>
+    <string name="growth_add">Add measurement</string>
+    <string name="growth_add_title">New measurement</string>
+    <string name="growth_edit_title">Edit measurement</string>
+    <string name="growth_metric_weight">Weight</string>
+    <string name="growth_metric_length">Length</string>
+    <string name="growth_metric_head">Head</string>
+    <string name="growth_measurements">Measurements</string>
+    <string name="growth_empty_title">No measurements yet.</string>
+    <string name="growth_empty_body">Add the first measurement to see the chart.</string>
+    <string name="growth_no_metric_values">No values recorded for this measure yet.</string>
+    <string name="growth_chart_single">One value so far. The line appears with the next one.</string>
+    <string name="growth_birth">Birth</string>
+    <string name="growth_change_since">%1$s since %2$s</string>
+    <string name="growth_head_value">head %1$s</string>
+    <string name="growth_deleted">Measurement deleted</string>
+    <string name="growth_unit_kg">kg</string>
+    <string name="growth_unit_g">g</string>
+    <string name="growth_unit_cm">cm</string>
+    <string name="growth_field_weight">Weight</string>
+    <string name="growth_field_length">Length</string>
+    <string name="growth_field_head">Head circumference</string>
+    <string name="growth_field_note">Note (optional)</string>
+    <string name="growth_hint_one_value">Fill in at least one value.</string>
+    <string name="growth_error_no_value">Enter at least one value.</string>
+    <string name="growth_error_number">Enter a number, e.g. 4.21</string>
+    <string name="growth_error_range_weight">Please check this value: the app accepts 0.3–30 kg.</string>
+    <string name="growth_error_range_length">Please check this value: the app accepts 20–130 cm.</string>
+    <string name="growth_error_range_head">Please check this value: the app accepts 20–70 cm.</string>
+    <string name="growth_error_future">This date is in the future.</string>
+    <string name="growth_delete_title">Delete this measurement?</string>
+    <string name="growth_delete_text">The measurement will be removed from the list and the chart.</string>
+</resources>

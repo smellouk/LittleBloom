@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sleep_start">Start sleep</string>
+    <string name="sleep_stop">Stop sleep</string>
+    <string name="sleep_sleeping_now">Sleeping now</string>
+    <string name="sleep_running_since">since %1$s</string>
+    <string name="sleep_timer_description">Sleeping for %1$s</string>
+    <string name="sleep_summary">Today %1$s · Last 7 days %2$s</string>
+    <string name="sleep_last_7_days">Last 7 days</string>
+    <string name="sleep_week_bar_description">%1$s, %2$s: %3$s</string>
+    <string name="sleep_day_total">Total %1$s</string>
+    <string name="sleep_see_all">All sleep</string>
+    <string name="sleep_empty_day">No sleep recorded on this day.</string>
+    <string name="sleep_add">Add past sleep</string>
+    <string name="sleep_add_title">Add past sleep</string>
+    <string name="sleep_edit_title">Edit sleep</string>
+    <string name="sleep_start_date">Start date</string>
+    <string name="sleep_start_time">Start time</string>
+    <string name="sleep_end_date">End date</string>
+    <string name="sleep_end_time">End time</string>
+    <string name="sleep_note">Note (optional)</string>
+    <string name="sleep_running_note">This sleep is still running. Stop it on the Sleep screen to set the end time.</string>
+    <string name="sleep_error_future">Start and end can’t be in the future.</string>
+    <string name="sleep_error_end_before_start">The end must be after the start.</string>
+    <string name="sleep_error_another_running">Another sleep is already running.</string>
+    <string name="sleep_error_not_found">This sleep no longer exists.</string>
+    <string name="sleep_delete_title">Delete this sleep?</string>
+    <string name="sleep_delete_text">The sleep will be removed from your history and totals.</string>
+    <string name="sleep_deleted">Sleep deleted</string>
+    <string name="sleep_history_title">Sleep history</string>
+    <string name="sleep_history_empty">No sleep recorded yet.</string>
+    <string name="sleep_bars_caption">Hours slept per day (h:mm)</string>
+</resources>
