@@ -49,7 +49,7 @@ fun App() {
                     )
                 AppGate.MAIN ->
                     LittleBloomNavHost(
-                        startOnFeeding = state.startOnFeeding,
+                        startPage = state.startPage,
                         feedingRunning = state.feedingRunning,
                         sleepRunning = state.sleepRunning,
                         openFeedingRequest = openFeedingRequest,

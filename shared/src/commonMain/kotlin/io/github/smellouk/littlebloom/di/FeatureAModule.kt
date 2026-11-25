@@ -35,7 +35,7 @@ internal val featureAModule: Module =
         factory { LegalTextLoader(get()) }
 
         viewModel {
-            AppGateViewModel(get(), get(), get(), get(), screenSecurity())
+            AppGateViewModel(get(), get(), get(), get(), screenSecurity(), get())
         }
         viewModelOf(::OnboardingViewModel)
         viewModelOf(::ReacceptanceViewModel)

@@ -59,6 +59,7 @@ internal class SettingsRepositoryImpl(
             secureScreenEnabled = settings.getBoolean(SECURE_SCREEN, defaults.secureScreenEnabled),
             firstUseAt = settings.getLongOrNull(FIRST_USE_AT)?.let { Instant.fromEpochMilliseconds(it) },
             backupTipDismissed = settings.getBoolean(BACKUP_TIP_DISMISSED, defaults.backupTipDismissed),
+            startPage = enumOrDefault(settings.getStringOrNull(START_PAGE), defaults.startPage),
         )
     }
 
@@ -75,6 +76,7 @@ internal class SettingsRepositoryImpl(
         value.firstUseAt?.let { settings.putLong(FIRST_USE_AT, it.toEpochMilliseconds()) }
             ?: settings.remove(FIRST_USE_AT)
         settings.putBoolean(BACKUP_TIP_DISMISSED, value.backupTipDismissed)
+        settings.putString(START_PAGE, value.startPage.name)
     }
 
     /**
@@ -105,5 +107,6 @@ internal class SettingsRepositoryImpl(
         const val SECURE_SCREEN = "secure_screen_enabled"
         const val FIRST_USE_AT = "first_use_at"
         const val BACKUP_TIP_DISMISSED = "backup_tip_dismissed"
+        const val START_PAGE = "start_page"
     }
 }

@@ -61,4 +61,6 @@
     <string name="profile_error_birth_date_future">The date of birth can’t be in the future.</string>
     <string name="profile_error_weight">Please check the weight and the unit (kg or g) — it looks like a typo.</string>
     <string name="profile_error_length">Please check the length — it looks like a typo.</string>
+    <string name="settings_start_page">Start page</string>
+    <string name="settings_start_page_supporting">Used when opening the app afresh. Returning to the app keeps your place.</string>
 </resources>
