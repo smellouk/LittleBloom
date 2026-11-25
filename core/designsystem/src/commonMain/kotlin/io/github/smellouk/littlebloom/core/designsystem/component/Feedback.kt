@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
@@ -25,8 +24,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -34,19 +31,18 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
-import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 
 /**
  * Empty state (DESIGN_SYSTEM.md §8.9): centred column, max width 320: optional decorative
- * illustration (≤ 120 dp, `outline` colour, hidden from screen readers and hidden in Night),
- * `titleMedium` line, `bodyLarge` sentence, one primary button. Inviting, never guilt-inducing.
+ * illustration (≤ 120 dp, drawn in its own colours in the variant for the current app theme,
+ * including a dim warm one in Night; hidden from screen readers), `titleMedium` line, `bodyLarge` sentence, one primary button. Inviting, never guilt-inducing.
  */
 @Composable
 public fun LbEmptyState(
     title: String,
     body: String,
     modifier: Modifier = Modifier,
-    illustration: ImageVector? = null,
+    illustration: LbIllustration? = null,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
@@ -56,13 +52,8 @@ public fun LbEmptyState(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
         ) {
-            if (illustration != null && !LittleBloomTheme.colors.isNight) {
-                Icon(
-                    illustration,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.outline,
-                    modifier = Modifier.size(96.dp).clearAndSetSemantics {},
-                )
+            if (illustration != null) {
+                LbIllustrationImage(illustration, Modifier.size(width = 120.dp, height = 90.dp))
             }
             Text(
                 title,

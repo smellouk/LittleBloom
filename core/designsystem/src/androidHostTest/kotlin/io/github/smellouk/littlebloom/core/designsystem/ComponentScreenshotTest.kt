@@ -31,6 +31,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbFeedingStart
 import io.github.smellouk.littlebloom.core.designsystem.component.LbFeedingTimer
 import io.github.smellouk.littlebloom.core.designsystem.component.LbFeedingTimerLabels
 import io.github.smellouk.littlebloom.core.designsystem.component.LbIconBubble
+import io.github.smellouk.littlebloom.core.designsystem.component.LbIllustration
 import io.github.smellouk.littlebloom.core.designsystem.component.LbLegalDocumentContainer
 import io.github.smellouk.littlebloom.core.designsystem.component.LbLineChart
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNavIcons
@@ -461,7 +462,7 @@ class ComponentScreenshotTest : LbScreenshotTest() {
             LbEmptyState(
                 title = "No feedings recorded yet today.",
                 body = "Start a feeding with the buttons below.",
-                illustration = LbIcons.Feeding,
+                illustration = LbIllustration.EmptyFeeding,
                 actionLabel = "Start feeding",
                 onAction = {},
             )
