@@ -1,0 +1,28 @@
+appId: io.github.smellouk.littlebloom.debug
+name: start_page
+---
+- runFlow: subflows/fresh_onboarded.yaml
+# First onboarding completion lands on Home.
+- assertVisible:
+    id: "home_start_feeding"
+- tapOn:
+    id: "nav_settings"
+- scrollUntilVisible:
+    element:
+      id: "settings_start_page"
+- tapOn:
+    id: "settings_start_page"
+- tapOn:
+    id: "settings_start_page_feeding"
+# Changing it saves at once and stays on Settings.
+- assertVisible:
+    id: "settings_start_page"
+- takeScreenshot: settings_start_page
+# A fresh launch opens the Feeding root with its start controls.
+- stopApp
+- launchApp
+- assertVisible:
+    id: "home_start_left"
+- assertVisible:
+    id: "home_start_right"
+- takeScreenshot: start_page_feeding
