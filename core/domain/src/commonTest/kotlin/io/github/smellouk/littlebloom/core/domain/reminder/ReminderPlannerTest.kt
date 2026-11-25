@@ -419,7 +419,8 @@ class ReminderPlannerTest {
         lastFeeding: Feeding? = null,
         ongoing: Boolean = false,
         lastFired: Instant? = null,
-    ) = ReminderPlanner.due(plan, lastFeeding, ongoing, now, berlin, lastFired)
+        lastFixedFired: Instant? = null,
+    ) = ReminderPlanner.due(plan, lastFeeding, ongoing, now, berlin, lastFired, lastFixedFired)
 
     @Test
     fun due_intervalReached_returnsRawCandidate() {
@@ -450,7 +451,35 @@ class ReminderPlannerTest {
     @Test
     fun due_fixedTimeJustPassed_fixedDue() {
         val result = due(plan(fixed = listOf(t(14))), berlin("2026-05-10T14:00"))
-        assertEquals(DueReminder(ReminderSource.FIXED_TIME, null), result)
+        assertEquals(DueReminder(ReminderSource.FIXED_TIME, null, berlin("2026-05-10T14:00")), result)
+    }
+
+    @Test
+    fun due_fixedOccurrenceAlreadyDelivered_null() {
+        val p = plan(fixed = listOf(t(14)))
+
+        assertNull(due(p, berlin("2026-05-10T14:05"), lastFixedFired = berlin("2026-05-10T14:00")))
+    }
+
+    @Test
+    fun due_newerFixedOccurrenceAfterDelivered_due() {
+        val p = plan(fixed = listOf(t(14), t(15)))
+
+        val result = due(p, berlin("2026-05-10T15:00"), lastFixedFired = berlin("2026-05-10T14:00"))
+
+        assertEquals(berlin("2026-05-10T15:00"), result?.fixedOccurrence)
+    }
+
+    @Test
+    fun due_intervalAndFixedTogether_reportsBothToRecord() {
+        val p = plan(interval = 3.hours, fixed = listOf(t(11)))
+
+        val result = due(p, berlin("2026-05-10T11:00"), feeding("2026-05-10T08:00"))
+
+        assertEquals(
+            DueReminder(ReminderSource.INTERVAL, berlin("2026-05-10T11:00"), berlin("2026-05-10T11:00")),
+            result,
+        )
     }
 
     @Test

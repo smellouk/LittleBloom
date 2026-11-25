@@ -54,6 +54,8 @@ public data class DueReminder(
     val source: ReminderSource,
     /** The raw interval candidate (`anchor + interval`) to store as `lastFiredAt`, if interval-driven. */
     val intervalCandidate: Instant?,
+    /** The fixed-time occurrence that is due (to store as `lastFixedFiredAt`), if any. */
+    val fixedOccurrence: Instant? = null,
 )
 
 /** Pure implementation of docs/REMINDERS.md §2. */
@@ -150,7 +152,8 @@ public object ReminderPlanner {
      * What is due when an alarm fires at [now], or null if the alarm is stale (nothing is due).
      * An interval reminder is due when its candidate is at or before [now], hasn't fired yet and no
      * pause is active. A fixed-time reminder is due when one of the fixed times passed within
-     * [fixedTimeGrace] and it was not inside a pause.
+     * [fixedTimeGrace], was not inside a pause and is later than [lastFixedFired] (the occurrence
+     * already delivered), so duplicate or stale deliveries are rejected.
      */
     public fun due(
         plan: ReminderPlan,
@@ -159,34 +162,44 @@ public object ReminderPlanner {
         now: Instant,
         timeZone: TimeZone,
         lastFiredAnchor: Instant?,
+        lastFixedFired: Instant? = null,
         fixedTimeGrace: Duration = FixedTimeGrace,
     ): DueReminder? {
         if (!plan.enabled) return null
         val pausedUntil = plan.pausedUntil
         if (pausedUntil != null && pausedUntil > now) return null
 
-        if (!ongoingFeeding) {
-            val raw = intervalCandidate(plan, lastFeeding)
-            if (raw != null && raw != lastFiredAnchor && raw <= now) {
-                return DueReminder(ReminderSource.INTERVAL, raw)
-            }
+        val interval =
+            intervalCandidate(plan, lastFeeding)
+                ?.takeIf { !ongoingFeeding && it != lastFiredAnchor && it <= now }
+        val fixed = dueFixedOccurrence(plan, now, timeZone, lastFixedFired, fixedTimeGrace)
+        return when {
+            interval != null -> DueReminder(ReminderSource.INTERVAL, interval, fixed)
+            fixed != null -> DueReminder(ReminderSource.FIXED_TIME, null, fixed)
+            else -> null
         }
+    }
 
-        if (plan.fixedTimes.isNotEmpty()) {
-            val windowStart = now - fixedTimeGrace
-            val firstDate = windowStart.localDate(timeZone).minus(1, DateTimeUnit.DAY)
-            val lastDate = now.localDate(timeZone).plus(1, DateTimeUnit.DAY)
-            var date = firstDate
-            while (date <= lastDate) {
-                val hit =
-                    plan.fixedTimes.any { time ->
-                        val at = date.atTimeIn(time, timeZone)
-                        at > windowStart && at <= now && (pausedUntil == null || at >= pausedUntil)
-                    }
-                if (hit) return DueReminder(ReminderSource.FIXED_TIME, null)
-                date = date.plus(1, DateTimeUnit.DAY)
-            }
-        }
-        return null
+    private fun dueFixedOccurrence(
+        plan: ReminderPlan,
+        now: Instant,
+        timeZone: TimeZone,
+        lastFixedFired: Instant?,
+        grace: Duration,
+    ): Instant? {
+        if (plan.fixedTimes.isEmpty()) return null
+        val windowStart = now - grace
+        val pausedUntil = plan.pausedUntil
+        val firstDate = windowStart.localDate(timeZone).minus(1, DateTimeUnit.DAY)
+        return (0..3)
+            .asSequence()
+            .map { firstDate.plus(it, DateTimeUnit.DAY) }
+            .flatMap { date -> plan.fixedTimes.asSequence().map { date.atTimeIn(it, timeZone) } }
+            .filter { at ->
+                at > windowStart &&
+                    at <= now &&
+                    (pausedUntil == null || at >= pausedUntil) &&
+                    (lastFixedFired == null || at > lastFixedFired)
+            }.maxOrNull()
     }
 }
