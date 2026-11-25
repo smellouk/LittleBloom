@@ -1,0 +1,367 @@
+package io.github.smellouk.littlebloom.feature.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChildCare
+import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.github.smellouk.littlebloom.core.designsystem.component.LbChipOption
+import io.github.smellouk.littlebloom.core.designsystem.component.LbChipSet
+import io.github.smellouk.littlebloom.core.designsystem.component.LbConfirmDialog
+import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
+import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
+import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
+import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.feature.legal.formatDate
+import io.github.smellouk.littlebloom.navigation.MainScreenScaffold
+import io.github.smellouk.littlebloom.resources.Res
+import io.github.smellouk.littlebloom.resources.common_cancel
+import io.github.smellouk.littlebloom.resources.settings_about
+import io.github.smellouk.littlebloom.resources.settings_about_version
+import io.github.smellouk.littlebloom.resources.settings_baby_add
+import io.github.smellouk.littlebloom.resources.settings_baby_born
+import io.github.smellouk.littlebloom.resources.settings_backup
+import io.github.smellouk.littlebloom.resources.settings_crash_explainer_text
+import io.github.smellouk.littlebloom.resources.settings_crash_explainer_title
+import io.github.smellouk.littlebloom.resources.settings_crash_reports
+import io.github.smellouk.littlebloom.resources.settings_crash_reports_supporting
+import io.github.smellouk.littlebloom.resources.settings_crash_turn_on
+import io.github.smellouk.littlebloom.resources.settings_delete_all
+import io.github.smellouk.littlebloom.resources.settings_delete_back_up_first
+import io.github.smellouk.littlebloom.resources.settings_delete_confirm
+import io.github.smellouk.littlebloom.resources.settings_delete_failed
+import io.github.smellouk.littlebloom.resources.settings_delete_text
+import io.github.smellouk.littlebloom.resources.settings_delete_title
+import io.github.smellouk.littlebloom.resources.settings_emergency_info
+import io.github.smellouk.littlebloom.resources.settings_export
+import io.github.smellouk.littlebloom.resources.settings_flavor_foss
+import io.github.smellouk.littlebloom.resources.settings_flavor_ios
+import io.github.smellouk.littlebloom.resources.settings_flavor_play
+import io.github.smellouk.littlebloom.resources.settings_group_appearance
+import io.github.smellouk.littlebloom.resources.settings_group_baby
+import io.github.smellouk.littlebloom.resources.settings_group_data
+import io.github.smellouk.littlebloom.resources.settings_group_privacy
+import io.github.smellouk.littlebloom.resources.settings_group_reminders
+import io.github.smellouk.littlebloom.resources.settings_group_safety
+import io.github.smellouk.littlebloom.resources.settings_reminders
+import io.github.smellouk.littlebloom.resources.settings_secure_screen
+import io.github.smellouk.littlebloom.resources.settings_secure_screen_supporting
+import io.github.smellouk.littlebloom.resources.settings_theme
+import io.github.smellouk.littlebloom.resources.settings_theme_dark
+import io.github.smellouk.littlebloom.resources.settings_theme_light
+import io.github.smellouk.littlebloom.resources.settings_theme_night
+import io.github.smellouk.littlebloom.resources.settings_theme_system
+import io.github.smellouk.littlebloom.resources.settings_title
+import org.jetbrains.compose.resources.stringResource
+
+/** Test tags of the Settings screen (Maestro). */
+object SettingsTags {
+    const val SCREEN = "settings_screen"
+    const val BABY = "settings_baby"
+    const val REMINDERS = "settings_reminders"
+    const val THEME = "settings_theme"
+    const val BACKUP = "settings_backup"
+    const val EXPORT = "settings_export"
+    const val SECURE_SCREEN = "settings_secure_screen"
+    const val CRASH_REPORTS = "settings_crash_reports"
+    const val DELETE_ALL = "settings_delete_all"
+    const val DELETE_CONFIRM = "settings_delete_confirm"
+    const val EMERGENCY_INFO = "settings_emergency_info"
+    const val ABOUT = "settings_about"
+}
+
+/** Navigation targets of the Settings screen. */
+data class SettingsNavigation(
+    val onBabyProfile: () -> Unit = {},
+    val onReminders: () -> Unit = {},
+    val onBackup: () -> Unit = {},
+    val onExport: () -> Unit = {},
+    val onEmergency: () -> Unit = {},
+    val onAboutLegal: () -> Unit = {},
+)
+
+/** Settings (SCREENS.md §10): grouped list; "Delete all data" at the bottom of Privacy & security. */
+@Composable
+fun SettingsScreen(
+    state: SettingsUiState,
+    onAction: (SettingsAction) -> Unit,
+    navigation: SettingsNavigation,
+    modifier: Modifier = Modifier,
+) {
+    MainScreenScaffold(
+        title = stringResource(Res.string.settings_title),
+        onEmergency = navigation.onEmergency,
+        modifier = modifier.testTag(SettingsTags.SCREEN),
+    ) { padding ->
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = LbSpacing.s6),
+        ) {
+            SettingsGroupHeader(stringResource(Res.string.settings_group_baby))
+            val baby = state.baby
+            SettingsNavRow(
+                title = baby?.name ?: stringResource(Res.string.settings_baby_add),
+                supporting =
+                    baby?.let {
+                        stringResource(
+                            Res.string.settings_baby_born,
+                            formatDate(it.birthDate, state.language),
+                        )
+                    },
+                icon = Icons.Rounded.ChildCare,
+                onClick = navigation.onBabyProfile,
+                modifier = Modifier.testTag(SettingsTags.BABY),
+            )
+
+            SettingsGroupHeader(stringResource(Res.string.settings_group_reminders))
+            SettingsNavRow(
+                title = stringResource(Res.string.settings_reminders),
+                icon = LbIcons.Reminder,
+                onClick = navigation.onReminders,
+                modifier = Modifier.testTag(SettingsTags.REMINDERS),
+            )
+
+            SettingsGroupHeader(stringResource(Res.string.settings_group_appearance))
+            ThemeChooser(state.themeMode, onSelect = { onAction(SettingsAction.SetThemeMode(it)) })
+
+            SettingsGroupHeader(stringResource(Res.string.settings_group_data))
+            SettingsNavRow(
+                title = stringResource(Res.string.settings_backup),
+                icon = LbIcons.Backup,
+                onClick = navigation.onBackup,
+                modifier = Modifier.testTag(SettingsTags.BACKUP),
+            )
+            SettingsNavRow(
+                title = stringResource(Res.string.settings_export),
+                icon = Icons.Rounded.Download,
+                onClick = navigation.onExport,
+                modifier = Modifier.testTag(SettingsTags.EXPORT),
+            )
+
+            SettingsGroupHeader(stringResource(Res.string.settings_group_privacy))
+            SettingsSwitchRow(
+                title = stringResource(Res.string.settings_secure_screen),
+                supporting = stringResource(Res.string.settings_secure_screen_supporting),
+                icon = Icons.Rounded.VisibilityOff,
+                checked = state.secureScreenEnabled,
+                onCheckedChange = { onAction(SettingsAction.SetSecureScreen(it)) },
+                modifier = Modifier.testTag(SettingsTags.SECURE_SCREEN),
+            )
+            if (state.hasCrashReporting) {
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.settings_crash_reports),
+                    supporting = stringResource(Res.string.settings_crash_reports_supporting),
+                    icon = LbIcons.Privacy,
+                    checked = state.crashReportingEnabled,
+                    onCheckedChange = { onAction(SettingsAction.SetCrashReporting(it)) },
+                    modifier = Modifier.testTag(SettingsTags.CRASH_REPORTS),
+                )
+            }
+            SettingsNavRow(
+                title = stringResource(Res.string.settings_delete_all),
+                icon = Icons.Rounded.DeleteForever,
+                titleColor = MaterialTheme.colorScheme.error,
+                onClick = { onAction(SettingsAction.RequestDeleteAll) },
+                modifier = Modifier.testTag(SettingsTags.DELETE_ALL),
+            )
+
+            SettingsGroupHeader(stringResource(Res.string.settings_group_safety))
+            SettingsNavRow(
+                title = stringResource(Res.string.settings_emergency_info),
+                icon = LbIcons.Emergency,
+                onClick = navigation.onEmergency,
+                modifier = Modifier.testTag(SettingsTags.EMERGENCY_INFO),
+            )
+
+            SettingsGroupHeader(stringResource(Res.string.settings_about))
+            SettingsNavRow(
+                title = stringResource(Res.string.settings_about),
+                supporting =
+                    stringResource(
+                        Res.string.settings_about_version,
+                        state.versionName,
+                        state.versionCode,
+                        flavorLabel(state.flavor),
+                    ),
+                icon = LbIcons.Info,
+                onClick = navigation.onAboutLegal,
+                modifier = Modifier.testTag(SettingsTags.ABOUT),
+            )
+        }
+    }
+    when (state.dialog) {
+        SettingsDialog.NONE -> Unit
+        SettingsDialog.CRASH_REPORTS_EXPLAINER ->
+            LbConfirmDialog(
+                title = stringResource(Res.string.settings_crash_explainer_title),
+                text = stringResource(Res.string.settings_crash_explainer_text),
+                confirmLabel = stringResource(Res.string.settings_crash_turn_on),
+                dismissLabel = stringResource(Res.string.common_cancel),
+                onConfirm = { onAction(SettingsAction.ConfirmCrashReporting) },
+                onDismiss = { onAction(SettingsAction.DismissDialog) },
+            )
+        SettingsDialog.DELETE_ALL ->
+            DeleteAllDialog(
+                isDeleting = state.isDeleting,
+                failed = state.deleteFailed,
+                onBackUpFirst = {
+                    onAction(SettingsAction.DismissDialog)
+                    navigation.onBackup()
+                },
+                onConfirm = { onAction(SettingsAction.ConfirmDeleteAll) },
+                onDismiss = { onAction(SettingsAction.DismissDialog) },
+            )
+    }
+}
+
+@Composable
+private fun ThemeChooser(
+    selected: ThemeMode,
+    onSelect: (ThemeMode) -> Unit,
+) {
+    Column(
+        Modifier.padding(horizontal = LbSpacing.s4).testTag(SettingsTags.THEME),
+        verticalArrangement = Arrangement.spacedBy(LbSpacing.s1),
+    ) {
+        Text(
+            stringResource(Res.string.settings_theme),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(top = LbSpacing.s2),
+        )
+        LbChipSet(
+            options =
+                listOf(
+                    LbChipOption(ThemeMode.SYSTEM, stringResource(Res.string.settings_theme_system)),
+                    LbChipOption(ThemeMode.LIGHT, stringResource(Res.string.settings_theme_light)),
+                    LbChipOption(ThemeMode.DARK, stringResource(Res.string.settings_theme_dark)),
+                    LbChipOption(ThemeMode.NIGHT, stringResource(Res.string.settings_theme_night), LbIcons.NightMode),
+                ),
+            selected = setOf(selected),
+            onToggle = onSelect,
+        )
+    }
+}
+
+/**
+ * "Delete all data" confirmation (SCREENS.md §10): consequence text, a "Back up first" link and an
+ * error-coloured text button. Same surface and tokens as `LbDialogContent` (DESIGN_SYSTEM.md §8.11).
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun DeleteAllDialog(
+    isDeleting: Boolean,
+    failed: Boolean,
+    onBackUpFirst: () -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    BasicAlertDialog(onDismissRequest = { if (!isDeleting) onDismiss() }) {
+        DeleteAllDialogContent(isDeleting, failed, onBackUpFirst, onConfirm, onDismiss)
+    }
+}
+
+/** Content of the delete dialog; public for screenshot tests. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun DeleteAllDialogContent(
+    isDeleting: Boolean,
+    failed: Boolean,
+    onBackUpFirst: () -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.widthIn(min = 280.dp, max = 560.dp),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Column(Modifier.padding(LbSpacing.s6), verticalArrangement = Arrangement.spacedBy(LbSpacing.s4)) {
+            Text(
+                stringResource(Res.string.settings_delete_title),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                stringResource(Res.string.settings_delete_text),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (failed) {
+                Text(
+                    stringResource(Res.string.settings_delete_failed),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            LbTextButton(
+                stringResource(Res.string.settings_delete_back_up_first),
+                onClick = onBackUpFirst,
+                icon = LbIcons.Backup,
+            )
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(LbSpacing.s1),
+            ) {
+                TextButton(
+                    onClick = onDismiss,
+                    enabled = !isDeleting,
+                    modifier = Modifier.heightIn(min = LbSizes.minTouchTarget),
+                ) { Text(stringResource(Res.string.common_cancel), style = MaterialTheme.typography.labelLarge) }
+                TextButton(
+                    onClick = onConfirm,
+                    enabled = !isDeleting,
+                    modifier = Modifier.heightIn(min = LbSizes.minTouchTarget).testTag(SettingsTags.DELETE_CONFIRM),
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                ) {
+                    Text(
+                        stringResource(Res.string.settings_delete_confirm),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Distribution name for the version line (SCREENS.md §16). */
+@Composable
+fun flavorLabel(flavor: String): String =
+    when (flavor) {
+        "foss" -> stringResource(Res.string.settings_flavor_foss)
+        "play" -> stringResource(Res.string.settings_flavor_play)
+        "ios" -> stringResource(Res.string.settings_flavor_ios)
+        else -> flavor
+    }

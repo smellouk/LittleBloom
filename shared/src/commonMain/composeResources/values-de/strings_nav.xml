@@ -5,4 +5,5 @@
     <string name="nav_symptoms">Symptome</string>
     <string name="nav_growth">Wachstum</string>
     <string name="nav_settings">Optionen</string>
+    <string name="nav_timer_running">Timer läuft</string>
 </resources>

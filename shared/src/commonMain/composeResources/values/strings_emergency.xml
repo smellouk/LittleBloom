@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Emergency screen (SCREENS.md §12). The guidance itself is rendered from the bundled disclaimer
+  (docs/legal); these are only labels and the FR-12 statement. Safety copy needs clinical review.
+-->
+<resources>
+    <string name="emergency_title">Emergency</string>
+    <string name="emergency_call">Call 112</string>
+    <string name="emergency_call_description">Call 112, opens phone app</string>
+    <string name="emergency_not_medical_device">Little Bloom is not a medical device. It can’t detect emergencies and doesn’t replace medical care.</string>
+    <string name="emergency_read_disclaimer">Read the full disclaimer</string>
+    <string name="emergency_baby_line">Baby: %1$s, born %2$s</string>
+</resources>
