@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.core.designsystem.icon
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.ShowChart
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Alarm
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Emergency
 import androidx.compose.material.icons.rounded.Face
 import androidx.compose.material.icons.rounded.Gavel
@@ -54,6 +56,9 @@ public object LbIcons {
     public val DiaperDirty: ImageVector get() = DiaperDirtyIcon
     public val Sleep: ImageVector get() = Icons.Rounded.Bedtime
     public val Symptom: ImageVector get() = Icons.Rounded.Air
+
+    /** "Add observation": a neutral notebook, so it isn't read as gas or weather. */
+    public val Observation: ImageVector get() = Icons.Rounded.EditNote
     public val Weight: ImageVector get() = Icons.Rounded.MonitorWeight
     public val Length: ImageVector get() = Icons.Rounded.Straighten
     public val HeadCircumference: ImageVector get() = Icons.Rounded.Face
@@ -89,6 +94,9 @@ public object LbIcons {
     public val More: ImageVector get() = Icons.Rounded.MoreVert
     public val Close: ImageVector get() = Icons.Rounded.Close
     public val Back: ImageVector get() = Icons.AutoMirrored.Rounded.ArrowBack
+
+    /** Trailing affordance on cards and rows that open another screen. */
+    public val Chevron: ImageVector get() = Icons.AutoMirrored.Rounded.KeyboardArrowRight
 
     /** The icon for a record type. */
     public fun forType(type: LbRecordType): ImageVector =

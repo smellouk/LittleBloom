@@ -36,6 +36,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbLineChart
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNavIcons
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNavItem
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationBar
+import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNightModeToggle
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNotMedicalDeviceLink
 import io.github.smellouk.littlebloom.core.designsystem.component.LbOnboardingScaffold
@@ -45,6 +46,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbPermissionPr
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbQuickActionTile
 import io.github.smellouk.littlebloom.core.designsystem.component.LbReminderCard
+import io.github.smellouk.littlebloom.core.designsystem.component.LbReminderContent
 import io.github.smellouk.littlebloom.core.designsystem.component.LbReminderState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbRunningChip
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
@@ -146,8 +148,7 @@ class ComponentScreenshotTest : LbScreenshotTest() {
                 startLeftLabel = l("Start left", "Links starten"),
                 startRightLabel = l("Start right", "Rechts starten"),
                 onStart = {},
-                suggestedSide = BreastSide.RIGHT,
-                suggestedLabel = l("Suggested", "Vorschlag"),
+                contextLabel = l("Last finished: Left", "Zuletzt beendet: Links"),
             )
         }
 
@@ -157,15 +158,29 @@ class ComponentScreenshotTest : LbScreenshotTest() {
             Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.cardGap)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(LbSpacing.cardGap)) {
                     LbQuickActionTile(
-                        "Diaper",
+                        "Log diaper",
                         LbRecordType.DiaperWet,
                         onClick = {},
                         icon = LbIcons.Diaper,
                         modifier = Modifier.weight(1f),
                     )
-                    LbQuickActionTile("End sleep", LbRecordType.Sleep, onClick = {
-                    }, supportingText = "0:42", modifier = Modifier.weight(1f))
+                    LbQuickActionTile(
+                        "Sleeping · 42 min",
+                        LbRecordType.Sleep,
+                        onClick = {},
+                        modifier = Modifier.weight(1f),
+                        showChevron = true,
+                        action = { LbSecondaryButton("Stop & save", onClick = {}) },
+                    )
                 }
+                LbQuickActionTile(
+                    "Feeding history",
+                    LbRecordType.Feeding,
+                    onClick = {},
+                    icon = LbIcons.Timer,
+                    showChevron = true,
+                )
+                LbNavigationRow("Emergency information", LbIcons.Emergency, onClick = {})
                 Row(horizontalArrangement = Arrangement.spacedBy(LbSpacing.cardGap)) {
                     LbStatCard(
                         "Feedings today",
@@ -182,7 +197,24 @@ class ComponentScreenshotTest : LbScreenshotTest() {
                         modifier = Modifier.weight(1f),
                     )
                 }
-                LbStatCard("Last weight", "4.21 kg", LbRecordType.Growth, onClick = {}, meta = "3 days ago")
+                Row(horizontalArrangement = Arrangement.spacedBy(LbSpacing.cardGap)) {
+                    LbStatCard(
+                        "Latest weight",
+                        "4.21 kg",
+                        LbRecordType.Growth,
+                        onClick = {},
+                        meta = "Mon 24 Nov",
+                        modifier = Modifier.weight(1f),
+                    )
+                    LbStatCard(
+                        "Sleep today",
+                        "No sleep recorded",
+                        LbRecordType.Sleep,
+                        onClick = {},
+                        valueIsPlaceholder = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
 
@@ -316,11 +348,13 @@ class ComponentScreenshotTest : LbScreenshotTest() {
         captureThemed("component/timer_controls", locales = EN, padding = 0) {
             Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.s3)) {
                 LbCompactFeedingCard(
-                    title = "Feeding running · L",
+                    title = "Feeding · Left",
                     elapsed = 12.minutes + 47.seconds,
                     elapsedDescription = "12 minutes 47 seconds",
-                    switchLabel = "Switch",
-                    stopLabel = "Stop",
+                    viewLabel = "View timer",
+                    onView = {},
+                    switchLabel = "Switch to right",
+                    stopLabel = "Stop & save",
                     onSwitch = {},
                     onStop = {},
                 )
@@ -333,14 +367,46 @@ class ComponentScreenshotTest : LbScreenshotTest() {
         captureThemed("component/reminder_cards", locales = EN) {
             Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
                 LbReminderCard(
-                    LbReminderState.Scheduled,
-                    "Next feeding reminder · 14:30",
-                    snoozedText = "Snoozed reminder · 14:40",
+                    LbReminderContent(
+                        LbReminderState.Scheduled,
+                        listOf("Snoozed alert: today 14:40", "Scheduled reminder: tomorrow 01:30"),
+                        qualifier = "Sound may be blocked",
+                        qualifierActionLabel = "Check settings",
+                        onQualifierAction = {},
+                    ),
+                    onClick = {},
                 )
-                LbReminderCard(LbReminderState.NotSetUp, "Reminders not set up", actionLabel = "Set up", onAction = {})
-                LbReminderCard(LbReminderState.Off, "Reminders are off", actionLabel = "Turn on", onAction = {})
-                LbReminderCard(LbReminderState.Paused, "Paused until 06:00", actionLabel = "Resume", onAction = {})
-                LbReminderCard(LbReminderState.NoneScheduled, "No reminder scheduled · set after the next feeding")
+                LbReminderCard(
+                    LbReminderContent(
+                        LbReminderState.NotSetUp,
+                        listOf("Reminders not set up"),
+                        actionLabel = "Set up",
+                        onAction = {},
+                    ),
+                )
+                LbReminderCard(
+                    LbReminderContent(
+                        LbReminderState.Off,
+                        listOf("Reminders are off"),
+                        actionLabel = "Turn on",
+                        onAction = {},
+                    ),
+                )
+                LbReminderCard(
+                    LbReminderContent(
+                        LbReminderState.Paused,
+                        listOf("Paused until tomorrow 06:00"),
+                        actionLabel = "Resume",
+                        onAction = {},
+                    ),
+                    onClick = {},
+                )
+                LbReminderCard(
+                    LbReminderContent(
+                        LbReminderState.NoneScheduled,
+                        listOf("No reminder scheduled · set after the next feeding"),
+                    ),
+                )
             }
         }
 
