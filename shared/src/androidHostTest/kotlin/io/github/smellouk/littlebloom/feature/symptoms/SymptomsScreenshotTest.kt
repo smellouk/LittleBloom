@@ -95,7 +95,6 @@ internal object SymptomsFixtures {
             time = LocalTime(10, 5),
             description = "Louder when lying on her back.",
             recording = 42.seconds,
-            attachmentProblem = AttachmentProblem.MIC_PERMISSION_DENIED,
         )
 
     val detail =
@@ -123,7 +122,7 @@ class SymptomsScreenshotTest : LbScreenshotTest() {
 
     @Test
     fun listTypical() =
-        captureThemed("symptoms/list_typical", padding = 0) {
+        captureThemed("symptoms/list_typical", padding = 0, fontScales = listOf(1f, 2f)) {
             SymptomsListScreen(SymptomsFixtures.typical, {}, {}, {}, {}, {})
         }
 
@@ -135,7 +134,7 @@ class SymptomsScreenshotTest : LbScreenshotTest() {
 
     @Test
     fun formRecording() =
-        captureThemed("symptoms/form_recording", padding = 0) {
+        captureThemed("symptoms/form_recording", padding = 0, fontScales = listOf(1f, 2f)) {
             ObservationEditScreen(SymptomsFixtures.formRecording, {}, {}, {}, {}, {}, {}, {})
         }
 

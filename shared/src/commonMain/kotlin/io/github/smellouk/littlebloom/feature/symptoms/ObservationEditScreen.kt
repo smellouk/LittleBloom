@@ -8,20 +8,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,8 +38,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -57,7 +61,6 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.domain.common.DispatcherProvider
 import io.github.smellouk.littlebloom.core.model.Attachment
 import io.github.smellouk.littlebloom.core.model.AttachmentKind
-import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.feature.growth.common.DateTimeFields
 import io.github.smellouk.littlebloom.feature.growth.common.FeatureTopBar
@@ -75,6 +78,7 @@ import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.c_date
 import io.github.smellouk.littlebloom.resources.c_save
 import io.github.smellouk.littlebloom.resources.c_time
+import io.github.smellouk.littlebloom.resources.symptoms_add_note
 import io.github.smellouk.littlebloom.resources.symptoms_add_title
 import io.github.smellouk.littlebloom.resources.symptoms_attachment_audio
 import io.github.smellouk.littlebloom.resources.symptoms_attachment_photo
@@ -83,6 +87,7 @@ import io.github.smellouk.littlebloom.resources.symptoms_attachment_video
 import io.github.smellouk.littlebloom.resources.symptoms_attachments
 import io.github.smellouk.littlebloom.resources.symptoms_attachments_hint
 import io.github.smellouk.littlebloom.resources.symptoms_category
+import io.github.smellouk.littlebloom.resources.symptoms_category_choose
 import io.github.smellouk.littlebloom.resources.symptoms_choose_photo
 import io.github.smellouk.littlebloom.resources.symptoms_choose_video
 import io.github.smellouk.littlebloom.resources.symptoms_description
@@ -95,6 +100,7 @@ import io.github.smellouk.littlebloom.resources.symptoms_error_category
 import io.github.smellouk.littlebloom.resources.symptoms_error_description
 import io.github.smellouk.littlebloom.resources.symptoms_error_future
 import io.github.smellouk.littlebloom.resources.symptoms_info
+import io.github.smellouk.littlebloom.resources.symptoms_info_dismiss
 import io.github.smellouk.littlebloom.resources.symptoms_keep_editing
 import io.github.smellouk.littlebloom.resources.symptoms_note
 import io.github.smellouk.littlebloom.resources.symptoms_open_settings
@@ -106,6 +112,8 @@ import io.github.smellouk.littlebloom.resources.symptoms_problem_too_large
 import io.github.smellouk.littlebloom.resources.symptoms_problem_video
 import io.github.smellouk.littlebloom.resources.symptoms_record_audio
 import io.github.smellouk.littlebloom.resources.symptoms_recording
+import io.github.smellouk.littlebloom.resources.symptoms_save_recording
+import io.github.smellouk.littlebloom.resources.symptoms_save_recording_hint
 import io.github.smellouk.littlebloom.resources.symptoms_stop_recording
 import io.github.smellouk.littlebloom.resources.symptoms_take_photo
 import io.github.vinceglb.filekit.PlatformFile
@@ -121,6 +129,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import kotlin.time.Duration
 
 /** Largest photo/video accepted from the picker (encrypted copies live on the phone). */
 private const val MAX_PICKED_BYTES = 500L * 1024 * 1024
@@ -237,13 +246,17 @@ internal fun ObservationEditScreen(
 ) {
     val scroll = rememberScrollState()
     val descriptionRequester = remember { BringIntoViewRequester() }
-    // After a failed save, bring the first problem into view (the category list is long).
+    val categoryRequester = remember { BringIntoViewRequester() }
+    var pickingCategory by rememberSaveable { mutableStateOf(false) }
+    var noteOpen by rememberSaveable { mutableStateOf(false) }
+    // After a failed save, bring the first problem into view (description first, then category).
     LaunchedEffect(state.errors) {
         when {
-            ObservationFormError.CATEGORY_MISSING in state.errors -> scroll.animateScrollTo(0)
             ObservationFormError.DESCRIPTION_MISSING in state.errors -> descriptionRequester.bringIntoView()
+            ObservationFormError.CATEGORY_MISSING in state.errors -> categoryRequester.bringIntoView()
         }
     }
+    val recording = state.recording
     Scaffold(
         modifier = Modifier.exposeTestTags(),
         topBar = {
@@ -257,13 +270,29 @@ internal fun ObservationEditScreen(
             )
         },
         bottomBar = {
-            LbPinnedBottomBar {
-                LbPrimaryButton(
-                    text = stringResource(Res.string.c_save),
-                    onClick = { onAction(ObservationEditAction.Save) },
-                    enabled = !state.attachmentBusy && !state.saving,
-                    modifier = Modifier.testTag("observation_save"),
-                )
+            // Pinned above Save and lifted above the keyboard: recording status is never hidden.
+            Column(Modifier.imePadding()) {
+                if (recording != null) {
+                    RecordingStrip(recording) { onAction(ObservationEditAction.StopRecording) }
+                }
+                LbPinnedBottomBar {
+                    if (recording != null) {
+                        Text(
+                            stringResource(Res.string.symptoms_save_recording_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    LbPrimaryButton(
+                        text =
+                            stringResource(
+                                if (recording != null) Res.string.symptoms_save_recording else Res.string.c_save,
+                            ),
+                        onClick = { onAction(ObservationEditAction.Save) },
+                        enabled = !state.attachmentBusy && !state.saving,
+                        modifier = Modifier.testTag("observation_save"),
+                    )
+                }
             }
         },
     ) { padding ->
@@ -275,23 +304,12 @@ internal fun ObservationEditScreen(
                 .padding(horizontal = LbSpacing.screenPaddingCompact, vertical = LbSpacing.s3),
             verticalArrangement = Arrangement.spacedBy(LbSpacing.s4),
         ) {
-            InfoNote(stringResource(Res.string.symptoms_info))
-            SectionTitle(stringResource(Res.string.symptoms_category))
-            CategoryRadios(state.category) { onAction(ObservationEditAction.SelectCategory(it)) }
-            if (ObservationFormError.CATEGORY_MISSING in state.errors) {
-                ErrorText(stringResource(Res.string.symptoms_error_category))
-            }
-            DateTimeFields(
-                dateLabel = stringResource(Res.string.c_date),
-                timeLabel = stringResource(Res.string.c_time),
-                date = state.date,
-                time = state.time,
-                onDate = { onAction(ObservationEditAction.SetDate(it)) },
-                onTime = { onAction(ObservationEditAction.SetTime(it)) },
-                formats = formats,
-            )
-            if (ObservationFormError.TIME_IN_FUTURE in state.errors) {
-                ErrorText(stringResource(Res.string.symptoms_error_future))
+            if (state.infoVisible) {
+                CompactInfoRow(
+                    text = stringResource(Res.string.symptoms_info),
+                    dismissLabel = stringResource(Res.string.symptoms_info_dismiss),
+                    onDismiss = { onAction(ObservationEditAction.DismissInfo) },
+                )
             }
             LbTextField(
                 value = state.description,
@@ -310,12 +328,39 @@ internal fun ObservationEditScreen(
                         .bringIntoViewRequester(descriptionRequester)
                         .testTag("observation_description"),
             )
-            SectionTitle(stringResource(Res.string.symptoms_attachments))
-            Text(
-                stringResource(Res.string.symptoms_attachments_hint),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Column(
+                Modifier.bringIntoViewRequester(categoryRequester),
+                verticalArrangement = Arrangement.spacedBy(LbSpacing.s1),
+            ) {
+                val category = state.category
+                val categoryError = ObservationFormError.CATEGORY_MISSING in state.errors
+                PickerField(
+                    label = stringResource(Res.string.symptoms_category),
+                    value = stringResource(category?.label ?: Res.string.symptoms_category_choose),
+                    valueIsPlaceholder = category == null,
+                    isError = categoryError,
+                    onClick = { pickingCategory = true },
+                    modifier = Modifier.testTag("observation_category"),
+                )
+                category?.hint?.let { HintText(stringResource(it)) }
+                if (categoryError) ErrorText(stringResource(Res.string.symptoms_error_category))
+            }
+            DateTimeFields(
+                dateLabel = stringResource(Res.string.c_date),
+                timeLabel = stringResource(Res.string.c_time),
+                date = state.date,
+                time = state.time,
+                onDate = { onAction(ObservationEditAction.SetDate(it)) },
+                onTime = { onAction(ObservationEditAction.SetTime(it)) },
+                formats = formats,
             )
+            if (ObservationFormError.TIME_IN_FUTURE in state.errors) {
+                ErrorText(stringResource(Res.string.symptoms_error_future))
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
+                SectionTitle(stringResource(Res.string.symptoms_attachments))
+                HintText(stringResource(Res.string.symptoms_attachments_hint))
+            }
             state.attachments.forEach { attachment ->
                 AttachmentRow(attachment, formats) { onAction(ObservationEditAction.RemoveAttachment(attachment.id)) }
             }
@@ -328,10 +373,7 @@ internal fun ObservationEditScreen(
             state.attachmentProblem?.let { problem ->
                 ProblemNote(problem, onOpenSettings) { onAction(ObservationEditAction.DismissAttachmentProblem) }
             }
-            val recording = state.recording
-            if (recording != null) {
-                RecordingCard(recording) { onAction(ObservationEditAction.StopRecording) }
-            } else {
+            if (recording == null) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
                     verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),
@@ -355,17 +397,41 @@ internal fun ObservationEditScreen(
                         LbIcons.Audio,
                         enabled,
                         onRecordAudio,
+                        Modifier.testTag("observation_record_audio"),
                     )
                 }
             }
-            LbTextField(
-                value = state.note,
-                onValueChange = { onAction(ObservationEditAction.SetNote(it)) },
-                label = stringResource(Res.string.symptoms_note),
-                singleLine = false,
-                modifier = Modifier.heightIn(min = 96.dp),
-            )
+            // The model keeps a separate optional note; it stays out of the way until asked for.
+            if (noteOpen || state.note.isNotEmpty()) {
+                LbTextField(
+                    value = state.note,
+                    onValueChange = { onAction(ObservationEditAction.SetNote(it)) },
+                    label = stringResource(Res.string.symptoms_note),
+                    singleLine = false,
+                    modifier = Modifier.heightIn(min = 96.dp).testTag("observation_note"),
+                )
+            } else {
+                LbTextButton(
+                    stringResource(Res.string.symptoms_add_note),
+                    onClick = { noteOpen = true },
+                    icon = Icons.Rounded.Add,
+                    modifier = Modifier.testTag("observation_add_note"),
+                )
+            }
         }
+    }
+    if (pickingCategory) {
+        CategorySheet(
+            title = stringResource(Res.string.symptoms_category),
+            choices = categoryChoices(),
+            selected = state.category,
+            onSelect = {
+                pickingCategory = false
+                if (it != null) onAction(ObservationEditAction.SelectCategory(it))
+            },
+            onDismiss = { pickingCategory = false },
+            tagPrefix = "observation_category",
+        )
     }
     if (state.showDiscardDialog) {
         LbConfirmDialog(
@@ -386,34 +452,13 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-internal fun ErrorText(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+private fun HintText(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
-private fun CategoryRadios(
-    selected: ObservationCategory?,
-    onSelect: (ObservationCategory) -> Unit,
-) {
-    Column(Modifier.selectableGroup()) {
-        ObservationCategory.entries.forEach { category ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .selectable(
-                        selected = category == selected,
-                        role = Role.RadioButton,
-                        onClick = { onSelect(category) },
-                    ).testTag("observation_category_${category.name}"),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
-            ) {
-                RadioButton(selected = category == selected, onClick = null)
-                Text(stringResource(category.label), style = MaterialTheme.typography.bodyLarge)
-            }
-        }
-    }
+internal fun ErrorText(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
 }
 
 @Composable
@@ -422,8 +467,9 @@ private fun AttachButton(
     icon: ImageVector,
     enabled: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    OutlinedButton(onClick = onClick, enabled = enabled, modifier = Modifier.heightIn(min = LbSizes.minTouchTarget)) {
+    OutlinedButton(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = LbSizes.minTouchTarget)) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
         Text(label, modifier = Modifier.padding(start = LbSpacing.s2))
     }
@@ -480,21 +526,60 @@ private fun AttachmentRow(
     }
 }
 
+/**
+ * "Recording audio · 0:23" with Stop, pinned above Save while the recorder runs. Only the status
+ * text is a live region, so screen readers hear the start once, not every second.
+ */
 @Composable
-private fun RecordingCard(
-    elapsed: kotlin.time.Duration,
+private fun RecordingStrip(
+    elapsed: Duration,
     onStop: () -> Unit,
 ) {
     val role = LittleBloomTheme.colors.symptom
-    Surface(shape = MaterialTheme.shapes.large, color = role.container, contentColor = role.onContainer) {
-        Column(
-            Modifier.fillMaxWidth().padding(LbSpacing.s4),
-            verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
-            horizontalAlignment = Alignment.CenterHorizontally,
+    Surface(
+        color = role.container,
+        contentColor = role.onContainer,
+        modifier = Modifier.fillMaxWidth().testTag("observation_recording"),
+    ) {
+        // Status and Stop sit side by side; at large font sizes the button wraps below the status.
+        FlowRow(
+            Modifier.fillMaxWidth().padding(
+                start = LbSpacing.s4,
+                end = LbSpacing.s3,
+                top = LbSpacing.s2,
+                bottom = LbSpacing.s2,
+            ),
+            horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(LbSpacing.s1),
         ) {
-            Text(stringResource(Res.string.symptoms_recording), style = MaterialTheme.typography.titleMedium)
-            Text(formatTimer(elapsed), style = LittleBloomTheme.typography.statValue)
-            LbPrimaryButton(stringResource(Res.string.symptoms_stop_recording), onClick = onStop, icon = LbIcons.Stop)
+            val status = stringResource(Res.string.symptoms_recording)
+            Row(
+                Modifier.weight(1f).heightIn(min = LbSizes.minTouchTarget),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+            ) {
+                Icon(LbIcons.Audio, contentDescription = null, modifier = Modifier.size(20.dp))
+                Text(
+                    "$status · ${formatTimer(elapsed)}",
+                    style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                    modifier =
+                        Modifier.clearAndSetSemantics {
+                            // Stable text in a live region: announced once when recording starts.
+                            contentDescription = status
+                            liveRegion = LiveRegionMode.Polite
+                        },
+                )
+            }
+            Button(
+                onClick = onStop,
+                modifier = Modifier.heightIn(min = LbSizes.minTouchTarget).testTag("observation_stop_recording"),
+            ) {
+                Icon(LbIcons.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(
+                    stringResource(Res.string.symptoms_stop_recording),
+                    modifier = Modifier.padding(start = LbSpacing.s2),
+                )
+            }
         }
     }
 }

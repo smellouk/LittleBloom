@@ -4,7 +4,9 @@ import androidx.compose.runtime.Composable
 import io.github.smellouk.littlebloom.feature.growth.common.LbFormats
 import io.github.smellouk.littlebloom.feature.growth.common.fill
 import io.github.smellouk.littlebloom.resources.Res
-import io.github.smellouk.littlebloom.resources.growth_head_value
+import io.github.smellouk.littlebloom.resources.growth_row_head
+import io.github.smellouk.littlebloom.resources.growth_row_length
+import io.github.smellouk.littlebloom.resources.growth_row_weight
 import io.github.smellouk.littlebloom.resources.growth_unit_cm
 import io.github.smellouk.littlebloom.resources.growth_unit_g
 import io.github.smellouk.littlebloom.resources.growth_unit_kg
@@ -15,8 +17,10 @@ internal data class GrowthUnits(
     val kg: String,
     val g: String,
     val cm: String,
-    /** e.g. "head %1$s". */
-    val headTemplate: String,
+    /** "Weight: %1$s", "Length: %1$s", "Head circumference: %1$s". */
+    val weightRow: String,
+    val lengthRow: String,
+    val headRow: String,
 )
 
 @Composable
@@ -25,7 +29,9 @@ internal fun rememberGrowthUnits(): GrowthUnits =
         kg = stringResource(Res.string.growth_unit_kg),
         g = stringResource(Res.string.growth_unit_g),
         cm = stringResource(Res.string.growth_unit_cm),
-        headTemplate = stringResource(Res.string.growth_head_value),
+        weightRow = stringResource(Res.string.growth_row_weight),
+        lengthRow = stringResource(Res.string.growth_row_length),
+        headRow = stringResource(Res.string.growth_row_head),
     )
 
 /** "4,21 kg" (2 decimals, DESIGN_SYSTEM.md §9.3). */
@@ -54,16 +60,16 @@ internal fun weightDifference(
     return "$sign${kotlin.math.abs(grams)} ${units.g}"
 }
 
-/** "4,21 kg · 54 cm · 37 cm". */
-internal fun LbFormats.measurementSummary(
+/** One labelled line per recorded value: "Weight: 4,21 kg", "Length: 54 cm", "Head circumference: 37 cm". */
+internal fun LbFormats.measurementLines(
     row: MeasurementRow,
     units: GrowthUnits,
-): String =
+): List<String> =
     listOfNotNull(
-        row.weightGrams?.let { weight(it, units) },
-        row.lengthMm?.let { length(it, units) },
-        row.headCircumferenceMm?.let { fill(units.headTemplate, length(it, units)) },
-    ).joinToString(" · ")
+        row.weightGrams?.let { fill(units.weightRow, weight(it, units)) },
+        row.lengthMm?.let { fill(units.lengthRow, length(it, units)) },
+        row.headCircumferenceMm?.let { fill(units.headRow, length(it, units)) },
+    )
 
 /** A chart value in display units: kg for weight, cm for lengths. */
 internal fun GrowthMetric.display(value: Int): Float =

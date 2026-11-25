@@ -31,7 +31,9 @@ data class ExportUiState(
     val format: ExportFormat = ExportFormat.PDF,
     val busy: Boolean = false,
     val problem: ExportProblem? = null,
-    /** File name of the last export that was saved or shared. */
+    /** File name of a created report that can now be saved or shared. */
+    val ready: String? = null,
+    /** File name of the last report that was saved or shared. */
     val done: String? = null,
 )
 
@@ -44,9 +46,14 @@ sealed interface ExportAction {
 
     data class SetFormat(val format: ExportFormat) : ExportAction
 
-    /** [share] = share sheet, else the save dialog. */
-    data class Create(val share: Boolean) : ExportAction
+    /** Creates the report; Save and Share are offered once it is ready. */
+    data object Create : ExportAction
 
+    data object Save : ExportAction
+
+    data object Share : ExportAction
+
+    /** The save dialog or share sheet finished: [fileName] is null when the save was cancelled. */
     data class Handled(val fileName: String?) : ExportAction
 
     data object HandOffFailed : ExportAction
@@ -64,11 +71,11 @@ sealed interface ExportEvent {
 }
 
 /**
- * PDF/CSV export for a date range. The file is unencrypted; the screen warns before creating it,
- * and the copy in the app cache is deleted as soon as it was handed off: right after the save
- * dialog finishes (saved, cancelled or failed). A shared file can't be deleted right away (the
- * share target may still read it and the share sheet reports no result), so it is deleted when
- * this screen closes, when the next export starts, or by the startup cleanup after a crash.
+ * PDF/CSV export for a date range: "Create report" first, then Save or Share. The file is
+ * unencrypted; the screen warns before creating it. The copy in the app cache is deleted as soon
+ * as it was saved (or saving failed), when any setting changes, when a new report is created, when
+ * this screen closes, or by the startup cleanup after a crash. A shared file is kept until then
+ * because the share target may still read it and the share sheet reports no result.
  */
 class ExportViewModel(
     private val exportService: ExportService,
@@ -82,9 +89,12 @@ class ExportViewModel(
     private val _events = Channel<ExportEvent>(Channel.BUFFERED)
     val events: Flow<ExportEvent> = _events.receiveAsFlow()
 
-    /** The plaintext export in the app cache that was handed to the UI, until it is deleted. */
+    /** The plaintext report in the app cache, until it is deleted. */
     private var exportedPath: String? = null
-    private var exportedForShare = false
+    private var exportedFormat: ExportFormat = ExportFormat.PDF
+
+    /** The pending hand-off is a share (keep the file) rather than a save (delete once saved). */
+    private var sharing = false
 
     init {
         val today = clock.today(timeZoneProvider)
@@ -94,10 +104,10 @@ class ExportViewModel(
 
     fun onAction(action: ExportAction) {
         when (action) {
-            is ExportAction.SetFrom -> _state.update { it.copy(from = action.date, problem = null, done = null) }
-            is ExportAction.SetTo -> _state.update { it.copy(to = action.date, problem = null, done = null) }
+            is ExportAction.SetFrom -> changeSettings { it.copy(from = action.date) }
+            is ExportAction.SetTo -> changeSettings { it.copy(to = action.date) }
             is ExportAction.ToggleSection ->
-                _state.update {
+                changeSettings {
                     val sections =
                         if (action.section in
                             it.sections
@@ -106,23 +116,29 @@ class ExportViewModel(
                         } else {
                             it.sections + action.section
                         }
-                    it.copy(sections = sections, problem = null, done = null)
+                    it.copy(sections = sections)
                 }
-            is ExportAction.SetFormat -> _state.update { it.copy(format = action.format, done = null) }
-            is ExportAction.Create -> create(action.share)
-            is ExportAction.Handled -> {
-                if (!exportedForShare) deleteExport()
-                _state.update { it.copy(busy = false, done = action.fileName) }
-            }
+            is ExportAction.SetFormat -> changeSettings { it.copy(format = action.format) }
+            ExportAction.Create -> create()
+            ExportAction.Save -> deliver(share = false)
+            ExportAction.Share -> deliver(share = true)
+            is ExportAction.Handled -> handled(action.fileName)
             ExportAction.HandOffFailed -> {
                 deleteExport()
-                _state.update { it.copy(busy = false, problem = ExportProblem.FAILED) }
+                _state.update { it.copy(busy = false, ready = null, problem = ExportProblem.FAILED) }
             }
             ExportAction.DismissMessage -> _state.update { it.copy(problem = null, done = null) }
         }
     }
 
-    private fun create(share: Boolean) {
+    /** Any change makes a created report stale: drop it so Save/Share never hand out old data. */
+    private fun changeSettings(transform: (ExportUiState) -> ExportUiState) {
+        if (_state.value.busy) return
+        deleteExport()
+        _state.update { transform(it).copy(problem = null, done = null, ready = null) }
+    }
+
+    private fun create() {
         val s = _state.value
         if (s.busy) return
         val problem =
@@ -135,26 +151,45 @@ class ExportViewModel(
             _state.update { it.copy(problem = problem) }
             return
         }
-        _state.update { it.copy(busy = true, problem = null, done = null) }
+        _state.update { it.copy(busy = true, problem = null, done = null, ready = null) }
         deleteExport()
         viewModelScope.launch {
             when (val result = exportService.export(s.format, s.sections, s.from, s.to)) {
                 is BackupResult.Success -> {
                     exportedPath = result.path
-                    exportedForShare = share
-                    _events.send(
-                        ExportEvent.Deliver(result.path, result.fileName, s.format, share),
-                    )
+                    exportedFormat = s.format
+                    _state.update { it.copy(busy = false, ready = result.fileName) }
                 }
                 is BackupResult.Failure -> _state.update { it.copy(busy = false, problem = ExportProblem.FAILED) }
             }
         }
     }
 
+    private fun deliver(share: Boolean) {
+        val path = exportedPath ?: return
+        val name = _state.value.ready ?: return
+        if (_state.value.busy) return
+        sharing = share
+        _state.update { it.copy(busy = true, problem = null, done = null) }
+        viewModelScope.launch { _events.send(ExportEvent.Deliver(path, name, exportedFormat, share)) }
+    }
+
+    private fun handled(fileName: String?) {
+        when {
+            sharing -> _state.update { it.copy(busy = false, done = fileName) }
+            // Saved: the cached copy is no longer needed.
+            fileName != null -> {
+                deleteExport()
+                _state.update { it.copy(busy = false, ready = null, done = fileName) }
+            }
+            // Save dialog cancelled: keep the report so the parent can share it or save again.
+            else -> _state.update { it.copy(busy = false) }
+        }
+    }
+
     private fun deleteExport() {
         exportedPath?.let(tempFiles::delete)
         exportedPath = null
-        exportedForShare = false
     }
 
     override fun onCleared() {

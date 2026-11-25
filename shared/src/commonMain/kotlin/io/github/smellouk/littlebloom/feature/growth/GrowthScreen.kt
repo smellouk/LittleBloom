@@ -1,5 +1,7 @@
 package io.github.smellouk.littlebloom.feature.growth
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,12 +9,16 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
@@ -32,7 +38,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChartPoint
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChipOption
@@ -42,12 +54,15 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbExtendedFab
 import io.github.smellouk.littlebloom.core.designsystem.component.LbLineChart
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSectionHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
+import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimelineRow
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.resources.illus_empty_growth
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.feature.growth.common.FAB_CLEARANCE
 import io.github.smellouk.littlebloom.feature.growth.common.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.growth.common.LbFormats
 import io.github.smellouk.littlebloom.feature.growth.common.exposeTestTags
@@ -60,11 +75,13 @@ import io.github.smellouk.littlebloom.feature.sleep.sleepContent
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.c_delete
 import io.github.smellouk.littlebloom.resources.c_edit
-import io.github.smellouk.littlebloom.resources.c_more_options
+import io.github.smellouk.littlebloom.resources.c_more_options_for
 import io.github.smellouk.littlebloom.resources.c_undo
 import io.github.smellouk.littlebloom.resources.growth_add
 import io.github.smellouk.littlebloom.resources.growth_birth
 import io.github.smellouk.littlebloom.resources.growth_change_since
+import io.github.smellouk.littlebloom.resources.growth_chart_hint
+import io.github.smellouk.littlebloom.resources.growth_chart_point
 import io.github.smellouk.littlebloom.resources.growth_chart_single
 import io.github.smellouk.littlebloom.resources.growth_deleted
 import io.github.smellouk.littlebloom.resources.growth_empty_body
@@ -76,9 +93,14 @@ import io.github.smellouk.littlebloom.resources.growth_metric_weight
 import io.github.smellouk.littlebloom.resources.growth_no_metric_values
 import io.github.smellouk.littlebloom.resources.growth_segment_growth
 import io.github.smellouk.littlebloom.resources.growth_segment_sleep
+import io.github.smellouk.littlebloom.resources.growth_table_date
+import io.github.smellouk.littlebloom.resources.growth_table_hide
+import io.github.smellouk.littlebloom.resources.growth_table_show
 import io.github.smellouk.littlebloom.resources.growth_title
 import io.github.smellouk.littlebloom.resources.sleep_add
 import io.github.smellouk.littlebloom.resources.sleep_deleted
+import io.github.smellouk.littlebloom.resources.sleep_title
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -161,20 +183,25 @@ internal fun GrowthTabScreen(
     }
     Scaffold(
         modifier = Modifier.exposeTestTags(),
-        topBar = { FeatureTopBar(stringResource(Res.string.growth_title), navigation.onEmergency) },
+        topBar = {
+            FeatureTopBar(
+                stringResource(if (tab == GrowthTab.SLEEP) Res.string.sleep_title else Res.string.growth_title),
+                navigation.onEmergency,
+            )
+        },
         snackbarHost = { LbSnackbarHost(snackbar) },
         floatingActionButton = {
             if (tab == GrowthTab.GROWTH) {
                 LbExtendedFab(
                     label = stringResource(Res.string.growth_add),
-                    icon = LbIcons.Weight,
+                    icon = Icons.Rounded.Add,
                     onClick = navigation.onAddMeasurement,
                     modifier = Modifier.testTag("growth_add"),
                 )
             } else {
                 LbExtendedFab(
                     label = stringResource(Res.string.sleep_add),
-                    icon = LbIcons.Sleep,
+                    icon = Icons.Rounded.Add,
                     onClick = navigation.onAddSleep,
                     modifier = Modifier.testTag("sleep_add"),
                 )
@@ -187,7 +214,7 @@ internal fun GrowthTabScreen(
                 PaddingValues(
                     start = LbSpacing.screenPaddingCompact,
                     end = LbSpacing.screenPaddingCompact,
-                    bottom = LbSpacing.fabListBottomPadding,
+                    bottom = FAB_CLEARANCE,
                 ),
             verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),
         ) {
@@ -245,13 +272,9 @@ private fun LazyListScope.growthContent(
     item(key = "metrics") {
         val options =
             listOf(
-                LbChipOption(GrowthMetric.WEIGHT, stringResource(Res.string.growth_metric_weight), LbIcons.Weight),
-                LbChipOption(GrowthMetric.LENGTH, stringResource(Res.string.growth_metric_length), LbIcons.Length),
-                LbChipOption(
-                    GrowthMetric.HEAD,
-                    stringResource(Res.string.growth_metric_head),
-                    LbIcons.HeadCircumference,
-                ),
+                LbChipOption(GrowthMetric.WEIGHT, stringResource(GrowthMetric.WEIGHT.label), LbIcons.Weight),
+                LbChipOption(GrowthMetric.LENGTH, stringResource(GrowthMetric.LENGTH.label), LbIcons.Length),
+                LbChipOption(GrowthMetric.HEAD, stringResource(GrowthMetric.HEAD.label), LbIcons.HeadCircumference),
             )
         LbChipSet(options, setOf(state.metric), onToggle = { onAction(GrowthAction.SelectMetric(it)) })
     }
@@ -273,6 +296,8 @@ private fun GrowthChartCard(
     formats: LbFormats,
 ) {
     val units = rememberGrowthUnits()
+    val birth = stringResource(Res.string.growth_birth)
+    var showTable by rememberSaveable { mutableStateOf(false) }
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -288,44 +313,149 @@ private fun GrowthChartCard(
                 )
                 return@Column
             }
+
+            fun dateOf(point: GrowthPoint) = if (point.isBirth) birth else formats.dateShort(point.date)
+            // The newest value is shown by default; tapping the chart picks the nearest point.
+            var selected by remember(state.metric, points) { mutableStateOf(points.lastIndex) }
             val max = points.maxOf { it.value }
             val min = points.minOf { it.value }
             val axisStyle = MaterialTheme.typography.labelSmall
             val axisColor = MaterialTheme.colorScheme.onSurfaceVariant
             Text(formats.metricValue(state.metric, max, units), style = axisStyle, color = axisColor)
-            LbLineChart(
-                points = points.map { LbChartPoint(it.date.toEpochDays().toFloat(), state.metric.display(it.value)) },
-                height = CHART_HEIGHT,
+            val chartPoints =
+                points.map {
+                    LbChartPoint(
+                        it.date.toEpochDays().toFloat(),
+                        state.metric.display(it.value),
+                    )
+                }
+            Box {
+                LbLineChart(points = chartPoints, height = CHART_HEIGHT)
+                SelectionOverlay(chartPoints, selected, onSelect = { selected = it }, Modifier.matchParentSize())
+            }
+            Text(formats.metricValue(state.metric, min, units), style = axisStyle, color = axisColor)
+            Row(Modifier.fillMaxWidth()) {
+                Text(dateOf(points.first()), style = axisStyle, color = axisColor, modifier = Modifier.weight(1f))
+                if (points.size > 1) Text(dateOf(points.last()), style = axisStyle, color = axisColor)
+            }
+            points.getOrNull(selected)?.let { point ->
+                Text(
+                    fill(
+                        stringResource(Res.string.growth_chart_point),
+                        dateOf(point),
+                        formats.metricValue(state.metric, point.value, units),
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.testTag("growth_chart_selected"),
+                )
+            }
+            Text(
+                stringResource(
+                    if (points.size == 1) Res.string.growth_chart_single else Res.string.growth_chart_hint,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(Modifier.fillMaxWidth()) {
-                Text(
-                    formats.metricValue(state.metric, min, units),
-                    style = axisStyle,
-                    color = axisColor,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            Row(Modifier.fillMaxWidth()) {
-                val first = points.first()
-                val birth = stringResource(Res.string.growth_birth)
-                Text(
-                    if (first.isBirth) birth else formats.dateShort(first.date),
-                    style = axisStyle,
-                    color = axisColor,
-                    modifier = Modifier.weight(1f),
-                )
-                if (points.size > 1) Text(formats.dateShort(points.last().date), style = axisStyle, color = axisColor)
-            }
-            if (points.size == 1) {
-                Text(
-                    stringResource(Res.string.growth_chart_single),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            LbTextButton(
+                stringResource(if (showTable) Res.string.growth_table_hide else Res.string.growth_table_show),
+                onClick = { showTable = !showTable },
+                modifier = Modifier.testTag("growth_table_toggle"),
+            )
+            if (showTable) {
+                MeasurementTable(
+                    header = stringResource(state.metric.label),
+                    rows = points.reversed().map { dateOf(it) to formats.metricValue(state.metric, it.value, units) },
                 )
             }
         }
     }
 }
+
+/**
+ * Taps on the chart select the nearest point by date and draw a ring around it. Uses the same
+ * mapping as [LbLineChart] (6 dp inner padding, values scaled to the full height).
+ */
+@Composable
+private fun SelectionOverlay(
+    points: List<LbChartPoint>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val ring = LittleBloomTheme.colors.growth.accent
+    val minX = points.minOf { it.x }
+    val maxX = points.maxOf { it.x }
+    val minY = points.minOf { it.y }
+    val maxY = points.maxOf { it.y }
+    Canvas(
+        modifier.pointerInput(points) {
+            detectTapGestures { tap ->
+                val pad = CHART_PAD.toPx()
+                val xs =
+                    points.map {
+                        pad + (it.x - minX) /
+                            (maxX - minX).coerceAtLeast(
+                                1e-6f,
+                            ) * (size.width - 2 * pad)
+                    }
+                val nearest = xs.indices.minByOrNull { kotlin.math.abs(xs[it] - tap.x) }
+                if (nearest != null) onSelect(nearest)
+            }
+        },
+    ) {
+        val point = points.getOrNull(selected) ?: return@Canvas
+        val pad = CHART_PAD.toPx()
+        val center =
+            Offset(
+                pad + (point.x - minX) / (maxX - minX).coerceAtLeast(1e-6f) * (size.width - 2 * pad),
+                size.height - pad - (point.y - minY) / (maxY - minY).coerceAtLeast(1e-6f) * (size.height - 2 * pad),
+            )
+        drawCircle(ring, radius = 7.dp.toPx(), center = center, style = Stroke(2.dp.toPx()))
+    }
+}
+
+/** The chart's values as a plain two-column table: readable on its own and by screen readers. */
+@Composable
+private fun MeasurementTable(
+    header: String,
+    rows: List<Pair<String, String>>,
+) {
+    val dateHeader = stringResource(Res.string.growth_table_date)
+    Column(Modifier.fillMaxWidth().testTag("growth_table")) {
+        TableRow(dateHeader, header, isHeader = true)
+        rows.forEach { (date, value) -> TableRow(date, value, isHeader = false) }
+    }
+}
+
+@Composable
+private fun TableRow(
+    date: String,
+    value: String,
+    isHeader: Boolean,
+) {
+    val style = if (isHeader) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyLarge
+    Column {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 40.dp)
+                .semantics(mergeDescendants = true) { if (isHeader) heading() },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(date, style = style, modifier = Modifier.weight(1f))
+            Text(value, style = style, modifier = Modifier.weight(1f))
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
+
+internal val GrowthMetric.label: StringResource
+    get() =
+        when (this) {
+            GrowthMetric.WEIGHT -> Res.string.growth_metric_weight
+            GrowthMetric.LENGTH -> Res.string.growth_metric_length
+            GrowthMetric.HEAD -> Res.string.growth_metric_head
+        }
 
 @Composable
 private fun MeasurementListRow(
@@ -337,18 +467,22 @@ private fun MeasurementListRow(
     val units = rememberGrowthUnits()
     var menu by remember { mutableStateOf(false) }
     val changeTemplate = stringResource(Res.string.growth_change_since)
-    Box {
-        LbTimelineRow(
-            headline = formats.measurementSummary(row, units),
-            time = formats.dateShort(row.date),
-            type = LbRecordType.Growth,
-            onClick = onClick,
-            supporting =
+    val lines =
+        formats.measurementLines(row, units) +
+            listOfNotNull(
                 row.weightChange?.let {
                     fill(changeTemplate, weightDifference(it.grams, units), formats.dateShort(it.since))
                 },
+            )
+    Box {
+        LbTimelineRow(
+            headline = formats.dateLong(row.date),
+            time = "",
+            type = LbRecordType.Growth,
+            onClick = onClick,
+            supporting = lines.joinToString("\n"),
             onMoreClick = { menu = true },
-            moreContentDescription = stringResource(Res.string.c_more_options),
+            moreContentDescription = fill(stringResource(Res.string.c_more_options_for), formats.dateLong(row.date)),
         )
         Box(Modifier.align(Alignment.TopEnd)) {
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -365,6 +499,7 @@ private fun MeasurementListRow(
     }
 }
 
-private val CHART_HEIGHT =
-    androidx.compose.ui.unit
-        .Dp(180f)
+private val CHART_HEIGHT = 180.dp
+
+/** Inner padding of [LbLineChart]'s plot area. */
+private val CHART_PAD = 6.dp
