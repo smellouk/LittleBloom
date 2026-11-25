@@ -44,8 +44,8 @@ import org.jetbrains.compose.resources.stringResource
  * @param startPage the tab a fresh launch opens on (AppGateViewModel's routing). It is read once
  *   and saved with the navigation state: returning to the app or restoring after process death
  *   keeps the current place, and changing the setting applies only to the next fresh launch.
- * @param openFeedingRequest incremented to open the Feeding root (a feeding was started from the
- *   reminder alarm).
+ * @param openFeedingRequest non-zero to open the Feeding root (a feeding was started from the
+ *   reminder alarm); [onFeedingRequestHandled] resets it so it is handled exactly once.
  */
 @Composable
 internal fun LittleBloomNavHost(
@@ -53,10 +53,14 @@ internal fun LittleBloomNavHost(
     feedingRunning: Boolean = false,
     sleepRunning: Boolean = false,
     openFeedingRequest: Int = 0,
+    onFeedingRequestHandled: () -> Unit = {},
     navController: NavHostController = rememberNavController(),
 ) {
     LaunchedEffect(openFeedingRequest) {
-        if (openFeedingRequest > 0) navController.navigateToFeedingStart()
+        if (openFeedingRequest > 0) {
+            navController.navigateToFeedingStart()
+            onFeedingRequestHandled()
+        }
     }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination

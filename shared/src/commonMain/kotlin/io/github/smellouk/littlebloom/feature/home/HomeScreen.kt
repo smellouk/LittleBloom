@@ -286,7 +286,8 @@ private fun LastFeed(
         ) {
             Text(
                 headline,
-                style = if (running) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
+                // titleMedium keeps "Last feed started 2 h 10 min ago" on one line at 360 dp.
+                style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
             LbChevron()
