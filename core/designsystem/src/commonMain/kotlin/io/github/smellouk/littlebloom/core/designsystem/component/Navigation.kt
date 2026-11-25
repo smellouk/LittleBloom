@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.core.designsystem.component
 
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -15,6 +16,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.sp
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 
 /**
@@ -75,7 +77,19 @@ public fun <K> LbNavigationBar(
                     }
                 },
                 label = {
-                    Text(item.label, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                    // Five labels share the width: rather than break a word ("Feedi/ng") at large
+                    // font scales, a label that doesn't fit on one line steps its size down.
+                    Text(
+                        item.label,
+                        style = MaterialTheme.typography.labelMedium,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        autoSize =
+                            TextAutoSize.StepBased(
+                                minFontSize = MIN_NAV_LABEL_SIZE,
+                                maxFontSize = MaterialTheme.typography.labelMedium.fontSize,
+                            ),
+                    )
                 },
                 colors =
                     NavigationBarItemDefaults.colors(
@@ -89,6 +103,8 @@ public fun <K> LbNavigationBar(
         }
     }
 }
+
+private val MIN_NAV_LABEL_SIZE = 7.sp
 
 @Preview
 @Composable
