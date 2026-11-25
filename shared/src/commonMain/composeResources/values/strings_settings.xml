@@ -19,6 +19,7 @@
     <string name="settings_group_privacy">Privacy &amp; security</string>
     <string name="settings_secure_screen">Hide content in app switcher</string>
     <string name="settings_secure_screen_supporting">Also blocks screenshots</string>
+    <string name="settings_secure_screen_supporting_ios">Covers the app preview. Screenshots stay possible.</string>
     <string name="settings_crash_reports">Crash reports</string>
     <string name="settings_crash_reports_supporting">Off unless you turn them on</string>
     <string name="settings_crash_explainer_title">Send crash reports?</string>

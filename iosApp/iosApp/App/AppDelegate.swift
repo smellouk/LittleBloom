@@ -5,6 +5,7 @@ import UserNotifications
 /// Wires the Swift implementations of the Kotlin ports into Koin before the first Compose frame.
 final class AppDelegate: NSObject, UIApplicationDelegate {
     private let healthProvider = IosReminderHealthProvider()
+    private let screenSecurity = IosScreenSecurity()
     private var systemTimeObserver: SystemTimeObserver?
 
     func application(
@@ -19,11 +20,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         UNUserNotificationCenter.current().delegate = ReminderNotificationDelegate.shared
 
         let koin = KoinIos.shared
+        let alarmScheduler = ReminderAlarmScheduler()
         koin.start(
-            alarmScheduler: ReminderAlarmScheduler(),
+            alarmScheduler: alarmScheduler,
+            upcomingAlarmScheduler: alarmScheduler,
             reminderHealthProvider: healthProvider,
             crashReporter: crashReporting.reporter,
             notificationPermissionRequester: IosNotificationPermissionRequester(healthProvider: healthProvider),
+            screenSecurity: screenSecurity,
             buildInfo: koin.buildInfo(
                 versionName: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "",
                 versionCode: Int32(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0,
@@ -43,6 +47,15 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 
     /// Foreground (and launch): recompute alarms and re-check permissions (REMINDERS.md §4).
     func appDidBecomeActive() {
+        // AlarmKit doesn't tell the app it was opened from an alarm. A ringing alarm while we
+        // become active means the parent most likely tapped it: silence it and let the in-app
+        // alarm screen take over.
+        if #available(iOS 26, *),
+           let slotName = AlarmKitReminderBackend.shared.stopAlerting(),
+           let slot = AlarmSlot.named(slotName) {
+            IosReminderBridge.shared.openAlarmScreen()
+            IosReminderBridge.shared.onAlarmFired(slot: slot, completion: nil)
+        }
         IosReminderBridge.shared.reconcile()
         healthProvider.refresh()
     }

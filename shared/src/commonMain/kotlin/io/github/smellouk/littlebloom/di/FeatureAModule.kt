@@ -47,7 +47,7 @@ internal val featureAModule: Module =
         viewModel { (asset: BundledAsset) -> LicenseTextViewModel(asset, get()) }
     }
 
-/** iOS binds no [ScreenSecurity] (no app-switcher snapshot control yet); fall back to a no-op. */
+/** Both platforms bind [ScreenSecurity]; the no-op only keeps partial graphs (tests) working. */
 private fun Scope.screenSecurity(): ScreenSecurity = getOrNull<ScreenSecurity>() ?: NoOpScreenSecurity
 
 private object NoOpScreenSecurity : ScreenSecurity {

@@ -46,7 +46,10 @@ class SettingsViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel(hasCrashReporting: Boolean = true) =
+    private fun viewModel(
+        hasCrashReporting: Boolean = true,
+        platform: BuildInfo.Platform = BuildInfo.Platform.ANDROID,
+    ) =
         SettingsViewModel(
             babyRepository = babies,
             settingsRepository = settings,
@@ -59,7 +62,7 @@ class SettingsViewModelTest {
                     "play",
                     hasCrashReporting,
                     isDebug = false,
-                    platform = BuildInfo.Platform.ANDROID,
+                    platform = platform,
                 ),
             languageProvider = FixedLanguageProvider(),
         )
@@ -72,6 +75,17 @@ class SettingsViewModelTest {
                 assertThat(state.baby?.name).isEqualTo("Mila")
                 assertThat(state.hasCrashReporting).isTrue()
                 assertThat(state.versionName).isEqualTo("0.1.0")
+            }
+        }
+
+    @Test
+    fun state_secureScreenCopy_onlyAndroidBlocksScreenshots() =
+        runTest {
+            viewModel(platform = BuildInfo.Platform.ANDROID).state.test {
+                assertThat(expectMostRecentItem().secureScreenBlocksScreenshots).isTrue()
+            }
+            viewModel(platform = BuildInfo.Platform.IOS).state.test {
+                assertThat(expectMostRecentItem().secureScreenBlocksScreenshots).isFalse()
             }
         }
 

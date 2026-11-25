@@ -5,7 +5,9 @@ import UserNotifications
 
 /// Reports what can stop reminders on iOS (REMINDERS.md §5):
 /// notifications not allowed → NOTIFICATIONS_DISABLED; AlarmKit denied (iOS 26+) →
-/// EXACT_ALARMS_DENIED (the "alarms not authorized" row). The Kotlin base class owns the Flow.
+/// EXACT_ALARMS_DENIED (the "alarms not authorized" row); notification sound off while reminders
+/// go through notifications → CHANNEL_MUTED (the "reminder sound is off" row). The Kotlin base
+/// class owns the Flow.
 final class IosReminderHealthProvider: IosReminderHealthProviderBase, @unchecked Sendable {
     override init() {
         super.init()
@@ -32,8 +34,17 @@ final class IosReminderHealthProvider: IosReminderHealthProviderBase, @unchecked
                 // .notDetermined too: nothing can fire until the parent allows notifications.
                 issues.append(.notificationsDisabled)
             }
-            if #available(iOS 26, *), AlarmKitReminderBackend.shared.authorizationState == .denied {
-                issues.append(.exactAlarmsDenied)
+            var usesAlarmKit = false
+            if #available(iOS 26, *) {
+                let alarmKitState = AlarmKitReminderBackend.shared.authorizationState
+                usesAlarmKit = alarmKitState == .authorized
+                if alarmKitState == .denied {
+                    issues.append(.exactAlarmsDenied)
+                }
+            }
+            // AlarmKit alarms play their own sound; a silent notification is easy to miss.
+            if !usesAlarmKit, !issues.contains(.notificationsDisabled), settings.soundSetting != .enabled {
+                issues.append(.channelMuted)
             }
             self.publish(current: issues)
         }

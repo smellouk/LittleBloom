@@ -72,6 +72,7 @@ import io.github.smellouk.littlebloom.resources.settings_group_safety
 import io.github.smellouk.littlebloom.resources.settings_reminders
 import io.github.smellouk.littlebloom.resources.settings_secure_screen
 import io.github.smellouk.littlebloom.resources.settings_secure_screen_supporting
+import io.github.smellouk.littlebloom.resources.settings_secure_screen_supporting_ios
 import io.github.smellouk.littlebloom.resources.settings_theme
 import io.github.smellouk.littlebloom.resources.settings_theme_dark
 import io.github.smellouk.littlebloom.resources.settings_theme_light
@@ -171,7 +172,14 @@ fun SettingsScreen(
             SettingsGroupHeader(stringResource(Res.string.settings_group_privacy))
             SettingsSwitchRow(
                 title = stringResource(Res.string.settings_secure_screen),
-                supporting = stringResource(Res.string.settings_secure_screen_supporting),
+                supporting =
+                    stringResource(
+                        if (state.secureScreenBlocksScreenshots) {
+                            Res.string.settings_secure_screen_supporting
+                        } else {
+                            Res.string.settings_secure_screen_supporting_ios
+                        },
+                    ),
                 icon = Icons.Rounded.VisibilityOff,
                 checked = state.secureScreenEnabled,
                 onCheckedChange = { onAction(SettingsAction.SetSecureScreen(it)) },
