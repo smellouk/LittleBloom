@@ -54,14 +54,68 @@ suite.
   states — never ViewModels or real data.
 - Matrix for every screen: themes **Light / Dark / Night** × locales **EN / DE**.
   Key screens (Home, Feeding timer, Emergency, Alarm) additionally at **font scale 2.0**.
-- Device: a single Robolectric qualifier (`w411dp-h891dp-xxhdpi`) to keep goldens stable.
-- Goldens committed under `<module>/src/androidHostTest/screenshots/`.
+- Device: a single Robolectric qualifier (`w411dp-h891dp-xxhdpi`, SDK 35, native graphics) to
+  keep goldens stable.
+- Goldens committed under `<module>/src/androidHostTest/screenshots/`, named
+  `<name>_<light|dark|night>_<en|de>[_fs2.0].png`. Each image is cropped to the composable.
+
+### Setup
+
+Roborazzi + Robolectric run on the KMP Android **host tests** (`androidHostTest`) of the module
+that owns the UI — no separate screenshot module. A module opts in with the convention plugin:
+
+```kotlin
+plugins {
+    id("littlebloom.kmp.compose")
+    id("littlebloom.screenshot")   // build-logic/src/main/kotlin/littlebloom.screenshot.gradle.kts
+}
+```
+
+The plugin applies Roborazzi, adds Robolectric/Roborazzi/JUnit to `androidHostTest`, points
+Roborazzi at `src/androidHostTest/screenshots`, keeps the test JVM small (1.5 GB), makes
+`check` verify the goldens, and compiles the shared helpers from
+`core/designsystem/src/screenshotTestFixtures/` into the module's host tests:
+
+- `LbScreenshotTest` — base class (Robolectric runner, native graphics, the device qualifier).
+- `captureThemed(name, themes, locales, fontScales, padding) { … }` — renders the content in
+  `LittleBloomTheme` (reduced motion on) for every theme × locale × font scale and records one PNG
+  per combination. Defaults: all three themes, EN + DE, font scale 1.0. The locale is applied to
+  Android resources, Compose resources and `Locale.getDefault()`.
+
+### Adding a test (features)
+
+```kotlin
+// shared/src/androidHostTest/kotlin/.../feeding/FeedingScreenScreenshotTest.kt
+class FeedingScreenScreenshotTest : LbScreenshotTest() {
+    @Test
+    fun running() = captureThemed("feeding/running", fontScales = listOf(1f, 2f)) {
+        FeedingScreen(state = FeedingFixtures.running, onAction = {})
+    }
+}
+```
+
+Pass fixture state only; strings come from the feature's own resources, so the EN/DE images show
+the real translations. Use `locales = listOf(LbScreenshotLocale.EN)` only for content without text.
+Full-screen composables (`Scaffold`) fill the 411 × 891 dp window; wrap them in a fixed-height
+`Box` if you need a shorter image.
+
+### Commands
 
 ```bash
-./gradlew recordRoborazziDebug     # update goldens (review the diff images before committing!)
-./gradlew verifyRoborazziDebug     # CI
-./gradlew compareRoborazziDebug    # produce diff images locally
+./gradlew recordRoborazziAndroidHostTest                 # update goldens of every module
+./gradlew :core:designsystem:recordRoborazziAndroidHostTest
+./gradlew verifyRoborazziAndroidHostTest                 # CI (also part of `check`)
+./gradlew compareRoborazziAndroidHostTest                # diff images in build/outputs/roborazzi
 ```
+
+After recording, **look at the changed PNGs** (git diff shows them) before committing; Night must
+stay dim and warm. Design-system goldens: one image per component group plus the theme samplers
+(`theme/colors_*`, `theme/typography_*`); feeding timer, top bar, start bar, emergency and
+permission banner also at font scale 2.0.
+
+Android 14+ scales large text non-linearly, and Robolectric (SDK 35) does too: at font scale 2.0
+a 64 sp timer grows far less than 2×. `component/timer_display_reflow_*` forces a narrow width to
+cover the row layout.
 
 iOS rendering uses the same Compose code; it is covered by Maestro screenshots and manual review
 rather than pixel goldens.
