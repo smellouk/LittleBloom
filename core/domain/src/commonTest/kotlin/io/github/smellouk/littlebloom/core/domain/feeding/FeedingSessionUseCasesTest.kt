@@ -3,6 +3,7 @@ package io.github.smellouk.littlebloom.core.domain.feeding
 import io.github.smellouk.littlebloom.core.domain.common.SaveResult
 import io.github.smellouk.littlebloom.core.domain.common.ValidationError
 import io.github.smellouk.littlebloom.core.domain.repository.FeedingRepository
+import io.github.smellouk.littlebloom.core.domain.summary.FeedingStats
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.Feeding
 import io.github.smellouk.littlebloom.core.model.FeedingSides
@@ -209,6 +210,33 @@ class FeedingSessionUseCasesTest {
 
             assertEquals(5.minutes, selected.durationOn(BreastSide.RIGHT, clock.now()))
         }
+
+    @Test
+    fun stop_withoutChosenSide_keepsElapsedTimeAsRecordedDuration() =
+        runTest {
+            useCases.start(null)
+            clock.advanceBy(6.minutes)
+
+            val stopped = useCases.stop()!!
+
+            assertNull(stopped.finishingSide)
+            assertEquals(Duration.ZERO, stopped.totalDuration(clock.now()))
+            assertEquals(6.minutes, stopped.recordedDuration(clock.now()))
+            assertEquals(6.minutes, FeedingStats.of(listOf(stopped), clock.now()).totalDuration)
+        }
+
+    @Test
+    fun recordedDuration_sideChosen_isPerSideTotal() {
+        val feeding =
+            aFeeding(
+                startedAt = clock.now() - 60.minutes,
+                leftDuration = 10.minutes,
+                endedAt =
+                    clock.now() - 30.minutes,
+            )
+
+        assertEquals(10.minutes, feeding.recordedDuration(clock.now()))
+    }
 
     @Test
     fun switchSide_withoutChosenSide_noOp() =

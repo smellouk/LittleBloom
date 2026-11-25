@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.core.domain.summary
 
+import io.github.smellouk.littlebloom.core.domain.feeding.recordedDuration
 import io.github.smellouk.littlebloom.core.domain.time.dayRange
 import io.github.smellouk.littlebloom.core.model.Diaper
 import io.github.smellouk.littlebloom.core.model.Feeding
@@ -27,7 +28,7 @@ public data class FeedingStats(
             now: Instant,
         ): FeedingStats {
             if (feedings.isEmpty()) return Empty
-            val total = feedings.fold(Duration.ZERO) { acc, f -> acc + f.totalDuration(now) }
+            val total = feedings.fold(Duration.ZERO) { acc, f -> acc + f.recordedDuration(now) }
             return FeedingStats(
                 count = feedings.size,
                 totalDuration = total,
