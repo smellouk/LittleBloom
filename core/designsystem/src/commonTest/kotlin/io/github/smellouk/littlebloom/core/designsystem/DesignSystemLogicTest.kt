@@ -3,6 +3,7 @@ package io.github.smellouk.littlebloom.core.designsystem
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import io.github.smellouk.littlebloom.core.designsystem.component.formatTimer
+import io.github.smellouk.littlebloom.core.designsystem.component.illustrationVariant
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbResolvedTheme
 import io.github.smellouk.littlebloom.core.designsystem.theme.resolveTheme
 import io.github.smellouk.littlebloom.core.model.ThemeMode
@@ -46,5 +47,12 @@ class DesignSystemLogicTest {
         assertThat(
             resolveTheme(ThemeMode.LIGHT, systemDark = false, nightScheduleActive = true),
         ).isEqualTo(LbResolvedTheme.Night)
+    }
+
+    @Test
+    fun illustrationVariant_followsResolvedAppTheme() {
+        assertThat(illustrationVariant(LbResolvedTheme.Light, "l", "d", "n")).isEqualTo("l")
+        assertThat(illustrationVariant(LbResolvedTheme.Dark, "l", "d", "n")).isEqualTo("d")
+        assertThat(illustrationVariant(LbResolvedTheme.Night, "l", "d", "n")).isEqualTo("n")
     }
 }

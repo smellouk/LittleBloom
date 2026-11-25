@@ -1,6 +1,5 @@
 package io.github.smellouk.littlebloom.feature.onboarding
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,13 +24,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.LbIconBubble
+import io.github.smellouk.littlebloom.core.designsystem.component.LbIllustration
+import io.github.smellouk.littlebloom.core.designsystem.component.LbIllustrationImage
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNightModeToggle
 import io.github.smellouk.littlebloom.core.designsystem.component.LbOnboardingScaffold
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
-import io.github.smellouk.littlebloom.core.designsystem.resources.illus_welcome
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
-import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.model.LegalDocument
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
 import io.github.smellouk.littlebloom.feature.legal.LegalLoadFailed
@@ -68,8 +67,6 @@ import org.jetbrains.compose.resources.StringArrayResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.resources.vectorResource
-import io.github.smellouk.littlebloom.core.designsystem.resources.Res as DsRes
 
 /** Test tags of the onboarding flow (Maestro). */
 object OnboardingTags {
@@ -266,16 +263,12 @@ private fun ProfileStep(
     )
 }
 
-/** Decorative; dropped at font scale ≥ 1.5 (SCREENS.md §1) and in Night (stays dim). */
+/** Decorative; dropped at font scale ≥ 1.5 (SCREENS.md §1). Night uses the dim, warm Night variant. */
 @Composable
 private fun Illustration() {
-    if (LocalDensity.current.fontScale >= ILLUSTRATION_MAX_FONT_SCALE || LittleBloomTheme.colors.isNight) return
+    if (LocalDensity.current.fontScale >= ILLUSTRATION_MAX_FONT_SCALE) return
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Image(
-            vectorResource(DsRes.drawable.illus_welcome),
-            contentDescription = null,
-            modifier = Modifier.size(width = 160.dp, height = 120.dp).clearAndSetSemantics {},
-        )
+        LbIllustrationImage(LbIllustration.Welcome, Modifier.size(width = 160.dp, height = 120.dp))
     }
 }
 

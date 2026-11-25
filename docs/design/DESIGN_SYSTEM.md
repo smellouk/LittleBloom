@@ -493,12 +493,15 @@ exists; shown only when reminders are on or paused):
 
 ### 8.9 Empty states
 
-- Centered column, max width 320: small in-house line illustration (≤ 120 dp, decorative,
-  `outline` colour, hidden from screen readers) · `titleMedium` one line · `bodyLarge` one sentence
-  · one primary button.
+- Centered column, max width 320: small in-house spot illustration (≤ 120 dp, decorative, drawn
+  in its own colours with `Image`, never tinted, hidden from screen readers) · `titleMedium` one
+  line · `bodyLarge` one sentence · one primary button.
 - Tone: inviting, not guilt-inducing. "No feedings recorded yet today." + "Start feeding". Never
   "You haven't logged…".
-- Illustrations hidden in Night (text + button only).
+- Every illustration has Light, Dark and Night variants (`art/illus_<name>{,_dark,_night}.svg`).
+  `LbIllustration` / `lbIllustrationPainter()` pick the variant from the *app* theme
+  (`LittleBloomTheme.resolvedTheme`), not the system setting. Night variants are warm and dim
+  (amber, brown, dusty rose; no lavender or blue), so they are shown in Night too.
 
 ### 8.10 FAB usage
 
