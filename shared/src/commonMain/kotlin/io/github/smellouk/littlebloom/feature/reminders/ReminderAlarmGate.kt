@@ -1,12 +1,59 @@
 package io.github.smellouk.littlebloom.feature.reminders
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
+import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
+import io.github.smellouk.littlebloom.resources.Res
+import io.github.smellouk.littlebloom.resources.reminders_alarm_snoozed
+import org.jetbrains.compose.resources.getString
+import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Rendered once at the app root, above all navigation. Shows the full-screen reminder alarm
  * (SCREENS.md §6) when the platform asks for it (Android: PendingAppIntent.openAlarmScreen).
  * Owned by feature team B.
+ *
+ * @param onFeedingStarted called after "Start feeding" so the app root can show the Feeding tab.
  */
 @Composable
-fun ReminderAlarmGate() {
+fun ReminderAlarmGate(onFeedingStarted: () -> Unit = {}) {
+    val viewModel = koinViewModel<ReminderAlarmViewModel>()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val currentOnFeedingStarted by rememberUpdatedState(onFeedingStarted)
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                ReminderAlarmEvent.FeedingStarted -> currentOnFeedingStarted()
+                ReminderAlarmEvent.Snoozed ->
+                    snackbarHostState.showSnackbar(
+                        getString(Res.string.reminders_alarm_snoozed),
+                    )
+            }
+        }
+    }
+    Box(Modifier.fillMaxSize()) {
+        if (state.open) {
+            NavigationBackHandler(
+                state = rememberNavigationEventState(NavigationEventInfo.None),
+                isBackEnabled = true,
+                onBackCompleted = { viewModel.onAction(ReminderAlarmAction.Dismiss) },
+            )
+            ReminderAlarmScreen(state, onAction = viewModel::onAction)
+        }
+        LbSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+    }
 }

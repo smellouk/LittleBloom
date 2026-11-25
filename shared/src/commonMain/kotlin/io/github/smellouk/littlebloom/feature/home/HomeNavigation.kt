@@ -1,15 +1,118 @@
 package io.github.smellouk.littlebloom.feature.home
 
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import io.github.smellouk.littlebloom.navigation.PlaceholderScreen
+import io.github.smellouk.littlebloom.core.model.LegalDocument
+import io.github.smellouk.littlebloom.feature.diaper.DiaperHistoryRoute
+import io.github.smellouk.littlebloom.feature.diaper.DiaperLogAction
+import io.github.smellouk.littlebloom.feature.diaper.DiaperLogSheet
+import io.github.smellouk.littlebloom.feature.diaper.DiaperLogViewModel
+import io.github.smellouk.littlebloom.feature.diaper.diaperDestinations
+import io.github.smellouk.littlebloom.feature.emergency.EmergencyRoute
+import io.github.smellouk.littlebloom.feature.feeding.FeedingRoute
+import io.github.smellouk.littlebloom.feature.feeding.SnackbarEvents
+import io.github.smellouk.littlebloom.feature.feeding.insetsHandledByHost
+import io.github.smellouk.littlebloom.feature.growth.GrowthRoute
+import io.github.smellouk.littlebloom.feature.reminders.ReminderCardAction
+import io.github.smellouk.littlebloom.feature.symptoms.SymptomsRoute
+import io.github.smellouk.littlebloom.navigation.FeedingHistoryRoute
+import io.github.smellouk.littlebloom.navigation.LegalDocumentRoute
+import io.github.smellouk.littlebloom.navigation.ObservationDetailRoute
+import io.github.smellouk.littlebloom.navigation.ObservationEditRoute
+import io.github.smellouk.littlebloom.navigation.ReminderSettingsRoute
+import io.github.smellouk.littlebloom.navigation.SleepHistoryRoute
+import io.github.smellouk.littlebloom.navigation.WhatsNewHistoryRoute
 import kotlinx.serialization.Serializable
+import org.koin.compose.viewmodel.koinViewModel
 
 /** Entry route of the Home feature. Feature-owned: add more routes/destinations in this package. */
 @Serializable
 data object HomeRoute
 
 fun NavGraphBuilder.homeGraph(navController: NavController) {
-    composable<HomeRoute> { PlaceholderScreen("Home") }
+    composable<HomeRoute> { HomeDestination(navController) }
+    diaperDestinations(navController)
+}
+
+@Composable
+private fun HomeDestination(navController: NavController) {
+    val viewModel = koinViewModel<HomeViewModel>()
+    val diaperViewModel = koinViewModel<DiaperLogViewModel>()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val diaperState by diaperViewModel.state.collectAsStateWithLifecycle()
+    var showDiaperSheet by rememberSaveable { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    SnackbarEvents(viewModel.events, snackbarHostState, onUndo = viewModel::undo)
+    SnackbarEvents(diaperViewModel.events, snackbarHostState, onUndo = diaperViewModel::undo)
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onAction(HomeAction.Resumed)
+        onPauseOrDispose { }
+    }
+    val entries = rememberWhatsNewEntries()
+    HomeScreen(
+        state = state,
+        whatsNew = whatsNewCard(entries, state.whatsNewVersions),
+        snackbarHostState = snackbarHostState,
+        modifier = Modifier.insetsHandledByHost(),
+        onAction = { action ->
+            when (action) {
+                HomeAction.OpenDiaperSheet -> {
+                    diaperViewModel.onAction(DiaperLogAction.Reset)
+                    showDiaperSheet = true
+                }
+                HomeAction.OpenFeeding -> navController.navigateToTab(FeedingRoute)
+                HomeAction.OpenFeedingHistory -> navController.navigate(FeedingHistoryRoute)
+                HomeAction.OpenReminderSettings -> navController.navigate(ReminderSettingsRoute)
+                HomeAction.AddObservation -> navController.navigate(ObservationEditRoute())
+                is HomeAction.OpenObservation -> navController.navigate(ObservationDetailRoute(action.id))
+                HomeAction.SeeAllObservations -> navController.navigateToTab(SymptomsRoute)
+                HomeAction.OpenDiaperHistory -> navController.navigate(DiaperHistoryRoute)
+                HomeAction.OpenSleepHistory -> navController.navigate(SleepHistoryRoute)
+                HomeAction.OpenGrowth -> navController.navigateToTab(GrowthRoute)
+                HomeAction.OpenWhatsNewHistory -> navController.navigate(WhatsNewHistoryRoute)
+                HomeAction.OpenEmergency -> navController.navigate(EmergencyRoute)
+                HomeAction.OpenDisclaimer -> navController.navigate(LegalDocumentRoute(LegalDocument.DISCLAIMER.name))
+                is HomeAction.Reminder ->
+                    when (action.action) {
+                        ReminderCardAction.SetUp, ReminderCardAction.AddTime ->
+                            navController.navigate(
+                                ReminderSettingsRoute,
+                            )
+                        else -> viewModel.onAction(action)
+                    }
+                else -> viewModel.onAction(action)
+            }
+        },
+    )
+    if (showDiaperSheet) {
+        DiaperLogSheet(
+            state = diaperState,
+            onAction = { action ->
+                if (action is DiaperLogAction.Log) showDiaperSheet = false
+                diaperViewModel.onAction(action)
+            },
+            onDismiss = { showDiaperSheet = false },
+        )
+    }
+}
+
+/** Switches bottom-navigation tab the same way the navigation bar does (state saved and restored). */
+private fun NavController.navigateToTab(route: Any) {
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
 }
