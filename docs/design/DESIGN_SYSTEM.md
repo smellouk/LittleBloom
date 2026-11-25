@@ -340,7 +340,7 @@ All sizes in dp. "Night:" notes only where behaviour differs from Dark.
 
 ### 8.1 Top app bar (all main tabs)
 
-- `CenterAlignedTopAppBar` on Home; `TopAppBar` (small) elsewhere. Height 64.
+- `TopAppBar` (small, start-aligned title) on every main tab, Home included. Height 64.
 - **Trailing actions (fixed order, every main tab):** `[Night toggle]` (Home + Feeding only)
   `[Emergency]`. The emergency action is always the right-most item → one tap from every main
   screen (PRD FR-12).
@@ -373,29 +373,28 @@ All sizes in dp. "Night:" notes only where behaviour differs from Dark.
 - Feeding tab shows a small dot badge (no number) while a feeding timer runs; Growth tab shows the
   dot while a sleep session runs (sleep lives under Growth per PRD §5).
 
-### 8.3 Quick-action tiles (Home)
+### 8.3 Recording actions (Home) and the feeding start row (Feeding)
 
-Two tiers, so feeding stays ≤ 2 taps (actually **1 tap** from Home):
+Home is for seeing the day and recording; the Feeding tab owns side choice and the timer
+(2026-11-25 Home review, PRD FR-02).
 
-1. **Feeding start row** — two large buttons side by side, each ≥ 96 high, `large` shape:
-   `[ L  Links starten ]  [ R  Rechts starten ]`. Filled with `feedingContainer`; the **suggested
-   side** (side not finished last, PRD FR-03) gets a 2 dp `feeding` border and a small "Vorschlag
-   / Suggested" label. Informational only — both are equally tappable. Tapping starts the timer
-   immediately and navigates to the Feeding timer screen.
-   - Layout: two equal shares of the *remaining* width (`Modifier.weight(1f)`) with an 8 dp gap;
-     stacked vertically when either label would wrap beyond 2 lines. Height content-driven, min 96.
-   - **Pinned**: the start row is a bottom bar on Home, directly above the navigation bar (thumb
-     zone), outside the scrolling content. The scrolling content gets bottom padding equal to the
-     bar's *measured* height. So it is visible on launch regardless of banners, cards, What's-new
-     card or font scale. Verify on 360 × 640 dp, DE, 200 %, all permission problems present.
-   - No suggestion (first feeding, or last finishing side unknown) → no "Suggested" marker.
-   - If a feeding is running, the pinned bar shows the **running timer controls** (8.6 compact).
-2. **Secondary grid** — 2 × 2 tiles (or 1 column at font scale ≥ 1.5), each ≥ 72 high:
-   `Windel / Diaper` · `Schlaf starten / Start sleep` (toggles to `Schlaf beenden · 0:42`) ·
-   `Beobachtung / Observation` · `Stillverlauf / Feeding history` (PRD FR-02 quick action).
-   Tile = icon bubble (40, `{type}Container`) + `titleMedium` label, `surfaceContainerLow`
-   background, `outline` 1 dp border in Light (for 3:1 boundary), none in Dark/Night (tonal
-   difference + text label suffice).
+1. **Home "Record something"** — `Start feeding` (primary: `feedingContainer` fill, no border) ·
+   `Log diaper` · `Start sleep` · `Add observation` (quiet: `surfaceContainerLow`, 1 dp `outline`,
+   24 dp icon in `onSurfaceVariant`, no icon bubble). `medium` shape, min 56 high for the
+   primary and 48 for the others; two equal columns with an 8 dp gap only when every label fits
+   on one line at half width, otherwise one column (always at font scale ≥ 1.5). A lone last tile takes the full width (never a blank cell).
+   Start feeding navigates to the Feeding root (2 taps to a feed) and is hidden while one runs.
+   Running sleep becomes a full-width block "Sleeping · 42 min ›" with a separate
+   `[Stop & save sleep]` (`LbSecondaryButton`).
+2. **Feeding start row** (Feeding tab only) — two large buttons side by side, each ≥ 96 high,
+   `large` shape: `[ L  Start left ]  [ R  Start right ]`, `feedingContainer`, with the neutral
+   "Last finished: Left" line above. Pinned bottom bar directly above the navigation bar,
+   content-sized, visible on arrival at any font scale. While a feeding runs the same area holds
+   the timer controls (8.6).
+3. **Running status strip** (Home only) — content-sized strip above the navigation,
+   `feedingContainer`: "Feeding · Left · 7:42" (`titleMedium`, tabular figures) + "View timer ›";
+   "Feeding paused · 7:42" when paused. One tap target (≥ 56 dp) to the timer; no switch/stop
+   controls. At font scale ≥ 1.5 "View timer" moves under the status. Not announced per tick.
 
 ### 8.4 Stat card
 
@@ -465,9 +464,11 @@ Copy never says "due", "overdue", "late" or "not time yet" (PRD FR-04).
 **Delivery banner** (`LbPermissionBanner`; M3 banner pattern; not dismissible while the problem
 exists; shown only when reminders are on or paused):
 - `warningContainer` background, `warning` icon, `onWarningContainer` text, `large` shape.
-- **Home**: compact form placed *after* the feeding card (the start bar is pinned, so never pushed down): one line
-  title + "2 settings to check" + `[Check]` (48 dp) → Reminder settings, where the full list is.
-- **Feeding tab / Reminder settings**: full form at the top.
+- **Home**: at most one compact warning, inside the last-feed card under the one-row reminder
+  state (`LbReminderRow` qualifier + "2 settings to check" + `[Check settings]` 48 dp) → Reminder
+  settings, where the full list is. On Home the reminder is a single row with no inline buttons.
+- **Feeding tab / Reminder settings**: the full form; the reminder card below it then shows no
+  qualifier (one warning per screen).
 - Title: "Reminders may not ring" / "Erinnerungen klingeln eventuell nicht".
 - Checks are **mode-specific** (only those relevant to the chosen alert style) and each row names
   the exact problem with its own `[Open settings]` button deep-linking to the specific system
@@ -482,8 +483,8 @@ exists; shown only when reminders are on or paused):
 
 ### 8.8 Emergency button & screen
 
-- Entry: top app bar action (8.1) on every main tab + a full-width tonal "Notfall-Informationen"
-  row at the bottom of Home + Android app shortcut / iOS quick action.
+- Entry: top app bar action (8.1) on every main tab + Android app shortcut / iOS quick action.
+  (Home's former bottom "Emergency information" row was removed: one labelled entry is enough.)
 - Screen spec in `SCREENS.md §12`. Component: **Call 112 button** — full width, min height 72 (label wraps), pinned at the bottom,
   `emergency` fill, `onEmergency` text `headlineSmall` "112 anrufen" / "Call 112", leading `call`
   icon 32. Opens the system dialer with 112 pre-filled (`ACTION_DIAL` / `tel:` URL), **never**
@@ -588,10 +589,10 @@ exists; shown only when reminders are on or paused):
 
 ### 8.18 What's new card & acceptance screen
 
-- What's new: a **non-modal, dismissible card on Home** (not a bottom sheet), placed after the
-  feeding card: max 4 items (icon + `titleMedium` + one `bodyMedium` sentence), `All updates →`,
-  close `✕` (48) and `[Got it]`. Because it is inline, Emergency (top bar) and the pinned feeding
-  start bar stay one tap away and nothing is blocked.
+- What's new: a **compact, non-modal, dismissible notice on Home** (not a bottom sheet), placed
+  after the care content: title, the first item's headline, `[Got it]` and `[All updates]` (the
+  history has the details). Because it is inline, Emergency (top bar) and Start feeding stay one
+  tap away and nothing is blocked.
 - Rule for app-owned **modal** surfaces over main screens (bottom sheets, dialogs): they are only
   ever opened by the parent's own action, always have an explicit close control, and are never
   opened automatically. Emergency is then at most close + 1 tap.
