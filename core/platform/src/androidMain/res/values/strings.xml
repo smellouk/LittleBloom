@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Reminder alert. Neutral copy only: never "time to feed" / "not time yet" (PRD FR-04). -->
+    <string name="lb_reminder_channel_name">Feeding reminders</string>
+    <string name="lb_reminder_channel_description">Alerts for the feeding reminders you set up.</string>
+    <string name="lb_reminder_title">Feeding reminder</string>
+    <string name="lb_reminder_text">Tap to open Little Bloom</string>
+    <string name="lb_reminder_action_start_suggested_left">Start feeding · Left</string>
+    <string name="lb_reminder_action_start_suggested_right">Start feeding · Right</string>
+    <string name="lb_reminder_action_start_left">Start left</string>
+    <string name="lb_reminder_action_start_right">Start right</string>
+    <string name="lb_reminder_action_snooze">Snooze %1$d min</string>
+
+    <!-- Ongoing notification while a feeding timer runs. -->
+    <string name="lb_running_channel_name">Feeding in progress</string>
+    <string name="lb_running_channel_description">Shows the running feeding timer. Silent.</string>
+    <string name="lb_running_title">Feeding</string>
+    <string name="lb_running_title_side">Feeding · %1$s</string>
+    <string name="lb_running_text">Started %1$s</string>
+
+    <string name="lb_side_left">Left</string>
+    <string name="lb_side_right">Right</string>
+</resources>

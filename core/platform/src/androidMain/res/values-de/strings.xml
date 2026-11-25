@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lb_reminder_channel_name">Still-Erinnerungen</string>
+    <string name="lb_reminder_channel_description">Hinweise zu den Still-Erinnerungen, die du eingerichtet hast.</string>
+    <string name="lb_reminder_title">Still-Erinnerung</string>
+    <string name="lb_reminder_text">Tippe, um Little Bloom zu öffnen</string>
+    <string name="lb_reminder_action_start_suggested_left">Stillen starten · Links</string>
+    <string name="lb_reminder_action_start_suggested_right">Stillen starten · Rechts</string>
+    <string name="lb_reminder_action_start_left">Links starten</string>
+    <string name="lb_reminder_action_start_right">Rechts starten</string>
+    <string name="lb_reminder_action_snooze">Schlummern %1$d Min.</string>
+
+    <string name="lb_running_channel_name">Stillen läuft</string>
+    <string name="lb_running_channel_description">Zeigt den laufenden Still-Timer. Lautlos.</string>
+    <string name="lb_running_title">Stillen</string>
+    <string name="lb_running_title_side">Stillen · %1$s</string>
+    <string name="lb_running_text">Gestartet um %1$s</string>
+
+    <string name="lb_side_left">Links</string>
+    <string name="lb_side_right">Rechts</string>
+</resources>
