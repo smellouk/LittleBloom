@@ -84,14 +84,24 @@ Each feature package contains:
 
 ### Storage
 
-- **SQLDelight 2** with one database `LittleBloomDatabase`.
-- **SQLCipher** encryption at rest:
-  - Android: `net.zetetic:sqlcipher-android` via `AndroidSqliteDriver` + `SupportOpenHelperFactory`.
-  - iOS: SQLDelight `NativeSqliteDriver` (SQLiter) with `encryptionConfig`, linked against SQLCipher
-    instead of system `libsqlite3`. *Validated by a spike in Phase 0 — highest technical risk.*
-- DB key: 256-bit random, generated on first launch, wrapped by Android Keystore / stored in iOS
-  Keychain (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`).
-- Migrations: `.sqm` files, schema snapshots committed, `verifyMigrations = true`.
+- **SQLDelight 2** with one database `LittleBloomDatabase` (package `core.data.db`, dialect
+  `sqlite-3-38` for `INSERT … ON CONFLICT DO UPDATE`), opened through `DatabaseFactory`.
+- **Encryption at rest** (ADR-0003 incl. its MVP update):
+  - Android: SQLCipher (`net.zetetic:sqlcipher-android`) via `AndroidSqliteDriver` +
+    `SupportOpenHelperFactory`, keyed with a random 256-bit raw key (`x'…'` form, no passphrase KDF).
+  - iOS (MVP): SQLDelight `NativeSqliteDriver` on the system SQLite. The database directory
+    (`Application Support/littlebloom/databases`) uses
+    `NSFileProtectionCompleteUntilFirstUserAuthentication` and is excluded from backup
+    (`NSURLIsExcludedFromBackupKey`). SQLCipher on iOS is a follow-up spike.
+- **`MasterKeyStore`** holds 256-bit secrets per alias (`database`, `attachments`, `recovery`),
+  generated once: Android wraps them with a non-exportable Android Keystore AES-256-GCM key and
+  stores `iv || ciphertext` in the private SharedPreferences file `littlebloom_keys`; iOS keeps
+  them as Keychain generic-password items (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`).
+  A stored key that can't be unwrapped is an error, never silently replaced.
+- Migrations: `.sqm` files in `core/data/src/commonMain/sqldelight/…/db/`, schema snapshots in
+  `core/data/src/commonMain/sqldelight/databases/<version>.db` (committed),
+  `verifyMigrations = true` (`./gradlew :core:data:verifySqlDelightMigration`). The current
+  schema is version 1; regenerate the snapshot with `generateCommonMainLittleBloomDatabaseSchema`.
 
 ### Conventions (keep future sync possible)
 
@@ -101,48 +111,98 @@ Every record table has:
 |---|---|---|
 | `id` | TEXT | UUID v4 (`kotlin.uuid.Uuid`) — never auto-increment |
 | `created_at` | INTEGER | epoch millis UTC |
-| `updated_at` | INTEGER | epoch millis UTC |
+| `updated_at` | INTEGER | epoch millis UTC — set by every write |
 | `deleted_at` | INTEGER NULL | soft delete; queries filter `deleted_at IS NULL`; purged after 30 days |
 
 - Instants stored as **epoch millis UTC**; converted to local time only in presentation.
 - "Today" = local date in the injected `TimeZoneProvider`.
 - Weights in **grams**, lengths in **millimetres**, durations in **seconds** — all integers.
+- Repositories: `observe*` flows use `asFlow().mapToList(dispatcher)`, emit immediately and on
+  every change, newest first, soft-deleted rows hidden, ranges half-open `[from, to)`
+  (sleep: sessions *overlapping* the range). `upsert` of a soft-deleted id revives it.
+- `DataPurger.purgeDeleted()` hard-deletes rows soft-deleted more than 30 days ago (run on app
+  start). `DataWiper.wipeAll()` hard-deletes every row, file and setting.
 
 ### Entities (MVP)
 
 | Table | Key fields |
 |---|---|
-| `baby` | name, birth_date, birth_weight_g, birth_length_mm |
+| `baby` | name, birth_date (ISO `yyyy-MM-dd`), birth_weight_g, birth_length_mm |
 | `feeding` | started_at, ended_at?, left_sec, right_sec, active_side?, side_started_at?, note |
 | `diaper` | at, kind (WET/DIRTY/BOTH), note |
-| `sleep` | started_at, ended_at? |
-| `measurement` | at, weight_g?, length_mm?, head_circ_mm? |
+| `sleep` | started_at, ended_at?, note |
+| `measurement` | at, weight_g?, length_mm?, head_circ_mm?, note |
 | `observation` | at, category, description, note |
-| `attachment` | observation_id, kind (PHOTO/AUDIO/VIDEO), file_name, mime, size_bytes, sha256 |
-| `reminder_plan` | enabled, interval_min?, interval_anchor (START/END), fixed_times (JSON), paused_until? |
-| `reminder_state` | last_fired_anchor, snooze_until? |
+| `attachment` | observation_id, kind (PHOTO/AUDIO/VIDEO), file_name, mime, size_bytes, sha256 (of plaintext) |
+| `reminder_plan` | single row (`id = 1`): enabled, interval_min?, interval_anchor (START/END), fixed_times (JSON `["HH:MM"]`), paused_until? |
+| `reminder_state` | single row (`id = 1`): last_fired_anchor?, snooze_until?, last_fixed_fired_at? |
+| `legal_consent` | document, version (unique together), accepted_at |
 
-Settings that aren't records (theme, language, crash opt-in, backup reminder) use
-`multiplatform-settings` (non-sensitive values only).
+Time columns are indexed. Settings that aren't records (theme, onboarding step, crash opt-in,
+backup reminder, last backup, app lock, secure screen) use `multiplatform-settings`
+(SharedPreferences `littlebloom_settings` / `NSUserDefaults`; non-sensitive values only).
 
 ### Attachments
 
-- Stored under app-private storage `attachments/<uuid>.bin`, encrypted with AES-256-GCM
-  (`cryptography-kotlin`), chunked for large video files.
-- Decrypted to a temp cache only for viewing/sharing; cache cleared on app start.
+- Stored under app-private storage `attachments/<uuid>.bin` (`filesDir`), AES-256-GCM via
+  `cryptography-kotlin`, streamed in 64 KiB chunks so large videos never sit in memory:
+
+  ```
+  "LBA1" | version u8 | wrapped file key (nonce 12 | AES-GCM(master key, file key) 32+16)
+         | nonce prefix (8) | chunks
+  chunk_i = AES-GCM(file key, nonce = prefix || i u32, aad = header || i u32 || last u8)
+  ```
+
+  Each file has a random file key wrapped by the `attachments` master key. Binding the chunk
+  index and a "last chunk" flag into the AAD detects reordering, truncation and appended data.
+- The temporary source file is deleted after encryption. Decrypted copies go to
+  `cache/attachments-plain/` only for viewing/sharing; `clearCache()` (app start) wipes them and
+  any export files.
 
 ### Backup format (`.lbbackup`)
 
 ```
-magic "LBBK" | format_version u16 | kdf params (PBKDF2-SHA256, iterations, salt) | nonce
-└── AES-256-GCM encrypted ZIP:
-      manifest.json  (app version, schema version, created_at, counts)
-      data.json      (kotlinx-serialization, versioned DTOs — not raw DB)
-      attachments/<uuid>.bin (re-encrypted with backup key)
+magic "LBBK" | format_version u16 | kdf u8 | iterations u32 | salt_len u8 | salt (16)
+| nonce_prefix (8) | chunk_size u32 (65536) | key_check (16)
+└── chunked AES-256-GCM stream (same construction as attachments, AAD = whole header):
+      container = entry* 0x00
+      entry     = 0x01 | name_len u16 | name | (len u32 | bytes)* | u32 0
+      entries   : manifest.json  (format/data/schema version, app version, created_at, counts)
+                  data.json      (kotlinx-serialization, versioned DTOs — not raw DB rows)
+                  attachments/<uuid>.bin  (plaintext media, so encrypted only by the backup key)
 ```
 
-Restore validates manifest + schema version, migrates DTOs forward, and replaces data inside a
-single transaction (old attachments deleted only after commit).
+- kdf 1 = PBKDF2-HMAC-SHA256, **600 000 iterations**, random 16-byte salt → 256-bit key.
+  `key_check = SHA-256("LBBK-key-check" || key)[0..16)` separates *wrong password* from
+  *corrupt file*. kdf 0 = raw device key (recovery snapshot only).
+- Contents: baby, feedings, diapers, sleep, measurements, observations + attachments, reminder
+  plan. Not included (device-specific): reminder firing state, legal consents, app settings
+  (crash-report consent and app lock must be re-enabled on the new device).
+- Memory: everything is streamed in 64 KiB chunks except `data.json` (all records without
+  media), which is built/parsed in memory and capped at 64 MiB on restore; manifest ≤ 64 KiB.
+- **Restore** (`BackupService.restore`):
+  1. *Validate + stage:* header (magic, version → `UNSUPPORTED_VERSION` if newer), key check
+     (`WRONG_PASSWORD`), every chunk authenticated, manifest/data versions and counts, DTO
+     values, attachment size + SHA-256 (`CORRUPT_FILE`). Attachments are re-encrypted with the
+     device master key into new `attachments/<new-uuid>.bin` files — nothing else changes yet.
+  2. *Recovery snapshot:* the current data is written as a `.lbbackup` keyed with the
+     `recovery` master key to `files/recovery/last-restore.lbsnap` (kept 7 days,
+     `RestoreRecovery.undoLastRestore()`).
+  3. *Swap:* all record rows are replaced in **one transaction**.
+  4. Only after commit are the old attachment files (and decrypted caches) deleted. Any failure
+     before commit deletes the staged files and leaves current data untouched.
+
+### Export
+
+- `ExportService` writes unencrypted files to `cache/export/`. Labels come from a
+  `ReportStrings` (EN/DE) supplied by the UI layer through `ReportStringsProvider`.
+- **CSV:** one UTF-8 file with BOM and CRLF; a disclaimer line, the period, then each selected
+  section as a title row + header row + data rows, separated by a blank line (no zip). Local
+  times in the injected `TimeZoneProvider`, ISO dates, durations `h:mm:ss`, values in g / mm;
+  cells starting with `= + - @` are prefixed with `'` (formula injection).
+- **PDF:** hand-written PDF 1.4 in common code (A4 landscape, Courier/WinAnsi so column layout
+  needs no font metrics): header line "Little Bloom — not a medical device" on every page, then
+  one plain table per section. No interpretation. Characters outside Windows-1252 print as `?`.
 
 ## 5. Platform layer
 

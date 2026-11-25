@@ -1,0 +1,36 @@
+CREATE TABLE baby (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    birth_date TEXT NOT NULL,
+    birth_weight_g INTEGER,
+    birth_length_mm INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+);
+
+selectCurrent:
+SELECT * FROM baby WHERE deleted_at IS NULL ORDER BY updated_at DESC, created_at DESC LIMIT 1;
+
+selectAllLive:
+SELECT * FROM baby WHERE deleted_at IS NULL ORDER BY created_at;
+
+upsert:
+INSERT INTO baby (id, name, birth_date, birth_weight_g, birth_length_mm, created_at, updated_at, deleted_at)
+VALUES (:id, :name, :birth_date, :birth_weight_g, :birth_length_mm, :now, :now, NULL)
+ON CONFLICT(id) DO UPDATE SET
+    name = excluded.name,
+    birth_date = excluded.birth_date,
+    birth_weight_g = excluded.birth_weight_g,
+    birth_length_mm = excluded.birth_length_mm,
+    updated_at = excluded.updated_at,
+    deleted_at = NULL;
+
+insertRaw:
+INSERT INTO baby VALUES ?;
+
+purgeDeletedBefore:
+DELETE FROM baby WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff;
+
+deleteAll:
+DELETE FROM baby;

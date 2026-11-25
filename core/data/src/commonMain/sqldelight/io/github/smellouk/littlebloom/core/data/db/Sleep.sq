@@ -1,0 +1,52 @@
+CREATE TABLE sleep (
+    id TEXT NOT NULL PRIMARY KEY,
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER,
+    note TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+);
+
+CREATE INDEX sleep_started_at ON sleep(started_at);
+CREATE INDEX sleep_ended_at ON sleep(ended_at);
+CREATE INDEX sleep_deleted_at ON sleep(deleted_at);
+
+selectRunning:
+SELECT * FROM sleep
+WHERE ended_at IS NULL AND deleted_at IS NULL
+ORDER BY started_at DESC, created_at DESC LIMIT 1;
+
+-- Sessions overlapping the half-open range [from, to). A running session is open-ended.
+selectOverlapping:
+SELECT * FROM sleep
+WHERE deleted_at IS NULL AND started_at < :to AND (ended_at IS NULL OR ended_at > :from)
+ORDER BY started_at DESC, created_at DESC;
+
+selectAll:
+SELECT * FROM sleep WHERE deleted_at IS NULL ORDER BY started_at DESC, created_at DESC;
+
+selectById:
+SELECT * FROM sleep WHERE id = :id AND deleted_at IS NULL;
+
+upsert:
+INSERT INTO sleep (id, started_at, ended_at, note, created_at, updated_at, deleted_at)
+VALUES (:id, :started_at, :ended_at, :note, :now, :now, NULL)
+ON CONFLICT(id) DO UPDATE SET
+    started_at = excluded.started_at,
+    ended_at = excluded.ended_at,
+    note = excluded.note,
+    updated_at = excluded.updated_at,
+    deleted_at = NULL;
+
+insertRaw:
+INSERT INTO sleep VALUES ?;
+
+softDelete:
+UPDATE sleep SET deleted_at = :now, updated_at = :now WHERE id = :id AND deleted_at IS NULL;
+
+purgeDeletedBefore:
+DELETE FROM sleep WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff;
+
+deleteAll:
+DELETE FROM sleep;
