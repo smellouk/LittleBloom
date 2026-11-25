@@ -74,14 +74,17 @@ internal class SqlObservationRepository(
     override suspend fun delete(id: RecordId): Unit =
         withContext(dispatchers.io) {
             val now = clock.now().toMillis()
-            val fileNames =
+            val attachments =
                 db.transactionWithResult {
-                    val names = db.attachmentQueries.selectLiveFileNamesForObservation(id.value).executeAsList()
+                    val rows = db.attachmentQueries.selectLiveForObservation(id.value).executeAsList()
                     q.softDelete(now, id.value)
                     db.attachmentQueries.softDeleteForObservation(now, id.value)
-                    names
+                    rows
                 }
-            // Media is the most sensitive data: remove the ciphertext now, not at purge time.
-            fileNames.forEach { files.deleteEncrypted(it) }
+            // Media is the most sensitive data: remove ciphertext and any decrypted copy now.
+            attachments.forEach {
+                files.deleteEncrypted(it.file_name)
+                files.deleteDecryptedFor(it.id)
+            }
         }
 }

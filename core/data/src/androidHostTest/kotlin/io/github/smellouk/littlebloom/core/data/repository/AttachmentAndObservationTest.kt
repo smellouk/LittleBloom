@@ -179,8 +179,11 @@ class AttachmentAndObservationTest {
                 )
             assertEquals(listOf(attachment), repo.get(RecordId("o1"))?.attachments)
 
+            val decrypted = File(store.decryptToCache(attachment))
+
             repo.delete(RecordId("o1"))
 
+            assertFalse(decrypted.exists())
             assertEquals(null, repo.get(RecordId("o1")))
             assertTrue(encryptedFiles().isEmpty())
             assertEquals(null, db.attachmentQueries.selectById(attachment.id.value).executeAsOneOrNull())

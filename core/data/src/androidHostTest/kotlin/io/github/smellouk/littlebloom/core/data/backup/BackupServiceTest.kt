@@ -310,4 +310,17 @@ class BackupServiceTest {
             assertNull(service().lastSnapshotAt())
             assertTrue(File(temp.dirs.filesDir, "recovery").list().orEmpty().isEmpty())
         }
+
+    @Test
+    fun restore_idThatIsNotPathSafe_failsAsCorrupt() =
+        runTest {
+            seed()
+            db.babyQueries.insertRaw(
+                io.github.smellouk.littlebloom.core.data.db
+                    .Baby("../../evil", "x", "2026-01-01", null, null, 0, 0, null),
+            )
+            val backup = backupFile()
+
+            assertEquals(RestoreResult.Failure(BackupError.CORRUPT_FILE), service().restore(backup.path, password))
+        }
 }
