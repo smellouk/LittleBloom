@@ -11,6 +11,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
@@ -147,6 +148,44 @@ public object ReminderPlanner {
             .filter { it > after && (notBefore == null || it >= notBefore) }
             .minOrNull()
     }
+
+    /**
+     * The next fixed-time occurrences of [plan] strictly after [now], at most [limit] of them and
+     * none later than [horizon] after the reminders resume (`max(now, pausedUntil)`). Same rules as
+     * [nextFixedTime]: DST-safe, occurrences inside an active pause are skipped. Empty when the plan
+     * is disabled or has no fixed times. Sorted and distinct.
+     */
+    public fun upcomingFixedTimes(
+        plan: ReminderPlan,
+        now: Instant,
+        timeZone: TimeZone,
+        horizon: Duration = UpcomingHorizon,
+        limit: Int = UPCOMING_LIMIT,
+    ): List<Instant> {
+        if (!plan.enabled || plan.fixedTimes.isEmpty() || limit <= 0) return emptyList()
+        val activePause = plan.pausedUntil?.takeIf { it > now }
+        val start = activePause ?: now
+        val end = start + horizon
+        val firstDate = start.localDate(timeZone).minus(1, DateTimeUnit.DAY)
+        val lastDate = end.localDate(timeZone).plus(1, DateTimeUnit.DAY)
+        return generateSequence(firstDate) { it.plus(1, DateTimeUnit.DAY) }
+            .takeWhile { it <= lastDate }
+            .flatMap { date -> plan.fixedTimes.asSequence().map { date.atTimeIn(it, timeZone) } }
+            .filter { it > now && (activePause == null || it >= activePause) && it <= end }
+            .distinct()
+            .sorted()
+            .take(limit)
+            .toList()
+    }
+
+    /** How far ahead [upcomingFixedTimes] looks by default. */
+    public val UpcomingHorizon: Duration = 7.days
+
+    /**
+     * Default cap for [upcomingFixedTimes]. With PLANNED and SNOOZE this stays well below iOS's
+     * limit of 64 pending local notifications.
+     */
+    public const val UPCOMING_LIMIT: Int = 30
 
     /**
      * What is due when an alarm fires at [now], or null if the alarm is stale (nothing is due).

@@ -13,6 +13,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -523,5 +524,79 @@ class ReminderPlannerTest {
     fun due_bothDue_prefersIntervalSoItIsRecorded() {
         val p = plan(interval = 3.hours, fixed = listOf(t(11)))
         assertEquals(ReminderSource.INTERVAL, due(p, berlin("2026-05-10T11:00"), feeding("2026-05-10T08:00"))?.source)
+    }
+
+    // --- upcoming fixed times (iOS pre-scheduling) ---
+
+    @Test
+    fun upcomingFixedTimes_twoTimes_listsBothDaysInOrderAfterNow() {
+        val p = plan(fixed = listOf(t(12), t(8)))
+        val upcoming = ReminderPlanner.upcomingFixedTimes(p, berlin("2026-05-10T09:00"), berlin, horizon = 2.days)
+        assertEquals(
+            listOf(
+                berlin("2026-05-10T12:00"),
+                berlin("2026-05-11T08:00"),
+                berlin("2026-05-11T12:00"),
+                berlin("2026-05-12T08:00"),
+            ),
+            upcoming,
+        )
+    }
+
+    @Test
+    fun upcomingFixedTimes_manyTimes_cappedAtDefaultLimit() {
+        val p = plan(fixed = listOf(t(6), t(9), t(12), t(15), t(18), t(21)))
+        val upcoming = ReminderPlanner.upcomingFixedTimes(p, berlin("2026-05-10T09:00"), berlin)
+        assertEquals(ReminderPlanner.UPCOMING_LIMIT, upcoming.size)
+        assertEquals(berlin("2026-05-10T12:00"), upcoming.first())
+        assertEquals(upcoming.sorted().distinct(), upcoming)
+    }
+
+    @Test
+    fun upcomingFixedTimes_defaultHorizon_endsAfterSevenDays() {
+        val p = plan(fixed = listOf(t(8)))
+        val upcoming = ReminderPlanner.upcomingFixedTimes(p, berlin("2026-05-10T09:00"), berlin)
+        assertEquals(7, upcoming.size)
+        assertEquals(berlin("2026-05-17T08:00"), upcoming.last())
+    }
+
+    @Test
+    fun upcomingFixedTimes_disabledOrNoFixedTimes_isEmpty() {
+        val now = berlin("2026-05-10T09:00")
+        val disabled = plan(fixed = listOf(t(8)), enabled = false)
+        assertEquals(emptyList(), ReminderPlanner.upcomingFixedTimes(disabled, now, berlin))
+        assertEquals(emptyList(), ReminderPlanner.upcomingFixedTimes(plan(interval = 3.hours), now, berlin))
+    }
+
+    @Test
+    fun upcomingFixedTimes_activePause_skipsOccurrencesInsidePause() {
+        val p = plan(fixed = listOf(t(8), t(12)), pausedUntil = berlin("2026-05-11T10:00"))
+        val upcoming = ReminderPlanner.upcomingFixedTimes(p, berlin("2026-05-10T09:00"), berlin, horizon = 1.days)
+        assertEquals(listOf(berlin("2026-05-11T12:00"), berlin("2026-05-12T08:00")), upcoming)
+    }
+
+    @Test
+    fun upcomingFixedTimes_springForward_shiftsMissingTimeForward() {
+        val p = plan(fixed = listOf(t(2, 30)))
+        val upcoming = ReminderPlanner.upcomingFixedTimes(p, berlin("2026-03-28T12:00"), berlin, horizon = 2.days)
+        // 02:30 doesn't exist on 2026-03-29; it becomes 03:30 CEST = 01:30Z.
+        assertEquals(listOf(Instant.parse("2026-03-29T01:30:00Z"), Instant.parse("2026-03-30T00:30:00Z")), upcoming)
+    }
+
+    @Test
+    fun upcomingFixedTimes_fallBack_usesFirstOccurrenceOnce() {
+        val p = plan(fixed = listOf(t(2, 30)))
+        val upcoming = ReminderPlanner.upcomingFixedTimes(p, berlin("2026-10-24T12:00"), berlin, horizon = 2.days)
+        assertEquals(listOf(Instant.parse("2026-10-25T00:30:00Z"), Instant.parse("2026-10-26T01:30:00Z")), upcoming)
+    }
+
+    @Test
+    fun upcomingFixedTimes_limit_capsCount() {
+        val p = plan(fixed = listOf(t(8), t(12)))
+        val upcoming = ReminderPlanner.upcomingFixedTimes(p, berlin("2026-05-10T09:00"), berlin, limit = 3)
+        assertEquals(
+            listOf(berlin("2026-05-10T12:00"), berlin("2026-05-11T08:00"), berlin("2026-05-11T12:00")),
+            upcoming,
+        )
     }
 }

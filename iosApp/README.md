@@ -70,6 +70,9 @@ on every call:
   (`interruptionLevel = .timeSensitive`, default sound) in category `FEEDING_REMINDER` with
   "Start feeding" (opens the app) and "Snooze". It can't bypass the mute switch.
 - A slot only ever lives in one backend; switching cancels the other.
+- Upcoming fixed-time reminders (`UpcomingAlarmScheduler`, same class) are scheduled ahead in
+  whichever backend is active, so fixed times keep firing while the app doesn't run
+  (REMINDERS.md §4).
 
 `ReminderNotificationDelegate` shows banners in the foreground and maps actions to
 `ReminderActions` through `IosReminderBridge` (Kotlin). `ReminderActions.reconcile()` runs on
@@ -81,11 +84,18 @@ Shortcuts/Siri.
 
 Known limits:
 
-- AlarmKit alarms don't notify the app when they fire; the next reminder is scheduled when the
-  parent taps Stop/Snooze or opens the app (reconcile).
+- AlarmKit alarms don't notify the app when they fire. Fixed times are pre-scheduled, but the next
+  interval reminder is only scheduled when the parent taps Stop/Snooze or opens the app (reconcile).
 - The snooze length is fixed at 10 min in `IosReminderBridge` until the setting exists in the model.
-- The app-owned alert screen (SCREENS.md §6) doesn't exist yet; tapping a reminder just opens the app.
+- Tapping a reminder notification opens the in-app alarm screen. For AlarmKit the app can only
+  infer it: if an alarm is still ringing when the app becomes active, it is stopped and the screen opens.
 - AlarmKit needs a real device for a meaningful test; the simulator only checks that it builds.
+
+## Screen security
+
+`IosScreenSecurity` implements the `ScreenSecurity` port: while the setting is on, it covers every
+window with a blur on `willResignActive` and removes it on `didBecomeActive`, so the app-switcher
+snapshot shows no data. iOS doesn't let apps block screenshots; the settings copy says so.
 
 ## Notes for review
 
