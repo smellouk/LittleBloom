@@ -1,3 +1,0 @@
-# Generated Compose resource accessors (Res.kt, …) don't follow ktlint naming rules.
-[build/generated/**.kt]
-ktlint_standard = disabled

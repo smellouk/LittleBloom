@@ -67,8 +67,8 @@ androidApp (foss|play) / iosApp (Swift)  →  shared (features, nav, DI)
 ```bash
 ./gradlew check                          # everything that runs on CI for a PR
 ./gradlew :core:domain:allTests          # incl. iOS simulator (macOS)
-./gradlew recordRoborazziDebug           # update screenshot goldens after intentional UI change
-./gradlew verifyRoborazziDebug
+./gradlew recordRoborazziAndroidHostTest  # update screenshot goldens after intentional UI change
+./gradlew verifyRoborazziAndroidHostTest
 ./gradlew ktlintFormat detekt
 ./gradlew :androidApp:installFossDebug   # run on device/emulator
 maestro test e2e/maestro/                # E2E (needs installed debug build)
