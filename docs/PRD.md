@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Version | 1.2 |
+| Version | 1.3 |
 | Status | Approved for MVP |
 | Platforms | Android, iOS (Kotlin Multiplatform + Compose Multiplatform) |
 | License | Apache-2.0 (open source) |
@@ -14,6 +14,8 @@
 > Future possibilities). App is fully offline. Encrypted backup/restore promoted to *Must have*.
 > Crash reporting (opt-in) defined.
 > **v1.2:** added onboarding (FR-14), legal texts & About (FR-15), What's new (FR-16).
+> **v1.3:** onboarding shortened to 4 steps after UX review; notifications, crash-report opt-in
+> and backup tip moved to the moment they matter.
 
 ---
 
@@ -216,20 +218,23 @@ flavor.
 
 ### FR-14: Onboarding
 
-Shown on first launch only, short and skippable where legally possible:
+Shown on first launch only. **Goal: a tired parent reaches Home in under a minute.** Only what is
+legally required or needed to show the baby's day is asked up front (revised after the
+2026-11-25 UX review):
 
-1. **Welcome** — app name, one-sentence purpose, "works fully offline, your data stays on your
-   phone".
+1. **Welcome** — app name, one-sentence purpose, "works offline, your records stay on this phone".
 2. **Disclaimer** — full disclaimer text (FR-15). The parent must actively confirm
    ("I understand") to continue. Not skippable.
-3. **Terms of use & privacy notice** — short summary of both with links to the full texts; the
-   parent accepts to continue. Not skippable.
-4. **Baby profile** — name and date of birth required; birth weight/length optional.
-5. **Reminders & notifications** — explains reminders and requests notification (and, on Android,
-   exact-alarm) permission. Skippable; no interval is pre-filled.
-6. **Crash reports** (Android `play` and iOS only) — opt-in toggle, **off** by default, with a link
-   to the privacy notice.
-7. **Backup tip** — explains that data lives only on this phone and how to back it up.
+3. **Terms of use & privacy notice** — short summary with links to the full texts; the parent
+   accepts to continue. Not skippable.
+4. **Baby profile** — name and date of birth required; birth weight/length optional and collapsed.
+
+Deferred to the moment they matter (no longer onboarding steps):
+- **Notification permission** — requested when the parent first sets up reminders.
+- **Crash reports** (Android `play` and iOS only) — opt-in toggle in Settings → Privacy, **off** by
+  default; never prompted on first launch.
+- **Backup tip** — a dismissible Home card once there is something worth protecting (after 7 days
+  of use or the first backup reminder interval), explaining that data lives only on this phone.
 
 Rules:
 - Accepted disclaimer/terms/privacy **versions** and acceptance timestamps are stored locally.
