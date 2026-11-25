@@ -10,6 +10,11 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 ## [Unreleased]
 
 ### Changed
+- Home redesigned around seeing the day and recording: Left/Right start buttons moved to the
+  Feeding tab only, one "Start feeding" action (2 taps to a feed), a small running-feed status
+  strip instead of a control panel, one summary surface for today, latest weight with its date,
+  observations with attachment markers, at most one delivery warning, housekeeping after care
+  content. The Feeding tab shows a single delivery warning and "Add past feeding".
 - Simplified after an expert UX review: onboarding is 4 steps (notifications, crash-report
   choice and backup tip now appear when they matter); Home separates the previous feed from the
   one running; reminder card says plainly when a reminder may not sound; alarm offers exactly two
@@ -18,6 +23,8 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
   "Call 112 immediately if your baby has:"; Night-theme buttons are outlined; better 200 % text.
 
 ### Added
+- Settings → Start page (Home / Feeding) for fresh launches; returning to the app keeps your
+  place, first onboarding completion lands on Home.
 - Android and iOS apps (Kotlin Multiplatform + Compose Multiplatform), fully offline.
 - Four-step onboarding: welcome, disclaimer, terms and privacy acceptance, baby profile; legal
   re-acceptance when texts change. Opt-in crash reports (play/iOS only) in Settings → Privacy.

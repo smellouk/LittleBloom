@@ -5,6 +5,7 @@ import com.russhwolf.settings.MapSettings
 import io.github.smellouk.littlebloom.core.data.TestDispatchers
 import io.github.smellouk.littlebloom.core.model.AppSettings
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
+import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.core.model.ThemeMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -41,6 +42,7 @@ class SettingsRepositoryImplTest {
                     secureScreenEnabled = true,
                     firstUseAt = Instant.parse("2026-01-01T08:00:00Z"),
                     backupTipDismissed = true,
+                    startPage = StartPage.FEEDING,
                 )
             repo.observeSettings().test {
                 assertEquals(AppSettings(), awaitItem())
@@ -91,6 +93,17 @@ class SettingsRepositoryImplTest {
             val repo = SettingsRepositoryImpl(storage, TestDispatchers(UnconfinedTestDispatcher(testScheduler)))
 
             assertEquals(OnboardingStep.WELCOME, repo.observeSettings().first().onboardingStep)
+        }
+
+    @Test
+    fun read_startPage_missingOrUnknown_defaultsToHome() =
+        runTest {
+            val repo = SettingsRepositoryImpl(storage, TestDispatchers(UnconfinedTestDispatcher(testScheduler)))
+            assertEquals(StartPage.HOME, repo.observeSettings().first().startPage)
+
+            storage.putString("start_page", "LAST_USED")
+            val reread = SettingsRepositoryImpl(storage, TestDispatchers(UnconfinedTestDispatcher(testScheduler)))
+            assertEquals(StartPage.HOME, reread.observeSettings().first().startPage)
         }
 
     @Test

@@ -87,6 +87,8 @@ sealed interface FeedingAction {
     // Navigation, handled by the route.
     data object OpenHistory : FeedingAction
 
+    data object AddPastFeeding : FeedingAction
+
     data object OpenReminderSettings : FeedingAction
 
     data object OpenEmergency : FeedingAction
@@ -163,7 +165,11 @@ class FeedingViewModel(
                 }
             is FeedingAction.OpenIssueSettings -> reminderStatus.openSettingsFor(action.issue)
             FeedingAction.Resumed -> reminderStatus.refreshHealth()
-            FeedingAction.OpenHistory, FeedingAction.OpenReminderSettings, FeedingAction.OpenEmergency -> Unit
+            FeedingAction.OpenHistory,
+            FeedingAction.AddPastFeeding,
+            FeedingAction.OpenReminderSettings,
+            FeedingAction.OpenEmergency,
+            -> Unit
         }
     }
 

@@ -2,13 +2,22 @@ appId: io.github.smellouk.littlebloom.debug
 name: feeding_timer
 ---
 - runFlow: subflows/fresh_onboarded.yaml
-# PRD: starting a feed takes ≤ 2 taps from launch — here it's 1.
+# PRD FR-02: starting a feed takes ≤ 2 taps from Home — "Start feeding", then a side.
+- tapOn:
+    id: "home_start_feeding"
 - tapOn:
     id: "home_start_left"
 - assertVisible:
-    id: "home_running_bar"
+    id: "feeding_stop"
+# Home shows the running feed only as a status strip that leads back to the timer.
 - tapOn:
-    id: "nav_feeding"
+    id: "nav_home"
+- assertVisible:
+    id: "home_running_strip"
+- assertNotVisible:
+    id: "home_start_feeding"
+- tapOn:
+    id: "home_running_strip"
 - assertVisible:
     id: "feeding_stop"
 - tapOn:
@@ -21,3 +30,13 @@ name: feeding_timer
 - assertVisible:
     id: "feeding_history_list"
 - takeScreenshot: feeding_history
+# Home's Start feeding always opens the Feeding root with the start controls.
+- back
+- tapOn:
+    id: "nav_home"
+- tapOn:
+    id: "home_start_feeding"
+- assertVisible:
+    id: "home_start_left"
+- assertNotVisible:
+    id: "feeding_history_list"

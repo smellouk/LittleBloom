@@ -6,7 +6,6 @@ import assertk.assertions.hasSize
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isInstanceOf
-import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import io.github.smellouk.littlebloom.core.model.AppSettings
@@ -21,7 +20,6 @@ import io.github.smellouk.littlebloom.core.testing.aDiaper
 import io.github.smellouk.littlebloom.core.testing.aFeeding
 import io.github.smellouk.littlebloom.core.testing.aMeasurement
 import io.github.smellouk.littlebloom.core.testing.anObservation
-import io.github.smellouk.littlebloom.feature.feeding.FeedingSaved
 import io.github.smellouk.littlebloom.feature.feeding.SnackbarMessage
 import io.github.smellouk.littlebloom.feature.feeding.TeamBEnv
 import io.github.smellouk.littlebloom.feature.feeding.keepCollecting
@@ -79,7 +77,6 @@ class HomeViewModelTest {
             val state = s.viewModel.state.value
             assertThat(state.lastFeeding).isNull()
             assertThat(state.running).isNull()
-            assertThat(state.suggestedSide).isNull()
             assertThat(state.stats.feedings).isEqualTo(0)
             assertThat(state.stats.weightGrams).isNull()
             assertThat(state.recentObservations).hasSize(0)
@@ -115,7 +112,7 @@ class HomeViewModelTest {
             assertThat(state.babyAge).isEqualTo(BabyAge(5, AgeUnit.WEEKS))
             assertThat(state.lastFeeding!!.sinceStart).isEqualTo(2.hours + 10.minutes)
             assertThat(state.lastFeeding!!.left).isEqualTo(12.minutes)
-            assertThat(state.suggestedSide).isEqualTo(BreastSide.LEFT)
+            assertThat(state.lastFeeding!!.finishingSide).isEqualTo(BreastSide.RIGHT)
             assertThat(state.stats.feedings).isEqualTo(1)
             assertThat(state.stats.wet).isEqualTo(2)
             assertThat(state.stats.dirty).isEqualTo(1)
@@ -124,34 +121,17 @@ class HomeViewModelTest {
         }
 
     @Test
-    fun startThenStop_fromHome_emitsUndoableSaveAndUndoResumes() =
+    fun runningFeeding_isExposedForTheStripAndLastFeedingStaysTheFinishedOne() =
         vmTest {
-            val s = setup()
+            val finished = aFeeding(startedAt = Instant.parse("2026-11-25T09:00:00Z"))
+            val s = setup { feedings.setAll(listOf(finished)) }
 
-            s.viewModel.onAction(HomeAction.StartFeeding(BreastSide.RIGHT))
+            s.env.feedingSession.start(BreastSide.LEFT)
             runCurrent()
-            assertThat(
-                s.viewModel.state.value.running!!
-                    .side,
-            ).isEqualTo(BreastSide.RIGHT)
 
-            s.env.clock.advanceBy(20.minutes)
-            s.viewModel.onAction(HomeAction.SwitchSide)
-            runCurrent()
-            assertThat(
-                s.viewModel.state.value.running!!
-                    .side,
-            ).isEqualTo(BreastSide.LEFT)
-
-            s.viewModel.onAction(HomeAction.StopFeeding)
-            runCurrent()
-            assertThat(s.viewModel.state.value.running).isNull()
-            val saved = s.events.single() as FeedingSaved
-            assertThat(saved.stopped.rightDuration).isEqualTo(20.minutes)
-
-            s.viewModel.undo(saved)
-            runCurrent()
-            assertThat(s.viewModel.state.value.running).isNotNull()
+            val state = s.viewModel.state.value
+            assertThat(state.running!!.side).isEqualTo(BreastSide.LEFT)
+            assertThat(state.lastFeeding!!.id).isEqualTo(finished.id.value)
         }
 
     @Test
@@ -265,12 +245,12 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun firstHomeVisit_recordsFirstUse() =
+    fun homeVisit_doesNotRecordFirstUse_appGateOwnsIt() =
         vmTest {
             val s = setup()
             runCurrent()
 
-            assertThat(s.env.settings.settings.value.firstUseAt).isEqualTo(s.env.clock.now())
+            assertThat(s.env.settings.settings.value.firstUseAt).isNull()
             assertThat(s.viewModel.state.value.showBackupTip).isFalse()
         }
 

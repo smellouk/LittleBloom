@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Start
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -41,6 +42,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.feature.legal.formatDate
 import io.github.smellouk.littlebloom.navigation.MainScreenScaffold
@@ -48,6 +50,8 @@ import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.common_cancel
 import io.github.smellouk.littlebloom.resources.common_off
 import io.github.smellouk.littlebloom.resources.common_on
+import io.github.smellouk.littlebloom.resources.nav_feeding
+import io.github.smellouk.littlebloom.resources.nav_home
 import io.github.smellouk.littlebloom.resources.settings_about
 import io.github.smellouk.littlebloom.resources.settings_about_version
 import io.github.smellouk.littlebloom.resources.settings_baby_add
@@ -83,6 +87,8 @@ import io.github.smellouk.littlebloom.resources.settings_reminders_paused
 import io.github.smellouk.littlebloom.resources.settings_secure_screen
 import io.github.smellouk.littlebloom.resources.settings_secure_screen_supporting
 import io.github.smellouk.littlebloom.resources.settings_secure_screen_supporting_ios
+import io.github.smellouk.littlebloom.resources.settings_start_page
+import io.github.smellouk.littlebloom.resources.settings_start_page_supporting
 import io.github.smellouk.littlebloom.resources.settings_theme
 import io.github.smellouk.littlebloom.resources.settings_theme_dark
 import io.github.smellouk.littlebloom.resources.settings_theme_light
@@ -99,6 +105,7 @@ object SettingsTags {
     const val BABY = "settings_baby"
     const val REMINDERS = "settings_reminders"
     const val THEME = "settings_theme"
+    const val START_PAGE = "settings_start_page"
     const val BACKUP = "settings_backup"
     const val EXPORT = "settings_export"
     const val SECURE_SCREEN = "settings_secure_screen"
@@ -171,6 +178,15 @@ fun SettingsScreen(
                 icon = if (state.themeMode == ThemeMode.NIGHT) LbIcons.NightMode else Icons.Rounded.Palette,
                 onClick = { onAction(SettingsAction.OpenTheme) },
                 modifier = Modifier.testTag(SettingsTags.THEME),
+            )
+            SettingsNavRow(
+                title = stringResource(Res.string.settings_start_page),
+                supporting =
+                    stringResource(state.startPage.label()) + "\n" +
+                        stringResource(Res.string.settings_start_page_supporting),
+                icon = Icons.Rounded.Start,
+                onClick = { onAction(SettingsAction.OpenStartPage) },
+                modifier = Modifier.testTag(SettingsTags.START_PAGE),
             )
 
             SettingsGroupHeader(stringResource(Res.string.settings_group_data))
@@ -255,6 +271,14 @@ fun SettingsScreen(
                 onSelect = { onAction(SettingsAction.SetThemeMode(it)) },
                 onDismiss = { onAction(SettingsAction.DismissDialog) },
             )
+        SettingsDialog.START_PAGE ->
+            ChoiceDialog(onDismiss = { onAction(SettingsAction.DismissDialog) }) {
+                StartPageDialogContent(
+                    selected = state.startPage,
+                    onSelect = { onAction(SettingsAction.SetStartPage(it)) },
+                    onDismiss = { onAction(SettingsAction.DismissDialog) },
+                )
+            }
         SettingsDialog.CRASH_REPORTS_EXPLAINER ->
             LbConfirmDialog(
                 title = stringResource(Res.string.settings_crash_explainer_title),
@@ -286,6 +310,12 @@ private fun ThemeMode.label(): StringResource =
         ThemeMode.NIGHT -> Res.string.settings_theme_night
     }
 
+private fun StartPage.label(): StringResource =
+    when (this) {
+        StartPage.HOME -> Res.string.nav_home
+        StartPage.FEEDING -> Res.string.nav_feeding
+    }
+
 private fun ReminderSummary.label(): StringResource =
     when (this) {
         ReminderSummary.NOT_SET_UP -> Res.string.settings_reminders_not_set_up
@@ -301,9 +331,16 @@ private fun ThemeDialog(
     onSelect: (ThemeMode) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    BasicAlertDialog(onDismissRequest = onDismiss) {
-        ThemeDialogContent(selected, onSelect, onDismiss)
-    }
+    ChoiceDialog(onDismiss) { ThemeDialogContent(selected, onSelect, onDismiss) }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ChoiceDialog(
+    onDismiss: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    BasicAlertDialog(onDismissRequest = onDismiss) { content() }
 }
 
 /** The four theme choices as radio rows; picking one applies it and closes. Public for screenshots. */
@@ -314,6 +351,54 @@ fun ThemeDialogContent(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    ChoiceDialogContent(
+        title = stringResource(Res.string.settings_theme),
+        options = ThemeMode.entries,
+        selected = selected,
+        label = { stringResource(it.label()) },
+        tag = { "${SettingsTags.THEME}_${it.name.lowercase()}" },
+        onSelect = onSelect,
+        onDismiss = onDismiss,
+        modifier = modifier,
+    )
+}
+
+/**
+ * Start page: Home / Feeding, with what it means. Saved at once; it applies on the next fresh
+ * launch, so picking it never navigates away from Settings. Public for screenshots.
+ */
+@Composable
+fun StartPageDialogContent(
+    selected: StartPage,
+    onSelect: (StartPage) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ChoiceDialogContent(
+        title = stringResource(Res.string.settings_start_page),
+        options = StartPage.entries,
+        selected = selected,
+        label = { stringResource(it.label()) },
+        tag = { "${SettingsTags.START_PAGE}_${it.name.lowercase()}" },
+        onSelect = onSelect,
+        onDismiss = onDismiss,
+        modifier = modifier,
+        footnote = stringResource(Res.string.settings_start_page_supporting),
+    )
+}
+
+@Composable
+private fun <T> ChoiceDialogContent(
+    title: String,
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    tag: (T) -> String,
+    onSelect: (T) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    footnote: String? = null,
+) {
     Surface(
         modifier = modifier.testTagsAsResourceIds().widthIn(min = 280.dp, max = 560.dp),
         shape = MaterialTheme.shapes.extraLarge,
@@ -322,24 +407,32 @@ fun ThemeDialogContent(
     ) {
         Column(Modifier.padding(vertical = LbSpacing.s6)) {
             Text(
-                stringResource(Res.string.settings_theme),
+                title,
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.padding(horizontal = LbSpacing.s6).semantics { heading() },
             )
+            if (footnote != null) {
+                Text(
+                    footnote,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = LbSpacing.s6, end = LbSpacing.s6, top = LbSpacing.s2),
+                )
+            }
             Column(Modifier.padding(vertical = LbSpacing.s3).selectableGroup()) {
-                ThemeMode.entries.forEach { mode ->
+                options.forEach { option ->
                     Row(
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = LbSizes.minTouchTarget)
-                            .selectable(selected = mode == selected, role = Role.RadioButton) { onSelect(mode) }
+                            .selectable(selected = option == selected, role = Role.RadioButton) { onSelect(option) }
                             .padding(horizontal = LbSpacing.s6)
-                            .testTag("${SettingsTags.THEME}_${mode.name.lowercase()}"),
+                            .testTag(tag(option)),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
                     ) {
-                        RadioButton(selected = mode == selected, onClick = null)
-                        Text(stringResource(mode.label()), style = MaterialTheme.typography.bodyLarge)
+                        RadioButton(selected = option == selected, onClick = null)
+                        Text(label(option), style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }

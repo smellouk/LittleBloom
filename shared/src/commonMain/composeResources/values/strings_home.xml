@@ -15,30 +15,21 @@
         <item quantity="other">%1$d months</item>
     </plurals>
 
-    <string name="home_feeding_card_title">Last feeding</string>
     <string name="home_feeding_none">No feedings recorded yet.</string>
-    <string name="home_feeding_started_ago">Started %1$s ago</string>
-    <string name="home_feeding_started_just_now">Started just now</string>
     <string name="home_feeding_details">%1$s · %2$s</string>
 
     <string name="home_tile_diaper">Log diaper</string>
     <string name="home_tile_sleep_start">Start sleep</string>
     <string name="home_tile_sleep_running">Sleeping · %1$s</string>
     <string name="home_tile_observation">Add observation</string>
-    <string name="home_tile_feeding_history">Feeding history</string>
 
     <string name="home_today">Today</string>
-    <string name="home_stat_feedings">Feedings today</string>
-    <string name="home_stat_feedings_meta">Total %1$s</string>
     <string name="home_stat_diapers">Diapers</string>
     <string name="home_stat_diapers_value">%1$s wet · %2$s dirty</string>
-    <string name="home_stat_sleep">Sleep today</string>
     <string name="home_stat_weight">Latest weight</string>
     <string name="home_stat_weight_value">%1$s.%2$s kg</string>
 
     <string name="home_recent_observations">Recent observations</string>
-    <string name="home_see_all">See all</string>
-    <string name="home_emergency_entry">Emergency information</string>
     <string name="home_not_medical_device">Not a medical device</string>
 
     <string name="home_whats_new_title">What\'s new in %1$s</string>
@@ -56,15 +47,30 @@
 
     <string name="home_sleep_started">Sleep started</string>
     <string name="home_sleep_saved">Sleep saved · %1$s</string>
-    <string name="home_feeding_previous_title">Previous feeding</string>
     <string name="home_feeding_no_previous">No earlier feeding recorded.</string>
-    <string name="home_tile_sleep_stop">Stop &amp; save</string>
-    <string name="home_tile_sleep_stop_description">Stop and save sleep</string>
-    <string name="home_stat_sleep_none">No sleep recorded</string>
-    <string name="home_stat_weight_none">No weight recorded</string>
+    <string name="home_tile_sleep_stop">Stop &amp; save sleep</string>
     <string name="home_view_timer">View timer</string>
     <string name="home_backup_tip_title">Keep a spare copy</string>
     <string name="home_backup_tip_body">Keep a spare copy of your records in case you change or lose your phone. Backups aren\'t automatic.</string>
     <string name="home_backup_tip_action">Back up now</string>
     <string name="home_backup_tip_dismiss">Dismiss</string>
+    <string name="home_start_feeding">Start feeding</string>
+    <string name="home_record_something">Record something</string>
+    <string name="home_last_feed_started_ago">Last feed started %1$s ago</string>
+    <string name="home_last_feed_started_just_now">Last feed started just now</string>
+    <string name="home_previous_feed">Previous feed · %1$s</string>
+    <string name="home_row_feedings">Feedings</string>
+    <string name="home_row_sleep">Sleep</string>
+    <string name="home_nothing_recorded">Nothing recorded</string>
+    <string name="home_weight_with_day">%1$s · %2$s</string>
+    <string name="home_weight_none_add">No weight recorded · Add weight</string>
+    <string name="home_observations_none">No observations recorded yet</string>
+    <string name="home_journal">Journal</string>
+    <string name="home_observation_has_attachment">Has attachment</string>
+    <string name="home_running_strip">Feeding · %1$s · %2$s</string>
+    <string name="home_running_strip_no_side">Feeding · %1$s</string>
+    <string name="home_running_strip_paused">Feeding paused · %1$s</string>
+    <string name="home_reminder_not_set_up">Reminders not set up · Set up</string>
+    <string name="home_reminder_off">Reminders off</string>
+    <string name="home_reminder_paused">Reminders paused until %1$s</string>
 </resources>

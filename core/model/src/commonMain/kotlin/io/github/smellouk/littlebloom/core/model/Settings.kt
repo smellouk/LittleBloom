@@ -6,6 +6,12 @@ import kotlin.time.Instant
 
 public enum class ThemeMode { SYSTEM, LIGHT, DARK, NIGHT }
 
+/**
+ * The tab a fresh launch opens on (SCREENS.md §10 "Start page"). Returning from the background
+ * keeps the current screen; first onboarding completion always lands on Home.
+ */
+public enum class StartPage { HOME, FEEDING }
+
 public enum class LegalDocument { DISCLAIMER, TERMS, PRIVACY }
 
 public data class LegalConsent(
@@ -35,10 +41,12 @@ public data class AppSettings(
     val lastSeenVersionCode: Int? = null,
     val appLockEnabled: Boolean = false,
     val secureScreenEnabled: Boolean = false,
-    /** First time Home was shown; starts the 7 days before the backup tip (PRD FR-14). */
+    /** First time the main app was shown; starts the 7 days before the backup tip (PRD FR-14). */
     val firstUseAt: Instant? = null,
     /** The parent closed the Home backup tip; it isn't shown again. */
     val backupTipDismissed: Boolean = false,
+    /** Where a fresh launch opens (Settings → Start page). */
+    val startPage: StartPage = StartPage.HOME,
 ) {
     public val onboardingCompleted: Boolean get() = onboardingStep == OnboardingStep.DONE
 }

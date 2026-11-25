@@ -79,7 +79,7 @@ object FeedingTestTags {
     const val EDIT_SAVE = "feeding_edit_save"
     const val EDIT_DELETE = "feeding_edit_delete"
     const val OPEN_HISTORY = "feeding_open_history"
-    const val OPEN_REMINDERS = "feeding_open_reminders"
+    const val ADD_PAST = "feeding_add_past"
 }
 
 /**
