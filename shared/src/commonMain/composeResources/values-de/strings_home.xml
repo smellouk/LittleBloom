@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">Start</string>
+    <string name="home_title_baby">%1$s · %2$s</string>
+    <plurals name="home_age_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
+    <plurals name="home_age_weeks">
+        <item quantity="one">%1$d Woche</item>
+        <item quantity="other">%1$d Wochen</item>
+    </plurals>
+    <plurals name="home_age_months">
+        <item quantity="one">%1$d Monat</item>
+        <item quantity="other">%1$d Monate</item>
+    </plurals>
+    <string name="home_night_mode">Nachtmodus</string>
+
+    <string name="home_feeding_card_title">Letztes Stillen</string>
+    <string name="home_feeding_none">Noch kein Stillen eingetragen.</string>
+    <string name="home_feeding_started_ago">Begonnen vor %1$s</string>
+    <string name="home_feeding_started_just_now">Gerade begonnen</string>
+    <string name="home_feeding_details">%1$s · %2$s</string>
+    <string name="home_feeding_last_side">Letzte Seite: %1$s</string>
+    <string name="home_feeding_in_progress">Läuft gerade</string>
+
+    <string name="home_tile_diaper">Windel</string>
+    <string name="home_tile_sleep_start">Schlaf starten</string>
+    <string name="home_tile_sleep_running">Schläft · Beenden</string>
+    <string name="home_tile_observation">Beobachtung</string>
+    <string name="home_tile_feeding_history">Still-Verlauf</string>
+
+    <string name="home_today">Heute</string>
+    <string name="home_stat_feedings">Stillen heute</string>
+    <string name="home_stat_feedings_meta">Gesamt %1$s</string>
+    <string name="home_stat_diapers">Windeln</string>
+    <string name="home_stat_diapers_value">%1$s nass · %2$s Stuhl</string>
+    <string name="home_stat_sleep">Schlaf heute</string>
+    <string name="home_stat_weight">Letztes Gewicht</string>
+    <string name="home_stat_weight_value">%1$s,%2$s kg</string>
+    <string name="home_stat_none">—</string>
+
+    <string name="home_recent_observations">Letzte Beobachtungen</string>
+    <string name="home_see_all">Alle ansehen</string>
+    <string name="home_emergency_entry">Notfall-Informationen</string>
+    <string name="home_not_medical_device">Keine medizinische App</string>
+
+    <string name="home_whats_new_title">Neu in %1$s</string>
+    <string name="home_whats_new_all">Alle Neuerungen</string>
+    <string name="home_whats_new_got_it">Alles klar</string>
+
+    <string name="home_observation_noisy_breathing">Geräuschvolle Atmung</string>
+    <string name="home_observation_feeding_difficulties">Schwierigkeiten beim Trinken</string>
+    <string name="home_observation_coughing">Husten beim Trinken</string>
+    <string name="home_observation_choking">Verschlucken</string>
+    <string name="home_observation_reflux">Reflux / Spucken</string>
+    <string name="home_observation_breathing_effort">Atemanstrengung</string>
+    <string name="home_observation_behaviour">Verhalten / Wachheit</string>
+    <string name="home_observation_other">Sonstiges</string>
+
+    <string name="home_sleep_started">Schlaf gestartet</string>
+    <string name="home_sleep_saved">Schlaf gespeichert · %1$s</string>
+</resources>
