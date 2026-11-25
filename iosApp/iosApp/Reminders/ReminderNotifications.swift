@@ -12,6 +12,13 @@ enum ReminderNotifications {
         "io.github.smellouk.littlebloom.reminder.\(slot)"
     }
 
+    /// Upcoming fixed-time reminders: one request per instant (whole seconds since 1970).
+    static let upcomingIdPrefix = "io.github.smellouk.littlebloom.reminder.upcoming."
+
+    static func upcomingRequestId(at date: Date) -> String {
+        "\(upcomingIdPrefix)\(Int64(date.timeIntervalSince1970.rounded()))"
+    }
+
     static func registerCategories() {
         let startFeeding = UNNotificationAction(
             identifier: startFeedingActionId,
@@ -37,6 +44,37 @@ enum ReminderNotifications {
 /// Can't bypass the mute switch; the UI says so (REMINDERS.md §4).
 struct NotificationReminderBackend: Sendable {
     func schedule(slot: String, at date: Date) async throws {
+        // Same identifier replaces the pending request: scheduling a slot is idempotent.
+        try await add(id: ReminderNotifications.requestId(slot: slot), slot: slot, at: date)
+    }
+
+    /// Makes the pending upcoming fixed-time reminders match [dates]. They fire as PLANNED, so the
+    /// delegate records them like the planned reminder. Pending ones that are still wanted are kept.
+    func syncUpcoming(_ dates: [Date]) async throws {
+        let center = UNUserNotificationCenter.current()
+        var wanted: [String: Date] = [:]
+        for date in dates where date.timeIntervalSinceNow >= 1 {
+            wanted[ReminderNotifications.upcomingRequestId(at: date)] = date
+        }
+        let pending = await pendingUpcomingIds()
+        center.removePendingNotificationRequests(withIdentifiers: pending.filter { wanted[$0] == nil })
+        for (id, date) in wanted.sorted(by: { $0.value < $1.value }) where !pending.contains(id) {
+            try await add(id: id, slot: AlarmSlot.planned.name, at: date)
+        }
+    }
+
+    func cancelUpcoming() async {
+        let pending = await pendingUpcomingIds()
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: pending)
+    }
+
+    private func pendingUpcomingIds() async -> [String] {
+        await UNUserNotificationCenter.current().pendingNotificationRequests()
+            .map(\.identifier)
+            .filter { $0.hasPrefix(ReminderNotifications.upcomingIdPrefix) }
+    }
+
+    private func add(id: String, slot: String, at date: Date) async throws {
         let content = UNMutableNotificationContent()
         content.title = String(localized: "reminder.title")
         content.sound = .default
@@ -44,12 +82,7 @@ struct NotificationReminderBackend: Sendable {
         content.interruptionLevel = .timeSensitive
         content.userInfo = [ReminderNotifications.slotKey: slot]
 
-        let request = UNNotificationRequest(
-            identifier: ReminderNotifications.requestId(slot: slot),
-            content: content,
-            trigger: Self.trigger(for: date)
-        )
-        // Same identifier replaces the pending request: scheduling a slot is idempotent.
+        let request = UNNotificationRequest(identifier: id, content: content, trigger: Self.trigger(for: date))
         try await UNUserNotificationCenter.current().add(request)
     }
 
@@ -106,9 +139,14 @@ final class ReminderNotificationDelegate: NSObject, UNUserNotificationCenterDele
             IosReminderBridge.shared.onStartFeeding(firedSlot: slot, side: nil) { done.call() }
         case ReminderNotifications.snoozeActionId:
             IosReminderBridge.shared.onSnooze(firedSlot: slot) { done.call() }
+        case UNNotificationDefaultActionIdentifier:
+            // Tap on the body opens the app: record the delivery and show the alarm screen
+            // (SCREENS.md §6), like a tap on the Android reminder notification.
+            guard let slot else { return done.call() }
+            IosReminderBridge.shared.openAlarmScreen()
+            IosReminderBridge.shared.onAlarmFired(slot: slot) { done.call() }
         default:
-            // Tap on the body (opens the app) or dismiss: record the delivery only.
-            // TODO(integration): route a body tap to the app-owned alert screen (SCREENS.md §6).
+            // Dismissed: record the delivery only.
             guard let slot else { return done.call() }
             IosReminderBridge.shared.onAlarmFired(slot: slot) { done.call() }
         }

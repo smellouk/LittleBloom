@@ -89,6 +89,20 @@ Two alarm slots only: `PLANNED` and `SNOOZE`. Scheduling is idempotent (same slo
   `interruptionLevel = .timeSensitive` (Time Sensitive Notifications capability) and the default
   sound; category with "Start feeding" and "Snooze". Cannot bypass the mute switch — the UI must
   say so. A slot only ever lives in one backend.
+- **Upcoming fixed times:** neither backend wakes the app when an alarm fires, so the next fixed
+  time would only be scheduled the next time the app runs. iOS therefore also binds the optional
+  `UpcomingAlarmScheduler` port: on every reconcile the coordinator passes the next fixed-time
+  occurrences (`ReminderPlanner.upcomingFixedTimes`: at most 30, within 7 days after the
+  reminders resume, DST-safe, skipping a pause, empty when disabled) minus the instant already in
+  the PLANNED slot. Swift replaces its set of upcoming alarms with that list (diffed, one id per
+  instant; AlarmKit with fresh UUIDs, notifications with id `…reminder.upcoming.<epochSeconds>`),
+  each firing as PLANNED, so its delivery is recorded through `onAlarmFired(PLANNED)`. Dates
+  AlarmKit refuses fall back to notifications; PLANNED + SNOOZE + 30 stays below iOS's limit of 64
+  pending local notifications. Android doesn't bind the port.
+- **Opening the alarm screen:** a tap on the notification body records the delivery and calls
+  `IosReminderBridge.openAlarmScreen()` (→ `PendingAppIntent.requestAlarmScreen()`, as on
+  Android). AlarmKit doesn't tell the app it was opened from an alarm; if one of our alarms is
+  ringing when the app becomes active, the app records it and shows the alarm screen too.
 - Implemented in Swift in `iosApp`, injected as `AlarmScheduler` into Kotlin; actions reach
   `ReminderActions` via `IosReminderBridge` (shared iosMain). See `iosApp/README.md`.
 - Recompute on app launch, foreground and on `NSSystemClockDidChange` /
