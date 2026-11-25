@@ -191,7 +191,8 @@ public fun LbFeedingSideButton(
             Text(formatTimer(time), style = LittleBloomTheme.typography.timerSide)
             Text(
                 stateLabel,
-                style = MaterialTheme.typography.labelLarge,
+                // The hint on the inactive side stays quiet; "Active" is the explicit state label.
+                style = if (active) MaterialTheme.typography.labelLarge else MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 color = if (active) content else MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -260,8 +261,11 @@ public fun LbFeedingTimer(
             )
         }
         LbAdaptivePair(
-            labels = listOf(labels.leftLabel, labels.rightLabel, labels.activeLabel, labels.tapToSwitchLabel),
-            labelStyle = MaterialTheme.typography.labelLarge,
+            texts =
+                listOf(labels.leftLabel, labels.rightLabel).map { it to MaterialTheme.typography.titleMedium } +
+                    (labels.activeLabel to MaterialTheme.typography.labelLarge) +
+                    (labels.tapToSwitchLabel to MaterialTheme.typography.bodyMedium) +
+                    listOf(leftTime, rightTime).map { formatTimer(it) to LittleBloomTheme.typography.timerSide },
             chrome = LbSpacing.s4 * 2,
             first = { sideButton(BreastSide.LEFT, it) },
             second = { sideButton(BreastSide.RIGHT, it) },

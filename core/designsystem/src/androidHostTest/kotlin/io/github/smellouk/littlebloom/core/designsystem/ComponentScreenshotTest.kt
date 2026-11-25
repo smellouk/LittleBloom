@@ -4,9 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -59,6 +64,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbWhatsNewItem
 import io.github.smellouk.littlebloom.core.designsystem.component.lbLegalTextStyles
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.AllLocales
+import io.github.smellouk.littlebloom.core.designsystem.screenshot.LB_SMALL_DEVICE_QUALIFIERS
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotTest
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.captureThemed
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
@@ -229,6 +235,57 @@ class ComponentScreenshotTest : LbScreenshotTest() {
                 onSwitchSide = {},
                 status = { LbRunningChip(l("Running", "Läuft")) },
             )
+        }
+
+    /**
+     * Worst case from DESIGN_SYSTEM.md §10: 360 × 640 dp, DE, 200 %. The timer scrolls behind the
+     * pinned controls; Stop must stay visible.
+     */
+    @Test
+    fun feedingTimerSmallScreen() =
+        captureThemed(
+            "component/feeding_timer_small_screen",
+            locales = AllLocales,
+            fontScales = KEY_SCALES,
+            padding = 0,
+            device = LB_SMALL_DEVICE_QUALIFIERS,
+        ) {
+            Scaffold(
+                bottomBar = {
+                    LbTimerControlsBar(
+                        pauseLabel = l("Pause", "Pausieren"),
+                        resumeLabel = l("Resume", "Fortsetzen"),
+                        stopLabel = l("Stop & save", "Stoppen und speichern"),
+                        paused = false,
+                        onPauseResume = {},
+                        onStop = {},
+                    )
+                },
+            ) { insets ->
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(insets)
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp),
+                ) {
+                    LbFeedingTimer(
+                        total = 1.hours + 5.minutes + 12.seconds,
+                        leftTime = 45.minutes + 12.seconds,
+                        rightTime = 20.minutes,
+                        activeSide = BreastSide.LEFT,
+                        labels =
+                            LbFeedingTimerLabels(
+                                leftLabel = l("Left", "Links"),
+                                rightLabel = l("Right", "Rechts"),
+                                activeLabel = l("Active", "Aktiv"),
+                                tapToSwitchLabel = l("Tap to switch", "Tippen zum Wechseln"),
+                            ),
+                        timerContentDescription = "Feeding, left active",
+                        onSwitchSide = {},
+                    )
+                }
+            }
         }
 
     /** Digits that don't fit the width reflow into labelled rows (DESIGN_SYSTEM.md §3.2). */

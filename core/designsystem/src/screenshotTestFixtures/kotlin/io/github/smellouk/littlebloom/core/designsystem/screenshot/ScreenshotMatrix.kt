@@ -25,6 +25,9 @@ import java.util.Locale
 /** The Robolectric device every golden is rendered on (docs/TESTING.md §4). */
 const val LB_SCREENSHOT_QUALIFIERS: String = "w411dp-h891dp-xxhdpi"
 
+/** The smallest supported phone (DESIGN_SYSTEM.md §10: 200 % font scale tested on 360 × 640 dp in DE). */
+const val LB_SMALL_DEVICE_QUALIFIERS: String = "w360dp-h640dp-xxhdpi"
+
 /**
  * Base class for screenshot tests: Robolectric runner, native graphics, the fixed device.
  *
@@ -72,6 +75,8 @@ private val screenshotDir: File
  *
  * @param name file name stem; may contain `/` to group files, e.g. `"home/default"`.
  * @param fontScales e.g. `listOf(1f, 2f)` for key screens (Home, Feeding timer, Emergency, Alarm).
+ * @param device Robolectric qualifiers; use [LB_SMALL_DEVICE_QUALIFIERS] to check the 360 × 640 dp
+ *   worst case (DE, 200 %).
  */
 fun captureThemed(
     name: String,
@@ -79,12 +84,13 @@ fun captureThemed(
     locales: List<LbScreenshotLocale> = AllLocales,
     fontScales: List<Float> = listOf(1f),
     padding: Int = 16,
+    device: String = LB_SCREENSHOT_QUALIFIERS,
     content: @Composable () -> Unit,
 ) {
     val originalLocale = Locale.getDefault()
     try {
         for (locale in locales) {
-            RuntimeEnvironment.setQualifiers("${locale.tag}-$LB_SCREENSHOT_QUALIFIERS")
+            RuntimeEnvironment.setQualifiers("${locale.tag}-$device")
             Locale.setDefault(Locale.forLanguageTag(locale.tag))
             for (fontScale in fontScales) {
                 for (theme in themes) {
