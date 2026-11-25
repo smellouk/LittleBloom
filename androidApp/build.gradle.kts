@@ -21,6 +21,7 @@ android {
         versionCode = appVersionCode
         versionName = appVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        androidResources.localeFilters += listOf("en", "de")
     }
 
     flavorDimensions += "distribution"
