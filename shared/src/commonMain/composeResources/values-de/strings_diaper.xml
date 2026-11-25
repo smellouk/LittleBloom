@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diaper_log_title">Windel eintragen</string>
+    <string name="diaper_now_time">Jetzt · %1$s</string>
+    <string name="diaper_wet">Nass</string>
+    <string name="diaper_dirty">Stuhl</string>
+    <string name="diaper_both">Beides</string>
+    <string name="diaper_change_time_or_note">Uhrzeit ändern oder Notiz hinzufügen</string>
+    <string name="diaper_time_now">Jetzt</string>
+    <string name="diaper_time_minus_15">−15 Min.</string>
+    <string name="diaper_time_minus_30">−30 Min.</string>
+    <string name="diaper_time_pick">Uhrzeit wählen…</string>
+    <string name="diaper_tap_type_to_save">Tippe auf eine Art, um zu speichern.</string>
+    <string name="diaper_saved">Windel gespeichert · %1$s · %2$s</string>
+    <string name="diaper_kind_wet">nass</string>
+    <string name="diaper_kind_dirty">Stuhl</string>
+    <string name="diaper_kind_both">nass und Stuhl</string>
+
+    <string name="diaper_history_title">Windeln</string>
+    <string name="diaper_history_day">%1$s · %2$s nass · %3$s Stuhl</string>
+    <string name="diaper_history_empty">Noch keine Windeln eingetragen.</string>
+    <string name="diaper_history_empty_body">Trage eine Windel auf der Startseite mit zwei Tipps ein.</string>
+    <string name="diaper_add_past">Windel eintragen</string>
+    <string name="diaper_deleted">Windel gelöscht</string>
+    <string name="diaper_row_wet">Nass</string>
+    <string name="diaper_row_dirty">Stuhl</string>
+    <string name="diaper_row_both">Nass und Stuhl</string>
+
+    <string name="diaper_edit_title">Windel bearbeiten</string>
+    <string name="diaper_add_title">Windel eintragen</string>
+    <string name="diaper_edit_type">Art</string>
+    <string name="diaper_edit_error_future">Die Uhrzeit kann nicht in der Zukunft liegen.</string>
+    <string name="diaper_edited">Windel aktualisiert</string>
+</resources>
