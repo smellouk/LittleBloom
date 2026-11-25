@@ -556,9 +556,9 @@ exists; shown only when reminders are on or paused):
 
 - **Content-sized header** (also used by the Legal reader and re-acceptance; replaces fixed-height
   app bars there): row 1 = Back (48) · flexible space · Night toggle (onboarding only) · Emergency
-  pill (label always visible); row 2 = step text "Schritt 2 von 7" or the document title, wrapping
+  pill (label always visible); row 2 = step text "Schritt 2 von 4" or the document title, wrapping
   freely; row 3 = segmented progress indicator (one segment per step; done `primaryContainer`,
-  current `primary`, todo 1 dp `outline`; semantics: "Schritt 2 von 7").
+  current `primary`, todo 1 dp `outline`; semantics: "Schritt 2 von 4").
 - Pinned bottom area with the primary button: **min** height 56, label wraps without limit, the
   pinned area is content-sized and the scrolling body is inset by its measured height. Same rule for
   every pinned button and for 48 dp text links ("min 48", never fixed).

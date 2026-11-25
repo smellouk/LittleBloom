@@ -56,6 +56,42 @@ class SettingsRepositoryImplTest {
         }
 
     @Test
+    fun read_storedStepRemovedAfterProfile_resolvesToDone() =
+        runTest {
+            val dispatchers = TestDispatchers(UnconfinedTestDispatcher(testScheduler))
+            listOf("NOTIFICATIONS", "CRASH_REPORTING", "BACKUP_TIP").forEach { legacy ->
+                storage.putString("onboarding_step", legacy)
+
+                val step = SettingsRepositoryImpl(storage, dispatchers).observeSettings().first().onboardingStep
+
+                assertEquals(OnboardingStep.DONE, step, legacy)
+            }
+        }
+
+    @Test
+    fun read_storedStepStillInFlow_isKept() =
+        runTest {
+            val dispatchers = TestDispatchers(UnconfinedTestDispatcher(testScheduler))
+            OnboardingStep.entries.forEach { current ->
+                storage.putString("onboarding_step", current.name)
+
+                assertEquals(
+                    current,
+                    SettingsRepositoryImpl(storage, dispatchers).observeSettings().first().onboardingStep,
+                )
+            }
+        }
+
+    @Test
+    fun read_unknownStoredStep_startsAtWelcome() =
+        runTest {
+            storage.putString("onboarding_step", "SOMETHING_ELSE")
+            val repo = SettingsRepositoryImpl(storage, TestDispatchers(UnconfinedTestDispatcher(testScheduler)))
+
+            assertEquals(OnboardingStep.WELCOME, repo.observeSettings().first().onboardingStep)
+        }
+
+    @Test
     fun clear_resetsToDefaults() =
         runTest {
             val repo = SettingsRepositoryImpl(storage, TestDispatchers(UnconfinedTestDispatcher(testScheduler)))
