@@ -70,7 +70,9 @@ object IosReminderBridge {
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (@Suppress("TooGenericExceptionCaught") e: Throwable) {
+            } catch (
+                @Suppress("TooGenericExceptionCaught") e: Throwable,
+            ) {
                 // Only the action name is logged: exception messages could carry record data.
                 log("'$name' failed: ${e::class.simpleName}")
                 KoinPlatform.getKoinOrNull()?.getOrNull<CrashReporter>()?.recordNonFatal(e)
