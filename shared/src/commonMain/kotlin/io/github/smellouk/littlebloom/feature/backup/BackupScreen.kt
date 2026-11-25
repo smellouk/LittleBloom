@@ -21,6 +21,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -30,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -226,6 +228,11 @@ internal fun BackupScreen(
     onEmergency: () -> Unit,
     formats: LbFormats = rememberLbFormats(),
 ) {
+    val scroll = rememberScrollState()
+    // Results and problems are shown at the top: bring them into view.
+    LaunchedEffect(state.outcome, state.problem, state.busy) {
+        if (state.outcome != null || state.problem != null || state.busy != null) scroll.animateScrollTo(0)
+    }
     Scaffold(
         modifier = Modifier.exposeTestTags(),
         topBar = { FeatureTopBar(stringResource(Res.string.backup_title), onEmergency, onBack = onBack) },
@@ -234,7 +241,7 @@ internal fun BackupScreen(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(horizontal = LbSpacing.screenPaddingCompact, vertical = LbSpacing.s3),
             verticalArrangement = Arrangement.spacedBy(LbSpacing.s4),
         ) {
@@ -431,16 +438,19 @@ internal fun BackupPasswordContent(
     Column(
         Modifier
             .fillMaxWidth()
+            .exposeTestTags()
             .verticalScroll(rememberScrollState())
             .navigationBarsPadding()
             .padding(bottom = LbSpacing.s4),
         verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
     ) {
-        LbSheetHeader(
-            title = stringResource(Res.string.backup_password_title),
-            closeContentDescription = stringResource(Res.string.c_cancel),
-            onClose = { onAction(BackupAction.CancelPassword) },
-        )
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+            LbSheetHeader(
+                title = stringResource(Res.string.backup_password_title),
+                closeContentDescription = stringResource(Res.string.c_cancel),
+                onClose = { onAction(BackupAction.CancelPassword) },
+            )
+        }
         Column(Modifier.padding(horizontal = LbSpacing.s4), verticalArrangement = Arrangement.spacedBy(LbSpacing.s3)) {
             PasswordField(
                 value = state.password,
@@ -502,7 +512,7 @@ internal fun RestoreConfirmContent(
     onAction: (BackupAction) -> Unit,
 ) {
     Surface(
-        modifier = Modifier.widthIn(min = 280.dp, max = 560.dp),
+        modifier = Modifier.widthIn(min = 280.dp, max = 560.dp).exposeTestTags(),
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface,

@@ -191,12 +191,13 @@ private fun WeekBars(
 ) {
     val role = LittleBloomTheme.colors.sleep
     val colors = MaterialTheme.colorScheme
-    val max = week.maxOfOrNull { it.duration } ?: Duration.ZERO
+    // Whole minutes, like the labels: a few seconds must not draw a full bar labelled "0:00".
+    val maxMinutes = week.maxOfOrNull { it.duration.inWholeMinutes } ?: 0L
     val description = stringResource(Res.string.sleep_week_bar_description)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LbSpacing.s1)) {
         week.forEach { day ->
             val isSelected = day.date == selected
-            val fraction = if (max > Duration.ZERO) (day.duration / max).toFloat() else 0f
+            val fraction = if (maxMinutes > 0) day.duration.inWholeMinutes.toFloat() / maxMinutes else 0f
             Column(
                 Modifier
                     .weight(1f)

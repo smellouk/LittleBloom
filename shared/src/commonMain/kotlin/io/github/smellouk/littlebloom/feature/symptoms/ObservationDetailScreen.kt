@@ -119,7 +119,6 @@ internal fun ObservationDetailScreen(
                         LbSecondaryButton(
                             stringResource(Res.string.c_edit),
                             onClick = onEdit,
-                            icon = LbIcons.Symptom,
                             modifier = Modifier.weight(1f),
                         )
                     }
