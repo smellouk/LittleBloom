@@ -1,4 +1,5 @@
 import AlarmKit
+@preconcurrency import Shared
 import SwiftUI
 import UIKit
 
@@ -40,6 +41,50 @@ final class AlarmKitReminderBackend {
     func schedule(slot: String, at date: Date) async throws {
         let id = alarmId(for: slot)
         cancel(slot: slot)
+        try await schedule(id: id, slot: slot, at: date)
+    }
+
+    /// Makes the upcoming fixed-time alarms (one fresh UUID each, firing as PLANNED) match [dates]:
+    /// keeps the ones already scheduled, cancels the rest and returns the dates AlarmKit refused
+    /// (e.g. maximumLimitReached), so the caller can fall back to notifications for them.
+    /// A ringing alarm is never cancelled here; it goes away when the parent handles it.
+    func syncUpcoming(_ dates: [Date]) async -> [Date] {
+        let wanted = Set(dates.filter { $0.timeIntervalSinceNow >= 1 })
+        var kept = Set<Date>()
+        for alarm in upcomingAlarms() where alarm.state != .alerting {
+            if case let .fixed(date)? = alarm.schedule, wanted.contains(date), !kept.contains(date) {
+                kept.insert(date)
+            } else {
+                try? AlarmManager.shared.cancel(id: alarm.id)
+            }
+        }
+        var failed: [Date] = []
+        for date in wanted.subtracting(kept).sorted() {
+            do {
+                try await schedule(id: UUID(), slot: AlarmSlot.planned.name, at: date)
+            } catch {
+                failed.append(date)
+            }
+        }
+        return failed
+    }
+
+    func cancelUpcoming() {
+        for alarm in upcomingAlarms() where alarm.state != .alerting {
+            try? AlarmManager.shared.cancel(id: alarm.id)
+        }
+    }
+
+    /// The slot of an alarm that is ringing right now (the parent probably opened the app from it).
+    func alertingSlot() -> String? {
+        guard AlarmManager.shared.authorizationState == .authorized,
+              let alerting = (try? AlarmManager.shared.alarms)?.first(where: { $0.state == .alerting })
+        else { return nil }
+        let snooze = AlarmSlot.snooze.name
+        return alerting.id == alarmId(for: snooze) ? snooze : AlarmSlot.planned.name
+    }
+
+    private func schedule(id: UUID, slot: String, at date: Date) async throws {
         let attributes = AlarmAttributes<FeedingReminderMetadata>(
             presentation: AlarmPresentation(alert: Self.alert()),
             metadata: FeedingReminderMetadata(slot: slot),
@@ -53,6 +98,14 @@ final class AlarmKitReminderBackend {
             sound: .default
         )
         _ = try await AlarmManager.shared.schedule(id: id, configuration: configuration)
+    }
+
+    /// Every alarm of ours that isn't one of the two slots. All alarms in AlarmManager belong to
+    /// this app, so anything else is an upcoming fixed-time alarm.
+    private func upcomingAlarms() -> [Alarm] {
+        guard AlarmManager.shared.authorizationState == .authorized else { return [] }
+        let slotIds: Set<UUID> = [alarmId(for: AlarmSlot.planned.name), alarmId(for: AlarmSlot.snooze.name)]
+        return ((try? AlarmManager.shared.alarms) ?? []).filter { !slotIds.contains($0.id) }
     }
 
     func cancel(slot: String) {

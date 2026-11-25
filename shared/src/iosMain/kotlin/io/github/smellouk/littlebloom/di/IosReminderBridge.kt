@@ -4,6 +4,7 @@ import io.github.smellouk.littlebloom.core.domain.platform.CrashReporter
 import io.github.smellouk.littlebloom.core.domain.reminder.ReminderActions
 import io.github.smellouk.littlebloom.core.model.AlarmSlot
 import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.core.platform.PendingAppIntent
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -31,6 +32,14 @@ object IosReminderBridge {
     /** Recompute all alarms: app foreground, system clock or time-zone change. */
     fun reconcile() {
         run(name = "reconcile", completion = null) { it.reconcile() }
+    }
+
+    /**
+     * The app was opened from a reminder (notification body tap, ringing AlarmKit alarm): show the
+     * in-app alarm screen (SCREENS.md §6). Same signal as Android's MainActivity. Main thread only.
+     */
+    fun openAlarmScreen() {
+        PendingAppIntent.requestAlarmScreen()
     }
 
     /** An alarm in [slot] was delivered (seen in the foreground or interacted with). */

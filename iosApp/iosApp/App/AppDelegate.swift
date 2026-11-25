@@ -19,8 +19,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         UNUserNotificationCenter.current().delegate = ReminderNotificationDelegate.shared
 
         let koin = KoinIos.shared
+        let alarmScheduler = ReminderAlarmScheduler()
         koin.start(
-            alarmScheduler: ReminderAlarmScheduler(),
+            alarmScheduler: alarmScheduler,
+            upcomingAlarmScheduler: alarmScheduler,
             reminderHealthProvider: healthProvider,
             crashReporter: crashReporting.reporter,
             notificationPermissionRequester: IosNotificationPermissionRequester(healthProvider: healthProvider),
@@ -43,6 +45,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 
     /// Foreground (and launch): recompute alarms and re-check permissions (REMINDERS.md §4).
     func appDidBecomeActive() {
+        // AlarmKit doesn't tell the app it was opened from an alarm. A ringing alarm while we
+        // become active means the parent most likely tapped it: show the alarm screen.
+        if #available(iOS 26, *),
+           let slotName = AlarmKitReminderBackend.shared.alertingSlot(),
+           let slot = AlarmSlot.named(slotName) {
+            IosReminderBridge.shared.openAlarmScreen()
+            IosReminderBridge.shared.onAlarmFired(slot: slot, completion: nil)
+        }
         IosReminderBridge.shared.reconcile()
         healthProvider.refresh()
     }

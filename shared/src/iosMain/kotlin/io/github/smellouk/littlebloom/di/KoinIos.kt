@@ -5,6 +5,7 @@ import io.github.smellouk.littlebloom.core.domain.platform.AlarmScheduler
 import io.github.smellouk.littlebloom.core.domain.platform.CrashReporter
 import io.github.smellouk.littlebloom.core.domain.platform.NotificationPermissionRequester
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderHealthProvider
+import io.github.smellouk.littlebloom.core.domain.platform.UpcomingAlarmScheduler
 import io.github.smellouk.littlebloom.core.platform.iosPlatformModule
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
@@ -13,13 +14,14 @@ import org.koin.mp.KoinPlatform
  * iOS entry point for the DI graph. Swift implements the iOS-only ports (AlarmKit, notifications,
  * Crashlytics) and passes them in here once at app start, before the first Compose frame.
  *
- * Swift: `KoinIos.shared.start(alarmScheduler:reminderHealthProvider:crashReporter:...)`.
+ * Swift: `KoinIos.shared.start(alarmScheduler:upcomingAlarmScheduler:reminderHealthProvider:...)`.
  */
 object KoinIos {
     private var started = false
 
     fun start(
         alarmScheduler: AlarmScheduler,
+        upcomingAlarmScheduler: UpcomingAlarmScheduler,
         reminderHealthProvider: ReminderHealthProvider,
         crashReporter: CrashReporter,
         notificationPermissionRequester: NotificationPermissionRequester,
@@ -34,6 +36,7 @@ object KoinIos {
                     iosPlatformModule,
                     module {
                         single<AlarmScheduler> { alarmScheduler }
+                        single<UpcomingAlarmScheduler> { upcomingAlarmScheduler }
                         single<ReminderHealthProvider> { reminderHealthProvider }
                         single<CrashReporter> { crashReporter }
                         single<NotificationPermissionRequester> { notificationPermissionRequester }
