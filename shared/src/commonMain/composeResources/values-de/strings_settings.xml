@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_group_baby">Baby</string>
+    <string name="settings_baby_add">Babyprofil anlegen</string>
+    <string name="settings_baby_born">Geboren am %1$s</string>
+    <string name="settings_group_reminders">Erinnerungen</string>
+    <string name="settings_reminders">Still-Erinnerungen</string>
+    <string name="settings_group_appearance">Darstellung</string>
+    <string name="settings_theme">Design</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Hell</string>
+    <string name="settings_theme_dark">Dunkel</string>
+    <string name="settings_theme_night">Nacht</string>
+    <string name="settings_group_data">Daten</string>
+    <string name="settings_backup">Sichern &amp; wiederherstellen</string>
+    <string name="settings_export">Exportieren (PDF / CSV)</string>
+    <string name="settings_group_privacy">Datenschutz &amp; Sicherheit</string>
+    <string name="settings_secure_screen">Inhalt in der App-Übersicht verbergen</string>
+    <string name="settings_secure_screen_supporting">Verhindert auch Screenshots</string>
+    <string name="settings_crash_reports">Absturzberichte</string>
+    <string name="settings_crash_reports_supporting">Aus, solange du sie nicht einschaltest</string>
+    <string name="settings_crash_explainer_title">Absturzberichte senden?</string>
+    <string name="settings_crash_explainer_text">Wenn die App abstürzt, werden technische Details (Gerätemodell, Betriebssystem- und App-Version, Fehlerdetails) und eine zufällige Installations-ID an Google Firebase Crashlytics gesendet. Die Daten deines Babys, Namen, Notizen und Einträge werden nie gesendet. Du kannst das jederzeit ausschalten.</string>
+    <string name="settings_crash_turn_on">Einschalten</string>
+    <string name="settings_delete_all">Alle Daten löschen</string>
+    <string name="settings_delete_title">Alle Daten löschen?</string>
+    <string name="settings_delete_text">Dadurch werden das Profil deines Babys, alle Einträge, Fotos, Audios und Videos, deine Erinnerungen und alle Einstellungen dauerhaft von diesem Handy gelöscht. Das kann nicht rückgängig gemacht werden. Sicherungen, die du woanders gespeichert hast, bleiben erhalten.</string>
+    <string name="settings_delete_back_up_first">Erst sichern</string>
+    <string name="settings_delete_confirm">Alles löschen</string>
+    <string name="settings_delete_failed">Etwas ist schiefgelaufen. Es wurde nichts oder nur teilweise gelöscht – bitte versuche es noch einmal.</string>
+    <string name="settings_group_safety">Sicherheit im Notfall</string>
+    <string name="settings_emergency_info">Notfall-Informationen</string>
+    <string name="settings_about">Über &amp; Rechtliches</string>
+    <string name="settings_about_version">Version %1$s (%2$d) · %3$s · Neuigkeiten</string>
+    <string name="settings_flavor_foss">F-Droid</string>
+    <string name="settings_flavor_play">Google Play</string>
+    <string name="settings_flavor_ios">App Store</string>
+
+    <string name="profile_title">Babyprofil</string>
+    <string name="profile_name">Name</string>
+    <string name="profile_birth_date">Geburtsdatum</string>
+    <string name="profile_birth_date_choose">Geburtsdatum wählen</string>
+    <string name="profile_birth_weight">Geburtsgewicht</string>
+    <string name="profile_birth_length">Größe bei Geburt</string>
+    <string name="profile_optional">Optional</string>
+    <string name="profile_unit_kg">kg</string>
+    <string name="profile_unit_g">g</string>
+    <string name="profile_unit_cm">cm</string>
+    <string name="profile_error_name">Bitte gib einen Namen ein.</string>
+    <string name="profile_error_birth_date_missing">Bitte wähle das Geburtsdatum.</string>
+    <string name="profile_error_birth_date_future">Das Geburtsdatum darf nicht in der Zukunft liegen.</string>
+    <string name="profile_error_weight">Bitte prüfe Gewicht und Einheit (kg oder g) – es sieht nach einem Tippfehler aus.</string>
+    <string name="profile_error_length">Bitte prüfe die Größe – sie sieht nach einem Tippfehler aus.</string>
+</resources>

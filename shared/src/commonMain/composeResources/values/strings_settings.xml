@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings (SCREENS.md §10) and the baby profile form (onboarding step 4, Settings → Baby). -->
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_group_baby">Baby</string>
+    <string name="settings_baby_add">Add baby profile</string>
+    <string name="settings_baby_born">Born %1$s</string>
+    <string name="settings_group_reminders">Reminders</string>
+    <string name="settings_reminders">Feeding reminders</string>
+    <string name="settings_group_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_night">Night</string>
+    <string name="settings_group_data">Data</string>
+    <string name="settings_backup">Backup &amp; restore</string>
+    <string name="settings_export">Export (PDF / CSV)</string>
+    <string name="settings_group_privacy">Privacy &amp; security</string>
+    <string name="settings_secure_screen">Hide content in app switcher</string>
+    <string name="settings_secure_screen_supporting">Also blocks screenshots</string>
+    <string name="settings_crash_reports">Crash reports</string>
+    <string name="settings_crash_reports_supporting">Off unless you turn them on</string>
+    <string name="settings_crash_explainer_title">Send crash reports?</string>
+    <string name="settings_crash_explainer_text">If the app crashes, technical details (device model, operating system and app version, error details) and a random installation ID are sent to Google Firebase Crashlytics. Your baby’s data, names, notes and records are never sent. You can turn this off at any time.</string>
+    <string name="settings_crash_turn_on">Turn on</string>
+    <string name="settings_delete_all">Delete all data</string>
+    <string name="settings_delete_title">Delete all data?</string>
+    <string name="settings_delete_text">This permanently deletes your baby’s profile, every record, photo, audio and video, your reminders and all settings from this phone. It can’t be undone. Backups you saved elsewhere are not affected.</string>
+    <string name="settings_delete_back_up_first">Back up first</string>
+    <string name="settings_delete_confirm">Delete everything</string>
+    <string name="settings_delete_failed">Something went wrong. Nothing was deleted, or only partly — please try again.</string>
+    <string name="settings_group_safety">Safety</string>
+    <string name="settings_emergency_info">Emergency information</string>
+    <string name="settings_about">About &amp; legal</string>
+    <string name="settings_about_version">Version %1$s (%2$d) · %3$s · What’s new</string>
+    <string name="settings_flavor_foss">F-Droid</string>
+    <string name="settings_flavor_play">Google Play</string>
+    <string name="settings_flavor_ios">App Store</string>
+
+    <string name="profile_title">Baby profile</string>
+    <string name="profile_name">Name</string>
+    <string name="profile_birth_date">Date of birth</string>
+    <string name="profile_birth_date_choose">Choose date of birth</string>
+    <string name="profile_birth_weight">Birth weight</string>
+    <string name="profile_birth_length">Birth length</string>
+    <string name="profile_optional">Optional</string>
+    <string name="profile_unit_kg">kg</string>
+    <string name="profile_unit_g">g</string>
+    <string name="profile_unit_cm">cm</string>
+    <string name="profile_error_name">Please enter a name.</string>
+    <string name="profile_error_birth_date_missing">Please choose the date of birth.</string>
+    <string name="profile_error_birth_date_future">The date of birth can’t be in the future.</string>
+    <string name="profile_error_weight">Please check the weight and the unit (kg or g) — it looks like a typo.</string>
+    <string name="profile_error_length">Please check the length — it looks like a typo.</string>
+</resources>

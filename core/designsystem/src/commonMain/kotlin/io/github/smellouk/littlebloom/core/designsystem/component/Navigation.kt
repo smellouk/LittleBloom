@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
@@ -25,6 +26,7 @@ import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
  * @param selectedIcon selected icon (defaults to [icon]).
  * @param showDot small dot badge without a number (e.g. while a feeding timer runs).
  * @param dotDescription screen-reader text for the dot, e.g. "Timer running".
+ * @param testTag optional test tag of the item (E2E tests).
  */
 @Immutable
 public data class LbNavItem<K>(
@@ -34,6 +36,7 @@ public data class LbNavItem<K>(
     val selectedIcon: ImageVector = icon,
     val showDot: Boolean = false,
     val dotDescription: String? = null,
+    val testTag: String? = null,
 )
 
 /** The app's 5 destinations in order, with their icons; labels come from the feature's strings. */
@@ -61,6 +64,7 @@ public fun <K> LbNavigationBar(
             NavigationBarItem(
                 selected = selected,
                 onClick = { onSelect(item.key) },
+                modifier = if (item.testTag != null) Modifier.testTag(item.testTag) else Modifier,
                 alwaysShowLabel = true,
                 icon = {
                     BadgedBox(badge = { if (item.showDot) Badge(containerColor = MaterialTheme.colorScheme.primary) }) {
