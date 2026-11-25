@@ -3,7 +3,13 @@ package io.github.smellouk.littlebloom.core.model
 import kotlin.time.Duration
 import kotlin.time.Instant
 
-public enum class BreastSide { LEFT, RIGHT }
+public enum class BreastSide {
+    LEFT,
+    RIGHT,
+    ;
+
+    public val opposite: BreastSide get() = if (this == LEFT) RIGHT else LEFT
+}
 
 /** Which breasts were used during a session (derived). */
 public enum class FeedingSides { LEFT, RIGHT, BOTH, NONE }
@@ -14,6 +20,15 @@ public enum class FeedingSides { LEFT, RIGHT, BOTH, NONE }
  * Durations already accumulated per side are stored in [leftDuration]/[rightDuration]. While a
  * session is running, the currently active side's time since [activeSideStartedAt] is NOT yet
  * included — use [durationOn] with the current time. This keeps timers correct across process death.
+ *
+ * States of a running session:
+ * - side active: [activeSide] and [activeSideStartedAt] set;
+ * - paused: [activeSide] set (the side to resume), [activeSideStartedAt] null — paused time is not
+ *   counted;
+ * - side not chosen yet (e.g. started from a reminder without a suggestion): both null.
+ *
+ * Once finished, [activeSide] keeps the last active side ("finishing side", used for the suggested
+ * next side) or null if unknown, and [activeSideStartedAt] is null.
  */
 public data class Feeding(
     val id: RecordId,
@@ -26,6 +41,12 @@ public data class Feeding(
     val note: String? = null,
 ) {
     public val isRunning: Boolean get() = endedAt == null
+
+    /** Running, a side was chosen, but the timer is paused. */
+    public val isPaused: Boolean get() = isRunning && activeSide != null && activeSideStartedAt == null
+
+    /** The last active side of a finished session, or null when unknown or still running. */
+    public val finishingSide: BreastSide? get() = if (isRunning) null else activeSide
 
     public fun durationOn(side: BreastSide, now: Instant): Duration {
         val stored = if (side == BreastSide.LEFT) leftDuration else rightDuration
