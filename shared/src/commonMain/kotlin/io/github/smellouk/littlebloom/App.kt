@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
@@ -27,6 +30,8 @@ import org.koin.compose.viewmodel.koinViewModel
 fun App() {
     val viewModel = koinViewModel<AppGateViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // Bumped when a feeding is started from the reminder alarm: the main app shows the Feeding tab.
+    var openFeedingRequest by remember { mutableIntStateOf(0) }
     LittleBloomTheme(themeMode = state.themeMode) {
         Box(
             Modifier
@@ -47,9 +52,21 @@ fun App() {
                         startOnFeeding = state.startOnFeeding,
                         feedingRunning = state.feedingRunning,
                         sleepRunning = state.sleepRunning,
+                        openFeedingRequest = openFeedingRequest,
                     )
             }
-            ReminderAlarmGate()
+            ReminderAlarmGate(
+                onFeedingStarted = {
+                    // Outside main (re-acceptance) the running feeding opens main on the Feeding tab.
+                    if (state.gate ==
+                        AppGate.MAIN
+                    ) {
+                        openFeedingRequest++
+                    } else {
+                        viewModel.onAction(AppAction.RecordFeedingFirst)
+                    }
+                },
+            )
         }
     }
 }
