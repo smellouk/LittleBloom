@@ -20,10 +20,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         UNUserNotificationCenter.current().delegate = ReminderNotificationDelegate.shared
 
         let koin = KoinIos.shared
-        let alarmScheduler = ReminderAlarmScheduler()
         koin.start(
-            alarmScheduler: alarmScheduler,
-            upcomingAlarmScheduler: alarmScheduler,
+            alarmBackend: ReminderAlarmScheduler(),
             reminderHealthProvider: healthProvider,
             crashReporter: crashReporting.reporter,
             notificationPermissionRequester: IosNotificationPermissionRequester(healthProvider: healthProvider),
@@ -49,14 +47,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     func appDidBecomeActive() {
         // AlarmKit doesn't tell the app it was opened from an alarm. A ringing alarm while we
         // become active means the parent most likely tapped it: silence it and let the in-app
-        // alarm screen take over.
+        // alarm screen of that baby take over.
         healthProvider.refresh()
         Task { @MainActor in
             if #available(iOS 26, *),
-               let slotName = await AlarmKitReminderBackend.shared.stopAlerting(),
-               let slot = AlarmSlot.named(slotName) {
-                IosReminderBridge.shared.openAlarmScreen()
-                IosReminderBridge.shared.onAlarmFired(slot: slot, completion: nil)
+               let ringing = await AlarmKitReminderBackend.shared.stopAlerting(),
+               let slot = AlarmSlot.named(ringing.slot) {
+                IosReminderBridge.shared.openAlarmScreen(babyId: ringing.babyId)
+                IosReminderBridge.shared.onAlarmFired(babyId: ringing.babyId, slot: slot, completion: nil)
             }
             IosReminderBridge.shared.reconcile()
         }

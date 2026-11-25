@@ -6,11 +6,17 @@ import UIKit
 @available(iOS 26, *)
 struct FeedingReminderMetadata: AlarmMetadata {
     let slot: String
+    let babyId: String
 }
 
 /// iOS 26+: alarm-style alert that breaks through Silent/Focus (REMINDERS.md §4).
 /// Stop dismisses; the secondary button is Snooze (custom App Intent, so the domain records the
-/// snooze as its own SNOOZE slot). Tapping the alarm opens the app.
+/// snooze as its own SNOOZE slot of that baby). Tapping the alarm opens the app.
+///
+/// Ids are per baby: one stable UUID per baby and slot, one per baby and upcoming instant
+/// (`ReminderIds`). A registry in UserDefaults maps every id we scheduled to its baby and slot, so
+/// a ringing alarm can be routed to the right baby and alarms of the single-baby version (not in
+/// the registry) can be removed.
 @available(iOS 26, *)
 @MainActor
 final class AlarmKitReminderBackend {
@@ -28,6 +34,8 @@ final class AlarmKitReminderBackend {
     /// Set once AlarmKit failed to answer in time; the router then uses notifications for the rest
     /// of the session so reminders still work and the app never stalls again.
     private(set) var isUnresponsive = false
+
+    private let registry = AlarmRegistry()
 
     /// Runs a blocking AlarmKit call off the main thread. Returns nil on timeout.
     private func offMain<T: Sendable>(_ body: @escaping @Sendable () -> T) async -> T? {
@@ -64,24 +72,28 @@ final class AlarmKitReminderBackend {
         }
     }
 
-    func schedule(slot: String, at date: Date) async throws {
-        let id = alarmId(for: slot)
-        guard await cancel(slot: slot) else { throw AlarmKitUnresponsive() }
-        try await schedule(id: id, slot: slot, at: date)
+    func schedule(_ target: ReminderTarget, slot: String, at date: Date) async throws {
+        let id = ReminderIds.alarmId(babyId: target.babyId, slot: slot)
+        guard await cancel(babyId: target.babyId, slot: slot) else { throw AlarmKitUnresponsive() }
+        registry.add(id, babyId: target.babyId, slot: slot, upcoming: false)
+        try await schedule(id: id, target: target, slot: slot, at: date)
     }
 
-    /// Makes the upcoming fixed-time alarms (one fresh UUID each, firing as PLANNED) match [dates]:
+    /// Makes [target]'s upcoming fixed-time alarms (firing as that baby's PLANNED) match [dates]:
     /// keeps the ones already scheduled, cancels the rest and returns the dates AlarmKit refused
-    /// (e.g. maximumLimitReached), so the caller can fall back to notifications for them.
-    /// A ringing alarm is never cancelled here; it goes away when the parent handles it.
-    func syncUpcoming(_ dates: [Date]) async -> [Date] {
-        let wanted = Set(dates.filter { $0.timeIntervalSinceNow >= 1 })
-        guard let existing = await upcomingAlarms() else { return dates }
-        var kept = Set<Date>()
+    /// (e.g. maximumLimitReached), so the caller can fall back to notifications for them. Other
+    /// babies' alarms are never touched. A ringing alarm is never cancelled here.
+    func syncUpcoming(_ target: ReminderTarget, dates: [Date]) async -> [Date] {
+        let wanted = Dictionary(
+            dates.filter { $0.timeIntervalSinceNow >= 1 }.map { (ReminderIds.upcomingAlarmId(babyId: target.babyId, at: $0), $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        guard let existing = await upcomingAlarms(babyId: target.babyId) else { return dates }
+        var kept = Set<UUID>()
         var toCancel: [UUID] = []
         for alarm in existing where alarm.state != .alerting {
-            if case let .fixed(date)? = alarm.schedule, wanted.contains(date), !kept.contains(date) {
-                kept.insert(date)
+            if wanted[alarm.id] != nil {
+                kept.insert(alarm.id)
             } else {
                 toCancel.append(alarm.id)
             }
@@ -90,70 +102,87 @@ final class AlarmKitReminderBackend {
             let ids = toCancel
             guard await offMain({ () -> Bool in ids.forEach { try? AlarmManager.shared.cancel(id: $0) }; return true }) != nil
             else { return dates }
+            ids.forEach(registry.remove)
         }
         var failed: [Date] = []
-        for date in wanted.subtracting(kept).sorted() {
+        for (id, date) in wanted.sorted(by: { $0.value < $1.value }) where !kept.contains(id) {
             do {
-                try await schedule(id: UUID(), slot: AlarmSlot.planned.name, at: date)
+                registry.add(id, babyId: target.babyId, slot: AlarmSlot.planned.name, upcoming: true)
+                try await schedule(id: id, target: target, slot: AlarmSlot.planned.name, at: date)
             } catch {
+                registry.remove(id)
                 failed.append(date)
             }
         }
         return failed
     }
 
-    func cancelUpcoming() async {
-        guard let existing = await upcomingAlarms() else { return }
+    func cancelUpcoming(babyId: String) async {
+        guard let existing = await upcomingAlarms(babyId: babyId) else { return }
         let ids = existing.filter { $0.state != .alerting }.map(\.id)
         guard !ids.isEmpty else { return }
-        _ = await offMain { () -> Bool in ids.forEach { try? AlarmManager.shared.cancel(id: $0) }; return true }
+        if await offMain({ () -> Bool in ids.forEach { try? AlarmManager.shared.cancel(id: $0) }; return true }) != nil {
+            ids.forEach(registry.remove)
+        }
     }
 
-    /// Stops every alarm that is ringing right now and returns the slot of the first one, or nil.
-    /// Called when the app becomes active over a ringing alarm: the in-app alarm screen takes over,
-    /// and nothing else would stop an upcoming alarm (only the two slot UUIDs get rescheduled).
+    /// Stops every alarm that is ringing right now and returns the baby and slot of the first one.
+    /// Called when the app becomes active over a ringing alarm: the in-app alarm screen takes over.
     /// Stopping a one-off alarm removes only that alarm; later occurrences have their own UUIDs.
-    func stopAlerting() async -> String? {
+    /// An alarm not in the registry (single-baby version) has no baby id: nil means the active baby.
+    func stopAlerting() async -> (babyId: String?, slot: String)? {
         guard !isUnresponsive, AlarmManager.shared.authorizationState == .authorized else { return nil }
-        let snoozeId = alarmId(for: AlarmSlot.snooze.name)
         let firstId: UUID?? = await offMain {
             let alerting = ((try? AlarmManager.shared.alarms) ?? []).filter { $0.state == .alerting }
             alerting.forEach { try? AlarmManager.shared.stop(id: $0.id) }
             return alerting.first?.id
         }
         guard let first = firstId ?? nil else { return nil }
-        return first == snoozeId ? AlarmSlot.snooze.name : AlarmSlot.planned.name
+        guard let entry = registry.entry(first) else { return (nil, AlarmSlot.planned.name) }
+        return (entry.babyId, entry.slot)
     }
 
-    private func schedule(id: UUID, slot: String, at date: Date) async throws {
+    /// Cancels alarms of the single-baby version: every alarm of ours that isn't in the registry.
+    func removeLegacy() async {
+        guard !isUnresponsive, AlarmManager.shared.authorizationState == .authorized else { return }
+        let known = registry.ids
+        _ = await offMain { () -> Bool in
+            ((try? AlarmManager.shared.alarms) ?? [])
+                .filter { $0.state != .alerting && !known.contains($0.id) }
+                .forEach { try? AlarmManager.shared.cancel(id: $0.id) }
+            return true
+        }
+        ["PLANNED", "SNOOZE"].forEach { UserDefaults.standard.removeObject(forKey: "reminder.alarmKit.id.\($0)") }
+    }
+
+    private func schedule(id: UUID, target: ReminderTarget, slot: String, at date: Date) async throws {
         let attributes = AlarmAttributes<FeedingReminderMetadata>(
-            presentation: AlarmPresentation(alert: Self.alert()),
-            metadata: FeedingReminderMetadata(slot: slot),
+            presentation: AlarmPresentation(alert: Self.alert(babyName: target.babyName)),
+            metadata: FeedingReminderMetadata(slot: slot, babyId: target.babyId),
             tintColor: Self.tint
         )
         let configuration = AlarmManager.AlarmConfiguration<FeedingReminderMetadata>.alarm(
             schedule: .fixed(max(date, Date().addingTimeInterval(1))),
             attributes: attributes,
-            stopIntent: StopReminderIntent(slot: slot),
-            secondaryIntent: SnoozeReminderIntent(slot: slot),
+            stopIntent: StopReminderIntent(slot: slot, babyId: target.babyId),
+            secondaryIntent: SnoozeReminderIntent(slot: slot, babyId: target.babyId),
             sound: .default
         )
         _ = try await AlarmManager.shared.schedule(id: id, configuration: configuration)
     }
 
-    /// Every alarm of ours that isn't one of the two slots. All alarms in AlarmManager belong to
-    /// this app, so anything else is an upcoming fixed-time alarm.
+    /// The baby's upcoming fixed-time alarms (registered as upcoming for [babyId]).
     /// nil = AlarmKit didn't answer in time.
-    private func upcomingAlarms() async -> [Alarm]? {
+    private func upcomingAlarms(babyId: String) async -> [Alarm]? {
         guard AlarmManager.shared.authorizationState == .authorized else { return [] }
-        let slotIds: Set<UUID> = [alarmId(for: AlarmSlot.planned.name), alarmId(for: AlarmSlot.snooze.name)]
-        return await offMain { ((try? AlarmManager.shared.alarms) ?? []).filter { !slotIds.contains($0.id) } }
+        let ids = registry.upcomingIds(babyId: babyId)
+        return await offMain { ((try? AlarmManager.shared.alarms) ?? []).filter { ids.contains($0.id) } }
     }
 
     /// Returns false if AlarmKit didn't answer in time.
     @discardableResult
-    func cancel(slot: String) async -> Bool {
-        let id = alarmId(for: slot)
+    func cancel(babyId: String, slot: String) async -> Bool {
+        let id = ReminderIds.alarmId(babyId: babyId, slot: slot)
         guard AlarmManager.shared.authorizationState == .authorized else { return true }
         let done: Bool? = await offMain { () -> Bool in
             if (try? AlarmManager.shared.alarms)?.contains(where: { $0.id == id }) == true {
@@ -164,19 +193,8 @@ final class AlarmKitReminderBackend {
         return done != nil
     }
 
-    /// One stable UUID per slot, so re-scheduling replaces the alarm and survives relaunches.
-    private func alarmId(for slot: String) -> UUID {
-        let key = "reminder.alarmKit.id.\(slot)"
-        let defaults = UserDefaults.standard
-        if let stored = defaults.string(forKey: key), let id = UUID(uuidString: stored) {
-            return id
-        }
-        let id = UUID()
-        defaults.set(id.uuidString, forKey: key)
-        return id
-    }
-
-    private static func alert() -> AlarmPresentation.Alert {
+    private static func alert(babyName: String) -> AlarmPresentation.Alert {
+        let title: LocalizedStringResource = "reminder.title.baby \(babyName)"
         let snooze = AlarmButton(
             text: "reminder.action.snooze",
             textColor: .white,
@@ -184,17 +202,55 @@ final class AlarmKitReminderBackend {
         )
         if #available(iOS 26.1, *) {
             return AlarmPresentation.Alert(
-                title: "reminder.title",
+                title: title,
                 secondaryButton: snooze,
                 secondaryButtonBehavior: .custom
             )
         }
         return AlarmPresentation.Alert(
-            title: "reminder.title",
+            title: title,
             stopButton: AlarmButton(text: "reminder.action.stop", textColor: .white, systemImageName: "stop.circle"),
             secondaryButton: snooze,
             secondaryButtonBehavior: .custom
         )
+    }
+}
+
+/// Every AlarmKit id we scheduled, with its baby and slot (UserDefaults; ids only, no names).
+@MainActor
+private final class AlarmRegistry {
+    struct Entry {
+        let babyId: String
+        let slot: String
+        let upcoming: Bool
+    }
+
+    private static let key = "reminder.alarmKit.registry"
+
+    private var entries: [String: [String: String]] {
+        get { UserDefaults.standard.dictionary(forKey: Self.key) as? [String: [String: String]] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: Self.key) }
+    }
+
+    var ids: Set<UUID> { Set(entries.keys.compactMap(UUID.init(uuidString:))) }
+
+    func add(_ id: UUID, babyId: String, slot: String, upcoming: Bool) {
+        entries[id.uuidString] = ["baby": babyId, "slot": slot, "upcoming": upcoming ? "1" : "0"]
+    }
+
+    func remove(_ id: UUID) {
+        entries[id.uuidString] = nil
+    }
+
+    func entry(_ id: UUID) -> Entry? {
+        guard let value = entries[id.uuidString], let baby = value["baby"], let slot = value["slot"] else { return nil }
+        return Entry(babyId: baby, slot: slot, upcoming: value["upcoming"] == "1")
+    }
+
+    func upcomingIds(babyId: String) -> Set<UUID> {
+        Set(entries.compactMap { key, value in
+            value["baby"] == babyId && value["upcoming"] == "1" ? UUID(uuidString: key) : nil
+        })
     }
 }
 
