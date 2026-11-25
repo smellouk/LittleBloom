@@ -155,6 +155,23 @@ class AttachmentAndObservationTest {
         }
 
     @Test
+    fun add_sourceCannotBeDeleted_keepsCommittedAttachmentReadable() =
+        runTest {
+            val store = store()
+            observations().upsert(observation("o1", t0))
+            val dir = File(temp.root, "readonly").apply { mkdirs() }
+            val content = randomBytes(1000)
+            val source = File(dir, "photo.jpg").apply { writeBytes(content) }
+            dir.setWritable(false)
+            try {
+                val attachment = store.add(RecordId("o1"), AttachmentKind.PHOTO, "image/jpeg", source.path)
+                assertContentEquals(content, File(store.decryptToCache(attachment)).readBytes())
+            } finally {
+                dir.setWritable(true)
+            }
+        }
+
+    @Test
     fun observeRecent_limitsNewestFirst() =
         runTest {
             val repo = observations()

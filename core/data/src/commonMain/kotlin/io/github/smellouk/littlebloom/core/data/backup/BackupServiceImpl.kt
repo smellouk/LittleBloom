@@ -21,6 +21,9 @@ import io.github.smellouk.littlebloom.core.domain.common.DispatcherProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.model.RecordId
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.io.IOException
@@ -71,8 +74,14 @@ internal class BackupServiceImpl(
         require(iterations in 1..MAX_ITERATIONS)
     }
 
+    /** Backup, restore and undo share the attachment and recovery files; never interleave them. */
+    private val mutex = Mutex()
+
+    private suspend inline fun <T> exclusive(crossinline block: suspend CoroutineScope.() -> T): T =
+        mutex.withLock { withContext(dispatchers.io) { block() } }
+
     override suspend fun createBackup(password: CharArray): BackupResult =
-        withContext(dispatchers.io) {
+        exclusive {
             val passwordBytes = password.encodeUtf8()
             try {
                 val outDir = Files.ensureDir(dirs.backupOut)
@@ -100,7 +109,7 @@ internal class BackupServiceImpl(
         sourcePath: String,
         password: CharArray,
     ): RestoreResult =
-        withContext(dispatchers.io) {
+        exclusive {
             val passwordBytes = password.encodeUtf8()
             try {
                 restoreFrom(Path(sourcePath), takeSnapshot = true) { header ->
@@ -112,17 +121,18 @@ internal class BackupServiceImpl(
             }
         }
 
-    override suspend fun lastSnapshotAt(): Instant? =
-        withContext(dispatchers.io) {
-            if (!Files.exists(snapshotPath)) return@withContext null
-            runCatching {
-                Files.source(snapshotMetaPath).buffered().use { it.readString().trim().toLong() }
-            }.getOrNull()?.let { Instant.fromEpochMilliseconds(it) }
-        }
+    override suspend fun lastSnapshotAt(): Instant? = withContext(dispatchers.io) { readSnapshotTime() }
+
+    private fun readSnapshotTime(): Instant? {
+        if (!Files.exists(snapshotPath)) return null
+        return runCatching {
+            Files.source(snapshotMetaPath).buffered().use { it.readString().trim().toLong() }
+        }.getOrNull()?.let { Instant.fromEpochMilliseconds(it) }
+    }
 
     override suspend fun undoLastRestore(): RestoreResult =
-        withContext(dispatchers.io) {
-            if (!Files.exists(snapshotPath)) return@withContext RestoreResult.Failure(BackupError.IO_ERROR)
+        exclusive {
+            if (!Files.exists(snapshotPath)) return@exclusive RestoreResult.Failure(BackupError.IO_ERROR)
             val result =
                 restoreFrom(snapshotPath, takeSnapshot = false) { header ->
                     if (header.kdf != KDF_RAW_KEY) throw BackupFailure(BackupError.CORRUPT_FILE)
@@ -133,8 +143,8 @@ internal class BackupServiceImpl(
         }
 
     override suspend fun deleteExpiredSnapshot(maxAge: Duration) {
-        val takenAt = lastSnapshotAt()
-        withContext(dispatchers.io) {
+        exclusive {
+            val takenAt = readSnapshotTime()
             if (takenAt == null || clock.now() - takenAt > maxAge) deleteSnapshot()
         }
     }
@@ -290,39 +300,47 @@ internal class BackupServiceImpl(
                 return RestoreResult.Failure(stagingError(e))
             }
 
-        try {
-            if (takeSnapshot) writeSnapshot()
-            db.transaction {
-                db.deleteAllRows(includeDeviceState = false)
-                staged.data.babies.forEach { db.babyQueries.insertRaw(it.toRow()) }
-                staged.data.feedings.forEach { db.feedingQueries.insertRaw(it.toRow()) }
-                staged.data.diapers.forEach { db.diaperQueries.insertRaw(it.toRow()) }
-                staged.data.sleeps.forEach { db.sleepQueries.insertRaw(it.toRow()) }
-                staged.data.measurements.forEach { db.measurementQueries.insertRaw(it.toRow()) }
-                staged.data.observations.forEach { db.observationQueries.insertRaw(it.toRow()) }
-                staged.data.attachments.forEach {
-                    db.attachmentQueries.insertRaw(it.toRow(staged.fileNames.getValue(it.id)))
-                }
-                staged.data.reminderPlan?.let { db.reminderQueries.insertPlanRaw(it.toRow()) }
+        val replacedFileNames =
+            try {
+                if (takeSnapshot) writeSnapshot()
+                swap(staged)
+            } catch (e: CancellationException) {
+                stagedFiles.forEach { Files.delete(it) }
+                throw e
+            } catch (
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
+                stagedFiles.forEach { Files.delete(it) }
+                return RestoreResult.Failure(BackupError.IO_ERROR)
             }
-        } catch (e: CancellationException) {
-            stagedFiles.forEach { Files.delete(it) }
-            throw e
-        } catch (
-            @Suppress("TooGenericExceptionCaught") e: Exception,
-        ) {
-            stagedFiles.forEach { Files.delete(it) }
-            return RestoreResult.Failure(BackupError.IO_ERROR)
-        }
 
-        // Committed: old files are now unreferenced. Failures here only leave orphaned ciphertext.
+        // Committed: only files referenced by the replaced rows are now unreferenced (files of
+        // attachments being added concurrently are left alone). Failures only leave orphans.
         val keep = staged.fileNames.values.toSet()
         runCatching {
-            Files.list(dirs.attachments).filter { it.name !in keep }.forEach { Files.delete(it) }
+            replacedFileNames.filter { it !in keep }.forEach { files.deleteEncrypted(it) }
             files.clearDecrypted()
         }
         return RestoreResult.Success
     }
+
+    /** Replaces all record rows in one transaction; returns the file names the old rows used. */
+    private fun swap(staged: Staged): List<String> =
+        db.transactionWithResult {
+            val oldFileNames = db.attachmentQueries.selectAllFileNames().executeAsList()
+            db.deleteAllRows(includeDeviceState = false)
+            staged.data.babies.forEach { db.babyQueries.insertRaw(it.toRow()) }
+            staged.data.feedings.forEach { db.feedingQueries.insertRaw(it.toRow()) }
+            staged.data.diapers.forEach { db.diaperQueries.insertRaw(it.toRow()) }
+            staged.data.sleeps.forEach { db.sleepQueries.insertRaw(it.toRow()) }
+            staged.data.measurements.forEach { db.measurementQueries.insertRaw(it.toRow()) }
+            staged.data.observations.forEach { db.observationQueries.insertRaw(it.toRow()) }
+            staged.data.attachments.forEach {
+                db.attachmentQueries.insertRaw(it.toRow(staged.fileNames.getValue(it.id)))
+            }
+            staged.data.reminderPlan?.let { db.reminderQueries.insertPlanRaw(it.toRow()) }
+            oldFileNames
+        }
 
     private fun stagingError(e: Exception): BackupError =
         when (e) {

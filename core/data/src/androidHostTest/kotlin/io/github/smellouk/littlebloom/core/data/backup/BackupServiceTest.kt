@@ -312,6 +312,20 @@ class BackupServiceTest {
         }
 
     @Test
+    fun restore_leavesFilesNotReferencedByReplacedRowsAlone() =
+        runTest {
+            seed()
+            val backup = backupFile()
+            // E.g. an attachment being encrypted concurrently, not yet in the database.
+            val inFlight = File(File(temp.dirs.filesDir, "attachments"), "in-flight.bin.tmp").apply { writeText("x") }
+
+            assertEquals(RestoreResult.Success, service().restore(backup.path, password))
+
+            assertTrue(inFlight.exists())
+            assertEquals(3, File(temp.dirs.filesDir, "attachments").listFiles()!!.size)
+        }
+
+    @Test
     fun restore_idThatIsNotPathSafe_failsAsCorrupt() =
         runTest {
             seed()
