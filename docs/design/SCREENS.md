@@ -485,33 +485,42 @@ immediately** (tap 2) with time = now:
 List:
 ```
 ┌────────────────────────────────────┐
-│ Symptoms                  [✚]      │
+│ Observations          [Emergency]  │
 ├────────────────────────────────────┤
-│ (All)(Noisy breathing)(Feeding…)→  │  scrollable chips
+│ ⓘ Your own notes for you and your  │  compact, "Got it" dismisses
+│   doctor. The app doesn't…  Got it │  (list + form, per app session)
+│ [ Category: All ▾ ]                │  opens a sheet: All + 8 categories
 │ Today                              │
 │ ▣ Noisy breathing          10:05   │
 │   "Louder when lying on back…"     │
-│   📎 1 audio                        │
+│   1 audio recording                │
 │ ▣ Coughing during feeding  07:30   │
 │ Yesterday                          │
 │ ▣ …                                │
 │                 [ + Add observation ]
 └────────────────────────────────────┘
 ```
+Bottom list padding keeps the last row and its menu fully above the FAB (also at 200 %).
 
 Add observation (full screen, not a sheet — longer form, attachments):
-1. Category — single-select list of the 8 PRD categories (radio rows, 56 dp), required.
-2. Date & time — defaults now.
-3. Description — multiline, **required** (PRD FR-06), any non-empty text; label "What did you
+1. Description — multiline, **required** (PRD FR-06), any non-empty text; label "What did you
    notice?" (no placeholder-only). Voice input from the keyboard is fine. Save stays enabled;
    pressing it with an empty description shows the inline message "Add a few words".
-4. Attachments — `[Photo]` `[Audio]` `[Video]` `[File]` buttons; thumbnails/waveform rows with
-   remove (×, 48 dp). Audio recorder: big record/stop button, elapsed `tnum`, playback before save.
-5. Additional notes — multiline optional.
+2. Category — labelled field "Category ▾" opening a sheet with the 8 PRD categories (radio rows,
+   56 dp), required. "Noisy breathing" shows "Also called stridor" as supporting text.
+3. Date & time — compact pair, defaults now.
+4. Photos, videos and audio — `[Take photo]` `[Choose photo]` `[Choose video]` `[Record audio]`;
+   rows with remove (×, 48 dp).
+5. Note — optional, collapsed behind "+ Add note" (shown open when the observation has one).
 6. `[Save]` sticky at bottom.
 
-- Info line at top (dismissible once): "This journal is for your records and your doctor. It doesn't
-  assess symptoms." Plus link "Emergency information".
+- While recording audio, a strip is pinned above Save (and above the keyboard):
+  "Recording audio · 0:23" + `[Stop and attach]`. Save reads "Stop recording and save" with the
+  hint "Save stops the recording and attaches it." If the recording can't be kept, the form stays
+  open with the problem message; Save again keeps the observation without audio. The status is a
+  polite live region announced once, not every second.
+- Info line (compact, dismissible): "Your own notes for you and your doctor. The app doesn’t assess
+  them." "Got it" hides it on list and form for the app session (no persisted setting yet).
 - No severity sliders, no scores, no colour-coded levels (FR-06).
 - States: empty ("No observations yet. You can note anything you'd like to show your doctor." +
   `[Add observation]`); filtered empty ("No observations in this category."); attachment too
@@ -554,6 +563,10 @@ Growth tab with a segmented control at top: `( Growth )( Sleep )` (DE: Wachstum 
 - Add measurement sheet: date (default today), weight (kg, 2 decimals or grams toggle), length (cm),
   head circumference (cm); at least one required.
 - Tap a measurement → edit sheet (same fields + `[Delete]`, soft delete + Undo).
+- Measurement rows: date as headline, then one labelled line each ("Weight: 4.21 kg",
+  "Length: 54 cm", "Head circumference: 37 cm"). Metric chips say "Head circumference" in full.
+- Chart: the newest point is selected and shown as "23 Nov: 4.21 kg"; tapping the chart selects
+  the nearest point. "Show measurements as a table" lists date + value (screen-reader equivalent).
 - Differences shown neutrally ("+160 g since 16.11."), no percentiles, no colours for up/down.
 - WHO toggle hidden entirely until the data licence is verified (FR-07).
 - States: empty ("Add the first measurement to see the chart." — birth values from profile appear
@@ -564,9 +577,9 @@ Growth tab with a segmented control at top: `( Growth )( Sleep )` (DE: Wachstum 
 ┌────────────────────────────────────┐
 │ ( Growth )( Sleep ●)               │
 │ ┌ Sleeping now ──────────────────┐ │
-│ │  0:42:10       [ Stop sleep ]  │ │
+│ │  42 min 10 sec [ Stop & save ] │ │
 │ └────────────────────────────────┘ │
-│ Today 9 h 20 min · This week ⌀ …   │
+│ Today, including this sleep: 9 h 20│
 │ (Day)(Week)                        │
 │ ▮▮▯▮▮▮▯  week bars (Canvas)        │
 │ 14:10–15:30   1 h 20 min           │
@@ -574,6 +587,9 @@ Growth tab with a segmented control at top: `( Growth )( Sleep )` (DE: Wachstum 
 │                  [ + Add sleep ]   │
 └────────────────────────────────────┘
 ```
+- Page title reads "Sleep" while the Sleep segment is selected. The running timer shows units
+  ("42 min 10 sec"); the line below says "Today, including this sleep: …" while one runs. No
+  7-day total in this line; the bars and history keep the week.
 - Start/stop from Home tile or here; timer survives kill.
 - No sleep-position or safe-sleep advice anywhere (FR-08); Settings → About links to the
   healthcare-professional guidance disclaimer.
@@ -633,6 +649,12 @@ Growth tab with a segmented control at top: `( Growth )( Sleep )` (DE: Wachstum 
 
 **Purpose:** never lose data; hand over to a new phone.
 
+Layout, in this order, each with an outcome-led line: **Backup** — "Save a password-protected
+copy…" with the primary `[Create backup]` and the reminder choice; **Export** — "Create a report
+to share…" with `[Create report]` (the only export entry on this screen); **Restore** — "Replace
+the records on this phone using a saved backup…" with a secondary `[Choose backup file]` and,
+when available, "Undo last restore".
+
 Backup flow:
 1. Screen shows last backup ("Last backup: 18.11., 21:03 · 42 MB" or "Never backed up" in warning
    tone, not red).
@@ -645,9 +667,13 @@ Backup flow:
 5. Success: "Backup saved to Downloads/littlebloom-2026-11-25.lbbackup" + haptic.
 
 Restore flow:
-1. `[Restore from backup]` → file picker → password → **confirmation dialog**: "Restoring replaces
-   all current data on this phone (6 weeks of records). This can't be undone." `[Cancel]`
-   `[Replace data]` (error-colour text). Offer "Back up current data first" link.
+1. `[Choose backup file]` → file picker → the picked backup is shown ("Backup from 18 Nov 2026"
+   + file name; the date comes from the file name because the manifest is encrypted, so no baby
+   name before the password is checked) → password → **confirmation dialog**: "Replace all
+   records?" / "All records on this phone will be replaced by this backup." / the selected
+   backup / "You can undo this restore for 7 days." / link "Back up current records first" /
+   `[Cancel]` `[Replace data]` (error-colour text). A wrong password keeps the password field and
+   its error in view.
 2. **Validate first:** the backup is decrypted and checked (format, version, integrity) into a
    staging area *before* anything about current data changes. Wrong password / corrupt / newer
    version stop here with current data untouched.
@@ -668,8 +694,11 @@ States: wrong password ("That password doesn't match this backup. Try again."), 
 incompatible newer version ("This backup is from a newer app version. Update Little Bloom first."),
 storage full.
 
-Export (Could): date range + record types checkboxes → `[Create PDF]` / `[Create CSV]` → share sheet
-/ file picker. PDF contains a header line "Records kept by parents. Not a medical assessment."
+Export (Could): short warning "This report isn't password-protected. Anyone with the file can read
+it." → date range (stacked at large text) + record types checkboxes → format "PDF report – easy
+to read" with "Change format" revealing "CSV – spreadsheet file" → one primary `[Create report]`
+→ then `[Save]` / `[Share]` (file picker / share sheet). Changing any option drops the created
+report; a saved copy is removed from the cache right away, a shared one when the screen closes. PDF contains a header line "Records kept by parents. Not a medical assessment."
 
 ---
 
