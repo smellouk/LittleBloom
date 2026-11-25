@@ -75,13 +75,17 @@ final class AlarmKitReminderBackend {
         }
     }
 
-    /// The slot of an alarm that is ringing right now (the parent probably opened the app from it).
-    func alertingSlot() -> String? {
-        guard AlarmManager.shared.authorizationState == .authorized,
-              let alerting = (try? AlarmManager.shared.alarms)?.first(where: { $0.state == .alerting })
-        else { return nil }
+    /// Stops every alarm that is ringing right now and returns the slot of the first one, or nil.
+    /// Called when the app becomes active over a ringing alarm: the in-app alarm screen takes over,
+    /// and nothing else would stop an upcoming alarm (only the two slot UUIDs get rescheduled).
+    /// Stopping a one-off alarm removes only that alarm; later occurrences have their own UUIDs.
+    func stopAlerting() -> String? {
+        guard AlarmManager.shared.authorizationState == .authorized else { return nil }
+        let alerting = ((try? AlarmManager.shared.alarms) ?? []).filter { $0.state == .alerting }
+        guard let first = alerting.first else { return nil }
+        alerting.forEach { try? AlarmManager.shared.stop(id: $0.id) }
         let snooze = AlarmSlot.snooze.name
-        return alerting.id == alarmId(for: snooze) ? snooze : AlarmSlot.planned.name
+        return first.id == alarmId(for: snooze) ? snooze : AlarmSlot.planned.name
     }
 
     private func schedule(id: UUID, slot: String, at date: Date) async throws {

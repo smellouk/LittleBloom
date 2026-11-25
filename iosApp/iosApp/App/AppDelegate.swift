@@ -48,9 +48,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     /// Foreground (and launch): recompute alarms and re-check permissions (REMINDERS.md §4).
     func appDidBecomeActive() {
         // AlarmKit doesn't tell the app it was opened from an alarm. A ringing alarm while we
-        // become active means the parent most likely tapped it: show the alarm screen.
+        // become active means the parent most likely tapped it: silence it and let the in-app
+        // alarm screen take over.
         if #available(iOS 26, *),
-           let slotName = AlarmKitReminderBackend.shared.alertingSlot(),
+           let slotName = AlarmKitReminderBackend.shared.stopAlerting(),
            let slot = AlarmSlot.named(slotName) {
             IosReminderBridge.shared.openAlarmScreen()
             IosReminderBridge.shared.onAlarmFired(slot: slot, completion: nil)
