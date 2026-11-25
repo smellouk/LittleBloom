@@ -42,3 +42,14 @@ compose.resources {
     publicResClass = false
     packageOfResClass = "io.github.smellouk.littlebloom.resources"
 }
+
+// Legal texts: docs/legal is the single source of truth (CLAUDE.md rule 7). Copy them into the
+// Compose resources before resources are processed. The copies are git-ignored.
+val syncLegalTexts by tasks.registering(Sync::class) {
+    from(rootProject.layout.projectDirectory.dir("docs/legal")) {
+        include("en/*.md", "de/*.md")
+    }
+    into(layout.projectDirectory.dir("src/commonMain/composeResources/files/legal"))
+}
+tasks.matching { it.name.contains("ComposeResources", ignoreCase = true) || it.name.startsWith("copyNonXmlValueResources") }
+    .configureEach { dependsOn(syncLegalTexts) }

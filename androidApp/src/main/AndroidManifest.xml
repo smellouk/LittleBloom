@@ -2,6 +2,25 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- docs/SECURITY_MODEL.md §5. INTERNET / ACCESS_NETWORK_STATE are declared only in src/play. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- User-granted. Never USE_EXACT_ALARM (Play restricts it to alarm-clock apps; ADR-0007). -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Symptom attachments, requested in context only. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- The camera/microphone permissions would otherwise make these features required. -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
     <application
         android:name=".LittleBloomApplication"
         android:allowBackup="false"
@@ -24,5 +43,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!--
+            Entry for the reminder alarm screen (full-screen intent / notification tap). Not
+            exported, so only this app's PendingIntents can start it; MainActivity shows itself over
+            the lock screen only when started through this alias. Name must match
+            core:platform AppIntents.ALARM_ENTRY_ACTIVITY.
+        -->
+        <activity-alias
+            android:name=".ReminderAlarmEntry"
+            android:exported="false"
+            android:targetActivity=".MainActivity" />
     </application>
 </manifest>

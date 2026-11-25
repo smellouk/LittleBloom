@@ -100,14 +100,115 @@ if (!placeholderGoogleServices.exists()) {
 
 // Only the play flavor talks to Google services.
 googleServices {
-    missingGoogleServicesStrategy = com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy.IGNORE
+    missingGoogleServicesStrategy =
+        com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy.IGNORE
 }
 
 dependencies {
     implementation(projects.shared)
+    implementation(projects.core.domain)
+    implementation(projects.core.platform)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.android)
 
     "playImplementation"(platform(libs.firebase.bom))
     "playImplementation"(libs.firebase.crashlytics)
+}
+
+// --- foss guarantees (CLAUDE.md rule 2, ADR-0004) -------------------------------------------
+
+/** Fails if the merged manifest requests any of [forbiddenPermissions]. */
+abstract class VerifyManifestPermissionsTask : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val mergedManifest: RegularFileProperty
+
+    @get:Input
+    abstract val forbiddenPermissions: ListProperty<String>
+
+    @TaskAction
+    fun verify() {
+        val document =
+            javax.xml.parsers.DocumentBuilderFactory
+                .newInstance()
+                .apply { isNamespaceAware = true }
+                .newDocumentBuilder()
+                .parse(mergedManifest.get().asFile)
+        val androidNs = "http://schemas.android.com/apk/res/android"
+        val requested =
+            listOf("uses-permission", "uses-permission-sdk-23").flatMap { tag ->
+                val nodes = document.getElementsByTagName(tag)
+                (0 until nodes.length).map { (nodes.item(it) as org.w3c.dom.Element).getAttributeNS(androidNs, "name") }
+            }
+        val found = requested.filter { it in forbiddenPermissions.get() }
+        if (found.isNotEmpty()) {
+            throw GradleException(
+                "foss must not request $found. Add <uses-permission tools:node=\"remove\"> in " +
+                    "src/foss/AndroidManifest.xml or drop the library that adds it.",
+            )
+        }
+    }
+}
+
+/** Fails if any resolved module belongs to a forbidden group prefix. */
+abstract class VerifyNoForbiddenDependenciesTask : DefaultTask() {
+    @get:Input
+    abstract val resolvedModules: ListProperty<String>
+
+    @get:Input
+    abstract val forbiddenGroups: ListProperty<String>
+
+    @TaskAction
+    fun verify() {
+        val found =
+            resolvedModules.get().filter { module ->
+                val group = module.substringBefore(':')
+                forbiddenGroups.get().any { group == it || group.startsWith("$it.") }
+            }
+        if (found.isNotEmpty()) throw GradleException("foss must not depend on Google/Firebase: $found")
+    }
+}
+
+androidComponents {
+    onVariants(selector().withName("fossRelease")) { variant ->
+        val manifest = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.MERGED_MANIFEST)
+        tasks.register<VerifyManifestPermissionsTask>("verifyFossNoInternet") {
+            group = "verification"
+            description = "Checks that the fossRelease merged manifest has no network permission."
+            mergedManifest.set(manifest)
+            forbiddenPermissions.set(listOf("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"))
+        }
+    }
+}
+
+tasks.register<VerifyNoForbiddenDependenciesTask>("verifyFossNoGoogle") {
+    group = "verification"
+    description = "Checks that fossReleaseRuntimeClasspath has no Firebase / Play Services module."
+    forbiddenGroups.set(listOf("com.google.firebase", "com.google.android.gms"))
+    resolvedModules.set(
+        configurations
+            .named("fossReleaseRuntimeClasspath")
+            .flatMap { it.incoming.resolutionResult.rootComponent }
+            .map { root ->
+                val seen = mutableSetOf<ResolvedComponentResult>()
+                val queue = ArrayDeque(listOf(root))
+                while (queue.isNotEmpty()) {
+                    val component = queue.removeFirst()
+                    if (!seen.add(component)) continue
+                    component.dependencies
+                        .filterIsInstance<ResolvedDependencyResult>()
+                        .forEach { queue.addLast(it.selected) }
+                }
+                seen
+                    .mapNotNull { it.id as? ModuleComponentIdentifier }
+                    .map { "${it.group}:${it.module}" }
+                    .sorted()
+            },
+    )
+}
+
+tasks.named("check") {
+    dependsOn("verifyFossNoInternet", "verifyFossNoGoogle")
 }

@@ -26,6 +26,8 @@ public data class ReminderState(
     /** The interval anchor-derived instant that already fired, to avoid re-firing an overdue reminder. */
     val lastFiredAt: Instant? = null,
     val snoozeUntil: Instant? = null,
+    /** The fixed-time occurrence that fired last, so a duplicate or stale delivery isn't shown again. */
+    val lastFixedFiredAt: Instant? = null,
 )
 
 /** The two alarm slots the scheduler manages (docs/REMINDERS.md §3). */
