@@ -215,6 +215,17 @@ internal fun Feeding.accumulate(now: Instant): Feeding {
     }
 }
 
+/**
+ * Duration to show and sum up for a session: the per-side total, or — for a session where no side was
+ * ever chosen (e.g. started from a reminder without a suggestion and stopped before picking one) —
+ * the elapsed time from start to end (or [now] while running), so that time isn't lost.
+ */
+public fun Feeding.recordedDuration(now: Instant): Duration {
+    val perSide = totalDuration(now)
+    if (perSide > Duration.ZERO || activeSide != null) return perSide
+    return ((endedAt ?: now) - startedAt).coerceAtLeast(Duration.ZERO)
+}
+
 /** The newest finished feeding by start time. */
 public fun List<Feeding>.latestFinished(): Feeding? = filter { !it.isRunning }.maxByOrNull { it.startedAt }
 
