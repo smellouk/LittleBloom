@@ -28,6 +28,15 @@ data class MarkdownSection(
     val markdown: String,
 )
 
+/**
+ * The disclaimer's emergency guidance as a list: [signs] word for word from docs/legal, [note]
+ * the remaining Markdown (e.g. "Do not use this app to decide whether to seek help.").
+ */
+data class EmergencyGuidance(
+    val signs: List<String>,
+    val note: String?,
+)
+
 /** Small, dependency-free helpers for the bundled Markdown files (docs/legal, licences). */
 object LegalMarkdown {
     /** H2 titles of the disclaimer's emergency section (EN, DE); rendered in an emergency box. */
@@ -99,6 +108,38 @@ object LegalMarkdown {
             it.heading in
                 EmergencySectionHeadings
         }
+
+    private val boldRegex = Regex("""\*\*(.+?)\*\*""")
+    private val paragraphBreak = Regex("""\n\s*\n""")
+
+    /**
+     * Splits the disclaimer's emergency section into the warning signs and the closing note, so
+     * the Emergency screen can show them as a short list (SCREENS.md §12) without restating the
+     * legal text: the signs are the bold phrases of the first paragraph, except the last one
+     * ("immediately" / "sofort"). The paragraph with the number is dropped (the call button
+     * shows it). Returns null if the section doesn't have that shape; callers then show the
+     * section as written.
+     */
+    fun emergencyGuidance(section: MarkdownSection): EmergencyGuidance? {
+        val paragraphs =
+            unwrapSoftBreaks(section.markdown)
+                .split(paragraphBreak)
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+        val first = paragraphs.firstOrNull() ?: return null
+        val bold = boldRegex.findAll(first).map { it.groupValues[1].trim() }.toList()
+        if (bold.size < MIN_BOLD_PHRASES) return null
+        val note =
+            paragraphs
+                .drop(1)
+                .filterNot { it.contains(EMERGENCY_NUMBER_TEXT) }
+                .joinToString("\n\n")
+                .ifBlank { null }
+        return EmergencyGuidance(signs = bold.dropLast(1), note = note)
+    }
+
+    private const val MIN_BOLD_PHRASES = 2
+    private const val EMERGENCY_NUMBER_TEXT = "112"
 
     private val blockStart = Regex("""^\s*([-*+]\s|\d+\.\s|#|>|\|)""")
 

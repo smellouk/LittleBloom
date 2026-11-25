@@ -22,11 +22,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.LbEmergencyCallButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNotMedicalDeviceLink
@@ -35,6 +37,7 @@ import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.feature.legal.EmergencyGuidance
 import io.github.smellouk.littlebloom.feature.legal.LbMarkdown
 import io.github.smellouk.littlebloom.feature.legal.LegalMarkdown
 import io.github.smellouk.littlebloom.feature.legal.formatDate
@@ -43,6 +46,7 @@ import io.github.smellouk.littlebloom.resources.common_close
 import io.github.smellouk.littlebloom.resources.emergency_baby_line
 import io.github.smellouk.littlebloom.resources.emergency_call
 import io.github.smellouk.littlebloom.resources.emergency_call_description
+import io.github.smellouk.littlebloom.resources.emergency_lead_in
 import io.github.smellouk.littlebloom.resources.emergency_not_medical_device
 import io.github.smellouk.littlebloom.resources.emergency_read_disclaimer
 import io.github.smellouk.littlebloom.resources.emergency_title
@@ -126,11 +130,15 @@ fun EmergencyScreen(
                                 modifier = Modifier.semantics { heading() },
                             )
                         }
-                        state.guidance?.let { section ->
-                            LbMarkdown(
-                                LegalMarkdown.stripPhoneEmoji(section.markdown),
-                                textColor = LocalContentColor.current,
-                            )
+                        val signs = state.signs
+                        when {
+                            signs != null -> WarningSigns(signs)
+                            // Unexpected disclaimer shape: show the section exactly as written.
+                            state.guidance != null ->
+                                LbMarkdown(
+                                    LegalMarkdown.stripPhoneEmoji(state.guidance.markdown),
+                                    textColor = LocalContentColor.current,
+                                )
                         }
                     }
                 }
@@ -155,6 +163,7 @@ fun EmergencyScreen(
                     modifier = Modifier.testTag("emergency_read_disclaimer"),
                 )
                 if (state.babyName != null && state.babyBirthDate != null) {
+                    // Context for the call (who the baby is); never shown before onboarding.
                     Text(
                         stringResource(
                             Res.string.emergency_baby_line,
@@ -168,4 +177,31 @@ fun EmergencyScreen(
             }
         }
     }
+}
+
+/**
+ * "Call 112 immediately if your baby has:" + the warning signs as a list.
+ *
+ * SAFETY COPY — needs clinical review (FR-12). The signs and the note are taken word for word
+ * from the bundled disclaimer (docs/legal, "In an emergency"); only the lead-in line is app copy.
+ * This is a layout of the reviewed text, not new medical content: don't add or reword signs here.
+ */
+@Composable
+private fun WarningSigns(guidance: EmergencyGuidance) {
+    Text(
+        stringResource(Res.string.emergency_lead_in),
+        style = MaterialTheme.typography.titleMedium,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
+        guidance.signs.forEach { sign ->
+            Row(
+                Modifier.semantics(mergeDescendants = true) {},
+                horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+            ) {
+                Text("•", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.clearAndSetSemantics {})
+                Text(sign, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+    guidance.note?.let { LbMarkdown(it, textColor = LocalContentColor.current) }
 }
