@@ -3,6 +3,7 @@ package io.github.smellouk.littlebloom.feature.legal
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.smellouk.littlebloom.core.model.LegalDocument
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -47,11 +48,16 @@ class LegalDocumentViewModel(
         }
     }
 
+    private var loadJob: Job? = null
+
     private fun load(language: AppLanguage) {
+        // A slower earlier load must never overwrite the newer selection.
+        loadJob?.cancel()
         _state.update { it.copy(language = language, isLoading = true) }
-        viewModelScope.launch {
-            val text = loader.load(_state.value.document, language)
-            _state.update { it.copy(text = text, isLoading = false, loadFailed = text == null) }
-        }
+        loadJob =
+            viewModelScope.launch {
+                val text = loader.load(_state.value.document, language)
+                _state.update { it.copy(text = text, isLoading = false, loadFailed = text == null) }
+            }
     }
 }

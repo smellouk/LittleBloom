@@ -51,6 +51,6 @@
     <string name="profile_error_name">Please enter a name.</string>
     <string name="profile_error_birth_date_missing">Please choose the date of birth.</string>
     <string name="profile_error_birth_date_future">The date of birth can’t be in the future.</string>
-    <string name="profile_error_weight">Please check the weight — it looks like a typo.</string>
+    <string name="profile_error_weight">Please check the weight and the unit (kg or g) — it looks like a typo.</string>
     <string name="profile_error_length">Please check the length — it looks like a typo.</string>
 </resources>

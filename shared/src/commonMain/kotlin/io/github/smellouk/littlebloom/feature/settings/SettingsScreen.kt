@@ -78,6 +78,7 @@ import io.github.smellouk.littlebloom.resources.settings_theme_light
 import io.github.smellouk.littlebloom.resources.settings_theme_night
 import io.github.smellouk.littlebloom.resources.settings_theme_system
 import io.github.smellouk.littlebloom.resources.settings_title
+import io.github.smellouk.littlebloom.testTagsAsResourceIds
 import org.jetbrains.compose.resources.stringResource
 
 /** Test tags of the Settings screen (Maestro). */
@@ -302,7 +303,7 @@ fun DeleteAllDialogContent(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier.widthIn(min = 280.dp, max = 560.dp),
+        modifier = modifier.testTagsAsResourceIds().widthIn(min = 280.dp, max = 560.dp),
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface,
