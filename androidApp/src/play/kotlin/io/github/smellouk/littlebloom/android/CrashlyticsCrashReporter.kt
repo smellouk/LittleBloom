@@ -11,8 +11,11 @@ import io.github.smellouk.littlebloom.core.domain.platform.CrashReporter
 class CrashlyticsCrashReporter : CrashReporter {
     override fun setEnabled(enabled: Boolean) {
         val crashlytics = crashlyticsOrNull() ?: return
+        // Crashlytics keeps caching crashes while collection is off; those must never be sent.
+        // On opt-in, discard them *before* enabling: Crashlytics resolves the pending report
+        // decision with whichever signal arrives first, so the delete wins over the enable.
+        if (enabled && !crashlytics.isCrashlyticsCollectionEnabled) crashlytics.deleteUnsentReports()
         crashlytics.setCrashlyticsCollectionEnabled(enabled)
-        // Reports cached while opted out must never be sent later.
         if (!enabled) crashlytics.deleteUnsentReports()
     }
 
