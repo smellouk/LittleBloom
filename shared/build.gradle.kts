@@ -1,6 +1,7 @@
 plugins {
     id("littlebloom.kmp.compose")
     id("littlebloom.screenshot")
+    alias(libs.plugins.aboutlibraries)
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -33,6 +34,11 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.compose.material.icons.extended)
             implementation(libs.kermit)
+            implementation(libs.markdown.renderer.m3)
+            implementation(libs.aboutlibraries.core)
+            implementation(libs.aboutlibraries.compose.m3)
+            implementation(libs.filekit.dialogs.compose)
+            implementation(libs.coil.compose)
         }
         commonTest.dependencies {
             implementation(projects.core.testing)
