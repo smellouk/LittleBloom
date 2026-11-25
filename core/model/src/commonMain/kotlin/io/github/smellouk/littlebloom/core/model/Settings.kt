@@ -34,6 +34,10 @@ public data class AppSettings(
     val lastSeenVersionCode: Int? = null,
     val appLockEnabled: Boolean = false,
     val secureScreenEnabled: Boolean = false,
+    /** First time Home was shown; starts the 7 days before the backup tip (PRD FR-14). */
+    val firstUseAt: Instant? = null,
+    /** The parent closed the Home backup tip; it isn't shown again. */
+    val backupTipDismissed: Boolean = false,
 ) {
     public val onboardingCompleted: Boolean get() = onboardingStep == OnboardingStep.DONE
 }

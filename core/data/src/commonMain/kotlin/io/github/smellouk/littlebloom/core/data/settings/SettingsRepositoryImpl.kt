@@ -56,6 +56,8 @@ internal class SettingsRepositoryImpl(
             lastSeenVersionCode = settings.getIntOrNull(LAST_SEEN_VERSION),
             appLockEnabled = settings.getBoolean(APP_LOCK, defaults.appLockEnabled),
             secureScreenEnabled = settings.getBoolean(SECURE_SCREEN, defaults.secureScreenEnabled),
+            firstUseAt = settings.getLongOrNull(FIRST_USE_AT)?.let { Instant.fromEpochMilliseconds(it) },
+            backupTipDismissed = settings.getBoolean(BACKUP_TIP_DISMISSED, defaults.backupTipDismissed),
         )
     }
 
@@ -69,6 +71,9 @@ internal class SettingsRepositoryImpl(
         value.lastSeenVersionCode?.let { settings.putInt(LAST_SEEN_VERSION, it) } ?: settings.remove(LAST_SEEN_VERSION)
         settings.putBoolean(APP_LOCK, value.appLockEnabled)
         settings.putBoolean(SECURE_SCREEN, value.secureScreenEnabled)
+        value.firstUseAt?.let { settings.putLong(FIRST_USE_AT, it.toEpochMilliseconds()) }
+            ?: settings.remove(FIRST_USE_AT)
+        settings.putBoolean(BACKUP_TIP_DISMISSED, value.backupTipDismissed)
     }
 
     private inline fun <reified E : Enum<E>> enumOrDefault(
@@ -86,5 +91,7 @@ internal class SettingsRepositoryImpl(
         const val LAST_SEEN_VERSION = "last_seen_version_code"
         const val APP_LOCK = "app_lock_enabled"
         const val SECURE_SCREEN = "secure_screen_enabled"
+        const val FIRST_USE_AT = "first_use_at"
+        const val BACKUP_TIP_DISMISSED = "backup_tip_dismissed"
     }
 }

@@ -14,20 +14,17 @@
         <item quantity="one">%1$d Monat</item>
         <item quantity="other">%1$d Monate</item>
     </plurals>
-    <string name="home_night_mode">Nachtmodus</string>
 
     <string name="home_feeding_card_title">Letztes Stillen</string>
     <string name="home_feeding_none">Noch kein Stillen eingetragen.</string>
     <string name="home_feeding_started_ago">Begonnen vor %1$s</string>
     <string name="home_feeding_started_just_now">Gerade begonnen</string>
     <string name="home_feeding_details">%1$s · %2$s</string>
-    <string name="home_feeding_last_side">Letzte Seite: %1$s</string>
-    <string name="home_feeding_in_progress">Läuft gerade</string>
 
-    <string name="home_tile_diaper">Windel</string>
+    <string name="home_tile_diaper">Windel eintragen</string>
     <string name="home_tile_sleep_start">Schlaf starten</string>
-    <string name="home_tile_sleep_running">Schläft · Beenden</string>
-    <string name="home_tile_observation">Beobachtung</string>
+    <string name="home_tile_sleep_running">Schläft · %1$s</string>
+    <string name="home_tile_observation">Beobachtung hinzufügen</string>
     <string name="home_tile_feeding_history">Still-Verlauf</string>
 
     <string name="home_today">Heute</string>
@@ -36,9 +33,8 @@
     <string name="home_stat_diapers">Windeln</string>
     <string name="home_stat_diapers_value">%1$s nass · %2$s Stuhl</string>
     <string name="home_stat_sleep">Schlaf heute</string>
-    <string name="home_stat_weight">Letztes Gewicht</string>
+    <string name="home_stat_weight">Zuletzt gewogen</string>
     <string name="home_stat_weight_value">%1$s,%2$s kg</string>
-    <string name="home_stat_none">—</string>
 
     <string name="home_recent_observations">Letzte Beobachtungen</string>
     <string name="home_see_all">Alle ansehen</string>
@@ -60,4 +56,17 @@
 
     <string name="home_sleep_started">Schlaf gestartet</string>
     <string name="home_sleep_saved">Schlaf gespeichert · %1$s</string>
+    <string name="home_night_mode_on">Nachtmodus einschalten</string>
+    <string name="home_night_mode_off">Nachtmodus ausschalten</string>
+    <string name="home_feeding_previous_title">Vorheriges Stillen</string>
+    <string name="home_feeding_no_previous">Kein früheres Stillen eingetragen.</string>
+    <string name="home_tile_sleep_stop">Beenden &amp; speichern</string>
+    <string name="home_tile_sleep_stop_description">Schlaf beenden und speichern</string>
+    <string name="home_stat_sleep_none">Kein Schlaf eingetragen</string>
+    <string name="home_stat_weight_none">Kein Gewicht eingetragen</string>
+    <string name="home_view_timer">Timer ansehen</string>
+    <string name="home_backup_tip_title">Leg eine Sicherung an</string>
+    <string name="home_backup_tip_body">Speichere eine Kopie deiner Einträge, falls du dein Handy wechselst oder verlierst. Backups passieren nicht automatisch.</string>
+    <string name="home_backup_tip_action">Jetzt sichern</string>
+    <string name="home_backup_tip_dismiss">Ausblenden</string>
 </resources>
