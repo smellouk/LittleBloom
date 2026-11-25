@@ -13,7 +13,9 @@ import io.github.smellouk.littlebloom.core.testing.aFeeding
 import io.github.smellouk.littlebloom.core.testing.aMeasurement
 import io.github.smellouk.littlebloom.core.testing.aRunningFeeding
 import io.github.smellouk.littlebloom.core.testing.aSleep
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -226,6 +228,26 @@ class DailySummaryTest {
                 ticks.emit(Unit)
                 assertEquals(LocalDate(2026, 5, 11), awaitItem().date)
                 expectNoEvents()
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun observeDailySummary_singleUseTickChannel_everyTickRefreshesRunningSleep() =
+        runTest {
+            clock.current = berlin("2026-05-10T21:00")
+            sleepRepo.setAll(listOf(aSleep(startedAt = berlin("2026-05-10T20:00"), endedAt = null)))
+            val channel = Channel<Unit>(Channel.UNLIMITED)
+            val observe = ObserveDailySummary(feedingRepo, diaperRepo, sleepRepo, measurementRepo, clock, zone)
+
+            observe.today(channel.consumeAsFlow()).test {
+                assertEquals(1.hours, awaitItem().sleepDuration)
+                clock.advanceBy(30.minutes)
+                channel.send(Unit)
+                assertEquals(1.hours + 30.minutes, awaitItem().sleepDuration)
+                clock.advanceBy(30.minutes)
+                channel.send(Unit)
+                assertEquals(2.hours, awaitItem().sleepDuration)
                 cancelAndIgnoreRemainingEvents()
             }
         }
