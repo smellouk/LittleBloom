@@ -65,21 +65,22 @@ internal class DataWiperImpl(
             Files.deleteRecursively(dirs.recovery)
             Files.deleteRecursively(dirs.backupOut)
             dirs.deletePlaintextCaches()
+            Files.deleteRecursively(dirs.importCache)
         }
         settings.clear()
     }
 }
 
 /**
- * Deletes every plaintext copy of health data in the app cache (CLAUDE.md rule 4): decrypted
- * attachments, PDF/CSV exports, and imports not yet encrypted or consumed (camera output,
- * recordings, picked media, picked backups). Only safe when nothing is in flight: on app start
- * and when all data is wiped.
+ * Deletes plaintext copies of health data in the app cache (CLAUDE.md rule 4): decrypted
+ * attachments and PDF/CSV exports. [DataDirectories.importCache] (camera output, recordings,
+ * picked files) is not included: on app start it is emptied synchronously by the `TempFiles`
+ * adapter before it hands out any path, since this cleanup runs asynchronously and could
+ * otherwise delete a recording that was just started.
  */
 internal fun DataDirectories.deletePlaintextCaches() {
     Files.deleteRecursively(decryptedCache)
     Files.deleteRecursively(exportOut)
-    Files.deleteRecursively(importCache)
 }
 
 /**
