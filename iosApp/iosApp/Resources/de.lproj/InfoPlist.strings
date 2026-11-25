@@ -1,0 +1,6 @@
+/* German permission texts. English lives in Info.plist. */
+"CFBundleDisplayName" = "Little Bloom";
+"NSAlarmKitUsageDescription" = "Little Bloom nutzt Wecker, damit die Still-Erinnerungen, die du einstellst, auch im Lautlos-Modus oder in einem Fokus ertönen können.";
+"NSCameraUsageDescription" = "Little Bloom nutzt die Kamera nur, wenn du ein Foto für eine Beobachtung aufnimmst. Fotos bleiben verschlüsselt auf diesem iPhone.";
+"NSMicrophoneUsageDescription" = "Little Bloom nutzt das Mikrofon nur, wenn du eine Tonaufnahme für eine Beobachtung machst. Aufnahmen bleiben verschlüsselt auf diesem iPhone.";
+"NSPhotoLibraryUsageDescription" = "Little Bloom öffnet deine Fotos nur, wenn du ein Foto für eine Beobachtung auswählst. Eine Kopie wird verschlüsselt auf diesem iPhone gespeichert.";
