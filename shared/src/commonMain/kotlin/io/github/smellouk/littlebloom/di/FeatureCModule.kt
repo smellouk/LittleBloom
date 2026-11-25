@@ -68,7 +68,7 @@ internal val featureCModule: Module =
         includes(symptomsMediaModule())
 
         // Adapters from core:data to the feature-level ports (ViewModels only see core:domain + these).
-        single<TempFiles> { CacheTempFiles(get<DataDirectories>().cacheDir) }
+        single<TempFiles> { get<DataDirectories>().let { CacheTempFiles(it.cacheDir, it.importCache) } }
         single<RestoreUndo> { RecoveryRestoreUndo(get()) }
         single<ReportStringsProvider> { ResourceReportStrings }
 
@@ -89,26 +89,14 @@ internal val featureCModule: Module =
 
 /**
  * Scratch files under `cache/import/` (camera output, recordings, picked media and backups) until
- * they are encrypted or consumed. Deletes are limited to the app cache directory.
+ * they are encrypted or consumed. Deletes are limited to the app cache directory. Leftovers of a
+ * process that died before consuming them are deleted on app start (`AppStartup`, through
+ * `AttachmentStore.clearCache()`) and by "Delete all data".
  */
 private class CacheTempFiles(
     private val cacheDir: String,
+    private val dir: Path,
 ) : TempFiles {
-    private val dir = Path(cacheDir, "import")
-
-    init {
-        // Nothing can be in flight in a fresh process: drop leftovers (e.g. plaintext camera output
-        // or a recording) from a process that died before encrypting them.
-        runCatching {
-            if (SystemFileSystem.exists(
-                    dir,
-                )
-            ) {
-                SystemFileSystem.list(dir).forEach { SystemFileSystem.delete(it, mustExist = false) }
-            }
-        }
-    }
-
     override fun newTempPath(extension: String): String {
         if (!SystemFileSystem.exists(dir)) SystemFileSystem.createDirectories(dir)
         val safeExtension = extension.filter { it.isLetterOrDigit() }.take(MAX_EXTENSION).ifEmpty { "bin" }
