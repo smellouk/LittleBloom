@@ -57,6 +57,8 @@ data class ReminderSettingsUiState(
     /** Shown after trying to turn reminders on without an interval or time. */
     val enableError: Boolean = false,
     val notificationsGranted: Boolean = true,
+    /** Where each pause preset would end, so buttons can name it ("Until tomorrow 06:00"). */
+    val pauseEnds: Map<PausePreset, LocalDateTime> = emptyMap(),
 ) {
     /**
      * Issues for the banner. "Notifications off" keeps its settings link even when the Allow row is
@@ -161,6 +163,7 @@ class ReminderSettingsViewModel(
                 status = status,
                 enableError = d.enableError,
                 notificationsGranted = granted,
+                pauseEnds = PausePreset.entries.associateWith { pauseEnd(it).toLocalDateTime(timeZone) },
             )
         }.stateIn(
             viewModelScope,

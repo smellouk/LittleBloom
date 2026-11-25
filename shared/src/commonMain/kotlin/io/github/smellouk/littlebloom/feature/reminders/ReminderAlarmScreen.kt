@@ -32,6 +32,7 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.TABULAR_FIGURES
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.feature.feeding.AdaptivePair
 import io.github.smellouk.littlebloom.feature.feeding.durationText
+import io.github.smellouk.littlebloom.feature.feeding.lastFinishedText
 import io.github.smellouk.littlebloom.feature.feeding.sideText
 import io.github.smellouk.littlebloom.feature.feeding.timeText
 import io.github.smellouk.littlebloom.resources.Res
@@ -42,7 +43,6 @@ import io.github.smellouk.littlebloom.resources.reminders_alarm_no_feeding
 import io.github.smellouk.littlebloom.resources.reminders_alarm_snooze
 import io.github.smellouk.littlebloom.resources.reminders_alarm_start_left
 import io.github.smellouk.littlebloom.resources.reminders_alarm_start_right
-import io.github.smellouk.littlebloom.resources.reminders_alarm_start_suggested
 import io.github.smellouk.littlebloom.resources.reminders_alarm_title
 import org.jetbrains.compose.resources.stringResource
 
@@ -111,7 +111,8 @@ private fun AlarmHeader(state: ReminderAlarmUiState) {
 @Composable
 private fun lastFeedingText(state: ReminderAlarmUiState): String {
     val ago = state.lastFeedingAgo ?: return stringResource(Res.string.reminders_alarm_no_feeding)
-    val side = state.lastFeedingSide
+    // The side is shown once, next to the start buttons ("Last finished: Left").
+    val side = state.lastFeedingSide.takeIf { state.suggestedSide == null }
     return if (side == null) {
         stringResource(Res.string.reminders_alarm_last_feeding_no_side, durationText(ago))
     } else {
@@ -130,51 +131,36 @@ private fun AlarmButtons(
     val labelStyle = MaterialTheme.typography.titleMedium
     val suggested = state.suggestedSide
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LbSpacing.s3)) {
-        if (suggested != null) {
-            Button(
-                onClick = { onAction(ReminderAlarmAction.StartFeeding(suggested)) },
-                enabled = enabled,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(
-                            min = PrimaryAlarmButtonHeight,
-                        ).testTag(ReminderTestTags.ALARM_START_SUGGESTED),
-            ) {
-                ButtonLabel(
-                    stringResource(Res.string.reminders_alarm_start_suggested, sideText(suggested)),
-                    MaterialTheme.typography.titleLarge,
-                )
+        // Exactly two start buttons. The side not finished last is filled (primary), the other
+        // tonal; with no history both are primary — never an invented side.
+        val startButton: @Composable (BreastSide, String, Modifier) -> Unit = { side, label, m ->
+            val tag =
+                if (side ==
+                    BreastSide.LEFT
+                ) {
+                    ReminderTestTags.ALARM_START_LEFT
+                } else {
+                    ReminderTestTags.ALARM_START_RIGHT
+                }
+            if (suggested == null || suggested == side) {
+                PrimaryAlarmButton(label, enabled, m.testTag(tag)) { onAction(ReminderAlarmAction.StartFeeding(side)) }
+            } else {
+                TonalAlarmButton(label, enabled, m.testTag(tag)) { onAction(ReminderAlarmAction.StartFeeding(side)) }
             }
-            AdaptivePair(
-                texts = listOf(startLeft to labelStyle, startRight to labelStyle),
-                chrome = LbSpacing.s6 * 2,
-                first = { m ->
-                    TonalAlarmButton(startLeft, enabled, m.testTag(ReminderTestTags.ALARM_START_LEFT)) {
-                        onAction(ReminderAlarmAction.StartFeeding(BreastSide.LEFT))
-                    }
-                },
-                second = { m ->
-                    TonalAlarmButton(startRight, enabled, m.testTag(ReminderTestTags.ALARM_START_RIGHT)) {
-                        onAction(ReminderAlarmAction.StartFeeding(BreastSide.RIGHT))
-                    }
-                },
-            )
-        } else {
-            // No suggestion: two equal primary buttons, never an invented side.
-            AdaptivePair(
-                texts = listOf(startLeft to labelStyle, startRight to labelStyle),
-                chrome = LbSpacing.s6 * 2,
-                first = { m ->
-                    PrimaryAlarmButton(startLeft, enabled, m.testTag(ReminderTestTags.ALARM_START_LEFT)) {
-                        onAction(ReminderAlarmAction.StartFeeding(BreastSide.LEFT))
-                    }
-                },
-                second = { m ->
-                    PrimaryAlarmButton(startRight, enabled, m.testTag(ReminderTestTags.ALARM_START_RIGHT)) {
-                        onAction(ReminderAlarmAction.StartFeeding(BreastSide.RIGHT))
-                    }
-                },
+        }
+        AdaptivePair(
+            texts = listOf(startLeft to labelStyle, startRight to labelStyle),
+            chrome = LbSpacing.s6 * 2,
+            first = { m -> startButton(BreastSide.LEFT, startLeft, m) },
+            second = { m -> startButton(BreastSide.RIGHT, startRight, m) },
+        )
+        if (suggested != null) {
+            Text(
+                lastFinishedText(suggested.opposite),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
         val snooze = stringResource(Res.string.reminders_alarm_snooze)
@@ -223,7 +209,11 @@ private fun TonalAlarmButton(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    FilledTonalButton(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = AlarmButtonHeight)) {
+    FilledTonalButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.heightIn(min = PrimaryAlarmButtonHeight),
+    ) {
         ButtonLabel(text)
     }
 }
