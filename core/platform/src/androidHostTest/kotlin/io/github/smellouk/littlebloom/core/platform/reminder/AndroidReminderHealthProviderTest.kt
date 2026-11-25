@@ -68,6 +68,19 @@ class AndroidReminderHealthProviderTest {
     }
 
     @Test
+    fun currentIssues_highImportanceChannelWithoutSound_reportsChannelMuted() {
+        notificationManager.createNotificationChannel(
+            NotificationChannel(
+                AndroidReminderNotifier.REMINDER_CHANNEL_ID,
+                "Feeding reminders",
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply { setSound(null, null) },
+        )
+
+        assertThat(provider.currentIssues()).containsExactly(ReminderIssue.CHANNEL_MUTED)
+    }
+
+    @Test
     fun currentIssues_postNotificationsNotGranted_reportsNotificationsDisabled() {
         shadowOf(context).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
 
