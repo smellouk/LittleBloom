@@ -1,0 +1,41 @@
+package io.github.smellouk.littlebloom.core.model
+
+import kotlinx.datetime.LocalTime
+import kotlin.time.Duration
+import kotlin.time.Instant
+
+public enum class IntervalAnchor { START, END }
+
+/**
+ * Parent-configured reminder plan. There is intentionally NO default interval: the app must not
+ * prescribe feeding intervals (PRD FR-04).
+ */
+public data class ReminderPlan(
+    val enabled: Boolean = false,
+    val interval: Duration? = null,
+    val intervalAnchor: IntervalAnchor = IntervalAnchor.START,
+    val fixedTimes: List<LocalTime> = emptyList(),
+    val pausedUntil: Instant? = null,
+) {
+    public companion object {
+        public val Initial: ReminderPlan = ReminderPlan()
+    }
+}
+
+public data class ReminderState(
+    /** The interval anchor-derived instant that already fired, to avoid re-firing an overdue reminder. */
+    val lastFiredAt: Instant? = null,
+    val snoozeUntil: Instant? = null,
+)
+
+/** The two alarm slots the scheduler manages (docs/REMINDERS.md §3). */
+public enum class AlarmSlot { PLANNED, SNOOZE }
+
+/** Things on the device that can prevent a reminder from firing, most important first. */
+public enum class ReminderIssue {
+    NOTIFICATIONS_DISABLED,
+    EXACT_ALARMS_DENIED,
+    CHANNEL_MUTED,
+    FULL_SCREEN_DENIED,
+    BATTERY_OPTIMIZED,
+}

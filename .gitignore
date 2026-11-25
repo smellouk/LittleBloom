@@ -1,0 +1,31 @@
+# Gradle / build
+.gradle/
+build/
+.kotlin/
+local.properties
+captures/
+*.hprof
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+.fleet/
+.vscode/
+
+# Xcode
+iosApp/*.xcodeproj/project.xcworkspace/xcuserdata/
+iosApp/*.xcodeproj/xcuserdata/
+iosApp/build/
+DerivedData/
+*.xcuserstate
+
+# Secrets — never commit (injected by CI; placeholders are generated for debug)
+google-services.json
+GoogleService-Info.plist
+*.jks
+*.keystore
+keystore.properties
+
+# Roborazzi intermediate output (goldens are committed under src/test/screenshots)
+**/build/outputs/roborazzi/

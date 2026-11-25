@@ -1,0 +1,118 @@
+# Testing strategy
+
+Goal: every layer is testable in isolation, the risky parts (reminders, data integrity, backup)
+are tested exhaustively, and UI regressions are caught by screenshots — without a slow, flaky
+suite.
+
+## 1. The pyramid
+
+| # | Layer | Tool | Location | Runs |
+|---|---|---|---|---|
+| 1 | Domain unit | `kotlin.test`, assertk, Turbine | `core/domain/src/commonTest` | Every PR (JVM) + iOS sim on `main` |
+| 2 | Data / persistence | SQLDelight JDBC in-memory driver | `core/data/src/androidHostTest` | Every PR |
+| 3 | ViewModel | `kotlinx-coroutines-test`, Turbine, fakes | `shared/src/commonTest` | Every PR |
+| 4 | Compose UI behaviour | `runComposeUiTest` (CMP) | `shared/src/commonTest`, `core/designsystem/src/commonTest` | Every PR |
+| 5 | Screenshot | **Roborazzi** (Robolectric) | `*/src/androidHostTest` | Every PR (verify) |
+| 6 | Architecture | **Konsist** | `shared/src/androidHostTest/.../ArchitectureTest.kt` | Every PR |
+| 7 | Platform integration | Robolectric; AndroidX Test on emulator; XCTest | `core/platform/src/androidHostTest`, `androidApp/src/androidTest`, `iosApp/Tests` | Every PR (Robolectric); `main` (emulator) |
+| 8 | End-to-end | **Maestro** | `e2e/maestro/` | `main` + nightly + before release |
+| 9 | Manual | Real devices | [RELEASING.md](RELEASING.md) checklist | Before release |
+
+## 2. Rules
+
+- **Fakes over mocks.** Every port in `core:domain` has a fake in `core:testing`
+  (`FakeFeedingRepository`, `FakeAlarmScheduler`, `TestClock`, …). Use Mokkery only when a fake
+  would be silly.
+- **No real time.** Inject `TestClock` / `TestTimeZoneProvider`; use
+  `StandardTestDispatcher` via `DispatcherProvider`. Tests never `delay` on real time.
+- **Test names** are camelCase-with-underscores (K/N-safe):
+  `nextReminder_pauseActive_clampsIntervalToPauseEnd`.
+- **Builders** for fixtures: `aFeeding(startedAt = …)` in `core:testing`.
+- A bug fix starts with a failing test.
+
+### Content tests (unit, every PR)
+
+- Every legal doc exists in EN and DE with **identical `version`** and valid front matter.
+- `whatsnew/en.json` and `de.json` have the same versions and item counts; the current app version
+  has an entry if `CHANGELOG.md` lists user-facing changes for it.
+- `RequiredConsentsUseCase`: new install, accepted current, outdated version → re-accept.
+
+## 3. What to test per change
+
+| You changed… | Required tests |
+|---|---|
+| Domain rule / use case | Unit tests covering edge cases (layer 1) |
+| SQL query / schema | Repository test (layer 2) + migration file + `verifySqlDelightMigration` |
+| ViewModel | State transitions per `Action` (layer 3) |
+| A screen / component | Update fixtures; record screenshots (layer 5); behaviour test for non-trivial interaction (layer 4) |
+| Platform code | Robolectric or XCTest where possible; otherwise add to manual checklist |
+| User flow | Maestro flow if it's a critical path (see §6) |
+
+## 4. Screenshot testing (Roborazzi)
+
+- Screenshot **stateless** `XxxScreen` composables and design-system components with fixture
+  states — never ViewModels or real data.
+- Matrix for every screen: themes **Light / Dark / Night** × locales **EN / DE**.
+  Key screens (Home, Feeding timer, Emergency, Alarm) additionally at **font scale 2.0**.
+- Device: a single Robolectric qualifier (`w411dp-h891dp-xxhdpi`) to keep goldens stable.
+- Goldens committed under `<module>/src/androidHostTest/screenshots/`.
+
+```bash
+./gradlew recordRoborazziDebug     # update goldens (review the diff images before committing!)
+./gradlew verifyRoborazziDebug     # CI
+./gradlew compareRoborazziDebug    # produce diff images locally
+```
+
+iOS rendering uses the same Compose code; it is covered by Maestro screenshots and manual review
+rather than pixel goldens.
+
+## 5. Architecture tests (Konsist)
+
+Encoded rules from [ARCHITECTURE.md](ARCHITECTURE.md):
+
+- Classes ending in `ViewModel` live in `feature.*` and import nothing from `core.data` /
+  `core.platform`.
+- `XxxScreen` composables take no ViewModel parameter.
+- No usage of `Clock.System`, `Dispatchers.` or `TimeZone.currentSystemDefault()` outside `di`.
+- No `println` / Kermit logging of entity objects in `core.data`.
+
+## 6. End-to-end (Maestro)
+
+Flows in `e2e/maestro/`, run against the **`fossDebug`** Android build (and the iOS simulator
+locally). Debug builds expose test hooks behind `BuildConfig.DEBUG` only:
+`littlebloom://debug/reset`, `littlebloom://debug/seed?scenario=…`,
+`littlebloom://debug/reminder?in=10s`.
+
+| Flow | Covers |
+|---|---|
+| `onboarding.yaml` | Welcome → disclaimer (must confirm) → terms/privacy → profile → notifications → backup tip; resume after kill |
+| `feeding_timer.yaml` | Start (≤ 2 taps), switch side, stop, appears in history |
+| `reminder_fires.yaml` | Test reminder → notification → *Start feeding* action |
+| `diaper.yaml` | Quick log from Home; counts update |
+| `symptom.yaml` | Add observation with photo |
+| `whats_new.yaml` | Seeded older `lastSeenVersion` → sheet shown once, then never again |
+| `backup_restore.yaml` | Backup → reset → restore → data present |
+| `emergency.yaml` | Reachable from every tab; call button present |
+
+```bash
+./gradlew :androidApp:installFossDebug
+maestro test e2e/maestro/
+```
+
+## 7. Commands
+
+```bash
+./gradlew check                     # all host tests, lint, detekt, ktlint, Konsist, verifyRoborazzi
+./gradlew :core:domain:allTests     # domain tests on all targets (incl. iOS simulator, macOS only)
+./gradlew koverHtmlReport           # coverage
+./gradlew :androidApp:connectedFossDebugAndroidTest   # emulator tests
+```
+
+## 8. CI
+
+| Workflow | Trigger | Jobs |
+|---|---|---|
+| `ci.yml` | PR, push to `main` | ubuntu: `./gradlew check assembleFossDebug assemblePlayDebug` + foss dependency audit · macOS (`main` only): iOS tests + framework build |
+| `pr-title.yml` | PR opened/edited | Checks the PR title against Conventional Commits (`amannn/action-semantic-pull-request`) |
+| `e2e.yml` | push to `main`, nightly | Android emulator + Maestro |
+| `release.yml` | tag `v*` | signed AAB (`play`), APK (`foss`), GitHub Release |
