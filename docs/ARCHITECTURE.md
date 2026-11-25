@@ -198,7 +198,9 @@ magic "LBBK" | format_version u16 | kdf u8 | iterations u32 | salt_len u8 | salt
 
 ### Export
 
-- `ExportService` writes unencrypted files to `cache/export/`. Labels come from a
+- `ExportService` writes unencrypted files to `cache/export/`; the export screen deletes the file
+  as soon as the save dialog finishes (saved, cancelled or failed), and a shared file when the
+  screen closes (the share sheet reports no result). Labels come from a
   `ReportStrings` (EN/DE) supplied by the UI layer through `ReportStringsProvider`.
 - **CSV:** one UTF-8 file with BOM and CRLF; a disclaimer line, the period, then each selected
   section as a title row + header row + data rows, separated by a blank line (no zip). Local
