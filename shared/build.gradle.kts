@@ -48,6 +48,9 @@ kotlin {
             implementation(projects.core.testing)
         }
         getByName("androidHostTest").dependencies {
+            implementation(project.dependencies.platform(libs.koin.bom))
+            implementation(libs.koin.android)
+            implementation(libs.sqldelight.sqlite.driver)
             implementation(libs.konsist)
             implementation(libs.junit)
         }
