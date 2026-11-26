@@ -186,7 +186,6 @@ class FeedingViewModel(
     }
 
     private fun stop() {
-        noteJob?.cancel()
         launchForBaby { babyId ->
             val running = feedingSession.observeRunning(babyId).first() ?: return@launchForBaby
             val draft = noteDraft.value?.takeIf { it.feedingId == running.id.value }?.text
@@ -203,11 +202,9 @@ class FeedingViewModel(
             viewModelScope.launch {
                 delay(NOTE_SAVE_DEBOUNCE)
                 mutex.withLock {
-                    val babyId = activeBaby.activeBabyId() ?: return@withLock
-                    val running = feedingSession.observeRunning(babyId).first() ?: return@withLock
-                    if (running.id.value == runningId && running.note != text) {
-                        feedingSession.edit(running.copy(note = text))
-                    }
+                    // By id, not via the active baby: the parent may have switched babies meanwhile.
+                    val running = feedingSession.get(RecordId(runningId))?.takeIf { it.isRunning } ?: return@withLock
+                    if (running.note != text) feedingSession.edit(running.copy(note = text))
                 }
             }
     }

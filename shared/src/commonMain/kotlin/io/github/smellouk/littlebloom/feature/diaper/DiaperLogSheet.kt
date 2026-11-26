@@ -49,6 +49,7 @@ import io.github.smellouk.littlebloom.resources.diaper_both
 import io.github.smellouk.littlebloom.resources.diaper_change_time_or_note
 import io.github.smellouk.littlebloom.resources.diaper_dirty
 import io.github.smellouk.littlebloom.resources.diaper_log_title
+import io.github.smellouk.littlebloom.resources.diaper_log_title_baby
 import io.github.smellouk.littlebloom.resources.diaper_now_time
 import io.github.smellouk.littlebloom.resources.diaper_tap_type_to_save
 import io.github.smellouk.littlebloom.resources.diaper_time_minus_15
@@ -115,7 +116,9 @@ fun DiaperLogContent(
         verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
     ) {
         LbSheetHeader(
-            title = stringResource(Res.string.diaper_log_title),
+            title =
+                state.babyName?.let { stringResource(Res.string.diaper_log_title_baby, it) }
+                    ?: stringResource(Res.string.diaper_log_title),
             closeContentDescription = stringResource(Res.string.feeding_common_close),
             onClose = onClose,
         )

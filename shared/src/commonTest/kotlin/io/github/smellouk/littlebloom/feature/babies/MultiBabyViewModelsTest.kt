@@ -304,6 +304,52 @@ class MultiBabyViewModelsTest {
             assertThat(env.notifier.calls.last()).isEqualTo(FakeReminderNotifier.Call.CancelReminder(SecondBabyId))
         }
 
+    @Test
+    fun alarm_forDeletedBaby_closesInsteadOfActingOnAnotherBaby() =
+        vmTest {
+            val env = twins()
+            val requests = FakeAlarmScreenRequests(open = true, babyId = "deleted-baby")
+            val vm =
+                ReminderAlarmViewModel(
+                    requests,
+                    FakeReminderActions(),
+                    env.notifier,
+                    env.activeBaby,
+                    env.feedingSession,
+                    env.feedings,
+                    env.clock,
+                    env.timeZone,
+                    env.ticks.ticks,
+                )
+            keepCollecting(vm.state)
+            runCurrent()
+
+            assertThat(requests.closedCount).isEqualTo(1)
+            assertThat(vm.state.value.open).isFalse()
+        }
+
+    @Test
+    fun feedingNote_typedThenBabySwitched_isSavedOnTheOriginalFeed() =
+        vmTest {
+            val env = twins()
+            val vm = feeding(env)
+            vm.onAction(FeedingAction.Start(BreastSide.LEFT))
+            runCurrent()
+
+            vm.onAction(FeedingAction.NoteChanged("hiccups"))
+            env.activeBaby.select(SecondBabyId)
+            runCurrent()
+            testScheduler.advanceTimeBy(2_000)
+            runCurrent()
+
+            assertThat(
+                env.feedings
+                    .observeRunning(FixtureBabyId)
+                    .first()
+                    ?.note,
+            ).isEqualTo("hiccups")
+        }
+
     // --- Settings → Babies ---
 
     private fun TestScope.babiesVm(env: TeamBEnv) =

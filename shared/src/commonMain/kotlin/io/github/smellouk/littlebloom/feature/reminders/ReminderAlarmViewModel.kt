@@ -94,15 +94,27 @@ class ReminderAlarmViewModel(
     private val _events = Channel<ReminderAlarmEvent>(Channel.BUFFERED)
     val events: Flow<ReminderAlarmEvent> = _events.receiveAsFlow()
 
-    /** The alarm's baby: the requested one if it still exists, else the active one. */
+    /**
+     * The alarm's baby. A reminder without a baby id (single-baby version) belongs to the active
+     * baby; a baby that was archived or deleted since gives null — the alarm is stale and the
+     * screen closes instead of acting on another baby.
+     */
     private val baby: Flow<Baby?> =
         combine(
             requests.alarmBabyId,
             activeBaby.observeBabies(),
             activeBaby.observeActiveBaby(),
         ) { id, babies, active ->
-            babies.firstOrNull { it.id.value == id } ?: active
+            if (id == null) active else babies.firstOrNull { it.id.value == id }
         }.distinctUntilChanged()
+
+    init {
+        viewModelScope.launch {
+            combine(requests.openAlarmScreen, baby) { open, baby -> open && baby == null }
+                .distinctUntilChanged()
+                .collect { stale -> if (stale) requests.alarmScreenClosed() }
+        }
+    }
 
     val state: StateFlow<ReminderAlarmUiState> =
         combine(

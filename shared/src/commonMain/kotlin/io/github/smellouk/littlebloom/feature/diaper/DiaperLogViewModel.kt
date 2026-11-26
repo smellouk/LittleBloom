@@ -47,6 +47,8 @@ data class DiaperLogUiState(
     val shortcutMinutes: Int? = null,
     val note: String = "",
     val expanded: Boolean = false,
+    /** The baby the diaper is logged for; only with two or more babies (PRD FR-25). */
+    val babyName: String? = null,
 )
 
 sealed interface DiaperLogAction {
@@ -110,8 +112,15 @@ class DiaperLogViewModel(
     val events: Flow<DiaperSaved> = _events.receiveAsFlow()
 
     val state: StateFlow<DiaperLogUiState> =
-        combine(draft, ticks.onStart { emit(Unit) }) { d, _ ->
+        combine(
+            draft,
+            combine(activeBaby.observeActiveBaby(), activeBaby.observeBabies()) { baby, all ->
+                baby?.name?.takeIf { all.size > 1 }
+            },
+            ticks.onStart { emit(Unit) },
+        ) { d, babyName, _ ->
             DiaperLogUiState(
+                babyName = babyName,
                 time = (d.at ?: clock.now()).toLocalDateTime(timeZoneProvider.current()).time,
                 isNow = d.at == null,
                 shortcutMinutes = d.shortcutMinutes,
