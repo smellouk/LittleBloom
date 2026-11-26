@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.GroupAdd
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Start
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -54,6 +55,8 @@ import io.github.smellouk.littlebloom.resources.nav_feeding
 import io.github.smellouk.littlebloom.resources.nav_home
 import io.github.smellouk.littlebloom.resources.settings_about
 import io.github.smellouk.littlebloom.resources.settings_about_version
+import io.github.smellouk.littlebloom.resources.settings_babies
+import io.github.smellouk.littlebloom.resources.settings_babies_add_another
 import io.github.smellouk.littlebloom.resources.settings_baby_add
 import io.github.smellouk.littlebloom.resources.settings_baby_born
 import io.github.smellouk.littlebloom.resources.settings_backup
@@ -76,6 +79,7 @@ import io.github.smellouk.littlebloom.resources.settings_flavor_foss
 import io.github.smellouk.littlebloom.resources.settings_flavor_ios
 import io.github.smellouk.littlebloom.resources.settings_flavor_play
 import io.github.smellouk.littlebloom.resources.settings_group_appearance
+import io.github.smellouk.littlebloom.resources.settings_group_babies
 import io.github.smellouk.littlebloom.resources.settings_group_baby
 import io.github.smellouk.littlebloom.resources.settings_group_data
 import io.github.smellouk.littlebloom.resources.settings_group_privacy
@@ -103,6 +107,7 @@ import org.jetbrains.compose.resources.stringResource
 object SettingsTags {
     const val SCREEN = "settings_screen"
     const val BABY = "settings_baby"
+    const val BABIES = "settings_babies"
     const val REMINDERS = "settings_reminders"
     const val THEME = "settings_theme"
     const val START_PAGE = "settings_start_page"
@@ -119,6 +124,7 @@ object SettingsTags {
 /** Navigation targets of the Settings screen. */
 data class SettingsNavigation(
     val onBabyProfile: () -> Unit = {},
+    val onBabies: () -> Unit = {},
     val onReminders: () -> Unit = {},
     val onBackup: () -> Unit = {},
     val onExport: () -> Unit = {},
@@ -146,21 +152,7 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = LbSpacing.s6),
         ) {
-            SettingsGroupHeader(stringResource(Res.string.settings_group_baby))
-            val baby = state.baby
-            SettingsNavRow(
-                title = baby?.name ?: stringResource(Res.string.settings_baby_add),
-                supporting =
-                    baby?.let {
-                        stringResource(
-                            Res.string.settings_baby_born,
-                            formatDate(it.birthDate, state.language),
-                        )
-                    },
-                icon = Icons.Rounded.ChildCare,
-                onClick = navigation.onBabyProfile,
-                modifier = Modifier.testTag(SettingsTags.BABY),
-            )
+            BabySettingsRows(state, navigation)
 
             SettingsGroupHeader(stringResource(Res.string.settings_group_reminders))
             SettingsNavRow(
@@ -541,3 +533,48 @@ fun flavorLabel(flavor: String): String =
         "ios" -> stringResource(Res.string.settings_flavor_ios)
         else -> flavor
     }
+
+/**
+ * One baby: the profile row as before, plus a low-key "Twins or more? Add a baby". Two or more:
+ * a single "Babies" row (PRD FR-25) that opens Settings → Babies.
+ */
+@Composable
+private fun BabySettingsRows(
+    state: SettingsUiState,
+    navigation: SettingsNavigation,
+) {
+    if (state.babies.size > 1) {
+        SettingsGroupHeader(stringResource(Res.string.settings_group_babies))
+        SettingsNavRow(
+            title = stringResource(Res.string.settings_babies),
+            supporting = state.babies.joinToString(", ") { it.name },
+            icon = Icons.Rounded.ChildCare,
+            onClick = navigation.onBabies,
+            modifier = Modifier.testTag(SettingsTags.BABIES),
+        )
+        return
+    }
+    SettingsGroupHeader(stringResource(Res.string.settings_group_baby))
+    val baby = state.baby
+    SettingsNavRow(
+        title = baby?.name ?: stringResource(Res.string.settings_baby_add),
+        supporting =
+            baby?.let {
+                stringResource(
+                    Res.string.settings_baby_born,
+                    formatDate(it.birthDate, state.language),
+                )
+            },
+        icon = Icons.Rounded.ChildCare,
+        onClick = navigation.onBabyProfile,
+        modifier = Modifier.testTag(SettingsTags.BABY),
+    )
+    if (baby != null) {
+        SettingsNavRow(
+            title = stringResource(Res.string.settings_babies_add_another),
+            icon = Icons.Rounded.GroupAdd,
+            onClick = navigation.onBabies,
+            modifier = Modifier.testTag(SettingsTags.BABIES),
+        )
+    }
+}

@@ -613,6 +613,19 @@ exists; shown only when reminders are on or paused):
 
 ---
 
+### 8.20 Baby identity (multiple babies, PRD FR-25)
+
+- **`LbBabyAvatar`**: a circle in the baby's colour (container tone) with the initial
+  (on-container tone). Six colours (`BabyColor`: Lavender, Peach, Mint, Sky blue, Rose, Sun
+  yellow), each with a light and a dark tone pair (dark on Dark and Night). Always next to the
+  name: colour is a recognition aid, never the only cue.
+- **`LbBabyChip`**: avatar + name (+ detail such as the age) in a 48 dp tonal pill with ▾ when it
+  opens the switcher; without ▾ and without background it is a plain "whose data" label.
+- `LbTopAppBar(titleContent = …)` carries the chip; at large font scale the title and chip wrap
+  (FlowRow) inside the medium top bar.
+- Colour picker: six 48 dp swatches previewing the avatar, a radio group with spoken colour names,
+  selected = 2 dp outline in `onSurface`.
+
 ## 9. Writing & localisation
 
 ### 9.1 Voice

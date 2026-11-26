@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Multiple babies (PRD FR-25): the fast switcher, Settings → Babies and the onboarding link. -->
+<resources>
+    <!-- Switcher (SCREENS.md §2 "Baby switcher"). -->
+    <string name="babies_switch_action">Switch baby</string>
+    <string name="babies_switcher_title">Switch baby</string>
+    <string name="babies_switcher_showing">Showing now</string>
+    <string name="babies_switcher_feeding">Feeding · %1$s</string>
+    <string name="babies_switcher_sleeping">Sleeping</string>
+    <string name="babies_swap_to">Switch to %1$s</string>
+    <string name="babies_add">Add baby</string>
+    <string name="babies_switched">Now showing %1$s</string>
+
+    <!-- Settings → Babies (SCREENS.md §10a). -->
+    <string name="babies_title">Babies</string>
+    <string name="babies_intro">Each baby has their own records and feeding reminders. Tap a baby to edit the profile.</string>
+    <string name="babies_archived_header">Archived</string>
+    <string name="babies_archived_hint">Archived babies are hidden from the switcher and get no reminders. Their records are kept and are included in backups and exports.</string>
+    <string name="babies_more">More options for %1$s</string>
+    <string name="babies_edit">Edit profile</string>
+    <string name="babies_move_up">Move up</string>
+    <string name="babies_move_down">Move down</string>
+    <string name="babies_archive">Archive</string>
+    <string name="babies_unarchive">Show again</string>
+    <string name="babies_delete">Delete baby…</string>
+    <string name="babies_last_active">At least one baby must stay shown. Add or show another baby first.</string>
+    <string name="babies_archived_done">%1$s archived</string>
+    <string name="babies_delete_title">Delete %1$s and all of their records?</string>
+    <string name="babies_delete_body">This permanently deletes %1$s’s profile, feedings, diapers, sleep, growth, journal entries with photos, audio and video, and feeding reminders from this phone. Other babies are not affected. It can’t be undone. To only hide %1$s, use Archive instead.</string>
+    <string name="babies_delete_type_name">Type %1$s to confirm</string>
+    <string name="babies_delete_confirm">Delete permanently</string>
+    <string name="babies_cancel">Cancel</string>
+    <string name="babies_deleted">%1$s deleted</string>
+
+    <!-- Settings rows. -->
+    <string name="settings_group_babies">Babies</string>
+    <string name="settings_babies">Babies</string>
+    <string name="settings_babies_add_another">Twins or more? Add a baby</string>
+
+    <!-- Profile form: colour and the add-baby title. -->
+    <string name="profile_add_title">Add baby</string>
+    <string name="profile_color">Colour</string>
+    <string name="profile_color_hint">Shown next to the name so you can tell your babies apart at a glance.</string>
+    <string name="profile_color_lavender">Lavender</string>
+    <string name="profile_color_peach">Peach</string>
+    <string name="profile_color_mint">Mint</string>
+    <string name="profile_color_sky">Sky blue</string>
+    <string name="profile_color_rose">Rose</string>
+    <string name="profile_color_sun">Sun yellow</string>
+
+    <!-- Onboarding: optional, low-key link on the baby profile step. -->
+    <string name="onboarding_add_another_baby">Twins or more? Add another baby</string>
+    <string name="onboarding_babies_added">Added: %1$s</string>
+    <string name="onboarding_next_baby_title">Next baby</string>
+
+    <!-- Running strip with the baby's name (only shown with two or more babies). -->
+    <string name="home_running_strip_baby">Feeding · %1$s · %2$s %3$s</string>
+    <string name="home_running_strip_baby_no_side">Feeding · %1$s · %2$s</string>
+    <string name="home_running_strip_baby_paused">Feeding paused · %1$s · %2$s</string>
+
+    <!-- Reminder settings and the alarm screen name the baby. -->
+    <string name="reminders_for_baby">Reminders for %1$s</string>
+    <string name="reminders_alarm_title_baby">Feeding reminder · %1$s</string>
+
+    <!-- Diaper sheet names the baby it logs for. -->
+    <string name="diaper_log_title_baby">Log diaper · %1$s</string>
+
+    <!-- Export: which baby. -->
+    <string name="export_baby">Baby</string>
+    <string name="export_baby_all">All babies</string>
+</resources>

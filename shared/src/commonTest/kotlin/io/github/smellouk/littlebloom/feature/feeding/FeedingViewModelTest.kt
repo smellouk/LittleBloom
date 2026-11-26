@@ -9,6 +9,7 @@ import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.aFeeding
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -25,6 +26,7 @@ class FeedingViewModelTest {
         val env = TeamBEnv(backgroundScope)
         val viewModel =
             FeedingViewModel(
+                env.activeBaby,
                 env.feedingSession,
                 env.dailySummary,
                 env.reminderStatus,
@@ -258,7 +260,7 @@ class FeedingViewModelTest {
 
             viewModel.onAction(FeedingAction.Stop)
             runCurrent()
-            assertThat(env.notifier.calls.last()).isEqualTo(FakeReminderNotifier.Call.HideRunning)
+            assertThat(env.notifier.calls.last()).isEqualTo(FakeReminderNotifier.Call.HideRunning())
         }
 
     @Test
@@ -282,7 +284,7 @@ class FeedingViewModelTest {
             assertThat(state.summary.total).isEqualTo(30.minutes)
             // Last feeding finished on the right side → left is suggested.
             assertThat(state.suggestedSide).isEqualTo(BreastSide.LEFT)
-            assertThat(env.feedingSession.observeSuggestedNextSide().first()).isEqualTo(BreastSide.LEFT)
+            assertThat(env.feedingSession.observeSuggestedNextSide(FixtureBabyId).first()).isEqualTo(BreastSide.LEFT)
         }
 
     @Test

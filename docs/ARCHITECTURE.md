@@ -98,10 +98,22 @@ Each feature package contains:
   stores `iv || ciphertext` in the private SharedPreferences file `littlebloom_keys`; iOS keeps
   them as Keychain generic-password items (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`).
   A stored key that can't be unwrapped is an error, never silently replaced.
-- Migrations: `.sqm` files in `core/data/src/commonMain/sqldelight/…/db/`, schema snapshots in
+- Migrations: `.sqm` files in `core/data/src/commonMain/sqldelight/migrations/` (`<from>.sqm`
+  migrates schema `<from>` to `<from>+1`), schema snapshots in
   `core/data/src/commonMain/sqldelight/databases/<version>.db` (committed),
   `verifyMigrations = true` (`./gradlew :core:data:verifySqlDelightMigration`). The current
-  schema is version 1; regenerate the snapshot with `generateCommonMainLittleBloomDatabaseSchema`.
+  schema is version 2; regenerate the snapshot with `generateCommonMainLittleBloomDatabaseSchema`
+  and add a `MigrationTest` case that runs the migration on a copy of the previous snapshot.
+- New columns are **appended** (`ALTER TABLE … ADD COLUMN`) and declared at the end of the
+  `CREATE TABLE` in the `.sq` file, so migrated and freshly created tables have the same column
+  order (backup restore inserts whole rows with `INSERT INTO x VALUES ?`).
+
+#### Schema history
+
+| Version | Change |
+|---|---|
+| 1 | First schema (one baby). |
+| 2 | Multiple babies (PRD FR-25, `migrations/1.sqm`): `baby` gets `color`, `archived_at`, `position`; `feeding`, `diaper`, `sleep`, `measurement`, `observation` get `baby_id` (+ `(baby_id, time)` indexes) and every existing row is assigned to the existing baby (the newest live one, like schema 1's "current baby"; rows of a database without any baby keep `''` and are adopted by the first baby saved). `reminder_plan` / `reminder_state` are rebuilt with `baby_id` as primary key (SQLite can't drop the old `CHECK (id = 1)`); the single old row moves to that baby. |
 
 ### Conventions (keep future sync possible)
 
@@ -120,6 +132,13 @@ Every record table has:
 - Repositories: `observe*` flows use `asFlow().mapToList(dispatcher)`, emit immediately and on
   every change, newest first, soft-deleted rows hidden, ranges half-open `[from, to)`
   (sleep: sessions *overlapping* the range). `upsert` of a soft-deleted id revives it.
+- **Records belong to a baby** (PRD FR-25). Record queries take an explicit `babyId`; the only
+  cross-baby queries are named so (`observeRunningAllBabies`, `selectAllBabies` for backup and
+  export). Models carry their `babyId`; `upsert` never changes the baby of an existing row.
+  `get(id)` reads by the globally unique id. View models never pick a baby themselves: they scope
+  their flows with `ActiveBabyProvider.flatMapActive { babyId -> … }` (the active baby is
+  `AppSettings.activeBabyId` if it exists and isn't archived, else the first shown baby) and pass
+  the active baby id to writes; edits keep the record's own baby.
 - `DataPurger.purgeDeleted()` hard-deletes rows soft-deleted more than 30 days ago (run on app
   start). `DataWiper.wipeAll()` hard-deletes every row, file and setting.
 
@@ -127,19 +146,21 @@ Every record table has:
 
 | Table | Key fields |
 |---|---|
-| `baby` | name, birth_date (ISO `yyyy-MM-dd`), birth_weight_g, birth_length_mm |
-| `feeding` | started_at, ended_at?, left_sec, right_sec, active_side?, side_started_at?, note |
-| `diaper` | at, kind (WET/DIRTY/BOTH), note |
-| `sleep` | started_at, ended_at?, note |
-| `measurement` | at, weight_g?, length_mm?, head_circ_mm?, note |
-| `observation` | at, category, description, note |
+| `baby` | name, birth_date (ISO `yyyy-MM-dd`), birth_weight_g, birth_length_mm, color? (`BabyColor` name), archived_at?, position |
+| `feeding` | baby_id, started_at, ended_at?, left_sec, right_sec, active_side?, side_started_at?, note |
+| `diaper` | baby_id, at, kind (WET/DIRTY/BOTH), note |
+| `sleep` | baby_id, started_at, ended_at?, note |
+| `measurement` | baby_id, at, weight_g?, length_mm?, head_circ_mm?, note |
+| `observation` | baby_id, at, category, description, note (attachments belong to the observation's baby) |
 | `attachment` | observation_id, kind (PHOTO/AUDIO/VIDEO), file_name, mime, size_bytes, sha256 (of plaintext) |
-| `reminder_plan` | single row (`id = 1`): enabled, interval_min?, interval_anchor (START/END), fixed_times (JSON `["HH:MM"]`), paused_until? |
-| `reminder_state` | single row (`id = 1`): last_fired_anchor?, snooze_until?, last_fixed_fired_at? |
+| `reminder_plan` | one row per baby (`baby_id` primary key): enabled, interval_min?, interval_anchor (START/END), fixed_times (JSON `["HH:MM"]`), paused_until? |
+| `reminder_state` | one row per baby (`baby_id` primary key): last_fired_anchor?, snooze_until?, last_fixed_fired_at? |
 | `legal_consent` | document, version (unique together), accepted_at |
 
-Time columns are indexed. Settings that aren't records (theme, onboarding step, crash opt-in,
-backup reminder, last backup, app lock, secure screen) use `multiplatform-settings`
+Time columns are indexed. Deleting a baby (Settings → Babies) hard-deletes the baby row, all of
+its records, attachment rows and files and its reminder rows in one go (`deleteWithRecords`).
+Settings that aren't records (theme, onboarding step, crash opt-in, backup reminder, last
+backup, app lock, secure screen, active baby id) use `multiplatform-settings`
 (SharedPreferences `littlebloom_settings` / `NSUserDefaults`; non-sensitive values only).
 
 ### Attachments
@@ -201,6 +222,15 @@ magic "LBBK" | format_version u16 | kdf u8 | iterations u32 | salt_len u8 | salt
   4. Only after commit are the old attachment files (and decrypted caches) deleted. Any failure
      before commit deletes the staged files and leaves current data untouched.
 
+
+`data.json` is versioned by `dataVersion` (manifest and payload). **Version 2** (multiple babies)
+adds `babyId` to every record, `color` / `archivedAt` / `position` to babies and replaces the
+single `reminderPlan` with `reminderPlans` (one per baby). Restore migrates older data forward
+(`BackupData.migrated()`: a version-1 backup has one baby, which gets every record and the
+plan; version-1 records without any baby are rejected as corrupt) and then validates that every
+record and plan belongs to a baby in the backup. Backups always contain every baby, archived
+ones included. The container (`formatVersion`) is unchanged.
+
 ### Export
 
 - `ExportService` writes unencrypted files to `cache/export/`; the export screen deletes the file
@@ -211,6 +241,9 @@ magic "LBBK" | format_version u16 | kdf u8 | iterations u32 | salt_len u8 | salt
   section as a title row + header row + data rows, separated by a blank line (no zip). Local
   times in the injected `TimeZoneProvider`, ISO dates, durations `h:mm:ss`, values in g / mm;
   cells starting with `= + - @` are prefixed with `'` (formula injection).
+- **Babies:** `export(…, babyId)` exports one baby or, with `null`, every baby (archived ones
+  included) in display order; every section table is titled with the baby's name
+  ("Feeding · Mila") and holds only that baby's rows.
 - **PDF:** hand-written PDF 1.4 in common code (A4 landscape, Courier/WinAnsi so column layout
   needs no font metrics): header line "Little Bloom — not a medical device" on every page, then
   one plain table per section. No interpretation. Characters outside Windows-1252 print as `?`.

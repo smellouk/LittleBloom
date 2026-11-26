@@ -26,26 +26,32 @@ internal class SqlReminderRepository(
 ) : ReminderRepository {
     private val q get() = db.reminderQueries
 
-    override fun observePlan(): Flow<ReminderPlan> =
+    override fun observePlan(babyId: RecordId): Flow<ReminderPlan> =
         q
-            .selectPlan()
+            .selectPlan(babyId.value)
             .asFlow()
             .mapToOneOrNull(dispatchers.io)
             .map { it?.toModel() ?: ReminderPlan.Initial }
 
-    override suspend fun savePlan(plan: ReminderPlan): Unit =
-        withContext(dispatchers.io) { db.upsertPlan(plan, clock.now().toMillis()) }
+    override suspend fun savePlan(
+        babyId: RecordId,
+        plan: ReminderPlan,
+    ): Unit = withContext(dispatchers.io) { db.upsertPlan(babyId, plan, clock.now().toMillis()) }
 
-    override fun observeState(): Flow<ReminderState> =
+    override fun observeState(babyId: RecordId): Flow<ReminderState> =
         q
-            .selectState()
+            .selectState(babyId.value)
             .asFlow()
             .mapToOneOrNull(dispatchers.io)
             .map { it?.toModel() ?: ReminderState() }
 
-    override suspend fun saveState(state: ReminderState): Unit =
+    override suspend fun saveState(
+        babyId: RecordId,
+        state: ReminderState,
+    ): Unit =
         withContext(dispatchers.io) {
             q.upsertState(
+                baby_id = babyId.value,
                 last_fired_anchor = state.lastFiredAt?.toMillis(),
                 snooze_until = state.snoozeUntil?.toMillis(),
                 last_fixed_fired_at = state.lastFixedFiredAt?.toMillis(),
@@ -55,10 +61,12 @@ internal class SqlReminderRepository(
 }
 
 internal fun LittleBloomDatabase.upsertPlan(
+    babyId: RecordId,
     plan: ReminderPlan,
     now: Long,
 ) {
     reminderQueries.upsertPlan(
+        baby_id = babyId.value,
         enabled = if (plan.enabled) 1L else 0L,
         interval_min = plan.interval?.inWholeMinutes,
         interval_anchor = plan.intervalAnchor.name,

@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.feature.sleep
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.SaveResult
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.common.ValidationError
@@ -66,6 +67,7 @@ sealed interface SleepEditEvent {
 /** Add a past sleep or edit one; validation comes from [SleepSessionUseCases]. */
 class SleepEditViewModel(
     private val sleepId: RecordId?,
+    private val activeBaby: ActiveBabyProvider,
     private val sessions: SleepSessionUseCases,
     private val repository: SleepRepository,
     private val clock: Clock,
@@ -147,7 +149,8 @@ class SleepEditViewModel(
         viewModelScope.launch {
             val result =
                 if (previous == null) {
-                    sessions.addManual(start, end ?: clock.now(), s.note)
+                    val babyId = activeBaby.activeBabyId() ?: return@launch
+                    sessions.addManual(babyId, start, end ?: clock.now(), s.note)
                 } else {
                     sessions.edit(previous.copy(startedAt = start, endedAt = end, note = s.note))
                 }

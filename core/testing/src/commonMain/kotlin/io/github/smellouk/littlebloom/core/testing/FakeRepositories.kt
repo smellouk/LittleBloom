@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.core.testing
 
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.repository.BabyRepository
 import io.github.smellouk.littlebloom.core.domain.repository.DataWiper
 import io.github.smellouk.littlebloom.core.domain.repository.DiaperRepository
@@ -40,6 +41,7 @@ open class InMemoryRecords<T : Any>(
     private val idOf: (T) -> RecordId,
     private val sortKey: (T) -> Instant,
     initial: List<T> = emptyList(),
+    private val babyOf: (T) -> RecordId,
 ) {
     private val records = MutableStateFlow(initial.associateBy(idOf).mapValues { Stored(it.value, false) })
 
@@ -59,6 +61,15 @@ open class InMemoryRecords<T : Any>(
     }
 
     protected fun observeVisible(): Flow<List<T>> = records.map { visible(it) }
+
+    /** Visible records of one baby, newest first. */
+    protected fun observeVisible(babyId: RecordId): Flow<List<T>> =
+        records.map { map -> visible(map).filter { babyOf(it) == babyId } }
+
+    /** Every visible record of [babyId] is removed (baby deleted with records). */
+    fun removeBaby(babyId: RecordId) {
+        records.update { map -> map.filterValues { babyOf(it.value) != babyId } }
+    }
 
     protected fun find(id: RecordId): T? = records.value[id]?.takeIf { !it.deleted }?.value
 
@@ -86,32 +97,82 @@ open class InMemoryRecords<T : Any>(
     )
 }
 
+/**
+ * [babies] holds every live baby (archived included) in display order. [deletedWithRecords] lists
+ * the ids passed to [deleteWithRecords]; wire [onDeleteWithRecords] to clear the record fakes.
+ */
 class FakeBabyRepository(
-    initial: Baby? = null,
+    initial: List<Baby> = emptyList(),
+    private val onDeleteWithRecords: suspend (RecordId) -> Unit = {},
 ) : BabyRepository {
-    val baby = MutableStateFlow(initial)
+    constructor(initial: Baby?) : this(listOfNotNull(initial))
 
-    override fun observeBaby(): Flow<Baby?> = baby.asStateFlow()
+    val babies = MutableStateFlow(initial.sortedBy { it.position })
+    val deletedWithRecords = mutableListOf<RecordId>()
+
+    /** The first baby, for single-baby tests. */
+    val baby: Baby? get() = babies.value.firstOrNull()
+
+    override fun observeBabies(): Flow<List<Baby>> = babies.asStateFlow()
+
+    override suspend fun get(id: RecordId): Baby? = babies.value.firstOrNull { it.id == id }
 
     override suspend fun save(baby: Baby) {
-        this.baby.value = baby
+        babies.update { list ->
+            val replaced =
+                if (list.any { it.id == baby.id }) {
+                    list.map {
+                        if (it.id ==
+                            baby.id
+                        ) {
+                            baby
+                        } else {
+                            it
+                        }
+                    }
+                } else {
+                    list + baby
+                }
+            replaced.sortedBy { it.position }
+        }
+    }
+
+    override suspend fun reorder(orderedIds: List<RecordId>) {
+        babies.update { list ->
+            list
+                .map { baby ->
+                    orderedIds.indexOf(baby.id).takeIf { it >= 0 }?.let { baby.copy(position = it) } ?: baby
+                }.sortedBy { it.position }
+        }
+    }
+
+    override suspend fun deleteWithRecords(id: RecordId) {
+        deletedWithRecords += id
+        babies.update { list -> list.filterNot { it.id == id } }
+        onDeleteWithRecords(id)
     }
 }
 
 class FakeFeedingRepository(
     initial: List<Feeding> = emptyList(),
-) : InMemoryRecords<Feeding>({ it.id }, { it.startedAt }, initial),
+) : InMemoryRecords<Feeding>({ it.id }, { it.startedAt }, initial, { it.babyId }),
     FeedingRepository {
-    override fun observeRunning(): Flow<Feeding?> = observeVisible().map { list -> list.firstOrNull { it.isRunning } }
+    override fun observeRunning(babyId: RecordId): Flow<Feeding?> =
+        observeVisible(babyId).map { list -> list.firstOrNull { it.isRunning } }
 
-    override fun observeLatest(): Flow<Feeding?> = observeVisible().map { it.firstOrNull() }
+    override fun observeRunningAllBabies(): Flow<List<Feeding>> =
+        observeVisible().map { list -> list.filter { it.isRunning } }
+
+    override fun observeLatest(babyId: RecordId): Flow<Feeding?> = observeVisible(babyId).map { it.firstOrNull() }
 
     override fun observeBetween(
+        babyId: RecordId,
         from: Instant,
         to: Instant,
-    ): Flow<List<Feeding>> = observeVisible().map { list -> list.filter { it.startedAt >= from && it.startedAt < to } }
+    ): Flow<List<Feeding>> =
+        observeVisible(babyId).map { list -> list.filter { it.startedAt >= from && it.startedAt < to } }
 
-    override fun observeAll(): Flow<List<Feeding>> = observeVisible()
+    override fun observeAll(babyId: RecordId): Flow<List<Feeding>> = observeVisible(babyId)
 
     override suspend fun get(id: RecordId): Feeding? = find(id)
 
@@ -122,14 +183,15 @@ class FakeFeedingRepository(
 
 class FakeDiaperRepository(
     initial: List<Diaper> = emptyList(),
-) : InMemoryRecords<Diaper>({ it.id }, { it.at }, initial),
+) : InMemoryRecords<Diaper>({ it.id }, { it.at }, initial, { it.babyId }),
     DiaperRepository {
     override fun observeBetween(
+        babyId: RecordId,
         from: Instant,
         to: Instant,
-    ): Flow<List<Diaper>> = observeVisible().map { list -> list.filter { it.at >= from && it.at < to } }
+    ): Flow<List<Diaper>> = observeVisible(babyId).map { list -> list.filter { it.at >= from && it.at < to } }
 
-    override fun observeAll(): Flow<List<Diaper>> = observeVisible()
+    override fun observeAll(babyId: RecordId): Flow<List<Diaper>> = observeVisible(babyId)
 
     override suspend fun get(id: RecordId): Diaper? = find(id)
 
@@ -140,20 +202,25 @@ class FakeDiaperRepository(
 
 class FakeSleepRepository(
     initial: List<Sleep> = emptyList(),
-) : InMemoryRecords<Sleep>({ it.id }, { it.startedAt }, initial),
+) : InMemoryRecords<Sleep>({ it.id }, { it.startedAt }, initial, { it.babyId }),
     SleepRepository {
-    override fun observeRunning(): Flow<Sleep?> = observeVisible().map { list -> list.firstOrNull { it.isRunning } }
+    override fun observeRunning(babyId: RecordId): Flow<Sleep?> =
+        observeVisible(babyId).map { list -> list.firstOrNull { it.isRunning } }
+
+    override fun observeRunningAllBabies(): Flow<List<Sleep>> =
+        observeVisible().map { list -> list.filter { it.isRunning } }
 
     /** Sessions overlapping [from, to); a running session extends indefinitely. */
     override fun observeBetween(
+        babyId: RecordId,
         from: Instant,
         to: Instant,
     ): Flow<List<Sleep>> =
-        observeVisible().map { list ->
+        observeVisible(babyId).map { list ->
             list.filter { sleep -> sleep.startedAt < to && (sleep.endedAt?.let { it > from } ?: true) }
         }
 
-    override fun observeAll(): Flow<List<Sleep>> = observeVisible()
+    override fun observeAll(babyId: RecordId): Flow<List<Sleep>> = observeVisible(babyId)
 
     override suspend fun get(id: RecordId): Sleep? = find(id)
 
@@ -164,12 +231,12 @@ class FakeSleepRepository(
 
 class FakeMeasurementRepository(
     initial: List<Measurement> = emptyList(),
-) : InMemoryRecords<Measurement>({ it.id }, { it.at }, initial),
+) : InMemoryRecords<Measurement>({ it.id }, { it.at }, initial, { it.babyId }),
     MeasurementRepository {
-    override fun observeAll(): Flow<List<Measurement>> = observeVisible()
+    override fun observeAll(babyId: RecordId): Flow<List<Measurement>> = observeVisible(babyId)
 
-    override fun observeLatestWeight(): Flow<Measurement?> =
-        observeVisible().map { list -> list.firstOrNull { it.weightGrams != null } }
+    override fun observeLatestWeight(babyId: RecordId): Flow<Measurement?> =
+        observeVisible(babyId).map { list -> list.firstOrNull { it.weightGrams != null } }
 
     override suspend fun get(id: RecordId): Measurement? = find(id)
 
@@ -182,20 +249,28 @@ class FakeMeasurementRepository(
 class FakeObservationRepository(
     initial: List<Observation> = emptyList(),
     val attachmentStore: FakeAttachmentStore = FakeAttachmentStore(),
-) : InMemoryRecords<Observation>({ it.id }, { it.at }, initial.map { it.copy(attachments = emptyList()) }),
+) : InMemoryRecords<Observation>(
+        { it.id },
+        { it.at },
+        initial.map { it.copy(attachments = emptyList()) },
+        { it.babyId },
+    ),
     ObservationRepository {
     init {
         initial.flatMap { it.attachments }.forEach { attachmentStore.put(it) }
     }
 
-    override fun observeAll(): Flow<List<Observation>> =
-        combine(observeVisible(), attachmentStore.attachments) { observations, attachments ->
+    override fun observeAll(babyId: RecordId): Flow<List<Observation>> =
+        combine(observeVisible(babyId), attachmentStore.attachments) { observations, attachments ->
             observations.map { observation ->
                 observation.copy(attachments = attachments.filter { it.observationId == observation.id })
             }
         }
 
-    override fun observeRecent(limit: Int): Flow<List<Observation>> = observeAll().map { it.take(limit) }
+    override fun observeRecent(
+        babyId: RecordId,
+        limit: Int,
+    ): Flow<List<Observation>> = observeAll(babyId).map { it.take(limit) }
 
     override suspend fun get(id: RecordId): Observation? =
         find(id)?.let { observation ->
@@ -228,23 +303,39 @@ class FakeObservationRepository(
     }
 }
 
+/** One plan and one state per baby; [plan] and [state] are those of [FixtureBabyId]. */
 class FakeReminderRepository(
     initialPlan: ReminderPlan = ReminderPlan.Initial,
     initialState: ReminderState = ReminderState(),
 ) : ReminderRepository {
-    val plan = MutableStateFlow(initialPlan)
-    val state = MutableStateFlow(initialState)
+    private val plans = mutableMapOf(FixtureBabyId to MutableStateFlow(initialPlan))
+    private val states = mutableMapOf(FixtureBabyId to MutableStateFlow(initialState))
 
-    override fun observePlan(): Flow<ReminderPlan> = plan.asStateFlow()
+    val plan: MutableStateFlow<ReminderPlan> get() = planOf(FixtureBabyId)
+    val state: MutableStateFlow<ReminderState> get() = stateOf(FixtureBabyId)
 
-    override suspend fun savePlan(plan: ReminderPlan) {
-        this.plan.value = plan
+    fun planOf(babyId: RecordId): MutableStateFlow<ReminderPlan> =
+        plans.getOrPut(babyId) { MutableStateFlow(ReminderPlan.Initial) }
+
+    fun stateOf(babyId: RecordId): MutableStateFlow<ReminderState> =
+        states.getOrPut(babyId) { MutableStateFlow(ReminderState()) }
+
+    override fun observePlan(babyId: RecordId): Flow<ReminderPlan> = planOf(babyId).asStateFlow()
+
+    override suspend fun savePlan(
+        babyId: RecordId,
+        plan: ReminderPlan,
+    ) {
+        planOf(babyId).value = plan
     }
 
-    override fun observeState(): Flow<ReminderState> = state.asStateFlow()
+    override fun observeState(babyId: RecordId): Flow<ReminderState> = stateOf(babyId).asStateFlow()
 
-    override suspend fun saveState(state: ReminderState) {
-        this.state.value = state
+    override suspend fun saveState(
+        babyId: RecordId,
+        state: ReminderState,
+    ) {
+        stateOf(babyId).value = state
     }
 }
 
@@ -284,3 +375,9 @@ class FakeDataWiper(
         onWipe()
     }
 }
+
+/** An [ActiveBabyProvider] over [babies] (a single baby, [aBaby], by default). */
+fun activeBabyOf(
+    babies: BabyRepository = FakeBabyRepository(aBaby()),
+    settings: SettingsRepository = FakeSettingsRepository(),
+): ActiveBabyProvider = ActiveBabyProvider(babies, settings)

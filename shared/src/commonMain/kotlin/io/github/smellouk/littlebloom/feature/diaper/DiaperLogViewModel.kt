@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.feature.diaper
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.repository.DiaperRepository
 import io.github.smellouk.littlebloom.core.domain.time.atTimeIn
@@ -46,6 +47,8 @@ data class DiaperLogUiState(
     val shortcutMinutes: Int? = null,
     val note: String = "",
     val expanded: Boolean = false,
+    /** The baby the diaper is logged for; only with two or more babies (PRD FR-25). */
+    val babyName: String? = null,
 )
 
 sealed interface DiaperLogAction {
@@ -98,6 +101,7 @@ internal fun DiaperKind.shortLabel(): StringResource =
 
 /** The diaper quick-log sheet (SCREENS.md §7): a type tap saves immediately with the time shown. */
 class DiaperLogViewModel(
+    private val activeBaby: ActiveBabyProvider,
     private val repository: DiaperRepository,
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
@@ -108,8 +112,15 @@ class DiaperLogViewModel(
     val events: Flow<DiaperSaved> = _events.receiveAsFlow()
 
     val state: StateFlow<DiaperLogUiState> =
-        combine(draft, ticks.onStart { emit(Unit) }) { d, _ ->
+        combine(
+            draft,
+            combine(activeBaby.observeActiveBaby(), activeBaby.observeBabies()) { baby, all ->
+                baby?.name?.takeIf { all.size > 1 }
+            },
+            ticks.onStart { emit(Unit) },
+        ) { d, babyName, _ ->
             DiaperLogUiState(
+                babyName = babyName,
                 time = (d.at ?: clock.now()).toLocalDateTime(timeZoneProvider.current()).time,
                 isNow = d.at == null,
                 shortcutMinutes = d.shortcutMinutes,
@@ -143,10 +154,12 @@ class DiaperLogViewModel(
         val current = draft.value
         draft.value = Draft()
         viewModelScope.launch {
+            val babyId = activeBaby.activeBabyId() ?: return@launch
             val now = clock.now()
             val diaper =
                 Diaper(
                     id = RecordId.random(),
+                    babyId = babyId,
                     at = minOf(current.at ?: now, now),
                     kind = kind,
                     note = current.note.takeIf { it.isNotBlank() },

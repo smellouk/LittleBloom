@@ -1,22 +1,39 @@
 @preconcurrency import Shared
 import UserNotifications
 
-/// Identifiers shared by the notification backend and the notification delegate.
+/// Identifiers shared by the notification backend and the notification delegate. Every request
+/// id contains the baby id, so babies never replace each other's reminders.
 enum ReminderNotifications {
     static let categoryId = "FEEDING_REMINDER"
     static let startFeedingActionId = "START_FEEDING"
     static let snoozeActionId = "SNOOZE"
     static let slotKey = "slot"
+    static let babyKey = "babyId"
 
-    static func requestId(slot: String) -> String {
-        "io.github.smellouk.littlebloom.reminder.\(slot)"
+    private static let prefix = "io.github.smellouk.littlebloom.reminder."
+
+    static func requestId(babyId: String, slot: String) -> String {
+        "\(prefix)\(babyId).\(slot)"
     }
 
-    /// Upcoming fixed-time reminders: one request per instant (whole seconds since 1970).
-    static let upcomingIdPrefix = "io.github.smellouk.littlebloom.reminder.upcoming."
+    /// Upcoming fixed-time reminders: one request per baby and instant (whole seconds since 1970).
+    static func upcomingIdPrefix(babyId: String) -> String {
+        "\(prefix)upcoming.\(babyId)."
+    }
 
-    static func upcomingRequestId(at date: Date) -> String {
-        "\(upcomingIdPrefix)\(Int64(date.timeIntervalSince1970.rounded()))"
+    static func upcomingRequestId(babyId: String, at date: Date) -> String {
+        "\(upcomingIdPrefix(babyId: babyId))\(Int64(date.timeIntervalSince1970.rounded()))"
+    }
+
+    /// Ids of the single-baby version: `….reminder.PLANNED`, `….reminder.SNOOZE` and
+    /// `….reminder.upcoming.<seconds>` (no baby id).
+    static func isLegacy(_ id: String) -> Bool {
+        guard id.hasPrefix(prefix) else { return false }
+        let rest = id.dropFirst(prefix.count)
+        if rest == "PLANNED" || rest == "SNOOZE" { return true }
+        let upcoming = "upcoming."
+        guard rest.hasPrefix(upcoming) else { return false }
+        return rest.dropFirst(upcoming.count).allSatisfy(\.isNumber)
     }
 
     static func registerCategories() {
@@ -43,51 +60,61 @@ enum ReminderNotifications {
 /// iOS 17–25 (and iOS 26 without AlarmKit authorization): time-sensitive local notifications.
 /// Can't bypass the mute switch; the UI says so (REMINDERS.md §4).
 struct NotificationReminderBackend: Sendable {
-    func schedule(slot: String, at date: Date) async throws {
-        // Same identifier replaces the pending request: scheduling a slot is idempotent.
-        try await add(id: ReminderNotifications.requestId(slot: slot), slot: slot, at: date)
+    func schedule(_ target: ReminderTarget, slot: String, at date: Date) async throws {
+        // Same identifier replaces the pending request: scheduling a baby's slot is idempotent.
+        try await add(id: ReminderNotifications.requestId(babyId: target.babyId, slot: slot), target: target, slot: slot, at: date)
     }
 
-    /// Makes the pending upcoming fixed-time reminders match [dates]. They fire as PLANNED, so the
-    /// delegate records them like the planned reminder. Pending ones that are still wanted are kept.
-    func syncUpcoming(_ dates: [Date]) async throws {
+    /// Makes [target]'s pending upcoming fixed-time reminders match [dates]. They fire as that
+    /// baby's PLANNED, so the delegate records them like the planned reminder. Pending ones that are
+    /// still wanted are kept; other babies' requests are never touched.
+    func syncUpcoming(_ target: ReminderTarget, dates: [Date]) async throws {
         let center = UNUserNotificationCenter.current()
         var wanted: [String: Date] = [:]
         for date in dates where date.timeIntervalSinceNow >= 1 {
-            wanted[ReminderNotifications.upcomingRequestId(at: date)] = date
+            wanted[ReminderNotifications.upcomingRequestId(babyId: target.babyId, at: date)] = date
         }
-        let pending = await pendingUpcomingIds()
+        let pending = await pendingUpcomingIds(babyId: target.babyId)
         center.removePendingNotificationRequests(withIdentifiers: pending.filter { wanted[$0] == nil })
         for (id, date) in wanted.sorted(by: { $0.value < $1.value }) where !pending.contains(id) {
-            try await add(id: id, slot: AlarmSlot.planned.name, at: date)
+            try await add(id: id, target: target, slot: AlarmSlot.planned.name, at: date)
         }
     }
 
-    func cancelUpcoming() async {
-        let pending = await pendingUpcomingIds()
+    func cancelUpcoming(babyId: String) async {
+        let pending = await pendingUpcomingIds(babyId: babyId)
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: pending)
     }
 
-    private func pendingUpcomingIds() async -> [String] {
-        await UNUserNotificationCenter.current().pendingNotificationRequests()
+    /// Removes pending requests of the single-baby version (their ids carry no baby).
+    func removeLegacy() async {
+        let legacy = await UNUserNotificationCenter.current().pendingNotificationRequests()
             .map(\.identifier)
-            .filter { $0.hasPrefix(ReminderNotifications.upcomingIdPrefix) }
+            .filter(ReminderNotifications.isLegacy)
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: legacy)
     }
 
-    private func add(id: String, slot: String, at date: Date) async throws {
+    private func pendingUpcomingIds(babyId: String) async -> [String] {
+        let prefix = ReminderNotifications.upcomingIdPrefix(babyId: babyId)
+        return await UNUserNotificationCenter.current().pendingNotificationRequests()
+            .map(\.identifier)
+            .filter { $0.hasPrefix(prefix) }
+    }
+
+    private func add(id: String, target: ReminderTarget, slot: String, at date: Date) async throws {
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "reminder.title")
+        content.title = String(localized: "reminder.title.baby \(target.babyName)")
         content.sound = .default
         content.categoryIdentifier = ReminderNotifications.categoryId
         content.interruptionLevel = .timeSensitive
-        content.userInfo = [ReminderNotifications.slotKey: slot]
+        content.userInfo = [ReminderNotifications.slotKey: slot, ReminderNotifications.babyKey: target.babyId]
 
         let request = UNNotificationRequest(identifier: id, content: content, trigger: Self.trigger(for: date))
         try await UNUserNotificationCenter.current().add(request)
     }
 
-    func cancel(slot: String) {
-        let id = ReminderNotifications.requestId(slot: slot)
+    func cancel(babyId: String, slot: String) {
+        let id = ReminderNotifications.requestId(babyId: babyId, slot: slot)
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [id])
         center.removeDeliveredNotifications(withIdentifiers: [id])
@@ -110,9 +137,9 @@ struct NotificationReminderBackend: Sendable {
     }
 }
 
-/// Maps notification actions to `ReminderActions` and shows banners while in the foreground.
-/// Uses the completion-handler variants: Kotlin calls the completion on the main thread, which
-/// UIKit requires.
+/// Maps notification actions to `ReminderActions` (for the baby stored with the notification) and
+/// shows banners while in the foreground. Uses the completion-handler variants: Kotlin calls the
+/// completion on the main thread, which UIKit requires.
 final class ReminderNotificationDelegate: NSObject, UNUserNotificationCenterDelegate, Sendable {
     static let shared = ReminderNotificationDelegate()
 
@@ -122,9 +149,9 @@ final class ReminderNotificationDelegate: NSObject, UNUserNotificationCenterDele
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
         let options: UNNotificationPresentationOptions = [.banner, .list, .sound]
-        guard let slot = Self.slot(of: notification) else { return completionHandler(options) }
+        guard let reminder = Self.reminder(of: notification) else { return completionHandler(options) }
         let done = MainThreadCallback { completionHandler(options) }
-        IosReminderBridge.shared.onAlarmFired(slot: slot) { done.call() }
+        IosReminderBridge.shared.onAlarmFired(babyId: reminder.babyId, slot: reminder.slot) { done.call() }
     }
 
     func userNotificationCenter(
@@ -132,31 +159,39 @@ final class ReminderNotificationDelegate: NSObject, UNUserNotificationCenterDele
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        let slot = Self.slot(of: response.notification)
+        let reminder = Self.reminder(of: response.notification)
         let done = MainThreadCallback(completionHandler)
         switch response.actionIdentifier {
         case ReminderNotifications.startFeedingActionId:
-            IosReminderBridge.shared.onStartFeeding(firedSlot: slot, side: nil) { done.call() }
+            IosReminderBridge.shared.onStartFeeding(
+                babyId: reminder?.babyId,
+                firedSlot: reminder?.slot,
+                side: nil
+            ) { done.call() }
         case ReminderNotifications.snoozeActionId:
-            IosReminderBridge.shared.onSnooze(firedSlot: slot) { done.call() }
+            IosReminderBridge.shared.onSnooze(babyId: reminder?.babyId, firedSlot: reminder?.slot) { done.call() }
         case UNNotificationDefaultActionIdentifier:
-            // Tap on the body opens the app: record the delivery and show the alarm screen
+            // Tap on the body opens the app: record the delivery and show that baby's alarm screen
             // (SCREENS.md §6), like a tap on the Android reminder notification.
-            guard let slot else { return done.call() }
-            IosReminderBridge.shared.openAlarmScreen()
-            IosReminderBridge.shared.onAlarmFired(slot: slot) { done.call() }
+            guard let reminder else { return done.call() }
+            IosReminderBridge.shared.openAlarmScreen(babyId: reminder.babyId)
+            IosReminderBridge.shared.onAlarmFired(babyId: reminder.babyId, slot: reminder.slot) { done.call() }
         default:
             // Dismissed: record the delivery only.
-            guard let slot else { return done.call() }
-            IosReminderBridge.shared.onAlarmFired(slot: slot) { done.call() }
+            guard let reminder else { return done.call() }
+            IosReminderBridge.shared.onAlarmFired(babyId: reminder.babyId, slot: reminder.slot) { done.call() }
         }
     }
 
-    private static func slot(of notification: UNNotification) -> AlarmSlot? {
-        guard notification.request.content.categoryIdentifier == ReminderNotifications.categoryId,
-              let name = notification.request.content.userInfo[ReminderNotifications.slotKey] as? String
+    /// The slot and baby stored with one of our reminders. A notification of the single-baby
+    /// version has no baby id (nil = the active baby).
+    private static func reminder(of notification: UNNotification) -> (babyId: String?, slot: AlarmSlot)? {
+        let content = notification.request.content
+        guard content.categoryIdentifier == ReminderNotifications.categoryId,
+              let name = content.userInfo[ReminderNotifications.slotKey] as? String,
+              let slot = AlarmSlot.named(name)
         else { return nil }
-        return AlarmSlot.named(name)
+        return (content.userInfo[ReminderNotifications.babyKey] as? String, slot)
     }
 }
 

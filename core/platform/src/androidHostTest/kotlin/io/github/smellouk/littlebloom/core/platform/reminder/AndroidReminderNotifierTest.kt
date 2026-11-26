@@ -13,6 +13,7 @@ import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.platform.AppIntents
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,6 +29,8 @@ class AndroidReminderNotifierTest {
     private val context: Application = RuntimeEnvironment.getApplication()
     private val notificationManager = context.getSystemService(NotificationManager::class.java)
     private val notifier = AndroidReminderNotifier(context)
+    private val mila = RecordId("mila")
+    private val leo = RecordId("leo")
 
     @Test
     fun ensureChannels_reminderChannel_isHighImportanceAlarmAudioWithVibration() {
@@ -53,21 +56,21 @@ class AndroidReminderNotifierTest {
     }
 
     @Test
-    fun showReminder_noSuggestedSide_offersLeftRightAndSnoozeWithNeutralTitle() {
-        notifier.showReminder(suggestedSide = null)
+    fun showReminder_noSuggestedSide_offersLeftRightAndSnoozeWithNeutralTitleNamingBaby() {
+        notifier.showReminder(mila, "Mila", suggestedSide = null)
 
         val notification = reminder()
         assertThat(notification.channelId).isEqualTo("feeding_reminders")
         assertThat(notification.category).isEqualTo(Notification.CATEGORY_ALARM)
         assertThat(notification.visibility).isEqualTo(Notification.VISIBILITY_PUBLIC)
-        assertThat(notification.extras.getString(Notification.EXTRA_TITLE)).isEqualTo("Feeding reminder")
+        assertThat(notification.extras.getString(Notification.EXTRA_TITLE)).isEqualTo("Feeding reminder · Mila")
         assertThat(notification.actions.map { it.title.toString() })
             .containsExactly("Start left", "Start right", "Snooze 10 min")
     }
 
     @Test
     fun showReminder_suggestedSide_offersSingleStartWithSideAndSnooze() {
-        notifier.showReminder(suggestedSide = BreastSide.RIGHT)
+        notifier.showReminder(mila, "Mila", suggestedSide = BreastSide.RIGHT)
 
         assertThat(reminder().actions.map { it.title.toString() })
             .containsExactly("Start feeding · Right", "Snooze 10 min")
@@ -76,7 +79,7 @@ class AndroidReminderNotifierTest {
     @Test
     @Config(sdk = [33]) // Robolectric can't grant full-screen intents on 34+; below 34 they're always allowed.
     fun showReminder_fullScreenAllowed_attachesFullScreenIntentToAlarmScreen() {
-        notifier.showReminder(suggestedSide = null)
+        notifier.showReminder(mila, "Mila", suggestedSide = null)
 
         val fullScreen = reminder().fullScreenIntent
         assertThat(fullScreen).isNotNull()
@@ -87,7 +90,7 @@ class AndroidReminderNotifierTest {
     fun showReminder_fullScreenDenied_isHeadsUpOnly() {
         shadowOf(context).denyPermissions(Manifest.permission.USE_FULL_SCREEN_INTENT)
 
-        notifier.showReminder(suggestedSide = null)
+        notifier.showReminder(mila, "Mila", suggestedSide = null)
 
         assertThat(reminder().fullScreenIntent).isNull()
     }
@@ -96,10 +99,9 @@ class AndroidReminderNotifierTest {
     fun showRunningFeeding_side_isOngoingChronometerFromStart() {
         val startedAt = Instant.fromEpochMilliseconds(1_764_072_000_000)
 
-        notifier.showRunningFeeding(startedAt, BreastSide.LEFT)
+        notifier.showRunningFeeding(mila, null, startedAt, BreastSide.LEFT)
 
-        val notification =
-            shadowOf(notificationManager).getNotification(AndroidReminderNotifier.RUNNING_NOTIFICATION_ID)
+        val notification = shadowOf(notificationManager).getNotification(notifier.runningNotificationId(mila))
         assertThat(notification.channelId).isEqualTo(AndroidReminderNotifier.RUNNING_CHANNEL_ID)
         assertThat(notification.flags and Notification.FLAG_ONGOING_EVENT).isEqualTo(Notification.FLAG_ONGOING_EVENT)
         assertThat(notification.`when`).isEqualTo(startedAt.toEpochMilliseconds())
@@ -109,15 +111,57 @@ class AndroidReminderNotifierTest {
 
     @Test
     fun hideRunningFeeding_afterShow_removesNotification() {
-        notifier.showRunningFeeding(Instant.fromEpochMilliseconds(0), null)
+        notifier.showRunningFeeding(mila, null, Instant.fromEpochMilliseconds(0), null)
 
-        notifier.hideRunningFeeding()
+        notifier.hideRunningFeeding(mila)
 
-        assertThat(
-            shadowOf(notificationManager).getNotification(AndroidReminderNotifier.RUNNING_NOTIFICATION_ID),
-        ).isNull()
+        assertThat(shadowOf(notificationManager).getNotification(notifier.runningNotificationId(mila))).isNull()
     }
 
-    private fun reminder(): Notification =
-        shadowOf(notificationManager).getNotification(AndroidReminderNotifier.REMINDER_NOTIFICATION_ID)
+    @Test
+    fun showReminder_twoBabies_postsOneAlertEachAndCancelsOnlyOne() {
+        notifier.showReminder(mila, "Mila", suggestedSide = null)
+        notifier.showReminder(leo, "Leo", suggestedSide = null)
+
+        assertThat(reminder(leo).extras.getString(Notification.EXTRA_TITLE)).isEqualTo("Feeding reminder · Leo")
+        notifier.cancelReminder(leo)
+
+        assertThat(shadowOf(notificationManager).getNotification(notifier.reminderNotificationId(leo))).isNull()
+        assertThat(reminder(mila).extras.getString(Notification.EXTRA_TITLE)).isEqualTo("Feeding reminder · Mila")
+    }
+
+    @Test
+    fun showReminder_actionsAndAlarmScreen_carryTheBabyId() {
+        notifier.showReminder(leo, "Leo", suggestedSide = null)
+
+        val notification = reminder(leo)
+        notification.actions.forEach { action ->
+            val intent = shadowOf(action.actionIntent).savedIntent
+            assertThat(intent.getStringExtra(AndroidAlarmScheduler.EXTRA_BABY_ID)).isEqualTo("leo")
+        }
+        val open = shadowOf(notification.contentIntent).savedIntent
+        assertThat(open.getStringExtra(AppIntents.EXTRA_ALARM_BABY_ID)).isEqualTo("leo")
+    }
+
+    @Test
+    fun showRunningFeeding_withName_namesTheBaby() {
+        notifier.showRunningFeeding(leo, "Leo", Instant.fromEpochMilliseconds(0), BreastSide.RIGHT)
+        notifier.showRunningFeeding(mila, "Mila", Instant.fromEpochMilliseconds(0), null)
+
+        val leoTitle =
+            shadowOf(notificationManager)
+                .getNotification(notifier.runningNotificationId(leo))
+                .extras
+                .getString(Notification.EXTRA_TITLE)
+        assertThat(leoTitle).isEqualTo("Feeding · Leo · Right")
+        val milaTitle =
+            shadowOf(notificationManager)
+                .getNotification(notifier.runningNotificationId(mila))
+                .extras
+                .getString(Notification.EXTRA_TITLE)
+        assertThat(milaTitle).isEqualTo("Feeding · Mila")
+    }
+
+    private fun reminder(babyId: RecordId = mila): Notification =
+        shadowOf(notificationManager).getNotification(notifier.reminderNotificationId(babyId))
 }

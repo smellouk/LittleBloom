@@ -69,3 +69,13 @@ DELETE FROM attachment WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff;
 
 deleteAll:
 DELETE FROM attachment;
+
+-- Every attachment (live or deleted) of a baby's observations, for deleting the baby.
+selectFileNamesForBaby:
+SELECT attachment.id, attachment.file_name FROM attachment
+JOIN observation ON observation.id = attachment.observation_id
+WHERE observation.baby_id = :baby_id;
+
+deleteForBaby:
+DELETE FROM attachment
+WHERE observation_id IN (SELECT id FROM observation WHERE baby_id = :baby_id);

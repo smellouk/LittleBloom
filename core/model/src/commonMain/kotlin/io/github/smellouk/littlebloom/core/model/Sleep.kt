@@ -5,6 +5,7 @@ import kotlin.time.Instant
 
 public data class Sleep(
     val id: RecordId,
+    val babyId: RecordId,
     val startedAt: Instant,
     val endedAt: Instant? = null,
     val note: String? = null,

@@ -39,8 +39,9 @@ import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.feature.babies.BabySwapButton
+import io.github.smellouk.littlebloom.feature.babies.homeBabyTitle
 import io.github.smellouk.littlebloom.feature.feeding.FeatureTopBar
-import io.github.smellouk.littlebloom.feature.feeding.RunningFeedingUi
 import io.github.smellouk.littlebloom.feature.feeding.dateTimeText
 import io.github.smellouk.littlebloom.feature.feeding.durationText
 import io.github.smellouk.littlebloom.feature.feeding.lastFinishedText
@@ -65,6 +66,9 @@ import io.github.smellouk.littlebloom.resources.home_reminder_not_set_up
 import io.github.smellouk.littlebloom.resources.home_reminder_off
 import io.github.smellouk.littlebloom.resources.home_reminder_paused
 import io.github.smellouk.littlebloom.resources.home_running_strip
+import io.github.smellouk.littlebloom.resources.home_running_strip_baby
+import io.github.smellouk.littlebloom.resources.home_running_strip_baby_no_side
+import io.github.smellouk.littlebloom.resources.home_running_strip_baby_paused
 import io.github.smellouk.littlebloom.resources.home_running_strip_no_side
 import io.github.smellouk.littlebloom.resources.home_running_strip_paused
 import io.github.smellouk.littlebloom.resources.home_title
@@ -112,7 +116,9 @@ fun HomeScreen(
             FeatureTopBar(
                 title = homeTitle(state),
                 onEmergency = { onAction(HomeAction.OpenEmergency) },
+                titleContent = homeBabyTitle(),
                 actions = {
+                    BabySwapButton()
                     LbNightModeToggle(
                         isNight = state.isNight,
                         contentDescription = nightThemeToggleLabel(state.isNight),
@@ -122,7 +128,33 @@ fun HomeScreen(
             )
         },
         bottomBar = {
-            state.running?.let { RunningStrip(it, onClick = { onAction(HomeAction.OpenFeeding) }) }
+            if (state.runningStrips.isNotEmpty()) {
+                Column {
+                    state.runningStrips.forEachIndexed { index, strip ->
+                        RunningStrip(
+                            strip,
+                            // The first strip is the active baby's; more babies get numbered tags.
+                            tag =
+                                if (index ==
+                                    0
+                                ) {
+                                    HomeTestTags.RUNNING_STRIP
+                                } else {
+                                    "${HomeTestTags.RUNNING_STRIP}_${index + 1}"
+                                },
+                            onClick = {
+                                onAction(
+                                    if (strip.babyName == null) {
+                                        HomeAction.OpenFeeding
+                                    } else {
+                                        HomeAction.OpenRunningFeeding(strip.babyId)
+                                    },
+                                )
+                            },
+                        )
+                    }
+                }
+            }
         },
         snackbarHost = { LbSnackbarHost(snackbarHostState) },
     ) { padding ->
@@ -157,30 +189,40 @@ fun HomeScreen(
 private fun homeTitle(state: HomeUiState): String {
     val name = state.babyName ?: return stringResource(Res.string.home_title)
     val age = state.babyAge ?: return name
-    val ageText =
-        when (age.unit) {
-            AgeUnit.DAYS -> pluralStringResource(Res.plurals.home_age_days, age.value, age.value)
-            AgeUnit.WEEKS -> pluralStringResource(Res.plurals.home_age_weeks, age.value, age.value)
-            AgeUnit.MONTHS -> pluralStringResource(Res.plurals.home_age_months, age.value, age.value)
-        }
-    return stringResource(Res.string.home_title_baby, name, ageText)
+    return stringResource(Res.string.home_title_baby, name, ageText(age))
 }
 
+/** "3 weeks" / "3 Wochen". */
+@Composable
+internal fun ageText(age: BabyAge): String =
+    when (age.unit) {
+        AgeUnit.DAYS -> pluralStringResource(Res.plurals.home_age_days, age.value, age.value)
+        AgeUnit.WEEKS -> pluralStringResource(Res.plurals.home_age_weeks, age.value, age.value)
+        AgeUnit.MONTHS -> pluralStringResource(Res.plurals.home_age_months, age.value, age.value)
+    }
+
 /**
- * The running feed as a status line, not a control panel: "Feeding · Left · 7:42  View timer ›".
+ * The running feed as a status line, not a control panel: "Feeding · Left · 7:42  View timer ›",
+ * with two or more babies "Feeding · Mila · Left 7:42" (one strip per baby feeding right now).
  * Switch, pause and stop live on the Feeding timer, which this opens. Content-sized, so it grows
  * at large font scale and Home's content is inset by its measured height.
  */
 @Composable
 private fun RunningStrip(
-    running: RunningFeedingUi,
+    strip: HomeRunningUi,
+    tag: String,
     onClick: () -> Unit,
 ) {
+    val running = strip.running
     val feeding = LittleBloomTheme.colors.feeding
     val elapsed = formatTimer(running.total)
     val side = running.side
+    val name = strip.babyName
     val status =
         when {
+            name != null && running.paused -> stringResource(Res.string.home_running_strip_baby_paused, name, elapsed)
+            name != null && side == null -> stringResource(Res.string.home_running_strip_baby_no_side, name, elapsed)
+            name != null -> stringResource(Res.string.home_running_strip_baby, name, sideText(side!!), elapsed)
             running.paused -> stringResource(Res.string.home_running_strip_paused, elapsed)
             side == null -> stringResource(Res.string.home_running_strip_no_side, elapsed)
             else -> stringResource(Res.string.home_running_strip, sideText(side), elapsed)
@@ -188,7 +230,7 @@ private fun RunningStrip(
     val large = lbIsLargeFontScale()
     Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().testTag(HomeTestTags.RUNNING_STRIP),
+        modifier = Modifier.fillMaxWidth().testTag(tag),
         color = feeding.container,
         contentColor = feeding.onContainer,
     ) {
@@ -201,7 +243,16 @@ private fun RunningStrip(
                 Icon(LbIcons.Chevron, contentDescription = null, modifier = Modifier.size(24.dp))
             }
         }
-        if (large) {
+        if (large && name != null) {
+            // Several babies' strips at large font: keep each one short (chevron only).
+            Row(
+                Modifier.padding(start = LbSpacing.s4, end = LbSpacing.s2, top = LbSpacing.s2, bottom = LbSpacing.s2),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                statusText(Modifier.weight(1f))
+                Icon(LbIcons.Chevron, contentDescription = null, modifier = Modifier.size(24.dp))
+            }
+        } else if (large) {
             Column(
                 Modifier.padding(horizontal = LbSpacing.s4, vertical = LbSpacing.s2),
                 verticalArrangement = Arrangement.spacedBy(LbSpacing.s1),

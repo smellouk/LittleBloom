@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.feature.feeding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.feeding.FeedingHistory
 import io.github.smellouk.littlebloom.core.domain.feeding.FeedingSessionUseCases
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -111,6 +113,7 @@ data class FeedingDeleted(
 
 /** Feeding history grouped by day, with filter, summary and undoable delete (SCREENS.md §4). */
 class FeedingHistoryViewModel(
+    private val activeBaby: ActiveBabyProvider,
     private val observeHistory: ObserveFeedingHistory,
     private val feedingSession: FeedingSessionUseCases,
     private val feedingRepository: FeedingRepository,
@@ -126,11 +129,18 @@ class FeedingHistoryViewModel(
 
     val state: StateFlow<FeedingHistoryUiState> =
         // Relative filters (Today, 7 days) follow the date: re-resolved whenever the local day changes.
-        combine(selection, minuteTicks.map { today() }.onStart { emit(today()) }.distinctUntilChanged()) { sel, today ->
-            rangeFor(sel.filter, sel.custom, today)
-        }.distinctUntilChanged()
-            .flatMapLatest { r ->
-                observeHistory(r.from, r.to, minuteTicks).map { history -> history.toUi(r) }
+        combine(
+            activeBaby.observeActiveBabyId(),
+            selection,
+            minuteTicks.map { today() }.onStart { emit(today()) }.distinctUntilChanged(),
+        ) { babyId, sel, today -> babyId to rangeFor(sel.filter, sel.custom, today) }
+            .distinctUntilChanged()
+            .flatMapLatest { (babyId, r) ->
+                if (babyId == null) {
+                    flowOf(FeedingHistoryUiState(today = today()))
+                } else {
+                    observeHistory(babyId, r.from, r.to, minuteTicks).map { history -> history.toUi(r) }
+                }
             }.stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),

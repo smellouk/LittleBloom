@@ -7,31 +7,39 @@ CREATE TABLE measurement (
     note TEXT,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
-    deleted_at INTEGER
+    deleted_at INTEGER,
+    -- Added in schema 2: the baby the record belongs to. Always set by the app.
+    baby_id TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX measurement_at ON measurement(at);
 CREATE INDEX measurement_deleted_at ON measurement(deleted_at);
+CREATE INDEX measurement_baby_at ON measurement(baby_id, at);
 
 selectAll:
+SELECT * FROM measurement WHERE baby_id = :baby_id AND deleted_at IS NULL ORDER BY at DESC, created_at DESC;
+
+-- Every baby's live rows: backup and export only.
+selectAllBabies:
 SELECT * FROM measurement WHERE deleted_at IS NULL ORDER BY at DESC, created_at DESC;
 
 selectBetween:
 SELECT * FROM measurement
-WHERE deleted_at IS NULL AND at >= :from AND at < :to
+WHERE baby_id = :baby_id AND deleted_at IS NULL AND at >= :from AND at < :to
 ORDER BY at DESC, created_at DESC;
 
 selectLatestWeight:
 SELECT * FROM measurement
-WHERE deleted_at IS NULL AND weight_g IS NOT NULL
+WHERE baby_id = :baby_id AND deleted_at IS NULL AND weight_g IS NOT NULL
 ORDER BY at DESC, created_at DESC LIMIT 1;
 
 selectById:
 SELECT * FROM measurement WHERE id = :id AND deleted_at IS NULL;
 
+-- The baby of an existing row never changes.
 upsert:
-INSERT INTO measurement (id, at, weight_g, length_mm, head_circ_mm, note, created_at, updated_at, deleted_at)
-VALUES (:id, :at, :weight_g, :length_mm, :head_circ_mm, :note, :now, :now, NULL)
+INSERT INTO measurement (id, at, weight_g, length_mm, head_circ_mm, note, created_at, updated_at, deleted_at, baby_id)
+VALUES (:id, :at, :weight_g, :length_mm, :head_circ_mm, :note, :now, :now, NULL, :baby_id)
 ON CONFLICT(id) DO UPDATE SET
     at = excluded.at,
     weight_g = excluded.weight_g,
@@ -52,3 +60,9 @@ DELETE FROM measurement WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff;
 
 deleteAll:
 DELETE FROM measurement;
+
+deleteForBaby:
+DELETE FROM measurement WHERE baby_id = :baby_id;
+
+adoptOrphans:
+UPDATE measurement SET baby_id = :baby_id WHERE baby_id = '';

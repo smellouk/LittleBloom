@@ -32,6 +32,7 @@ import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.ReminderPlan
 import io.github.smellouk.littlebloom.core.model.Sleep
+import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -96,24 +97,37 @@ class BackupServiceTest {
 
     private suspend fun TestScope.seed(): Seeded {
         val d = dispatchers()
-        SqlBabyRepository(db, clock, d).save(Baby(RecordId("baby"), "Mila", LocalDate(2026, 1, 1), 3400, 510))
+        SqlBabyRepository(
+            db,
+            AttachmentFiles(temp.dirs),
+            clock,
+            d,
+        ).save(Baby(FixtureBabyId, "Mila", LocalDate(2026, 1, 1), 3400, 510))
         SqlFeedingRepository(
             db,
             clock,
             d,
-        ).upsert(Feeding(RecordId("f1"), t0, t0 + 20.minutes, 10.minutes, 10.minutes, note = "ok"))
-        SqlDiaperRepository(db, clock, d).upsert(Diaper(RecordId("d1"), t0, DiaperKind.BOTH))
-        SqlSleepRepository(db, clock, d).upsert(Sleep(RecordId("s1"), t0, t0 + 2.hours))
-        SqlMeasurementRepository(db, clock, d).upsert(Measurement(RecordId("m1"), t0, weightGrams = 3600))
-        SqlReminderRepository(db, clock, d).savePlan(ReminderPlan(enabled = true, interval = 180.minutes))
+        ).upsert(Feeding(RecordId("f1"), FixtureBabyId, t0, t0 + 20.minutes, 10.minutes, 10.minutes, note = "ok"))
+        SqlDiaperRepository(db, clock, d).upsert(Diaper(RecordId("d1"), FixtureBabyId, t0, DiaperKind.BOTH))
+        SqlSleepRepository(db, clock, d).upsert(Sleep(RecordId("s1"), FixtureBabyId, t0, t0 + 2.hours))
+        SqlMeasurementRepository(
+            db,
+            clock,
+            d,
+        ).upsert(Measurement(RecordId("m1"), FixtureBabyId, t0, weightGrams = 3600))
+        SqlReminderRepository(
+            db,
+            clock,
+            d,
+        ).savePlan(FixtureBabyId, ReminderPlan(enabled = true, interval = 180.minutes))
         val observations = SqlObservationRepository(db, files, clock, d)
-        observations.upsert(Observation(RecordId("o1"), t0, ObservationCategory.CHOKING, "coughed"))
+        observations.upsert(Observation(RecordId("o1"), FixtureBabyId, t0, ObservationCategory.CHOKING, "coughed"))
         val photo = randomBytes(5_000)
         val video = randomBytes(200_000)
         store().add(RecordId("o1"), AttachmentKind.PHOTO, "image/jpeg", temp.file("photo", photo).path)
         store().add(RecordId("o1"), AttachmentKind.VIDEO, "video/mp4", temp.file("video", video).path)
         // Deleted data must not be part of the backup.
-        SqlDiaperRepository(db, clock, d).upsert(Diaper(RecordId("deleted"), t0, DiaperKind.WET))
+        SqlDiaperRepository(db, clock, d).upsert(Diaper(RecordId("deleted"), FixtureBabyId, t0, DiaperKind.WET))
         SqlDiaperRepository(db, clock, d).delete(RecordId("deleted"))
         return Seeded(photo, video)
     }
@@ -127,7 +141,7 @@ class BackupServiceTest {
 
     private suspend fun TestScope.contentFingerprint(): List<Any?> {
         val d = dispatchers()
-        val observations = SqlObservationRepository(db, files, clock, d).observeAll().first()
+        val observations = SqlObservationRepository(db, files, clock, d).observeAll(FixtureBabyId).first()
         val attachmentBytes =
             observations
                 .flatMap {
@@ -135,12 +149,12 @@ class BackupServiceTest {
                 }.sortedBy { it.mimeType }
                 .map { File(store().decryptToCache(it)).readBytes().toList() }
         return listOf(
-            SqlBabyRepository(db, clock, d).observeBaby().first(),
-            SqlFeedingRepository(db, clock, d).observeAll().first(),
-            SqlDiaperRepository(db, clock, d).observeAll().first(),
-            SqlSleepRepository(db, clock, d).observeAll().first(),
-            SqlMeasurementRepository(db, clock, d).observeAll().first(),
-            SqlReminderRepository(db, clock, d).observePlan().first(),
+            SqlBabyRepository(db, AttachmentFiles(temp.dirs), clock, d).observeBabies().first(),
+            SqlFeedingRepository(db, clock, d).observeAll(FixtureBabyId).first(),
+            SqlDiaperRepository(db, clock, d).observeAll(FixtureBabyId).first(),
+            SqlSleepRepository(db, clock, d).observeAll(FixtureBabyId).first(),
+            SqlMeasurementRepository(db, clock, d).observeAll(FixtureBabyId).first(),
+            SqlReminderRepository(db, clock, d).observePlan(FixtureBabyId).first(),
             observations.map { it.copy(attachments = emptyList()) },
             observations.flatMap { it.attachments }.map { it.copy(createdAt = Instant.DISTANT_PAST) }.toSet(),
             attachmentBytes,
@@ -157,7 +171,11 @@ class BackupServiceTest {
 
             // Change everything after the backup.
             SqlFeedingRepository(db, clock, dispatchers()).delete(RecordId("f1"))
-            SqlDiaperRepository(db, clock, dispatchers()).upsert(Diaper(RecordId("d2"), t0, DiaperKind.WET))
+            SqlDiaperRepository(
+                db,
+                clock,
+                dispatchers(),
+            ).upsert(Diaper(RecordId("d2"), FixtureBabyId, t0, DiaperKind.WET))
             SqlObservationRepository(db, files, clock, dispatchers()).delete(RecordId("o1"))
 
             assertEquals(RestoreResult.Success, service().restore(backup.path, password))
@@ -197,7 +215,11 @@ class BackupServiceTest {
         runTest {
             seed()
             val backup = backupFile()
-            SqlDiaperRepository(db, clock, dispatchers()).upsert(Diaper(RecordId("d2"), t0, DiaperKind.WET))
+            SqlDiaperRepository(
+                db,
+                clock,
+                dispatchers(),
+            ).upsert(Diaper(RecordId("d2"), FixtureBabyId, t0, DiaperKind.WET))
             val before = contentFingerprint()
             val filesBefore = File(temp.dirs.filesDir, "attachments").list()!!.toSet()
 
@@ -289,7 +311,11 @@ class BackupServiceTest {
         runTest {
             seed()
             val backup = backupFile()
-            SqlDiaperRepository(db, clock, dispatchers()).upsert(Diaper(RecordId("added-later"), t0, DiaperKind.WET))
+            SqlDiaperRepository(
+                db,
+                clock,
+                dispatchers(),
+            ).upsert(Diaper(RecordId("added-later"), FixtureBabyId, t0, DiaperKind.WET))
             val beforeRestore = contentFingerprint()
 
             assertEquals(RestoreResult.Success, service().restore(backup.path, password))
@@ -306,7 +332,7 @@ class BackupServiceTest {
         runTest {
             seed()
             val backup = backupFile()
-            val running = Feeding(RecordId("from-notification"), clock.now())
+            val running = Feeding(RecordId("from-notification"), FixtureBabyId, clock.now())
             // A reminder notification starts a feeding after the snapshot, before the swap.
             val service =
                 service(beforeSwap = {
@@ -325,7 +351,7 @@ class BackupServiceTest {
             assertEquals(
                 2,
                 db.feedingQueries
-                    .selectAll()
+                    .selectAllBabies()
                     .executeAsList()
                     .size,
             )
@@ -345,7 +371,7 @@ class BackupServiceTest {
                 service(beforeSwap = {
                     runBlocking {
                         SqlDiaperRepository(db, clock, TestDispatchers(Dispatchers.Unconfined))
-                            .upsert(Diaper(RecordId("during"), t0, DiaperKind.WET))
+                            .upsert(Diaper(RecordId("during"), FixtureBabyId, t0, DiaperKind.WET))
                     }
                 })
 
@@ -369,7 +395,7 @@ class BackupServiceTest {
                 service(beforeSwap = {
                     runBlocking {
                         SqlDiaperRepository(db, clock, TestDispatchers(Dispatchers.Unconfined))
-                            .upsert(Diaper(RecordId("during"), t0, DiaperKind.WET))
+                            .upsert(Diaper(RecordId("during"), FixtureBabyId, t0, DiaperKind.WET))
                     }
                 })
 
@@ -431,7 +457,7 @@ class BackupServiceTest {
             seed()
             db.babyQueries.insertRaw(
                 io.github.smellouk.littlebloom.core.data.db
-                    .Baby("../../evil", "x", "2026-01-01", null, null, 0, 0, null),
+                    .Baby("../../evil", "x", "2026-01-01", null, null, 0, 0, null, null, null, 0),
             )
             val backup = backupFile()
 

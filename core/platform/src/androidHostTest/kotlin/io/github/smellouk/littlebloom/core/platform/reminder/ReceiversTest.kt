@@ -11,10 +11,18 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderNotifier
 import io.github.smellouk.littlebloom.core.domain.reminder.ReminderActions
 import io.github.smellouk.littlebloom.core.model.AlarmSlot
 import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.core.testing.FakeBabyRepository
+import io.github.smellouk.littlebloom.core.testing.FakeSettingsRepository
+import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
+import io.github.smellouk.littlebloom.core.testing.SecondBabyId
+import io.github.smellouk.littlebloom.core.testing.aBaby
+import io.github.smellouk.littlebloom.core.testing.aSecondBaby
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -35,7 +43,8 @@ import kotlin.time.Duration.Companion.minutes
 class ReceiversTest {
     private val context: Application = RuntimeEnvironment.getApplication()
     private val notificationManager = context.getSystemService(NotificationManager::class.java)
-    private val actions = FakeReminderActions()
+    private val actions = FakeReminderActions(names = mapOf(FixtureBabyId to "Mila", SecondBabyId to "Leo"))
+    private val notifier = AndroidReminderNotifier(context)
 
     @Before
     fun setUp() {
@@ -43,7 +52,13 @@ class ReceiversTest {
             modules(
                 module {
                     single<ReminderActions> { actions }
-                    single<ReminderNotifier> { AndroidReminderNotifier(context) }
+                    single<ReminderNotifier> { notifier }
+                    single {
+                        ActiveBabyProvider(
+                            FakeBabyRepository(listOf(aBaby(), aSecondBaby())),
+                            FakeSettingsRepository(),
+                        )
+                    }
                 },
             )
         }
@@ -57,10 +72,12 @@ class ReceiversTest {
     @Test
     fun alarmReceiver_alarmIsCurrent_recordsFiringAndPostsReminder() =
         runTest {
-            ReminderAlarmReceiver().handle(AlarmSlot.PLANNED)
+            ReminderAlarmReceiver().handle(SecondBabyId, AlarmSlot.PLANNED)
 
             assertThat(actions.firedSlots).containsExactly(AlarmSlot.PLANNED)
-            assertThat(postedReminder()).isNotNull()
+            assertThat(actions.firedBabies).containsExactly(SecondBabyId)
+            assertThat(postedReminder(SecondBabyId)).isNotNull()
+            assertThat(postedReminder(FixtureBabyId)).isNull()
         }
 
     @Test
@@ -68,45 +85,53 @@ class ReceiversTest {
         runTest {
             actions.alarmIsCurrent = false
 
-            ReminderAlarmReceiver().handle(AlarmSlot.SNOOZE)
+            ReminderAlarmReceiver().handle(FixtureBabyId, AlarmSlot.SNOOZE)
 
             assertThat(actions.firedSlots).containsExactly(AlarmSlot.SNOOZE)
-            assertThat(postedReminder()).isNull()
+            assertThat(postedReminder(FixtureBabyId)).isNull()
         }
 
     @Test
     fun actionReceiver_startLeft_startsLeftAndClearsAlert() =
         runTest {
-            AndroidReminderNotifier(context).showReminder(null)
+            notifier.showReminder(FixtureBabyId, "Mila", null)
+            notifier.showReminder(SecondBabyId, "Leo", null)
 
-            ReminderActionReceiver().handle(ReminderActionReceiver.startFeedingIntent(context, BreastSide.LEFT))
+            ReminderActionReceiver().handle(
+                ReminderActionReceiver.startFeedingIntent(context, SecondBabyId, BreastSide.LEFT),
+            )
 
             assertThat(actions.startedSides).containsExactly(BreastSide.LEFT)
-            assertThat(postedReminder()).isNull()
+            assertThat(actions.startedBabies).containsExactly(SecondBabyId)
+            assertThat(postedReminder(SecondBabyId)).isNull()
+            assertThat(postedReminder(FixtureBabyId)).isNotNull()
         }
 
     @Test
     fun actionReceiver_startWithoutSide_letsAppChooseSuggestedSide() =
         runTest {
-            ReminderActionReceiver().handle(ReminderActionReceiver.startFeedingIntent(context, null))
+            ReminderActionReceiver().handle(ReminderActionReceiver.startFeedingIntent(context, FixtureBabyId, null))
 
             assertThat(actions.startedSides).containsExactly(null)
         }
 
     @Test
-    fun actionReceiver_snoozeWithoutMinutes_snoozesTenMinutes() =
+    fun actionReceiver_snoozeWithoutMinutesOrBaby_snoozesActiveBabyTenMinutes() =
         runTest {
+            // An alert posted by the single-baby version has no baby id: it is the active baby's.
             ReminderActionReceiver().handle(Intent(ReminderActionReceiver.ACTION_SNOOZE))
 
             assertThat(actions.snoozes).containsExactly(10.minutes)
+            assertThat(actions.snoozedBabies).containsExactly(FixtureBabyId)
         }
 
     @Test
     fun actionReceiver_snoozeWithMinutes_snoozesGivenDuration() =
         runTest {
-            ReminderActionReceiver().handle(ReminderActionReceiver.snoozeIntent(context, 15))
+            ReminderActionReceiver().handle(ReminderActionReceiver.snoozeIntent(context, SecondBabyId, 15))
 
             assertThat(actions.snoozes).containsExactly(15.minutes)
+            assertThat(actions.snoozedBabies).containsExactly(SecondBabyId)
             assertThat(actions.startedSides).isEmpty()
         }
 
@@ -139,6 +164,6 @@ class ReceiversTest {
         )
     }
 
-    private fun postedReminder() =
-        shadowOf(notificationManager).getNotification(AndroidReminderNotifier.REMINDER_NOTIFICATION_ID)
+    private fun postedReminder(babyId: RecordId) =
+        shadowOf(notificationManager).getNotification(notifier.reminderNotificationId(babyId))
 }

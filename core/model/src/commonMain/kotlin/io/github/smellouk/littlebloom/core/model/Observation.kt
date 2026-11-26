@@ -27,6 +27,7 @@ public data class Attachment(
 
 public data class Observation(
     val id: RecordId,
+    val babyId: RecordId,
     val at: Instant,
     val category: ObservationCategory,
     val description: String,

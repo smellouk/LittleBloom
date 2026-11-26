@@ -5,26 +5,34 @@ CREATE TABLE diaper (
     note TEXT,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
-    deleted_at INTEGER
+    deleted_at INTEGER,
+    -- Added in schema 2: the baby the record belongs to. Always set by the app.
+    baby_id TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX diaper_at ON diaper(at);
 CREATE INDEX diaper_deleted_at ON diaper(deleted_at);
+CREATE INDEX diaper_baby_at ON diaper(baby_id, at);
 
 selectBetween:
 SELECT * FROM diaper
-WHERE deleted_at IS NULL AND at >= :from AND at < :to
+WHERE baby_id = :baby_id AND deleted_at IS NULL AND at >= :from AND at < :to
 ORDER BY at DESC, created_at DESC;
 
 selectAll:
+SELECT * FROM diaper WHERE baby_id = :baby_id AND deleted_at IS NULL ORDER BY at DESC, created_at DESC;
+
+-- Every baby's live rows: backup and export only.
+selectAllBabies:
 SELECT * FROM diaper WHERE deleted_at IS NULL ORDER BY at DESC, created_at DESC;
 
 selectById:
 SELECT * FROM diaper WHERE id = :id AND deleted_at IS NULL;
 
+-- The baby of an existing row never changes.
 upsert:
-INSERT INTO diaper (id, at, kind, note, created_at, updated_at, deleted_at)
-VALUES (:id, :at, :kind, :note, :now, :now, NULL)
+INSERT INTO diaper (id, at, kind, note, created_at, updated_at, deleted_at, baby_id)
+VALUES (:id, :at, :kind, :note, :now, :now, NULL, :baby_id)
 ON CONFLICT(id) DO UPDATE SET
     at = excluded.at,
     kind = excluded.kind,
@@ -43,3 +51,9 @@ DELETE FROM diaper WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff;
 
 deleteAll:
 DELETE FROM diaper;
+
+deleteForBaby:
+DELETE FROM diaper WHERE baby_id = :baby_id;
+
+adoptOrphans:
+UPDATE diaper SET baby_id = :baby_id WHERE baby_id = '';

@@ -6,11 +6,13 @@ import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import io.github.smellouk.littlebloom.core.domain.baby.BabyManager
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.testing.FakeBabyRepository
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.TestTimeZoneProvider
 import io.github.smellouk.littlebloom.core.testing.aBaby
+import io.github.smellouk.littlebloom.core.testing.activeBabyOf
 import io.github.smellouk.littlebloom.feature.legal.FixedLanguageProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -83,7 +85,7 @@ class BabyProfileTest {
         runTest {
             val existing = aBaby(name = "Mila")
             val repo = FakeBabyRepository(existing)
-            val vm = BabyProfileViewModel(repo, TestClock(), TestTimeZoneProvider(), FixedLanguageProvider())
+            val vm = profileViewModel(repo)
             assertThat(vm.state.value.form.name).isEqualTo("Mila")
 
             vm.onAction(
@@ -94,8 +96,8 @@ class BabyProfileTest {
             )
             vm.onAction(BabyProfileAction.Save)
 
-            assertThat(repo.baby.value?.id).isEqualTo(existing.id)
-            assertThat(repo.baby.value?.name).isEqualTo("Mila Rose")
+            assertThat(repo.baby?.id).isEqualTo(existing.id)
+            assertThat(repo.baby?.name).isEqualTo("Mila Rose")
             assertThat(vm.state.value.saved).isTrue()
         }
 
@@ -104,7 +106,7 @@ class BabyProfileTest {
         runTest {
             val existing = aBaby(name = "Mila")
             val repo = FakeBabyRepository(existing)
-            val vm = BabyProfileViewModel(repo, TestClock(), TestTimeZoneProvider(), FixedLanguageProvider())
+            val vm = profileViewModel(repo)
 
             vm.onAction(
                 BabyProfileAction.Update(
@@ -114,7 +116,23 @@ class BabyProfileTest {
             )
             vm.onAction(BabyProfileAction.Save)
 
-            assertThat(repo.baby.value).isEqualTo(existing)
+            assertThat(repo.baby).isEqualTo(existing)
             assertThat(vm.state.value.form.showAllErrors).isTrue()
         }
+
+    private fun profileViewModel(
+        repo: FakeBabyRepository,
+        target: BabyProfileTarget = BabyProfileTarget(),
+    ): BabyProfileViewModel {
+        val active = activeBabyOf(repo)
+        return BabyProfileViewModel(
+            target,
+            repo,
+            active,
+            BabyManager(repo, active, TestClock()),
+            TestClock(),
+            TestTimeZoneProvider(),
+            FixedLanguageProvider(),
+        )
+    }
 }

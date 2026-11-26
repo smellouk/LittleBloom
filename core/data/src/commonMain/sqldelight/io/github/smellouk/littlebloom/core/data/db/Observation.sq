@@ -6,29 +6,42 @@ CREATE TABLE observation (
     note TEXT,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
-    deleted_at INTEGER
+    deleted_at INTEGER,
+    -- Added in schema 2: the baby the record belongs to. Always set by the app.
+    baby_id TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX observation_at ON observation(at);
 CREATE INDEX observation_deleted_at ON observation(deleted_at);
+CREATE INDEX observation_baby_at ON observation(baby_id, at);
 
 selectAll:
+SELECT * FROM observation WHERE baby_id = :baby_id AND deleted_at IS NULL ORDER BY at DESC, created_at DESC;
+
+-- Every baby's live rows: backup and export only.
+selectAllBabies:
 SELECT * FROM observation WHERE deleted_at IS NULL ORDER BY at DESC, created_at DESC;
 
 selectRecent:
-SELECT * FROM observation WHERE deleted_at IS NULL ORDER BY at DESC, created_at DESC LIMIT :limit;
+SELECT * FROM observation
+WHERE baby_id = :baby_id AND deleted_at IS NULL
+ORDER BY at DESC, created_at DESC LIMIT :limit;
 
 selectBetween:
 SELECT * FROM observation
-WHERE deleted_at IS NULL AND at >= :from AND at < :to
+WHERE baby_id = :baby_id AND deleted_at IS NULL AND at >= :from AND at < :to
 ORDER BY at DESC, created_at DESC;
+
+selectIdsForBaby:
+SELECT id FROM observation WHERE baby_id = :baby_id;
 
 selectById:
 SELECT * FROM observation WHERE id = :id AND deleted_at IS NULL;
 
+-- The baby of an existing row never changes.
 upsert:
-INSERT INTO observation (id, at, category, description, note, created_at, updated_at, deleted_at)
-VALUES (:id, :at, :category, :description, :note, :now, :now, NULL)
+INSERT INTO observation (id, at, category, description, note, created_at, updated_at, deleted_at, baby_id)
+VALUES (:id, :at, :category, :description, :note, :now, :now, NULL, :baby_id)
 ON CONFLICT(id) DO UPDATE SET
     at = excluded.at,
     category = excluded.category,
@@ -54,3 +67,9 @@ DELETE FROM observation WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff;
 
 deleteAll:
 DELETE FROM observation;
+
+deleteForBaby:
+DELETE FROM observation WHERE baby_id = :baby_id;
+
+adoptOrphans:
+UPDATE observation SET baby_id = :baby_id WHERE baby_id = '';

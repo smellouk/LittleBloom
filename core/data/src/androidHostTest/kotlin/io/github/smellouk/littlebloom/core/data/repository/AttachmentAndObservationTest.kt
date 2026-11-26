@@ -12,6 +12,7 @@ import io.github.smellouk.littlebloom.core.model.AttachmentKind
 import io.github.smellouk.littlebloom.core.model.Observation
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -56,7 +57,7 @@ class AttachmentAndObservationTest {
     private fun observation(
         id: String,
         at: Instant,
-    ) = Observation(RecordId(id), at, ObservationCategory.NOISY_BREATHING, "stridor while feeding")
+    ) = Observation(RecordId(id), FixtureBabyId, at, ObservationCategory.NOISY_BREATHING, "stridor while feeding")
 
     private fun encryptedFiles(): List<File> = File(temp.dirs.filesDir, "attachments").listFiles().orEmpty().toList()
 
@@ -139,7 +140,7 @@ class AttachmentAndObservationTest {
             val repo = observations()
             repo.upsert(observation("o1", t0))
             repo.upsert(observation("o2", t0 + 1.hours))
-            repo.observeAll().test {
+            repo.observeAll(FixtureBabyId).test {
                 assertEquals(listOf("o2" to 0, "o1" to 0), awaitItem().map { it.id.value to it.attachments.size })
                 val added =
                     store.add(
@@ -177,7 +178,7 @@ class AttachmentAndObservationTest {
         runTest {
             val repo = observations()
             (0 until 5).forEach { repo.upsert(observation("o$it", t0 + it.hours)) }
-            repo.observeRecent(2).test {
+            repo.observeRecent(FixtureBabyId, 2).test {
                 assertEquals(listOf("o4", "o3"), awaitItem().map { it.id.value })
             }
         }
@@ -205,7 +206,7 @@ class AttachmentAndObservationTest {
             assertEquals(null, repo.get(RecordId("o1")))
             assertTrue(encryptedFiles().isEmpty())
             assertEquals(null, db.attachmentQueries.selectById(attachment.id.value).executeAsOneOrNull())
-            repo.observeAll().test { assertEquals(emptyList(), awaitItem()) }
+            repo.observeAll(FixtureBabyId).test { assertEquals(emptyList(), awaitItem()) }
         }
 
     @Test

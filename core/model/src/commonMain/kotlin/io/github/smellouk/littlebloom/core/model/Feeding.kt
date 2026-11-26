@@ -32,6 +32,8 @@ public enum class FeedingSides { LEFT, RIGHT, BOTH, NONE }
  */
 public data class Feeding(
     val id: RecordId,
+    /** The baby this session belongs to (PRD FR-25). Never changes after creation. */
+    val babyId: RecordId,
     val startedAt: Instant,
     val endedAt: Instant? = null,
     val leftDuration: Duration = Duration.ZERO,

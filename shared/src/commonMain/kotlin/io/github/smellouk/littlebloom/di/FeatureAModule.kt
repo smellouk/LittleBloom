@@ -7,6 +7,7 @@ import io.github.smellouk.littlebloom.feature.about.BundledAsset
 import io.github.smellouk.littlebloom.feature.about.LicenseTextViewModel
 import io.github.smellouk.littlebloom.feature.about.LicensesViewModel
 import io.github.smellouk.littlebloom.feature.about.WhatsNewHistoryViewModel
+import io.github.smellouk.littlebloom.feature.babies.BabiesViewModel
 import io.github.smellouk.littlebloom.feature.emergency.EmergencyViewModel
 import io.github.smellouk.littlebloom.feature.legal.AppLanguageProvider
 import io.github.smellouk.littlebloom.feature.legal.BundledContent
@@ -17,6 +18,7 @@ import io.github.smellouk.littlebloom.feature.legal.LegalTextLoader
 import io.github.smellouk.littlebloom.feature.legal.ReacceptanceViewModel
 import io.github.smellouk.littlebloom.feature.onboarding.AppGateViewModel
 import io.github.smellouk.littlebloom.feature.onboarding.OnboardingViewModel
+import io.github.smellouk.littlebloom.feature.settings.BabyProfileTarget
 import io.github.smellouk.littlebloom.feature.settings.BabyProfileViewModel
 import io.github.smellouk.littlebloom.feature.settings.ReminderStatusSummarySource
 import io.github.smellouk.littlebloom.feature.settings.ReminderSummarySource
@@ -43,7 +45,10 @@ internal val featureAModule: Module =
         viewModelOf(::EmergencyViewModel)
         factory<ReminderSummarySource> { ReminderStatusSummarySource(get()) }
         viewModel { SettingsViewModel(get(), get(), get(), screenSecurity(), get(), get(), get()) }
-        viewModelOf(::BabyProfileViewModel)
+        viewModel { (target: BabyProfileTarget) ->
+            BabyProfileViewModel(target, get(), get(), get(), get(), get(), get())
+        }
+        viewModelOf(::BabiesViewModel)
         viewModelOf(::AboutLegalViewModel)
         viewModelOf(::WhatsNewHistoryViewModel)
         viewModelOf(::LicensesViewModel)

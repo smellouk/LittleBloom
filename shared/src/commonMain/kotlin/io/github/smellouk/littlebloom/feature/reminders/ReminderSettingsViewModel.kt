@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.feature.reminders
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.platform.NotificationPermissionRequester
 import io.github.smellouk.littlebloom.core.domain.repository.ReminderRepository
@@ -122,9 +123,11 @@ sealed interface ReminderSettingsAction {
 /**
  * Reminder settings (SCREENS.md §5). There is no default interval: the parent enters the one from
  * their healthcare professional. One mode at a time; switching mode clears the other one in the plan.
- * Every valid change is saved immediately.
+ * Every valid change is saved immediately. Reminders are per baby: this edits the active baby's
+ * plan (the header names the baby with two or more).
  */
 class ReminderSettingsViewModel(
+    private val activeBaby: ActiveBabyProvider,
     private val repository: ReminderRepository,
     private val reminderStatus: ReminderStatusProvider,
     private val notificationPermission: NotificationPermissionRequester,
@@ -140,7 +143,7 @@ class ReminderSettingsViewModel(
 
     val state: StateFlow<ReminderSettingsUiState> =
         combine(
-            repository.observePlan(),
+            activeBaby.flatMapActive(ReminderPlan.Initial) { repository.observePlan(it) },
             reminderStatus.observe(minuteTicks),
             draft,
             notificationsGranted,
@@ -173,7 +176,8 @@ class ReminderSettingsViewModel(
 
     init {
         viewModelScope.launch {
-            val plan = repository.observePlan().first()
+            val babyId = activeBaby.activeBabyId() ?: return@launch
+            val plan = repository.observePlan(babyId).first()
             draft.compareAndSet(null, Draft.from(plan))
         }
         refreshPermission()
@@ -212,9 +216,10 @@ class ReminderSettingsViewModel(
     private fun setEnabled(enabled: Boolean) {
         viewModelScope.launch {
             mutex.withLock {
-                val plan = repository.observePlan().first()
+                val babyId = activeBaby.activeBabyId() ?: return@withLock
+                val plan = repository.observePlan(babyId).first()
                 if (!enabled) {
-                    repository.savePlan(plan.copy(enabled = false))
+                    repository.savePlan(babyId, plan.copy(enabled = false))
                     return@withLock
                 }
                 val configured = plan.interval != null || plan.fixedTimes.isNotEmpty()
@@ -222,7 +227,7 @@ class ReminderSettingsViewModel(
                     draft.update { (it ?: Draft.from(plan)).copy(enableError = true) }
                     return@withLock
                 }
-                repository.savePlan(plan.copy(enabled = true))
+                repository.savePlan(babyId, plan.copy(enabled = true))
                 if (!notificationPermission.isGranted()) {
                     notificationsGranted.value = notificationPermission.request()
                 }
@@ -233,7 +238,8 @@ class ReminderSettingsViewModel(
     private fun selectMode(mode: ReminderMode) {
         viewModelScope.launch {
             mutex.withLock {
-                val plan = repository.observePlan().first()
+                val babyId = activeBaby.activeBabyId() ?: return@withLock
+                val plan = repository.observePlan(babyId).first()
                 val current = draft.value ?: Draft.from(plan)
                 // Re-selecting the active mode must not touch the saved plan.
                 if (current.mode == mode) return@withLock
@@ -250,7 +256,7 @@ class ReminderSettingsViewModel(
                     }
                 val backup = if (mode == ReminderMode.INTERVAL) plan.fixedTimes else current.fixedTimesBackup
                 draft.update { it?.copy(fixedTimesBackup = backup) }
-                repository.savePlan(updated)
+                repository.savePlan(babyId, updated)
             }
         }
     }
@@ -277,9 +283,10 @@ class ReminderSettingsViewModel(
     private fun updatePlan(transform: (ReminderPlan) -> ReminderPlan) {
         viewModelScope.launch {
             mutex.withLock {
-                val plan = repository.observePlan().first()
+                val babyId = activeBaby.activeBabyId() ?: return@withLock
+                val plan = repository.observePlan(babyId).first()
                 val updated = transform(plan)
-                if (updated != plan) repository.savePlan(updated)
+                if (updated != plan) repository.savePlan(babyId, updated)
             }
         }
     }

@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.core.domain.feeding
 
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.testing.FakeFeedingRepository
+import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.TestTimeZoneProvider
 import io.github.smellouk.littlebloom.core.testing.aFeeding
@@ -106,8 +107,8 @@ class FeedingHistoryTest {
             val repo = FakeFeedingRepository(all)
             val observe = ObserveFeedingHistory(repo, TestClock(now), TestTimeZoneProvider(berlin))
 
-            assertEquals(4, observe().first().stats.count)
+            assertEquals(4, observe(FixtureBabyId).first().stats.count)
             repo.delete(f4.id)
-            assertEquals(3, observe().first().stats.count)
+            assertEquals(3, observe(FixtureBabyId).first().stats.count)
         }
 }

@@ -79,8 +79,9 @@ class AppGateViewModel(
     /** Onboarding was shown in this launch (so its completion lands on Home). */
     private var sawOnboarding = false
 
-    private val running = feedingRepository.observeRunning().map { it != null }.distinctUntilChanged()
-    private val sleepRunning = sleepRepository.observeRunning().map { it != null }.distinctUntilChanged()
+    // Any baby's timer counts: re-acceptance must never cover a running feed (tandem included).
+    private val running = feedingRepository.observeRunningAllBabies().map { it.isNotEmpty() }.distinctUntilChanged()
+    private val sleepRunning = sleepRepository.observeRunningAllBabies().map { it.isNotEmpty() }.distinctUntilChanged()
 
     val state: StateFlow<AppUiState> =
         combine(

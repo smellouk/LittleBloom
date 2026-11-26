@@ -39,6 +39,7 @@ class FeedingHistoryViewModelTest {
         )
         val viewModel =
             FeedingHistoryViewModel(
+                env.activeBaby,
                 env.feedingHistory,
                 env.feedingSession,
                 env.feedings,

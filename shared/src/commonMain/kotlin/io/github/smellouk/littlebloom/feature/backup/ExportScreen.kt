@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.smellouk.littlebloom.core.designsystem.component.LbBabyAvatar
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
@@ -58,6 +59,8 @@ import io.github.smellouk.littlebloom.feature.growth.common.fill
 import io.github.smellouk.littlebloom.feature.growth.common.rememberLbFormats
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.backup_dismiss
+import io.github.smellouk.littlebloom.resources.export_baby
+import io.github.smellouk.littlebloom.resources.export_baby_all
 import io.github.smellouk.littlebloom.resources.export_busy
 import io.github.smellouk.littlebloom.resources.export_create
 import io.github.smellouk.littlebloom.resources.export_done
@@ -229,6 +232,7 @@ internal fun ExportScreen(
                     modifier = Modifier.weight(1f),
                 )
             }
+            if (state.babies.size > 1) ExportBabyChoice(state, onAction)
             Text(
                 stringResource(Res.string.export_sections),
                 style = MaterialTheme.typography.titleMedium,
@@ -353,3 +357,46 @@ private val ExportSection.label: StringResource
         }
 
 private const val LARGE_TEXT_SCALE = 1.3f
+
+/** Which baby the report covers (PRD FR-25): each baby, or all of them (one section per baby). */
+@Composable
+private fun ExportBabyChoice(
+    state: ExportUiState,
+    onAction: (ExportAction) -> Unit,
+) {
+    Text(
+        stringResource(Res.string.export_baby),
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.semantics { heading() },
+    )
+    Column(Modifier.selectableGroup()) {
+        val options = state.babies.map { it.id to it } + (null to null)
+        options.forEach { (id, baby) ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .selectable(state.babyId == id, role = Role.RadioButton) { onAction(ExportAction.SelectBaby(id)) }
+                    .testTag("export_baby_${id ?: "all"}"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+            ) {
+                RadioButton(selected = state.babyId == id, onClick = null)
+                if (baby != null) {
+                    LbBabyAvatar(
+                        baby.name
+                            .trim()
+                            .take(1)
+                            .uppercase(),
+                        baby.color,
+                        size = 28.dp,
+                    )
+                }
+                Text(
+                    baby?.name ?: stringResource(Res.string.export_baby_all),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+        }
+    }
+}

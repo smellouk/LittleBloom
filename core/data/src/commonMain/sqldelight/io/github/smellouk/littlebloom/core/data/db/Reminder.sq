@@ -1,6 +1,6 @@
--- Single-row tables: the CHECK keeps exactly one plan and one state row.
+-- One plan and one state row per baby (schema 2; schema 1 had a single row with id = 1).
 CREATE TABLE reminder_plan (
-    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    baby_id TEXT NOT NULL PRIMARY KEY,
     enabled INTEGER NOT NULL DEFAULT 0,
     interval_min INTEGER,
     interval_anchor TEXT NOT NULL DEFAULT 'START',
@@ -11,7 +11,7 @@ CREATE TABLE reminder_plan (
 );
 
 CREATE TABLE reminder_state (
-    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    baby_id TEXT NOT NULL PRIMARY KEY,
     last_fired_anchor INTEGER,
     snooze_until INTEGER,
     last_fixed_fired_at INTEGER,
@@ -20,12 +20,16 @@ CREATE TABLE reminder_state (
 );
 
 selectPlan:
-SELECT * FROM reminder_plan WHERE id = 1;
+SELECT * FROM reminder_plan WHERE baby_id = :baby_id;
+
+-- Every baby's plan: backup only.
+selectAllPlans:
+SELECT * FROM reminder_plan ORDER BY baby_id;
 
 upsertPlan:
-INSERT INTO reminder_plan (id, enabled, interval_min, interval_anchor, fixed_times, paused_until, created_at, updated_at)
-VALUES (1, :enabled, :interval_min, :interval_anchor, :fixed_times, :paused_until, :now, :now)
-ON CONFLICT(id) DO UPDATE SET
+INSERT INTO reminder_plan (baby_id, enabled, interval_min, interval_anchor, fixed_times, paused_until, created_at, updated_at)
+VALUES (:baby_id, :enabled, :interval_min, :interval_anchor, :fixed_times, :paused_until, :now, :now)
+ON CONFLICT(baby_id) DO UPDATE SET
     enabled = excluded.enabled,
     interval_min = excluded.interval_min,
     interval_anchor = excluded.interval_anchor,
@@ -37,12 +41,12 @@ insertPlanRaw:
 INSERT INTO reminder_plan VALUES ?;
 
 selectState:
-SELECT * FROM reminder_state WHERE id = 1;
+SELECT * FROM reminder_state WHERE baby_id = :baby_id;
 
 upsertState:
-INSERT INTO reminder_state (id, last_fired_anchor, snooze_until, last_fixed_fired_at, created_at, updated_at)
-VALUES (1, :last_fired_anchor, :snooze_until, :last_fixed_fired_at, :now, :now)
-ON CONFLICT(id) DO UPDATE SET
+INSERT INTO reminder_state (baby_id, last_fired_anchor, snooze_until, last_fixed_fired_at, created_at, updated_at)
+VALUES (:baby_id, :last_fired_anchor, :snooze_until, :last_fixed_fired_at, :now, :now)
+ON CONFLICT(baby_id) DO UPDATE SET
     last_fired_anchor = excluded.last_fired_anchor,
     snooze_until = excluded.snooze_until,
     last_fixed_fired_at = excluded.last_fixed_fired_at,
@@ -53,3 +57,8 @@ DELETE FROM reminder_plan;
 
 deleteState:
 DELETE FROM reminder_state;
+
+deleteForBaby {
+    DELETE FROM reminder_plan WHERE baby_id = :baby_id;
+    DELETE FROM reminder_state WHERE baby_id = :baby_id;
+}

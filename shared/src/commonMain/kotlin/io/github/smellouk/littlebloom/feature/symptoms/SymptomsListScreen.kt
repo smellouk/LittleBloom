@@ -44,6 +44,7 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
 import io.github.smellouk.littlebloom.feature.growth.common.FAB_CLEARANCE
 import io.github.smellouk.littlebloom.feature.growth.common.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.growth.common.LbFormats
@@ -119,7 +120,13 @@ internal fun SymptomsListScreen(
     }
     Scaffold(
         modifier = Modifier.exposeTestTags(),
-        topBar = { FeatureTopBar(stringResource(Res.string.symptoms_title), onEmergency) },
+        topBar = {
+            FeatureTopBar(
+                stringResource(Res.string.symptoms_title),
+                onEmergency,
+                baby = BabyHeaderMode.SWITCH,
+            )
+        },
         snackbarHost = { LbSnackbarHost(snackbar) },
         floatingActionButton = {
             LbExtendedFab(

@@ -77,6 +77,11 @@ private fun HomeDestination(navController: NavController) {
                     showDiaperSheet = true
                 }
                 HomeAction.StartFeeding, HomeAction.OpenFeeding -> navController.navigateToFeedingStart()
+                is HomeAction.OpenRunningFeeding -> {
+                    // Shows that baby, then its timer.
+                    viewModel.onAction(action)
+                    navController.navigateToFeedingStart()
+                }
                 is HomeAction.OpenLastFeeding -> navController.navigate(FeedingEditRoute(action.id))
                 HomeAction.OpenFeedingHistory -> navController.navigate(FeedingHistoryRoute)
                 HomeAction.OpenReminderSettings -> navController.navigate(ReminderSettingsRoute)

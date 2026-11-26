@@ -15,14 +15,13 @@ import org.koin.mp.KoinPlatform
  * iOS entry point for the DI graph. Swift implements the iOS-only ports (AlarmKit, notifications,
  * Crashlytics) and passes them in here once at app start, before the first Compose frame.
  *
- * Swift: `KoinIos.shared.start(alarmScheduler:upcomingAlarmScheduler:reminderHealthProvider:...)`.
+ * Swift: `KoinIos.shared.start(alarmBackend:reminderHealthProvider:...)`.
  */
 object KoinIos {
     private var started = false
 
     fun start(
-        alarmScheduler: AlarmScheduler,
-        upcomingAlarmScheduler: UpcomingAlarmScheduler,
+        alarmBackend: IosAlarmBackend,
         reminderHealthProvider: ReminderHealthProvider,
         crashReporter: CrashReporter,
         notificationPermissionRequester: NotificationPermissionRequester,
@@ -37,8 +36,9 @@ object KoinIos {
                 listOf(
                     iosPlatformModule,
                     module {
-                        single<AlarmScheduler> { alarmScheduler }
-                        single<UpcomingAlarmScheduler> { upcomingAlarmScheduler }
+                        single { IosAlarmSchedulers(alarmBackend) }
+                        single<AlarmScheduler> { get<IosAlarmSchedulers>() }
+                        single<UpcomingAlarmScheduler> { get<IosAlarmSchedulers>() }
                         single<ReminderHealthProvider> { reminderHealthProvider }
                         single<CrashReporter> { crashReporter }
                         single<NotificationPermissionRequester> { notificationPermissionRequester }

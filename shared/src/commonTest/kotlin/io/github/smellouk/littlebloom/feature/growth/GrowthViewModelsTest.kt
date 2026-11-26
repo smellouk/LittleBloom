@@ -16,6 +16,7 @@ import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.TestTimeZoneProvider
 import io.github.smellouk.littlebloom.core.testing.aBaby
 import io.github.smellouk.littlebloom.core.testing.aMeasurement
+import io.github.smellouk.littlebloom.core.testing.activeBabyOf
 import io.github.smellouk.littlebloom.feature.growth.common.ViewModelTest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -43,7 +44,12 @@ class GrowthViewModelTest : ViewModelTest() {
         )
     private val measurements = FakeMeasurementRepository(listOf(older, newer))
 
-    private fun viewModel() = GrowthViewModel(measurements, FakeBabyRepository(aBaby()), TestTimeZoneProvider())
+    private fun viewModel() =
+        GrowthViewModel(
+            measurements,
+            activeBabyOf(FakeBabyRepository(aBaby())),
+            TestTimeZoneProvider(),
+        )
 
     @Test
     fun rows_newestFirst_withNeutralWeightChange() =
@@ -99,6 +105,7 @@ class MeasurementEditViewModelTest : ViewModelTest() {
     private fun viewModel(id: RecordId? = null) =
         MeasurementEditViewModel(
             id,
+            activeBabyOf(),
             repository,
             clock,
             TestTimeZoneProvider(),

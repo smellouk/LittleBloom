@@ -22,6 +22,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbTimelineRow
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.repository.DiaperRepository
 import io.github.smellouk.littlebloom.core.domain.time.localDate
@@ -29,6 +30,7 @@ import io.github.smellouk.littlebloom.core.domain.time.today
 import io.github.smellouk.littlebloom.core.model.Diaper
 import io.github.smellouk.littlebloom.core.model.DiaperKind
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
 import io.github.smellouk.littlebloom.feature.feeding.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.feeding.SnackbarMessage
 import io.github.smellouk.littlebloom.feature.feeding.dayText
@@ -105,6 +107,7 @@ data class DiaperDeleted(
 
 /** Diaper records by day with wet/dirty counts (SCREENS.md §7 "Diaper history"). */
 class DiaperHistoryViewModel(
+    activeBaby: ActiveBabyProvider,
     private val repository: DiaperRepository,
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
@@ -113,8 +116,8 @@ class DiaperHistoryViewModel(
     val events: Flow<DiaperDeleted> = _events.receiveAsFlow()
 
     val state: StateFlow<DiaperHistoryUiState> =
-        repository
-            .observeAll()
+        activeBaby
+            .flatMapActive(emptyList()) { repository.observeAll(it) }
             .map { diapers ->
                 val timeZone = timeZoneProvider.current()
                 DiaperHistoryUiState(
@@ -181,6 +184,7 @@ fun DiaperHistoryScreen(
                 title = stringResource(Res.string.diaper_history_title),
                 onEmergency = { onAction(DiaperHistoryAction.OpenEmergency) },
                 onBack = { onAction(DiaperHistoryAction.Back) },
+                baby = BabyHeaderMode.LABEL,
             )
         },
         floatingActionButton = {

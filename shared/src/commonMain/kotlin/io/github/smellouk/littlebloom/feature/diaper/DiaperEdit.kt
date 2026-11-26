@@ -19,12 +19,14 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButto
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.repository.DiaperRepository
 import io.github.smellouk.littlebloom.core.domain.time.atTimeIn
 import io.github.smellouk.littlebloom.core.model.Diaper
 import io.github.smellouk.littlebloom.core.model.DiaperKind
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
 import io.github.smellouk.littlebloom.feature.feeding.DateTimeFields
 import io.github.smellouk.littlebloom.feature.feeding.FeatureTopBar
 import io.github.smellouk.littlebloom.resources.Res
@@ -94,6 +96,7 @@ sealed interface DiaperEditAction {
 /** Add or correct a diaper record (type, time, note). */
 class DiaperEditViewModel(
     private val id: String?,
+    private val activeBaby: ActiveBabyProvider,
     private val repository: DiaperRepository,
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
@@ -157,9 +160,16 @@ class DiaperEditViewModel(
         }
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
+            // An edit keeps its baby; a new record goes to the active baby.
+            val babyId = previous?.babyId ?: activeBaby.activeBabyId()
+            if (babyId == null) {
+                _state.update { it.copy(saving = false) }
+                return@launch
+            }
             repository.upsert(
                 Diaper(
                     id = previous?.id ?: RecordId.random(),
+                    babyId = babyId,
                     at = at,
                     kind = current.kind,
                     note = current.note.takeIf { it.isNotBlank() },
@@ -193,6 +203,7 @@ fun DiaperEditScreen(
                 title = stringResource(if (state.isNew) Res.string.diaper_add_title else Res.string.diaper_edit_title),
                 onEmergency = { onAction(DiaperEditAction.OpenEmergency) },
                 onBack = { onAction(DiaperEditAction.Back) },
+                baby = BabyHeaderMode.LABEL,
             )
         },
         bottomBar = {

@@ -7,7 +7,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
+import io.github.smellouk.littlebloom.feature.babies.BabiesDestination
 import io.github.smellouk.littlebloom.navigation.AboutLegalRoute
+import io.github.smellouk.littlebloom.navigation.BabiesRoute
 import io.github.smellouk.littlebloom.navigation.BabyProfileRoute
 import io.github.smellouk.littlebloom.navigation.BackupRoute
 import io.github.smellouk.littlebloom.navigation.ExportRoute
@@ -16,6 +19,7 @@ import io.github.smellouk.littlebloom.navigation.navigateIfRegistered
 import io.github.smellouk.littlebloom.navigation.navigateToEmergency
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 /** Entry route of the Settings feature. Feature-owned: add more routes/destinations in this package. */
 @Serializable
@@ -25,7 +29,8 @@ fun NavGraphBuilder.settingsGraph(navController: NavController) {
     composable<SettingsRoute> {
         SettingsDestination(
             SettingsNavigation(
-                onBabyProfile = { navController.navigate(BabyProfileRoute) { launchSingleTop = true } },
+                onBabyProfile = { navController.navigate(BabyProfileRoute()) { launchSingleTop = true } },
+                onBabies = { navController.navigate(BabiesRoute) { launchSingleTop = true } },
                 // Owned by feature teams B (reminders) and C (backup, export).
                 onReminders = { navController.navigateIfRegistered(ReminderSettingsRoute) },
                 onBackup = { navController.navigateIfRegistered(BackupRoute) },
@@ -35,10 +40,20 @@ fun NavGraphBuilder.settingsGraph(navController: NavController) {
             ),
         )
     }
-    composable<BabyProfileRoute> {
+    composable<BabyProfileRoute> { entry ->
+        val route = entry.toRoute<BabyProfileRoute>()
         BabyProfileDestination(
+            target = BabyProfileTarget(route.babyId, route.addNew, route.makeActive),
             onBack = { navController.popBackStack() },
             onEmergency = { navController.navigateToEmergency() },
+        )
+    }
+    composable<BabiesRoute> {
+        BabiesDestination(
+            onBack = { navController.popBackStack() },
+            onEmergency = { navController.navigateToEmergency() },
+            onEdit = { id -> navController.navigate(BabyProfileRoute(babyId = id)) { launchSingleTop = true } },
+            onAdd = { navController.navigate(BabyProfileRoute(addNew = true)) { launchSingleTop = true } },
         )
     }
 }
@@ -52,10 +67,11 @@ private fun SettingsDestination(navigation: SettingsNavigation) {
 
 @Composable
 private fun BabyProfileDestination(
+    target: BabyProfileTarget,
     onBack: () -> Unit,
     onEmergency: () -> Unit,
 ) {
-    val viewModel = koinViewModel<BabyProfileViewModel>()
+    val viewModel = koinViewModel<BabyProfileViewModel> { parametersOf(target) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.saved) { if (state.saved) onBack() }
     BabyProfileScreen(state, viewModel::onAction, onBack = onBack, onEmergency = onEmergency)

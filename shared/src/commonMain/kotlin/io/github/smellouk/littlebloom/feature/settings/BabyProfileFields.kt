@@ -73,6 +73,7 @@ import kotlin.time.Instant
 
 /** Test tags of the profile form (Maestro). */
 object BabyProfileTags {
+    const val COLOR_PREFIX = "profile_color_"
     const val NAME = "onboarding_baby_name"
     const val BIRTH_DATE = "onboarding_baby_birthdate"
     const val DATE_CONFIRM = "date_picker_confirm"
@@ -87,6 +88,7 @@ object BabyProfileTags {
  * the labels so screen readers hear them too.
  *
  * @param collapseMeasurements hides the optional measurements behind "Add birth measurements".
+ * @param showColor offers the display colour (only with two or more babies, PRD FR-25).
  */
 @Composable
 fun BabyProfileFields(
@@ -96,6 +98,7 @@ fun BabyProfileFields(
     onChange: (BabyProfileFormState) -> Unit,
     modifier: Modifier = Modifier,
     collapseMeasurements: Boolean = false,
+    showColor: Boolean = false,
 ) {
     val errors = form.visibleErrors(today)
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
@@ -135,6 +138,13 @@ fun BabyProfileFields(
                     else -> null
                 }
             if (dateError != null) FieldError(stringResource(dateError))
+        }
+        if (showColor) {
+            BabyColorPicker(
+                form.initialOrBlank(),
+                form.color,
+                onSelect = { onChange(form.copy(color = it)) },
+            )
         }
         // Optional measurements stay out of the way until asked for (UX review 2026-11-25). Opening
         // is one-way (no "hide" that would leave typed values out of sight); already filled-in

@@ -6,6 +6,7 @@ import io.github.smellouk.littlebloom.core.testing.FakeDiaperRepository
 import io.github.smellouk.littlebloom.core.testing.FakeFeedingRepository
 import io.github.smellouk.littlebloom.core.testing.FakeMeasurementRepository
 import io.github.smellouk.littlebloom.core.testing.FakeSleepRepository
+import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.TestTimeZoneProvider
 import io.github.smellouk.littlebloom.core.testing.aDiaper
@@ -199,7 +200,7 @@ class DailySummaryTest {
         runTest {
             val observe = ObserveDailySummary(feedingRepo, diaperRepo, sleepRepo, measurementRepo, clock, zone)
 
-            observe(day).test {
+            observe(FixtureBabyId, day).test {
                 assertEquals(
                     DailySummary.compute(day, berlin, now, feedings, diapers, sleeps, measurements),
                     awaitItem(),
@@ -222,7 +223,7 @@ class DailySummaryTest {
             val ticks = MutableSharedFlow<Unit>()
             val observe = ObserveDailySummary(feedingRepo, diaperRepo, sleepRepo, measurementRepo, clock, zone)
 
-            observe.today(ticks).test {
+            observe.today(FixtureBabyId, ticks).test {
                 assertEquals(day, awaitItem().date)
                 clock.current = berlin("2026-05-11T00:01")
                 ticks.emit(Unit)
@@ -240,7 +241,7 @@ class DailySummaryTest {
             val channel = Channel<Unit>(Channel.UNLIMITED)
             val observe = ObserveDailySummary(feedingRepo, diaperRepo, sleepRepo, measurementRepo, clock, zone)
 
-            observe.today(channel.consumeAsFlow()).test {
+            observe.today(FixtureBabyId, channel.consumeAsFlow()).test {
                 assertEquals(1.hours, awaitItem().sleepDuration)
                 clock.advanceBy(30.minutes)
                 channel.send(Unit)
@@ -260,7 +261,7 @@ class DailySummaryTest {
             val observe = ObserveDailySummary(feedingRepo, diaperRepo, sleepRepo, measurementRepo, clock, zone)
             feedingRepo.setAll(listOf(aFeeding(startedAt = berlin("2026-05-11T00:30"))))
 
-            observe(day, ticks).test {
+            observe(FixtureBabyId, day, ticks).test {
                 assertEquals(0, awaitItem().feedingCount)
                 zone.zone = TimeZone.of("Europe/London")
                 ticks.emit(Unit)
@@ -274,7 +275,7 @@ class DailySummaryTest {
         runTest {
             val observe = ObserveWeeklyOverview(feedingRepo, diaperRepo, sleepRepo, measurementRepo, clock, zone)
 
-            val week = observe(LocalDate(2026, 5, 11)).first()
+            val week = observe(FixtureBabyId, LocalDate(2026, 5, 11)).first()
 
             assertEquals(7, week.days.size)
             assertEquals(LocalDate(2026, 5, 5), week.days.first().date)

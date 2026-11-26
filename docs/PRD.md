@@ -61,7 +61,7 @@ nights.
 ### FR-01: Baby profile
 
 Parents must be able to:
-- Create a baby profile (single baby in MVP).
+- Create a baby profile (more than one baby: FR-25).
 - Enter the baby's name and date of birth.
 - Record birth weight and length.
 - Update profile information.
@@ -317,6 +317,43 @@ Routing precedence:
 6. Changing the setting saves at once and applies on the next fresh launch; it does not navigate
    away from Settings.
 
+### FR-25: Multiple babies (twins or more)
+
+Families with twins or more keep each baby's records apart, in one app, before the first release.
+
+- **Profiles.** Any number of babies, each with name, date of birth, optional birth weight and
+  length, a display colour (six choices, shown as an avatar with the initial next to the name —
+  colour is never the only cue) and a position in the list. A baby can be **archived** (hidden
+  from the switcher, no reminders, data kept and included in backups and exports) or **deleted**
+  (the profile and all of its records, media and reminders; strong confirmation: the parent
+  types the name; refused while it is the only shown baby — "Delete all data" covers that).
+- **Every record belongs to one baby** (feedings, diapers, sleep, measurements, observations
+  with attachments, reminder plan and state). Screens, summaries, history and charts only ever
+  show the active baby's records.
+- **Fast switcher.** With two or more babies, the main tabs' headers show the active baby (colour
+  avatar and name; on Home also the age) as a chip; one tap opens a sheet with every baby
+  (colour, name, age, a running feed's timer, "Showing now") and "Add baby"; one tap switches.
+  With exactly two babies Home also has a one-tap swap button. Sub-screens show whose data it is
+  (not tappable). With one baby none of this appears: a single-baby family sees today's UI.
+- **Tandem feeding.** Running feed and sleep timers are per baby: starting a feed for one baby
+  never stops another's. Home shows one status strip per running feed, naming the baby
+  ("Feeding · Mila · Left 7:42"); a strip of another baby switches to that baby and opens the
+  timer. The ongoing notification (Android) is per baby and names the baby.
+- **Feeding reminders per baby.** Each baby has its own plan and alarms (FR-04 rules apply per
+  baby). The alert, notification and in-app alarm screen name the baby ("Feeding reminder ·
+  Mila"); Start feeding / Snooze act on that baby only. Archived and deleted babies get no
+  reminders.
+- **Settings → Babies:** add, edit, reorder (Move up/down), archive / show again, delete.
+  With one baby Settings keeps the profile row plus a low-key "Twins or more? Add a baby".
+- **Onboarding:** after the baby profile, an optional link "Twins or more? Add another baby"
+  saves this baby and starts a blank form for the next one; no extra step for single-baby
+  families.
+- **Export** lets the parent choose one baby or all babies (one section per baby, titled with the
+  name). **Backup** always contains every baby (data version 2); older single-baby backups
+  restore into the first baby.
+- **Upgrade:** data from before multiple babies is kept and belongs to the existing baby
+  (schema migration 1 → 2).
+
 ## 5. Main navigation
 
 Five primary sections:
@@ -375,7 +412,6 @@ Five primary sections:
 ## 9. Future possibilities
 
 - Shared parent access / device-to-device sync (local network, end-to-end encrypted, no server).
-- Multiple babies.
 - Advanced feeding statistics; customizable reminder profiles.
 - Home-screen widgets; iOS Live Activity for running timers.
 - Bottle / pumping tracking.

@@ -2,8 +2,8 @@ package io.github.smellouk.littlebloom.feature.emergency
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.platform.ExternalActions
-import io.github.smellouk.littlebloom.core.domain.repository.BabyRepository
 import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.model.LegalDocument
 import io.github.smellouk.littlebloom.feature.legal.AppLanguage
@@ -37,7 +37,7 @@ sealed interface EmergencyAction {
 
 /** Emergency screen (SCREENS.md §12). Static, bundled content; the call opens the dialer only. */
 class EmergencyViewModel(
-    babyRepository: BabyRepository,
+    activeBaby: ActiveBabyProvider,
     settingsRepository: SettingsRepository,
     private val loader: LegalTextLoader,
     languageProvider: AppLanguageProvider,
@@ -49,7 +49,7 @@ class EmergencyViewModel(
     val state: StateFlow<EmergencyUiState> =
         combine(
             guidance,
-            babyRepository.observeBaby(),
+            activeBaby.observeActiveBaby(),
             settingsRepository.observeSettings(),
         ) { section, baby, settings ->
             val showBaby = settings.onboardingCompleted && baby != null
