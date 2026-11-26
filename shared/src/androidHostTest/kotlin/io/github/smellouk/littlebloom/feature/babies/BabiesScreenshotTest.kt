@@ -64,7 +64,7 @@ class BabiesScreenshotTest : LbScreenshotTest() {
         BabySwitcherUiState(
             babies =
                 listOf(
-                    mila,
+                    mila.copy(feedingElapsed = 7.minutes + 42.seconds),
                     leo,
                     BabyItemUi("ida", "Ida", "I", BabyColor.MINT, BabyAge(5, AgeUnit.WEEKS), sleeping = true),
                 ),
