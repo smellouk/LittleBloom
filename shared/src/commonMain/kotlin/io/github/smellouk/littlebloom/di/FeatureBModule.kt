@@ -56,7 +56,7 @@ internal val featureBModule: Module =
         viewModel { FeedingHistoryViewModel(get(), get(), get(), get(), get(), get()) }
         viewModel { params -> FeedingEditViewModel(params.getOrNull(), get(), get(), get(), get(), get()) }
         viewModel { ReminderSettingsViewModel(get(), get(), get(), get(), get(), get()) }
-        viewModel { ReminderAlarmViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+        viewModel { ReminderAlarmViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModel { BabySwitcherViewModel(get(), get(), get(), get(), get()) }
         viewModel { DiaperLogViewModel(get(), get(), get(), get()) }
         viewModel { DiaperHistoryViewModel(get(), get(), get(), get()) }
