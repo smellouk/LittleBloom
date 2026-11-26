@@ -62,6 +62,9 @@
     <string name="reminders_for_baby">Reminders for %1$s</string>
     <string name="reminders_alarm_title_baby">Feeding reminder · %1$s</string>
 
+    <!-- Diaper sheet names the baby it logs for. -->
+    <string name="diaper_log_title_baby">Log diaper · %1$s</string>
+
     <!-- Export: which baby. -->
     <string name="export_baby">Baby</string>
     <string name="export_baby_all">All babies</string>

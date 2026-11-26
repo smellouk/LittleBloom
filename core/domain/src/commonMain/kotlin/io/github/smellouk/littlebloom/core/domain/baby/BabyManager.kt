@@ -78,24 +78,26 @@ public class BabyManager(
             BabyChangeResult.DONE
         }
 
-    /** Moves the baby [offset] places (negative = up) within the full list. */
+    /**
+     * Moves the baby [offset] places (negative = up) among the babies shown with it (archived ones
+     * move among archived ones), so every step is visible in Settings → Babies.
+     */
     public suspend fun move(
         id: RecordId,
         offset: Int,
     ) {
         mutex.withLock {
-            val ids =
-                babies
-                    .observeBabies()
-                    .first()
-                    .map { it.id }
-                    .toMutableList()
-            val from = ids.indexOf(id)
-            if (from < 0) return@withLock
-            val to = (from + offset).coerceIn(0, ids.lastIndex)
+            val all = babies.observeBabies().first()
+            val baby = all.firstOrNull { it.id == id } ?: return@withLock
+            val group = all.filter { it.isArchived == baby.isArchived }
+            val from = group.indexOf(baby)
+            val to = (from + offset).coerceIn(0, group.lastIndex)
             if (to == from) return@withLock
-            ids.removeAt(from)
-            ids.add(to, id)
+            val target = group[to]
+            val ids = all.map { it.id }.toMutableList()
+            ids.remove(id)
+            val targetIndex = ids.indexOf(target.id)
+            ids.add(if (offset < 0) targetIndex else targetIndex + 1, id)
             babies.reorder(ids)
         }
     }

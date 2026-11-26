@@ -30,6 +30,8 @@ public class FeedingSessionUseCases(
 ) {
     public fun observeRunning(babyId: RecordId): Flow<Feeding?> = repository.observeRunning(babyId)
 
+    public suspend fun get(id: RecordId): Feeding? = repository.get(id)
+
     /** Running sessions of every baby (Home strip, ongoing notifications, backup checks). */
     public fun observeRunningAllBabies(): Flow<List<Feeding>> = repository.observeRunningAllBabies()
 

@@ -144,6 +144,18 @@ class MultiBabyTest {
         }
 
     @Test
+    fun move_skipsArchivedBabiesSoEveryStepIsVisible() =
+        runTest {
+            val third = aBaby(id = RecordId("baby-3"), name = "Ida", position = 2)
+            babies.save(third)
+            manager.archive(SecondBabyId)
+
+            manager.move(third.id, -1)
+
+            assertEquals(listOf("Ida", "Mila"), active.observeBabies().first().map { it.name })
+        }
+
+    @Test
     fun delete_onlyShownBaby_isRefused() =
         runTest {
             val single = FakeBabyRepository(listOf(aBaby()))
