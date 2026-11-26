@@ -126,16 +126,17 @@ final class AlarmKitReminderBackend {
         }
     }
 
-    /// Stops every alarm that is ringing right now and returns the baby and slot of the first one.
-    /// Called when the app becomes active over a ringing alarm: the in-app alarm screen takes over.
+    /// Stops one alarm that is ringing right now and returns its baby and slot. Called when the app
+    /// becomes active over a ringing alarm: that baby's in-app alarm screen takes over. Another
+    /// baby's alarm ringing at the same time keeps ringing, so it is never silently dismissed.
     /// Stopping a one-off alarm removes only that alarm; later occurrences have their own UUIDs.
     /// An alarm not in the registry (single-baby version) has no baby id: nil means the active baby.
     func stopAlerting() async -> (babyId: String?, slot: String)? {
         guard !isUnresponsive, AlarmManager.shared.authorizationState == .authorized else { return nil }
         let firstId: UUID?? = await offMain {
-            let alerting = ((try? AlarmManager.shared.alarms) ?? []).filter { $0.state == .alerting }
-            alerting.forEach { try? AlarmManager.shared.stop(id: $0.id) }
-            return alerting.first?.id
+            let first = ((try? AlarmManager.shared.alarms) ?? []).first { $0.state == .alerting }
+            if let first { try? AlarmManager.shared.stop(id: first.id) }
+            return first?.id
         }
         guard let first = firstId ?? nil else { return nil }
         guard let entry = registry.entry(first) else { return (nil, AlarmSlot.planned.name) }
