@@ -33,6 +33,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimerDisplay
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
 import io.github.smellouk.littlebloom.feature.reminders.ReminderDeliveryBanner
 import io.github.smellouk.littlebloom.feature.reminders.ReminderStatusCard
 import io.github.smellouk.littlebloom.resources.Res
@@ -68,6 +69,7 @@ fun FeedingScreen(
             FeatureTopBar(
                 title = stringResource(Res.string.feeding_title),
                 onEmergency = { onAction(FeedingAction.OpenEmergency) },
+                baby = BabyHeaderMode.SWITCH,
             )
         },
         bottomBar = {

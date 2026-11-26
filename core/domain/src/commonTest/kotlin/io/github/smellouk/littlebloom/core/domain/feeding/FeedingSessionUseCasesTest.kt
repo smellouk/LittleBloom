@@ -8,6 +8,7 @@ import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.Feeding
 import io.github.smellouk.littlebloom.core.model.FeedingSides
 import io.github.smellouk.littlebloom.core.testing.FakeFeedingRepository
+import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.aFeeding
 import io.github.smellouk.littlebloom.core.testing.aRunningFeeding
@@ -33,7 +34,7 @@ class FeedingSessionUseCasesTest {
     @Test
     fun start_noRunningFeeding_createsRunningSessionOnSide() =
         runTest {
-            val feeding = useCases.start(BreastSide.LEFT)
+            val feeding = useCases.start(FixtureBabyId, BreastSide.LEFT)
 
             assertTrue(feeding.isRunning)
             assertEquals(BreastSide.LEFT, feeding.activeSide)
@@ -55,8 +56,8 @@ class FeedingSessionUseCasesTest {
             val fromUi = FeedingSessionUseCases(slowRepo, clock)
             val fromReminder = FeedingSessionUseCases(slowRepo, clock)
 
-            val a = async { fromUi.start(BreastSide.LEFT) }
-            val b = async { fromReminder.start(BreastSide.RIGHT) }
+            val a = async { fromUi.start(FixtureBabyId, BreastSide.LEFT) }
+            val b = async { fromReminder.start(FixtureBabyId, BreastSide.RIGHT) }
 
             assertEquals(a.await(), b.await())
             assertEquals(1, repo.current.size)
@@ -65,10 +66,10 @@ class FeedingSessionUseCasesTest {
     @Test
     fun start_alreadyRunning_returnsExistingWithoutSecond() =
         runTest {
-            val first = useCases.start(BreastSide.LEFT)
+            val first = useCases.start(FixtureBabyId, BreastSide.LEFT)
             clock.advanceBy(1.minutes)
 
-            val second = useCases.start(BreastSide.RIGHT)
+            val second = useCases.start(FixtureBabyId, BreastSide.RIGHT)
 
             assertEquals(first, second)
             assertEquals(1, repo.current.size)
@@ -77,7 +78,7 @@ class FeedingSessionUseCasesTest {
     @Test
     fun durations_whileRunning_derivedFromTimestamps() =
         runTest {
-            val started = useCases.start(BreastSide.LEFT)
+            val started = useCases.start(FixtureBabyId, BreastSide.LEFT)
             clock.advanceBy(7.minutes)
 
             val reloaded = repo.get(started.id)!!
@@ -88,10 +89,10 @@ class FeedingSessionUseCasesTest {
     @Test
     fun switchSide_accumulatesActiveSideAndActivatesOther() =
         runTest {
-            useCases.start(BreastSide.LEFT)
+            useCases.start(FixtureBabyId, BreastSide.LEFT)
             clock.advanceBy(9.minutes)
 
-            val switched = useCases.switchSide()!!
+            val switched = useCases.switchSide(FixtureBabyId)!!
 
             assertEquals(9.minutes, switched.leftDuration)
             assertEquals(BreastSide.RIGHT, switched.activeSide)
@@ -104,14 +105,14 @@ class FeedingSessionUseCasesTest {
     @Test
     fun switchSide_backAndForth_accumulatesBothSides() =
         runTest {
-            useCases.start(BreastSide.LEFT)
+            useCases.start(FixtureBabyId, BreastSide.LEFT)
             clock.advanceBy(5.minutes)
-            useCases.switchSide()
+            useCases.switchSide(FixtureBabyId)
             clock.advanceBy(3.minutes)
-            useCases.switchSide()
+            useCases.switchSide(FixtureBabyId)
             clock.advanceBy(2.minutes)
 
-            val stopped = useCases.stop()!!
+            val stopped = useCases.stop(FixtureBabyId)!!
 
             assertEquals(7.minutes, stopped.leftDuration)
             assertEquals(3.minutes, stopped.rightDuration)
@@ -121,20 +122,20 @@ class FeedingSessionUseCasesTest {
     @Test
     fun switchSide_noRunningFeeding_null() =
         runTest {
-            assertNull(useCases.switchSide())
+            assertNull(useCases.switchSide(FixtureBabyId))
         }
 
     @Test
     fun pauseSide_pausedTimeNotCounted() =
         runTest {
-            useCases.start(BreastSide.LEFT)
+            useCases.start(FixtureBabyId, BreastSide.LEFT)
             clock.advanceBy(5.minutes)
-            val paused = useCases.pauseSide()!!
+            val paused = useCases.pauseSide(FixtureBabyId)!!
             assertTrue(paused.isPaused)
             clock.advanceBy(10.minutes)
             assertEquals(5.minutes, paused.totalDuration(clock.now()))
 
-            val resumed = useCases.resumeSide()!!
+            val resumed = useCases.resumeSide(FixtureBabyId)!!
             clock.advanceBy(2.minutes)
 
             assertEquals(BreastSide.LEFT, resumed.activeSide)
@@ -144,12 +145,12 @@ class FeedingSessionUseCasesTest {
     @Test
     fun resumeSide_otherSide_resumesOnThatSide() =
         runTest {
-            useCases.start(BreastSide.LEFT)
+            useCases.start(FixtureBabyId, BreastSide.LEFT)
             clock.advanceBy(5.minutes)
-            useCases.pauseSide()
+            useCases.pauseSide(FixtureBabyId)
             clock.advanceBy(5.minutes)
 
-            val resumed = useCases.resumeSide(BreastSide.RIGHT)!!
+            val resumed = useCases.resumeSide(FixtureBabyId, BreastSide.RIGHT)!!
             clock.advanceBy(1.minutes)
 
             assertEquals(5.minutes, resumed.leftDuration)
@@ -159,21 +160,21 @@ class FeedingSessionUseCasesTest {
     @Test
     fun resumeSide_notPausedSameSide_noChange() =
         runTest {
-            val started = useCases.start(BreastSide.LEFT)
+            val started = useCases.start(FixtureBabyId, BreastSide.LEFT)
             clock.advanceBy(1.minutes)
 
-            assertEquals(started, useCases.resumeSide(BreastSide.LEFT))
+            assertEquals(started, useCases.resumeSide(FixtureBabyId, BreastSide.LEFT))
         }
 
     @Test
     fun stop_whilePaused_keepsFinishingSideAndExcludesPause() =
         runTest {
-            useCases.start(BreastSide.RIGHT)
+            useCases.start(FixtureBabyId, BreastSide.RIGHT)
             clock.advanceBy(6.minutes)
-            useCases.pauseSide()
+            useCases.pauseSide(FixtureBabyId)
             clock.advanceBy(10.minutes)
 
-            val stopped = useCases.stop()!!
+            val stopped = useCases.stop(FixtureBabyId)!!
 
             assertEquals(6.minutes, stopped.rightDuration)
             assertEquals(BreastSide.RIGHT, stopped.finishingSide)
@@ -183,29 +184,29 @@ class FeedingSessionUseCasesTest {
     @Test
     fun stop_immediately_savesZeroLengthSession() =
         runTest {
-            useCases.start(BreastSide.LEFT)
+            useCases.start(FixtureBabyId, BreastSide.LEFT)
 
-            val stopped = useCases.stop()!!
+            val stopped = useCases.stop(FixtureBabyId)!!
 
             assertEquals(Duration.ZERO, stopped.totalDuration(clock.now()))
             assertEquals(listOf(stopped), repo.current)
-            assertNull(repo.observeRunning().first())
+            assertNull(repo.observeRunning(FixtureBabyId).first())
         }
 
     @Test
     fun stop_noRunningFeeding_null() =
         runTest {
-            assertNull(useCases.stop())
+            assertNull(useCases.stop(FixtureBabyId))
         }
 
     @Test
     fun startWithoutSide_firstSelectedSideCountsFromStart() =
         runTest {
-            val started = useCases.start(null)
+            val started = useCases.start(FixtureBabyId, null)
             assertNull(started.activeSide)
             clock.advanceBy(2.minutes)
 
-            val selected = useCases.selectSide(BreastSide.RIGHT)!!
+            val selected = useCases.selectSide(FixtureBabyId, BreastSide.RIGHT)!!
             clock.advanceBy(3.minutes)
 
             assertEquals(5.minutes, selected.durationOn(BreastSide.RIGHT, clock.now()))
@@ -214,10 +215,10 @@ class FeedingSessionUseCasesTest {
     @Test
     fun stop_withoutChosenSide_keepsElapsedTimeAsRecordedDuration() =
         runTest {
-            useCases.start(null)
+            useCases.start(FixtureBabyId, null)
             clock.advanceBy(6.minutes)
 
-            val stopped = useCases.stop()!!
+            val stopped = useCases.stop(FixtureBabyId)!!
 
             assertNull(stopped.finishingSide)
             assertEquals(Duration.ZERO, stopped.totalDuration(clock.now()))
@@ -241,20 +242,20 @@ class FeedingSessionUseCasesTest {
     @Test
     fun switchSide_withoutChosenSide_noOp() =
         runTest {
-            val started = useCases.start(null)
+            val started = useCases.start(FixtureBabyId, null)
 
-            assertEquals(started, useCases.switchSide())
+            assertEquals(started, useCases.switchSide(FixtureBabyId))
         }
 
     @Test
     fun durations_surviveProcessDeath_newInstanceSeesSameElapsed() =
         runTest {
-            useCases.start(BreastSide.LEFT)
+            useCases.start(FixtureBabyId, BreastSide.LEFT)
             clock.advanceBy(3.minutes)
-            useCases.switchSide()
+            useCases.switchSide(FixtureBabyId)
             clock.advanceBy(30.seconds)
 
-            val restored = FeedingSessionUseCases(repo, clock).observeRunning().first()!!
+            val restored = FeedingSessionUseCases(repo, clock).observeRunning(FixtureBabyId).first()!!
 
             assertEquals(3.minutes + 30.seconds, restored.totalDuration(clock.now()))
         }
@@ -265,7 +266,7 @@ class FeedingSessionUseCasesTest {
     fun addManual_valid_savesFinishedFeedingEndingAfterDurations() =
         runTest {
             val start = clock.now() - 60.minutes
-            val result = useCases.addManual(start, 12.minutes, 8.minutes, note = "  ")
+            val result = useCases.addManual(FixtureBabyId, start, 12.minutes, 8.minutes, note = "  ")
 
             val saved = assertIs<SaveResult.Saved<Feeding>>(result).value
             assertEquals(start + 20.minutes, saved.endedAt)
@@ -278,7 +279,13 @@ class FeedingSessionUseCasesTest {
     @Test
     fun addManual_singleSide_finishingSidePreselected() =
         runTest {
-            val result = useCases.addManual(clock.now() - 60.minutes, Duration.ZERO, 10.minutes) as SaveResult.Saved
+            val result =
+                useCases.addManual(
+                    FixtureBabyId,
+                    clock.now() - 60.minutes,
+                    Duration.ZERO,
+                    10.minutes,
+                ) as SaveResult.Saved
 
             assertEquals(BreastSide.RIGHT, result.value.finishingSide)
         }
@@ -288,6 +295,7 @@ class FeedingSessionUseCasesTest {
         runTest {
             val result =
                 useCases.addManual(
+                    FixtureBabyId,
                     clock.now() - 60.minutes,
                     5.minutes,
                     10.minutes,
@@ -300,7 +308,7 @@ class FeedingSessionUseCasesTest {
     @Test
     fun addManual_startInFuture_invalid() =
         runTest {
-            val result = useCases.addManual(clock.now() + 1.minutes, 5.minutes, Duration.ZERO)
+            val result = useCases.addManual(FixtureBabyId, clock.now() + 1.minutes, 5.minutes, Duration.ZERO)
 
             assertEquals(SaveResult.Invalid(setOf(ValidationError.START_IN_FUTURE)), result)
             assertTrue(repo.current.isEmpty())
@@ -309,7 +317,7 @@ class FeedingSessionUseCasesTest {
     @Test
     fun addManual_endsInFuture_invalid() =
         runTest {
-            val result = useCases.addManual(clock.now() - 5.minutes, 10.minutes, Duration.ZERO)
+            val result = useCases.addManual(FixtureBabyId, clock.now() - 5.minutes, 10.minutes, Duration.ZERO)
 
             assertEquals(SaveResult.Invalid(setOf(ValidationError.END_IN_FUTURE)), result)
         }
@@ -317,7 +325,7 @@ class FeedingSessionUseCasesTest {
     @Test
     fun addManual_negativeDuration_invalid() =
         runTest {
-            val result = useCases.addManual(clock.now() - 60.minutes, (-1).minutes, Duration.ZERO)
+            val result = useCases.addManual(FixtureBabyId, clock.now() - 60.minutes, (-1).minutes, Duration.ZERO)
 
             assertEquals(SaveResult.Invalid(setOf(ValidationError.NEGATIVE_DURATION)), result)
         }
@@ -375,7 +383,7 @@ class FeedingSessionUseCasesTest {
     @Test
     fun edit_runningFeedingStartCorrected_saved() =
         runTest {
-            val running = useCases.start(BreastSide.LEFT)
+            val running = useCases.start(FixtureBabyId, BreastSide.LEFT)
             val corrected =
                 running.copy(
                     startedAt = running.startedAt - 5.minutes,
@@ -455,7 +463,7 @@ class FeedingSessionUseCasesTest {
             repo.upsert(aFeeding(startedAt = clock.now() - 120.minutes, activeSide = BreastSide.LEFT))
             repo.upsert(aRunningFeeding(startedAt = clock.now() - 1.minutes, side = BreastSide.LEFT))
 
-            assertEquals(BreastSide.RIGHT, useCases.observeSuggestedNextSide().first())
-            assertNotNull(useCases.suggestedNextSide())
+            assertEquals(BreastSide.RIGHT, useCases.observeSuggestedNextSide(FixtureBabyId).first())
+            assertNotNull(useCases.suggestedNextSide(FixtureBabyId))
         }
 }

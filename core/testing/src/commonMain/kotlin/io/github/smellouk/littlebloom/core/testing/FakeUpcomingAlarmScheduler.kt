@@ -1,25 +1,34 @@
 package io.github.smellouk.littlebloom.core.testing
 
 import io.github.smellouk.littlebloom.core.domain.platform.UpcomingAlarmScheduler
+import io.github.smellouk.littlebloom.core.model.RecordId
 import kotlin.time.Instant
 
-/** [scheduled] holds what the OS would currently have; [calls] counts every call. */
+/**
+ * [scheduledByBaby] holds what the OS would currently have per baby; [scheduled] is that of
+ * [FixtureBabyId]. [calls] counts every call.
+ */
 class FakeUpcomingAlarmScheduler : UpcomingAlarmScheduler {
-    var scheduled: List<Instant> = emptyList()
-        private set
+    private val _scheduled = mutableMapOf<RecordId, List<Instant>>()
+    val scheduledByBaby: Map<RecordId, List<Instant>> get() = _scheduled.toMap()
+    val scheduled: List<Instant> get() = _scheduled[FixtureBabyId].orEmpty()
     var calls: Int = 0
         private set
     var cancelCount: Int = 0
         private set
 
-    override suspend fun scheduleUpcoming(at: List<Instant>) {
+    override suspend fun scheduleUpcoming(
+        babyId: RecordId,
+        babyName: String,
+        at: List<Instant>,
+    ) {
         calls++
-        scheduled = at
+        _scheduled[babyId] = at
     }
 
-    override suspend fun cancelUpcoming() {
+    override suspend fun cancelUpcoming(babyId: RecordId) {
         calls++
         cancelCount++
-        scheduled = emptyList()
+        _scheduled.remove(babyId)
     }
 }

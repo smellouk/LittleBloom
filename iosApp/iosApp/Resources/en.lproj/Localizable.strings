@@ -1,5 +1,6 @@
 /* Reminder alert (notification and AlarmKit). Copy rules: docs/design/SCREENS.md §6. */
 "reminder.title" = "Feeding reminder";
+"reminder.title.baby %@" = "Feeding reminder · %@";
 "reminder.action.startFeeding" = "Start feeding";
 "reminder.action.snooze" = "Snooze";
 "reminder.action.stop" = "Stop";

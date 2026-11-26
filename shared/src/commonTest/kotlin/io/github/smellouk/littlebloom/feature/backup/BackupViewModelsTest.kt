@@ -19,15 +19,20 @@ import io.github.smellouk.littlebloom.core.domain.backup.ExportSection
 import io.github.smellouk.littlebloom.core.domain.backup.RestoreResult
 import io.github.smellouk.littlebloom.core.domain.feeding.FeedingSessionUseCases
 import io.github.smellouk.littlebloom.core.domain.sleep.SleepSessionUseCases
+import io.github.smellouk.littlebloom.core.testing.FakeBabyRepository
 import io.github.smellouk.littlebloom.core.testing.FakeBackupService
 import io.github.smellouk.littlebloom.core.testing.FakeExportService
 import io.github.smellouk.littlebloom.core.testing.FakeFeedingRepository
 import io.github.smellouk.littlebloom.core.testing.FakeSettingsRepository
 import io.github.smellouk.littlebloom.core.testing.FakeSleepRepository
+import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.FixtureNow
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.TestTimeZoneProvider
+import io.github.smellouk.littlebloom.core.testing.aBaby
 import io.github.smellouk.littlebloom.core.testing.aRunningFeeding
+import io.github.smellouk.littlebloom.core.testing.aSecondBaby
+import io.github.smellouk.littlebloom.core.testing.activeBabyOf
 import io.github.smellouk.littlebloom.feature.growth.common.FakeRestoreUndo
 import io.github.smellouk.littlebloom.feature.growth.common.FakeTempFiles
 import io.github.smellouk.littlebloom.feature.growth.common.ViewModelTest
@@ -251,7 +256,15 @@ class ExportViewModelTest : ViewModelTest() {
     private val export = FakeExportService()
     private val tempFiles = FakeTempFiles()
 
-    private fun viewModel() = ExportViewModel(export, tempFiles, TestClock(), TestTimeZoneProvider())
+    private fun viewModel() =
+        ExportViewModel(
+            export,
+            tempFiles,
+            TestClock(),
+            TestTimeZoneProvider(),
+            FakeBabyRepository(aBaby()),
+            activeBabyOf(),
+        )
 
     /** Create the report, then ask to save or share it; returns the hand-off event. */
     private suspend fun TestScope.createAndDeliver(
@@ -268,6 +281,24 @@ class ExportViewModelTest : ViewModelTest() {
         }
         return delivered!!
     }
+
+    @Test
+    fun create_twoBabies_exportsChosenBabyOrAll() =
+        runTest(dispatcher) {
+            val babies = FakeBabyRepository(listOf(aBaby(), aSecondBaby()))
+            val vm =
+                ExportViewModel(export, tempFiles, TestClock(), TestTimeZoneProvider(), babies, activeBabyOf(babies))
+            advanceUntilIdle()
+            assertThat(vm.state.value.babyId).isEqualTo(FixtureBabyId.value)
+
+            vm.onAction(ExportAction.Create)
+            advanceUntilIdle()
+            vm.onAction(ExportAction.SelectBaby(null))
+            vm.onAction(ExportAction.Create)
+            advanceUntilIdle()
+
+            assertThat(export.requests.map { it.babyId }).isEqualTo(listOf(FixtureBabyId, null))
+        }
 
     @Test
     fun create_makesReportReady_withoutHandingItOff() =

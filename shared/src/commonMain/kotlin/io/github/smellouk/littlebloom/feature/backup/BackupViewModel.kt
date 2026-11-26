@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -188,8 +189,8 @@ class BackupViewModel(
         combine(
             local,
             settings.observeSettings(),
-            feeding.observeRunning(),
-            sleep.observeRunning(),
+            feeding.observeRunningAllBabies().map { it.firstOrNull() },
+            sleep.observeRunningAllBabies().map { it.firstOrNull() },
             snapshotAt,
         ) { l, s, runningFeeding, runningSleep, snapshot ->
             val zone = timeZoneProvider.current()
@@ -281,8 +282,8 @@ class BackupViewModel(
             BackupAction.ConfirmRestore -> restore()
             BackupAction.StopTimers ->
                 viewModelScope.launch {
-                    feeding.stop()
-                    sleep.stop()
+                    feeding.stopAllBabies()
+                    sleep.stopAllBabies()
                 }
             BackupAction.RequestUndoRestore -> local.update { it.copy(showUndoConfirm = true) }
             BackupAction.CancelUndoRestore -> local.update { it.copy(showUndoConfirm = false) }
@@ -346,7 +347,7 @@ class BackupViewModel(
         local.update { it.copy(showRestoreConfirm = false) }
         viewModelScope.launch {
             // Never replace data under a running timer (SCREENS.md §11 "Active work").
-            if (feeding.observeRunning().first() != null || sleep.observeRunning().first() != null) return@launch
+            if (anyTimerRunning()) return@launch
             val password = s.restorePassword.toCharArray()
             local.update { it.copy(busy = BackupBusy.RESTORING) }
             val result =
@@ -377,6 +378,10 @@ class BackupViewModel(
         }
     }
 
+    /** A feeding or sleep timer of any baby. */
+    private suspend fun anyTimerRunning(): Boolean =
+        feeding.observeRunningAllBabies().first().isNotEmpty() || sleep.observeRunningAllBabies().first().isNotEmpty()
+
     private fun cancelRestore() {
         restorePath?.let(tempFiles::delete)
         restorePath = null
@@ -389,7 +394,7 @@ class BackupViewModel(
         local.update { it.copy(showUndoConfirm = false, problem = null, outcome = null) }
         viewModelScope.launch {
             // Undo also replaces all data: never under a running feeding or sleep timer.
-            if (feeding.observeRunning().first() != null || sleep.observeRunning().first() != null) {
+            if (anyTimerRunning()) {
                 local.update { it.copy(problem = BackupProblem.TIMER_RUNNING) }
                 return@launch
             }

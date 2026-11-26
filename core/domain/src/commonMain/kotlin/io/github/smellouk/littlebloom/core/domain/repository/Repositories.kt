@@ -20,23 +20,44 @@ import kotlin.time.Instant
  * Ports implemented by core:data. All observe* functions emit the current value immediately and
  * then on every change. Soft-deleted records are never emitted. Lists are sorted newest first.
  * Time ranges are half-open: [from, to).
+ *
+ * Every health record belongs to one baby (PRD FR-25). Queries are scoped by an explicit `babyId`
+ * so one baby's data can never show up on another baby's screen; the few cross-baby queries say
+ * so in their name. `get(id)` looks a record up by its globally unique id; `upsert` stores the
+ * record's own `babyId` and never moves an existing record to another baby.
  */
 
 public interface BabyRepository {
-    public fun observeBaby(): Flow<Baby?>
+    /** All live babies, archived ones included, in display order (`position`, then creation). */
+    public fun observeBabies(): Flow<List<Baby>>
 
+    public suspend fun get(id: RecordId): Baby?
+
+    /** Inserts or updates [baby]. The first baby ever saved also adopts records without a baby. */
     public suspend fun save(baby: Baby)
+
+    /** Sets `position` to the index in [orderedIds]; ids not in the list keep their position. */
+    public suspend fun reorder(orderedIds: List<RecordId>)
+
+    /**
+     * Permanently deletes the baby with all of its records, attachments (rows and files) and
+     * reminder plan/state. Not undoable.
+     */
+    public suspend fun deleteWithRecords(id: RecordId)
 }
 
 public interface FeedingRepository {
-    public fun observeRunning(): Flow<Feeding?>
+    public fun observeRunning(babyId: RecordId): Flow<Feeding?>
+
+    /** Running feedings of every baby (tandem feeding), newest first. */
+    public fun observeRunningAllBabies(): Flow<List<Feeding>>
 
     /** Most recent feeding (running or finished), by start time. */
-    public fun observeLatest(): Flow<Feeding?>
+    public fun observeLatest(babyId: RecordId): Flow<Feeding?>
 
-    public fun observeBetween(from: Instant, to: Instant): Flow<List<Feeding>>
+    public fun observeBetween(babyId: RecordId, from: Instant, to: Instant): Flow<List<Feeding>>
 
-    public fun observeAll(): Flow<List<Feeding>>
+    public fun observeAll(babyId: RecordId): Flow<List<Feeding>>
 
     public suspend fun get(id: RecordId): Feeding?
 
@@ -46,9 +67,9 @@ public interface FeedingRepository {
 }
 
 public interface DiaperRepository {
-    public fun observeBetween(from: Instant, to: Instant): Flow<List<Diaper>>
+    public fun observeBetween(babyId: RecordId, from: Instant, to: Instant): Flow<List<Diaper>>
 
-    public fun observeAll(): Flow<List<Diaper>>
+    public fun observeAll(babyId: RecordId): Flow<List<Diaper>>
 
     public suspend fun get(id: RecordId): Diaper?
 
@@ -58,12 +79,15 @@ public interface DiaperRepository {
 }
 
 public interface SleepRepository {
-    public fun observeRunning(): Flow<Sleep?>
+    public fun observeRunning(babyId: RecordId): Flow<Sleep?>
+
+    /** Running sleep sessions of every baby, newest first. */
+    public fun observeRunningAllBabies(): Flow<List<Sleep>>
 
     /** Sessions overlapping [from, to). */
-    public fun observeBetween(from: Instant, to: Instant): Flow<List<Sleep>>
+    public fun observeBetween(babyId: RecordId, from: Instant, to: Instant): Flow<List<Sleep>>
 
-    public fun observeAll(): Flow<List<Sleep>>
+    public fun observeAll(babyId: RecordId): Flow<List<Sleep>>
 
     public suspend fun get(id: RecordId): Sleep?
 
@@ -73,9 +97,9 @@ public interface SleepRepository {
 }
 
 public interface MeasurementRepository {
-    public fun observeAll(): Flow<List<Measurement>>
+    public fun observeAll(babyId: RecordId): Flow<List<Measurement>>
 
-    public fun observeLatestWeight(): Flow<Measurement?>
+    public fun observeLatestWeight(babyId: RecordId): Flow<Measurement?>
 
     public suspend fun get(id: RecordId): Measurement?
 
@@ -86,9 +110,9 @@ public interface MeasurementRepository {
 
 public interface ObservationRepository {
     /** Observations with their attachments populated. */
-    public fun observeAll(): Flow<List<Observation>>
+    public fun observeAll(babyId: RecordId): Flow<List<Observation>>
 
-    public fun observeRecent(limit: Int): Flow<List<Observation>>
+    public fun observeRecent(babyId: RecordId, limit: Int): Flow<List<Observation>>
 
     public suspend fun get(id: RecordId): Observation?
 
@@ -135,14 +159,16 @@ public interface AttachmentStore {
     public suspend fun clearCache()
 }
 
+/** Reminder plan and firing state, one of each per baby (docs/REMINDERS.md §1). */
 public interface ReminderRepository {
-    public fun observePlan(): Flow<ReminderPlan>
+    /** [ReminderPlan.Initial] until a plan was saved for the baby. */
+    public fun observePlan(babyId: RecordId): Flow<ReminderPlan>
 
-    public suspend fun savePlan(plan: ReminderPlan)
+    public suspend fun savePlan(babyId: RecordId, plan: ReminderPlan)
 
-    public fun observeState(): Flow<ReminderState>
+    public fun observeState(babyId: RecordId): Flow<ReminderState>
 
-    public suspend fun saveState(state: ReminderState)
+    public suspend fun saveState(babyId: RecordId, state: ReminderState)
 }
 
 public interface SettingsRepository {

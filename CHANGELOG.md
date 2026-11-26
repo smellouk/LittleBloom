@@ -23,6 +23,15 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
   "Call 112 immediately if your baby has:"; Night-theme buttons are outlined; better 200 % text.
 
 ### Added
+- Multiple babies (twins or more, PRD FR-25): every record belongs to a baby; a fast switcher
+  (header chip + sheet, one-tap swap with two babies, hidden with one baby); tandem feeding with
+  one running strip and ongoing notification per baby; feeding reminders per baby whose alerts
+  name the baby; Settings → Babies (add, edit, colour, reorder, archive, delete with typed-name
+  confirmation); optional "Twins or more? Add another baby" in onboarding; export per baby or
+  all babies.
+- Database schema 2 (`migrations/1.sqm`): existing data is kept and assigned to the existing
+  baby; reminder plan/state become per baby. Backup data version 2 (older backups restore into
+  their single baby).
 - Settings → Start page (Home / Feeding) for fresh launches; returning to the app keeps your
   place, first onboarding completion lands on Home.
 - Android and iOS apps (Kotlin Multiplatform + Compose Multiplatform), fully offline.

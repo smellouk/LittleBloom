@@ -27,6 +27,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.domain.common.ValidationError
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
 import io.github.smellouk.littlebloom.feature.growth.common.DateTimeFields
 import io.github.smellouk.littlebloom.feature.growth.common.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.growth.common.InfoNote
@@ -87,6 +88,7 @@ internal fun SleepEditScreen(
                 stringResource(if (state.isNew) Res.string.sleep_add_title else Res.string.sleep_edit_title),
                 onEmergency,
                 onBack = onBack,
+                baby = BabyHeaderMode.LABEL,
             )
         },
         bottomBar = {
@@ -192,7 +194,14 @@ internal fun SleepHistoryScreen(
 ) {
     Scaffold(
         modifier = Modifier.exposeTestTags(),
-        topBar = { FeatureTopBar(stringResource(Res.string.sleep_history_title), onEmergency, onBack = onBack) },
+        topBar = {
+            FeatureTopBar(
+                stringResource(Res.string.sleep_history_title),
+                onEmergency,
+                onBack = onBack,
+                baby = BabyHeaderMode.LABEL,
+            )
+        },
     ) { padding ->
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),

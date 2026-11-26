@@ -5,6 +5,7 @@ import io.github.smellouk.littlebloom.core.domain.common.DispatcherProvider
 import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.model.AppSettings
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
+import io.github.smellouk.littlebloom.core.model.RecordId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -60,6 +61,7 @@ internal class SettingsRepositoryImpl(
             firstUseAt = settings.getLongOrNull(FIRST_USE_AT)?.let { Instant.fromEpochMilliseconds(it) },
             backupTipDismissed = settings.getBoolean(BACKUP_TIP_DISMISSED, defaults.backupTipDismissed),
             startPage = enumOrDefault(settings.getStringOrNull(START_PAGE), defaults.startPage),
+            activeBabyId = settings.getStringOrNull(ACTIVE_BABY_ID)?.let { RecordId(it) },
         )
     }
 
@@ -77,6 +79,7 @@ internal class SettingsRepositoryImpl(
             ?: settings.remove(FIRST_USE_AT)
         settings.putBoolean(BACKUP_TIP_DISMISSED, value.backupTipDismissed)
         settings.putString(START_PAGE, value.startPage.name)
+        value.activeBabyId?.let { settings.putString(ACTIVE_BABY_ID, it.value) } ?: settings.remove(ACTIVE_BABY_ID)
     }
 
     /**
@@ -108,5 +111,6 @@ internal class SettingsRepositoryImpl(
         const val FIRST_USE_AT = "first_use_at"
         const val BACKUP_TIP_DISMISSED = "backup_tip_dismissed"
         const val START_PAGE = "start_page"
+        const val ACTIVE_BABY_ID = "active_baby_id"
     }
 }

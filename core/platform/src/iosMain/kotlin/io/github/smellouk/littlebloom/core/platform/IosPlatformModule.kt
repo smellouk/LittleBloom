@@ -3,6 +3,7 @@ package io.github.smellouk.littlebloom.core.platform
 import io.github.smellouk.littlebloom.core.domain.platform.ExternalActions
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderNotifier
 import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.core.model.RecordId
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import kotlin.time.Instant
@@ -22,11 +23,12 @@ public val iosPlatformModule: Module =
  * reserved for reminders, Live Activity is future scope), and reminder alerts are scheduled by Swift.
  */
 internal object IosReminderNotifier : ReminderNotifier {
-    override fun showReminder(suggestedSide: BreastSide?): Unit = Unit
+    override fun showReminder(babyId: RecordId, babyName: String, suggestedSide: BreastSide?): Unit = Unit
 
-    override fun cancelReminder(): Unit = Unit
+    override fun cancelReminder(babyId: RecordId): Unit = Unit
 
-    override fun showRunningFeeding(startedAt: Instant, side: BreastSide?): Unit = Unit
+    override fun showRunningFeeding(babyId: RecordId, babyName: String?, startedAt: Instant, side: BreastSide?): Unit =
+        Unit
 
-    override fun hideRunningFeeding(): Unit = Unit
+    override fun hideRunningFeeding(babyId: RecordId): Unit = Unit
 }

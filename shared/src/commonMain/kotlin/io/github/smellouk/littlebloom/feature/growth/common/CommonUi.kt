@@ -38,6 +38,8 @@ import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
+import io.github.smellouk.littlebloom.feature.babies.babyAwareTitle
 import io.github.smellouk.littlebloom.navigation.EmergencyTopBarAction
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.c_back
@@ -56,9 +58,11 @@ internal fun FeatureTopBar(
     title: String,
     onEmergency: () -> Unit,
     onBack: (() -> Unit)? = null,
+    baby: BabyHeaderMode = BabyHeaderMode.NONE,
 ) {
     LbTopAppBar(
         title = title,
+        titleContent = babyAwareTitle(title, baby),
         emergencyAction = { EmergencyTopBarAction(onClick = onEmergency) },
         navigationIcon = {
             if (onBack != null) {

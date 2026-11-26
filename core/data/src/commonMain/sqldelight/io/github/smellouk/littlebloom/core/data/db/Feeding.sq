@@ -9,36 +9,50 @@ CREATE TABLE feeding (
     note TEXT,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
-    deleted_at INTEGER
+    deleted_at INTEGER,
+    -- Added in schema 2: the baby the session belongs to. Always set by the app.
+    baby_id TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX feeding_started_at ON feeding(started_at);
 CREATE INDEX feeding_deleted_at ON feeding(deleted_at);
+CREATE INDEX feeding_baby_started_at ON feeding(baby_id, started_at);
 
 selectRunning:
 SELECT * FROM feeding
-WHERE ended_at IS NULL AND deleted_at IS NULL
+WHERE baby_id = :baby_id AND ended_at IS NULL AND deleted_at IS NULL
 ORDER BY started_at DESC, created_at DESC LIMIT 1;
+
+-- Running sessions of every baby (tandem feeding).
+selectRunningAllBabies:
+SELECT * FROM feeding
+WHERE ended_at IS NULL AND deleted_at IS NULL
+ORDER BY started_at DESC, created_at DESC;
 
 selectLatest:
 SELECT * FROM feeding
-WHERE deleted_at IS NULL
+WHERE baby_id = :baby_id AND deleted_at IS NULL
 ORDER BY started_at DESC, created_at DESC LIMIT 1;
 
 selectBetween:
 SELECT * FROM feeding
-WHERE deleted_at IS NULL AND started_at >= :from AND started_at < :to
+WHERE baby_id = :baby_id AND deleted_at IS NULL AND started_at >= :from AND started_at < :to
 ORDER BY started_at DESC, created_at DESC;
 
 selectAll:
+SELECT * FROM feeding WHERE baby_id = :baby_id AND deleted_at IS NULL ORDER BY started_at DESC, created_at DESC;
+
+-- Every baby's live rows: backup and export only.
+selectAllBabies:
 SELECT * FROM feeding WHERE deleted_at IS NULL ORDER BY started_at DESC, created_at DESC;
 
 selectById:
 SELECT * FROM feeding WHERE id = :id AND deleted_at IS NULL;
 
+-- The baby of an existing row never changes.
 upsert:
-INSERT INTO feeding (id, started_at, ended_at, left_sec, right_sec, active_side, side_started_at, note, created_at, updated_at, deleted_at)
-VALUES (:id, :started_at, :ended_at, :left_sec, :right_sec, :active_side, :side_started_at, :note, :now, :now, NULL)
+INSERT INTO feeding (id, started_at, ended_at, left_sec, right_sec, active_side, side_started_at, note, created_at, updated_at, deleted_at, baby_id)
+VALUES (:id, :started_at, :ended_at, :left_sec, :right_sec, :active_side, :side_started_at, :note, :now, :now, NULL, :baby_id)
 ON CONFLICT(id) DO UPDATE SET
     started_at = excluded.started_at,
     ended_at = excluded.ended_at,
@@ -61,3 +75,9 @@ DELETE FROM feeding WHERE deleted_at IS NOT NULL AND deleted_at < :cutoff;
 
 deleteAll:
 DELETE FROM feeding;
+
+deleteForBaby:
+DELETE FROM feeding WHERE baby_id = :baby_id;
+
+adoptOrphans:
+UPDATE feeding SET baby_id = :baby_id WHERE baby_id = '';

@@ -62,6 +62,7 @@ import io.github.smellouk.littlebloom.core.domain.common.DispatcherProvider
 import io.github.smellouk.littlebloom.core.model.Attachment
 import io.github.smellouk.littlebloom.core.model.AttachmentKind
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
 import io.github.smellouk.littlebloom.feature.growth.common.DateTimeFields
 import io.github.smellouk.littlebloom.feature.growth.common.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.growth.common.FileCopy
@@ -267,6 +268,7 @@ internal fun ObservationEditScreen(
                     ),
                 onEmergency = onEmergency,
                 onBack = { onAction(ObservationEditAction.Back) },
+                baby = BabyHeaderMode.LABEL,
             )
         },
         bottomBar = {

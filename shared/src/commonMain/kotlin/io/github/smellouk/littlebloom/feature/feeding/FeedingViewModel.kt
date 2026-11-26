@@ -2,12 +2,14 @@ package io.github.smellouk.littlebloom.feature.feeding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.feeding.FeedingSessionUseCases
 import io.github.smellouk.littlebloom.core.domain.summary.DailySummary
 import io.github.smellouk.littlebloom.core.domain.summary.ObserveDailySummary
 import io.github.smellouk.littlebloom.core.domain.time.today
 import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.ReminderIssue
 import io.github.smellouk.littlebloom.feature.reminders.ReminderCardAction
 import io.github.smellouk.littlebloom.feature.reminders.ReminderStatus
@@ -96,6 +98,7 @@ sealed interface FeedingAction {
 
 /** Feeding tab: idle overview or the running timer (SCREENS.md §3). */
 class FeedingViewModel(
+    private val activeBaby: ActiveBabyProvider,
     private val feedingSession: FeedingSessionUseCases,
     observeDailySummary: ObserveDailySummary,
     private val reminderStatus: ReminderStatusProvider,
@@ -114,14 +117,14 @@ class FeedingViewModel(
 
     private val idle =
         combine(
-            observeDailySummary.today(minuteTicks),
-            feedingSession.observeSuggestedNextSide(),
+            activeBaby.flatMapActive(null) { observeDailySummary.today(it, minuteTicks) },
+            activeBaby.flatMapActive(null) { feedingSession.observeSuggestedNextSide(it) },
             reminderStatus.observe(minuteTicks),
         ) { summary, suggested, reminder -> Triple(summary, suggested, reminder) }
 
     val state: StateFlow<FeedingUiState> =
         combine(
-            feedingSession.observeRunning(),
+            activeBaby.flatMapActive(null) { feedingSession.observeRunning(it) },
             idle,
             noteDraft,
             ticks.onStart { emit(Unit) },
@@ -140,7 +143,7 @@ class FeedingViewModel(
                         running?.note.orEmpty()
                     },
                 suggestedSide = suggested,
-                summary = summary.toUi(timeZone),
+                summary = summary?.toUi(timeZone) ?: TodayFeedingSummary(),
                 reminder = reminder,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialState())
@@ -151,10 +154,10 @@ class FeedingViewModel(
 
     fun onAction(action: FeedingAction) {
         when (action) {
-            is FeedingAction.Start -> launchLocked { feedingSession.start(action.side) }
-            is FeedingAction.SelectSide -> launchLocked { feedingSession.selectSide(action.side) }
-            FeedingAction.SwitchSide -> launchLocked { feedingSession.switchOrSelect() }
-            FeedingAction.PauseResume -> launchLocked { pauseOrResume() }
+            is FeedingAction.Start -> launchForBaby { feedingSession.start(it, action.side) }
+            is FeedingAction.SelectSide -> launchForBaby { feedingSession.selectSide(it, action.side) }
+            FeedingAction.SwitchSide -> launchForBaby { feedingSession.switchOrSelect(it) }
+            FeedingAction.PauseResume -> launchForBaby { pauseOrResume(it) }
             FeedingAction.Stop -> stop()
             is FeedingAction.NoteChanged -> onNoteChanged(action.text)
             is FeedingAction.Reminder ->
@@ -177,17 +180,16 @@ class FeedingViewModel(
         launchLocked { feedingSession.undoStop(event) }
     }
 
-    private suspend fun pauseOrResume() {
-        val running = feedingSession.observeRunning().first() ?: return
-        if (running.isPaused) feedingSession.resumeSide() else feedingSession.pauseSide()
+    private suspend fun pauseOrResume(babyId: RecordId) {
+        val running = feedingSession.observeRunning(babyId).first() ?: return
+        if (running.isPaused) feedingSession.resumeSide(babyId) else feedingSession.pauseSide(babyId)
     }
 
     private fun stop() {
-        noteJob?.cancel()
-        launchLocked {
-            val running = feedingSession.observeRunning().first() ?: return@launchLocked
+        launchForBaby { babyId ->
+            val running = feedingSession.observeRunning(babyId).first() ?: return@launchForBaby
             val draft = noteDraft.value?.takeIf { it.feedingId == running.id.value }?.text
-            feedingSession.stopAndSave(note = draft)?.let { _events.send(it) }
+            feedingSession.stopAndSave(babyId, note = draft)?.let { _events.send(it) }
             noteDraft.value = null
         }
     }
@@ -200,16 +202,20 @@ class FeedingViewModel(
             viewModelScope.launch {
                 delay(NOTE_SAVE_DEBOUNCE)
                 mutex.withLock {
-                    val running = feedingSession.observeRunning().first() ?: return@withLock
-                    if (running.id.value == runningId && running.note != text) {
-                        feedingSession.edit(running.copy(note = text))
-                    }
+                    // By id, not via the active baby: the parent may have switched babies meanwhile.
+                    val running = feedingSession.get(RecordId(runningId))?.takeIf { it.isRunning } ?: return@withLock
+                    if (running.note != text) feedingSession.edit(running.copy(note = text))
                 }
             }
     }
 
     private fun launchLocked(block: suspend () -> Unit) {
         viewModelScope.launch { mutex.withLock { block() } }
+    }
+
+    /** Runs [block] for the active baby (the one this screen shows). */
+    private fun launchForBaby(block: suspend (RecordId) -> Unit) {
+        launchLocked { activeBaby.activeBabyId()?.let { block(it) } }
     }
 
     private fun initialState(): FeedingUiState = FeedingUiState(today = clock.today(timeZoneProvider.current()))

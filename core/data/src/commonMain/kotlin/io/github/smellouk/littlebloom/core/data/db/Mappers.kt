@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.core.data.db
 
 import io.github.smellouk.littlebloom.core.model.Attachment
 import io.github.smellouk.littlebloom.core.model.AttachmentKind
+import io.github.smellouk.littlebloom.core.model.BabyColor
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.DiaperKind
 import io.github.smellouk.littlebloom.core.model.IntervalAnchor
@@ -37,11 +38,19 @@ internal fun Baby.toModel(): BabyModel =
         birthDate = LocalDate.parse(birth_date),
         birthWeightGrams = birth_weight_g?.toInt(),
         birthLengthMm = birth_length_mm?.toInt(),
+        color = babyColorOf(color),
+        archivedAt = archived_at?.toInstant(),
+        position = position.toInt(),
     )
+
+/** Unknown or missing (schema-1) colours fall back to the first one. */
+internal fun babyColorOf(name: String?): BabyColor =
+    BabyColor.entries.firstOrNull { it.name == name } ?: BabyColor.LAVENDER
 
 internal fun Feeding.toModel(): FeedingModel =
     FeedingModel(
         id = RecordId(id),
+        babyId = RecordId(baby_id),
         startedAt = started_at.toInstant(),
         endedAt = ended_at?.toInstant(),
         leftDuration = left_sec.seconds,
@@ -52,11 +61,18 @@ internal fun Feeding.toModel(): FeedingModel =
     )
 
 internal fun Diaper.toModel(): DiaperModel =
-    DiaperModel(id = RecordId(id), at = at.toInstant(), kind = DiaperKind.valueOf(kind), note = note)
+    DiaperModel(
+        id = RecordId(id),
+        babyId = RecordId(baby_id),
+        at = at.toInstant(),
+        kind = DiaperKind.valueOf(kind),
+        note = note,
+    )
 
 internal fun Sleep.toModel(): SleepModel =
     SleepModel(
         id = RecordId(id),
+        babyId = RecordId(baby_id),
         startedAt = started_at.toInstant(),
         endedAt = ended_at?.toInstant(),
         note = note,
@@ -65,6 +81,7 @@ internal fun Sleep.toModel(): SleepModel =
 internal fun Measurement.toModel(): MeasurementModel =
     MeasurementModel(
         id = RecordId(id),
+        babyId = RecordId(baby_id),
         at = at.toInstant(),
         weightGrams = weight_g?.toInt(),
         lengthMm = length_mm?.toInt(),
@@ -75,6 +92,7 @@ internal fun Measurement.toModel(): MeasurementModel =
 internal fun SelectLatestWeight.toModel(): MeasurementModel =
     MeasurementModel(
         id = RecordId(id),
+        babyId = RecordId(baby_id),
         at = at.toInstant(),
         weightGrams = weight_g.toInt(),
         lengthMm = length_mm?.toInt(),
@@ -85,6 +103,7 @@ internal fun SelectLatestWeight.toModel(): MeasurementModel =
 internal fun Observation.toModel(attachments: List<Attachment>): ObservationModel =
     ObservationModel(
         id = RecordId(id),
+        babyId = RecordId(baby_id),
         at = at.toInstant(),
         category = ObservationCategory.valueOf(category),
         description = description,

@@ -8,6 +8,7 @@ import io.github.smellouk.littlebloom.core.testing.FakeFeedingRepository
 import io.github.smellouk.littlebloom.core.testing.FakeMeasurementRepository
 import io.github.smellouk.littlebloom.core.testing.FakeObservationRepository
 import io.github.smellouk.littlebloom.core.testing.FakeSleepRepository
+import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.FixtureNow
 import io.github.smellouk.littlebloom.core.testing.aDiaper
 import io.github.smellouk.littlebloom.core.testing.aFeeding
@@ -32,12 +33,12 @@ class FakesContractTest {
             val new = aFeeding(startedAt = FixtureNow - 1.hours)
             val repo = FakeFeedingRepository(listOf(old, new))
 
-            repo.observeAll().test {
+            repo.observeAll(FixtureBabyId).test {
                 assertEquals(listOf(new, old), awaitItem())
                 repo.delete(new.id)
                 assertEquals(listOf(old), awaitItem())
             }
-            assertEquals(old, repo.observeLatest().first())
+            assertEquals(old, repo.observeLatest(FixtureBabyId).first())
             assertNull(repo.get(new.id))
         }
 
@@ -60,7 +61,7 @@ class FakesContractTest {
             val atTo = aFeeding(startedAt = FixtureNow)
             val repo = FakeFeedingRepository(listOf(atFrom, atTo))
 
-            assertEquals(listOf(atFrom), repo.observeBetween(FixtureNow - 2.hours, FixtureNow).first())
+            assertEquals(listOf(atFrom), repo.observeBetween(FixtureBabyId, FixtureNow - 2.hours, FixtureNow).first())
         }
 
     @Test
@@ -69,7 +70,7 @@ class FakesContractTest {
             val running = aRunningFeeding()
             val repo = FakeFeedingRepository(listOf(aFeeding(startedAt = FixtureNow - 3.hours), running))
 
-            assertEquals(running, repo.observeRunning().first())
+            assertEquals(running, repo.observeRunning(FixtureBabyId).first())
         }
 
     @Test
@@ -79,7 +80,7 @@ class FakesContractTest {
             val atEnd = aDiaper(at = FixtureNow)
             val repo = FakeDiaperRepository(listOf(inside, atEnd))
 
-            assertEquals(listOf(inside), repo.observeBetween(FixtureNow - 2.hours, FixtureNow).first())
+            assertEquals(listOf(inside), repo.observeBetween(FixtureBabyId, FixtureNow - 2.hours, FixtureNow).first())
         }
 
     @Test
@@ -90,7 +91,10 @@ class FakesContractTest {
             val running = aSleep(startedAt = FixtureNow - 1.hours, endedAt = null)
             val repo = FakeSleepRepository(listOf(overlapsStart, endsAtFrom, running))
 
-            assertEquals(listOf(running, overlapsStart), repo.observeBetween(FixtureNow - 4.hours, FixtureNow).first())
+            assertEquals(
+                listOf(running, overlapsStart),
+                repo.observeBetween(FixtureBabyId, FixtureNow - 4.hours, FixtureNow).first(),
+            )
         }
 
     @Test
@@ -102,7 +106,7 @@ class FakesContractTest {
                     listOf(withWeight, aMeasurement(at = FixtureNow - 1.hours, weightGrams = null)),
                 )
 
-            assertEquals(withWeight, repo.observeLatestWeight().first())
+            assertEquals(withWeight, repo.observeLatestWeight(FixtureBabyId).first())
         }
 
     @Test
@@ -115,11 +119,11 @@ class FakesContractTest {
             val attachment = store.add(observation.id, AttachmentKind.PHOTO, "image/jpeg", "tmp/photo.jpg")
 
             assertEquals(listOf(attachment), repo.get(observation.id)?.attachments)
-            assertEquals(1, repo.observeRecent(5).first().size)
+            assertEquals(1, repo.observeRecent(FixtureBabyId, 5).first().size)
 
             repo.delete(observation.id)
 
-            assertTrue(repo.observeAll().first().isEmpty())
+            assertTrue(repo.observeAll(FixtureBabyId).first().isEmpty())
             assertTrue(store.attachments.value.isEmpty())
         }
 }

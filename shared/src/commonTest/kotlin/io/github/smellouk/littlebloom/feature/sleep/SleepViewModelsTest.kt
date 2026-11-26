@@ -21,6 +21,7 @@ import io.github.smellouk.littlebloom.core.testing.FixtureNow
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.TestTimeZoneProvider
 import io.github.smellouk.littlebloom.core.testing.aSleep
+import io.github.smellouk.littlebloom.core.testing.activeBabyOf
 import io.github.smellouk.littlebloom.feature.growth.common.ViewModelTest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
@@ -50,7 +51,7 @@ class SleepViewModelTest : ViewModelTest() {
                 clock,
                 zone,
             )
-        return SleepViewModel(SleepSessionUseCases(repository, clock), repository, weekly, clock, zone)
+        return SleepViewModel(activeBabyOf(), SleepSessionUseCases(repository, clock), repository, weekly, clock, zone)
     }
 
     @Test
@@ -127,7 +128,14 @@ class SleepEditViewModelTest : ViewModelTest() {
     private val repository = FakeSleepRepository()
 
     private fun viewModel(id: RecordId? = null) =
-        SleepEditViewModel(id, SleepSessionUseCases(repository, clock), repository, clock, TestTimeZoneProvider())
+        SleepEditViewModel(
+            id,
+            activeBabyOf(),
+            SleepSessionUseCases(repository, clock),
+            repository,
+            clock,
+            TestTimeZoneProvider(),
+        )
 
     @Test
     fun new_defaultsToLastHour_andSaves() =

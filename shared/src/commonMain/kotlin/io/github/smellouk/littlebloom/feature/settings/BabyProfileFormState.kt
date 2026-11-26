@@ -3,6 +3,7 @@ package io.github.smellouk.littlebloom.feature.settings
 import io.github.smellouk.littlebloom.core.domain.common.ValidationError
 import io.github.smellouk.littlebloom.core.domain.validation.BabyProfileValidator
 import io.github.smellouk.littlebloom.core.model.Baby
+import io.github.smellouk.littlebloom.core.model.BabyColor
 import io.github.smellouk.littlebloom.core.model.RecordId
 import kotlinx.datetime.LocalDate
 import kotlin.math.roundToInt
@@ -29,9 +30,14 @@ data class BabyProfileFormState(
     val weight: String = "",
     val weightUnit: WeightUnit = WeightUnit.KG,
     val length: String = "",
+    /** Display colour (only offered with two or more babies, PRD FR-25). */
+    val color: BabyColor = BabyColor.LAVENDER,
     val nameTouched: Boolean = false,
     val showAllErrors: Boolean = false,
 ) {
+    /** Nothing typed or picked yet. */
+    fun isBlank(): Boolean = name.isBlank() && birthDate == null && weight.isBlank() && length.isBlank()
+
     /** Errors to display now (SCREENS.md §1: only after the field was touched or Continue pressed). */
     fun visibleErrors(today: LocalDate): Set<BabyFormError> {
         val errors = errors(today)
@@ -86,6 +92,7 @@ data class BabyProfileFormState(
             birthDate = birthDate ?: return null,
             birthWeightGrams = parseWeightGrams(),
             birthLengthMm = parseLengthMm(),
+            color = color,
         )
     }
 
@@ -117,6 +124,7 @@ data class BabyProfileFormState(
                     weight = baby.birthWeightGrams?.let { formatDecimal(it, GRAMS_PER_KG, decimalSeparator) }.orEmpty(),
                     weightUnit = WeightUnit.KG,
                     length = baby.birthLengthMm?.let { formatDecimal(it, MM_PER_CM, decimalSeparator) }.orEmpty(),
+                    color = baby.color,
                 )
             }
 

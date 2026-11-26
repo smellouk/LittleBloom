@@ -30,6 +30,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.feeding_add_title
 import io.github.smellouk.littlebloom.resources.feeding_common_delete
@@ -67,6 +68,7 @@ fun FeedingEditScreen(
                     ),
                 onEmergency = { onAction(FeedingEditAction.OpenEmergency) },
                 onBack = { onAction(FeedingEditAction.Back) },
+                baby = BabyHeaderMode.LABEL,
             )
         },
         bottomBar = {

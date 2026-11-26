@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.feature.feeding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.SaveResult
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.common.ValidationError
@@ -110,6 +111,7 @@ sealed interface FeedingEditEvent {
 /** Add a past feeding or correct an existing one (SCREENS.md §3 manual entry, §4 edit sheet). */
 class FeedingEditViewModel(
     private val id: String?,
+    private val activeBaby: ActiveBabyProvider,
     private val feedingSession: FeedingSessionUseCases,
     private val feedingRepository: FeedingRepository,
     private val clock: Clock,
@@ -214,13 +216,14 @@ class FeedingEditViewModel(
         current: FeedingEditUiState,
         left: Duration,
         right: Duration,
-    ): SaveResult<Feeding> {
+    ): SaveResult<Feeding>? {
+        val babyId = activeBaby.activeBabyId() ?: return null
         val startedAt = current.date.atTimeIn(current.time, timeZoneProvider.current())
         val note = current.note.takeIf { it.isNotBlank() }
         return if (current.finishingSideChosen) {
-            feedingSession.addManual(startedAt, left, right, note, current.finishingSide)
+            feedingSession.addManual(babyId, startedAt, left, right, note, current.finishingSide)
         } else {
-            feedingSession.addManual(startedAt, left, right, note)
+            feedingSession.addManual(babyId, startedAt, left, right, note)
         }
     }
 

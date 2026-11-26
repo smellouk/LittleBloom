@@ -33,6 +33,7 @@ class ReminderSettingsViewModelTest {
         env.reminders.plan.value = plan
         val viewModel =
             ReminderSettingsViewModel(
+                env.activeBaby,
                 env.reminders,
                 env.reminderStatus,
                 permission,

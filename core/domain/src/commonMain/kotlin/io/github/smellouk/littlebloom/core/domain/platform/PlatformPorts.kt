@@ -1,6 +1,7 @@
 package io.github.smellouk.littlebloom.core.domain.platform
 
 import io.github.smellouk.littlebloom.core.model.AlarmSlot
+import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.ReminderIssue
 import kotlinx.coroutines.flow.Flow
 import kotlin.time.Instant
@@ -9,11 +10,17 @@ import kotlin.time.Instant
  * Ports implemented by core:platform (Android) or by Swift code in iosApp (iOS).
  */
 
-/** Schedules OS-level alarms. Scheduling a slot replaces any alarm already in that slot. */
+/**
+ * Schedules OS-level alarms. An alarm is identified by `babyId` plus [AlarmSlot]; scheduling it
+ * replaces the alarm already there, and alarms of other babies are never touched. Platform ids
+ * are derived from both so they are stable across launches and never collide between babies
+ * (docs/REMINDERS.md §4).
+ */
 public interface AlarmScheduler {
-    public suspend fun schedule(slot: AlarmSlot, at: Instant)
+    /** [babyName] is shown by the alert ("Feeding reminder · Mila"). */
+    public suspend fun schedule(babyId: RecordId, babyName: String, slot: AlarmSlot, at: Instant)
 
-    public suspend fun cancel(slot: AlarmSlot)
+    public suspend fun cancel(babyId: RecordId, slot: AlarmSlot)
 }
 
 /** Reports device conditions that can prevent reminders from firing, most important first. */

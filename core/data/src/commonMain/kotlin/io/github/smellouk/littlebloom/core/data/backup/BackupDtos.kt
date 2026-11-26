@@ -21,9 +21,15 @@ import kotlinx.serialization.Serializable
  * Versioned backup DTOs. They describe the data, not the DB rows: column renames don't change
  * the backup format. Bump DATA_VERSION (and migrate older DTOs forward on restore)
  * whenever a field's meaning changes or a required field is added.
+ *
+ * Data versions:
+ * 1 — one baby; a single `reminderPlan`.
+ * 2 — multiple babies (PRD FR-25): every record has a `babyId`, babies have colour, archive time
+ *     and position, and `reminderPlans` holds one plan per baby. Version-1 data is migrated on
+ *     restore by [BackupData.migrated]: everything goes to its single baby.
  */
 
-internal const val DATA_VERSION: Int = 1
+internal const val DATA_VERSION: Int = 2
 
 @Serializable
 internal data class BackupManifest(
@@ -45,8 +51,41 @@ internal data class BackupData(
     val measurements: List<MeasurementDto> = emptyList(),
     val observations: List<ObservationDto> = emptyList(),
     val attachments: List<AttachmentDto> = emptyList(),
+    /** Data version 1 only; replaced by [reminderPlans]. */
     val reminderPlan: ReminderPlanDto? = null,
+    val reminderPlans: List<ReminderPlanDto> = emptyList(),
 ) {
+    /**
+     * This data in the current [DATA_VERSION]. Version 1 had exactly one baby (the newest by
+     * update time, like schema 1's "current baby"): all records and the reminder plan go to it.
+     * Throws [IllegalArgumentException] for version-1 records without any baby.
+     */
+    fun migrated(): BackupData {
+        if (dataVersion >= DATA_VERSION) return this
+        val owner = babies.maxWithOrNull(compareBy<BabyDto>({ it.updatedAt }, { it.createdAt }))?.id
+        if (owner == null) {
+            val hasRecords =
+                feedings.isNotEmpty() ||
+                    diapers.isNotEmpty() ||
+                    sleeps.isNotEmpty() ||
+                    measurements.isNotEmpty() ||
+                    observations.isNotEmpty()
+            require(!hasRecords) { "records without a baby" }
+            return copy(dataVersion = DATA_VERSION, reminderPlan = null, reminderPlans = emptyList())
+        }
+        return copy(
+            dataVersion = DATA_VERSION,
+            babies = babies.mapIndexed { index, baby -> baby.copy(position = index.toLong()) },
+            feedings = feedings.map { it.copy(babyId = owner) },
+            diapers = diapers.map { it.copy(babyId = owner) },
+            sleeps = sleeps.map { it.copy(babyId = owner) },
+            measurements = measurements.map { it.copy(babyId = owner) },
+            observations = observations.map { it.copy(babyId = owner) },
+            reminderPlan = null,
+            reminderPlans = listOfNotNull(reminderPlan?.copy(babyId = owner)),
+        )
+    }
+
     fun counts(): Map<String, Int> =
         mapOf(
             "babies" to babies.size,
@@ -67,6 +106,15 @@ internal data class BackupData(
             unique(it.id)
             LocalDate.parse(it.birthDate)
         }
+        // Every record must belong to a baby in this backup, so nothing ends up under the wrong one.
+        val babyIds = babies.map { it.id }.toSet()
+
+        fun owned(babyId: String) = require(babyId in babyIds) { "record without a known baby" }
+        feedings.forEach { owned(it.babyId) }
+        diapers.forEach { owned(it.babyId) }
+        sleeps.forEach { owned(it.babyId) }
+        measurements.forEach { owned(it.babyId) }
+        observations.forEach { owned(it.babyId) }
         feedings.forEach {
             unique(it.id)
             require(it.leftSeconds >= 0 && it.rightSeconds >= 0)
@@ -90,7 +138,10 @@ internal data class BackupData(
             require(it.sizeBytes >= 0)
             require(SHA256_HEX.matches(it.sha256))
         }
-        reminderPlan?.let {
+        require(reminderPlan == null) { "data version 1 plan after migration" }
+        require(reminderPlans.map { it.babyId }.distinct().size == reminderPlans.size) { "duplicate plan" }
+        reminderPlans.forEach {
+            owned(it.babyId)
             IntervalAnchor.valueOf(it.intervalAnchor)
             decodeFixedTimes(it.fixedTimesJson)
         }
@@ -111,11 +162,16 @@ internal data class BabyDto(
     val birthLengthMm: Long? = null,
     val createdAt: Long,
     val updatedAt: Long,
+    val color: String? = null,
+    val archivedAt: Long? = null,
+    val position: Long = 0,
 )
 
 @Serializable
 internal data class FeedingDto(
     val id: String,
+    /** Data version 2+; "" in version-1 data until [BackupData.migrated]. */
+    val babyId: String = "",
     val startedAt: Long,
     val endedAt: Long? = null,
     val leftSeconds: Long,
@@ -130,6 +186,8 @@ internal data class FeedingDto(
 @Serializable
 internal data class DiaperDto(
     val id: String,
+    /** Data version 2+; "" in version-1 data until [BackupData.migrated]. */
+    val babyId: String = "",
     val at: Long,
     val kind: String,
     val note: String? = null,
@@ -140,6 +198,8 @@ internal data class DiaperDto(
 @Serializable
 internal data class SleepDto(
     val id: String,
+    /** Data version 2+; "" in version-1 data until [BackupData.migrated]. */
+    val babyId: String = "",
     val startedAt: Long,
     val endedAt: Long? = null,
     val note: String? = null,
@@ -150,6 +210,8 @@ internal data class SleepDto(
 @Serializable
 internal data class MeasurementDto(
     val id: String,
+    /** Data version 2+; "" in version-1 data until [BackupData.migrated]. */
+    val babyId: String = "",
     val at: Long,
     val weightGrams: Long? = null,
     val lengthMm: Long? = null,
@@ -162,6 +224,8 @@ internal data class MeasurementDto(
 @Serializable
 internal data class ObservationDto(
     val id: String,
+    /** Data version 2+; "" in version-1 data until [BackupData.migrated]. */
+    val babyId: String = "",
     val at: Long,
     val category: String,
     val description: String,
@@ -184,6 +248,8 @@ internal data class AttachmentDto(
 
 @Serializable
 internal data class ReminderPlanDto(
+    /** Data version 2+; "" in version-1 data until [BackupData.migrated]. */
+    val babyId: String = "",
     val enabled: Boolean,
     val intervalMinutes: Long? = null,
     val intervalAnchor: String,
@@ -193,56 +259,126 @@ internal data class ReminderPlanDto(
     val updatedAt: Long,
 )
 
-internal fun Baby.toDto() = BabyDto(id, name, birth_date, birth_weight_g, birth_length_mm, created_at, updated_at)
+internal fun Baby.toDto() =
+    BabyDto(
+        id = id,
+        name = name,
+        birthDate = birth_date,
+        birthWeightGrams = birth_weight_g,
+        birthLengthMm = birth_length_mm,
+        createdAt = created_at,
+        updatedAt = updated_at,
+        color = color,
+        archivedAt = archived_at,
+        position = position,
+    )
 
-internal fun BabyDto.toRow() = Baby(id, name, birthDate, birthWeightGrams, birthLengthMm, createdAt, updatedAt, null)
+internal fun BabyDto.toRow() =
+    Baby(
+        id = id,
+        name = name,
+        birth_date = birthDate,
+        birth_weight_g = birthWeightGrams,
+        birth_length_mm = birthLengthMm,
+        created_at = createdAt,
+        updated_at = updatedAt,
+        deleted_at = null,
+        color = color,
+        archived_at = archivedAt,
+        position = position,
+    )
 
 internal fun Feeding.toDto() =
     FeedingDto(
-        id,
-        started_at,
-        ended_at,
-        left_sec,
-        right_sec,
-        active_side,
-        side_started_at,
-        note,
-        created_at,
-        updated_at,
+        id = id,
+        babyId = baby_id,
+        startedAt = started_at,
+        endedAt = ended_at,
+        leftSeconds = left_sec,
+        rightSeconds = right_sec,
+        activeSide = active_side,
+        activeSideStartedAt = side_started_at,
+        note = note,
+        createdAt = created_at,
+        updatedAt = updated_at,
     )
 
 internal fun FeedingDto.toRow() =
     Feeding(
-        id,
-        startedAt,
-        endedAt,
-        leftSeconds,
-        rightSeconds,
-        activeSide,
-        activeSideStartedAt,
-        note,
-        createdAt,
-        updatedAt,
-        null,
+        id = id,
+        started_at = startedAt,
+        ended_at = endedAt,
+        left_sec = leftSeconds,
+        right_sec = rightSeconds,
+        active_side = activeSide,
+        side_started_at = activeSideStartedAt,
+        note = note,
+        created_at = createdAt,
+        updated_at = updatedAt,
+        deleted_at = null,
+        baby_id = babyId,
     )
 
-internal fun Diaper.toDto() = DiaperDto(id, at, kind, note, created_at, updated_at)
+internal fun Diaper.toDto() = DiaperDto(id, baby_id, at, kind, note, created_at, updated_at)
 
-internal fun DiaperDto.toRow() = Diaper(id, at, kind, note, createdAt, updatedAt, null)
+internal fun DiaperDto.toRow() =
+    Diaper(
+        id = id,
+        at = at,
+        kind = kind,
+        note = note,
+        created_at = createdAt,
+        updated_at = updatedAt,
+        deleted_at = null,
+        baby_id = babyId,
+    )
 
-internal fun Sleep.toDto() = SleepDto(id, started_at, ended_at, note, created_at, updated_at)
+internal fun Sleep.toDto() = SleepDto(id, baby_id, started_at, ended_at, note, created_at, updated_at)
 
-internal fun SleepDto.toRow() = Sleep(id, startedAt, endedAt, note, createdAt, updatedAt, null)
+internal fun SleepDto.toRow() =
+    Sleep(
+        id = id,
+        started_at = startedAt,
+        ended_at = endedAt,
+        note = note,
+        created_at = createdAt,
+        updated_at = updatedAt,
+        deleted_at = null,
+        baby_id = babyId,
+    )
 
 internal fun Measurement.toDto() =
-    MeasurementDto(id, at, weight_g, length_mm, head_circ_mm, note, created_at, updated_at)
+    MeasurementDto(id, baby_id, at, weight_g, length_mm, head_circ_mm, note, created_at, updated_at)
 
 internal fun MeasurementDto.toRow() =
-    Measurement(id, at, weightGrams, lengthMm, headCircumferenceMm, note, createdAt, updatedAt, null)
+    Measurement(
+        id = id,
+        at = at,
+        weight_g = weightGrams,
+        length_mm = lengthMm,
+        head_circ_mm = headCircumferenceMm,
+        note = note,
+        created_at = createdAt,
+        updated_at = updatedAt,
+        deleted_at = null,
+        baby_id = babyId,
+    )
 
-internal fun Observation.toDto() = ObservationDto(id, at, category, description, note, created_at, updated_at)
+internal fun Observation.toDto() =
+    ObservationDto(id, baby_id, at, category, description, note, created_at, updated_at)
 
-internal fun ObservationDto.toRow() = Observation(id, at, category, description, note, createdAt, updatedAt, null)
+internal fun ObservationDto.toRow() =
+    Observation(
+        id = id,
+        at = at,
+        category = category,
+        description = description,
+        note = note,
+        created_at = createdAt,
+        updated_at = updatedAt,
+        deleted_at = null,
+        baby_id = babyId,
+    )
 
 internal fun Attachment.toDto() =
     AttachmentDto(
@@ -260,16 +396,25 @@ internal fun AttachmentDto.toRow(fileName: String) =
     Attachment(id, observationId, kind, fileName, mimeType, sizeBytes, sha256, createdAt, updatedAt, null)
 
 internal fun Reminder_plan.toDto() =
-    ReminderPlanDto(enabled != 0L, interval_min, interval_anchor, fixed_times, paused_until, created_at, updated_at)
+    ReminderPlanDto(
+        babyId = baby_id,
+        enabled = enabled != 0L,
+        intervalMinutes = interval_min,
+        intervalAnchor = interval_anchor,
+        fixedTimesJson = fixed_times,
+        pausedUntil = paused_until,
+        createdAt = created_at,
+        updatedAt = updated_at,
+    )
 
 internal fun ReminderPlanDto.toRow() =
     Reminder_plan(
-        1L,
-        if (enabled) 1L else 0L,
-        intervalMinutes,
-        intervalAnchor,
-        fixedTimesJson,
-        pausedUntil,
-        createdAt,
-        updatedAt,
+        baby_id = babyId,
+        enabled = if (enabled) 1L else 0L,
+        interval_min = intervalMinutes,
+        interval_anchor = intervalAnchor,
+        fixed_times = fixedTimesJson,
+        paused_until = pausedUntil,
+        created_at = createdAt,
+        updated_at = updatedAt,
     )

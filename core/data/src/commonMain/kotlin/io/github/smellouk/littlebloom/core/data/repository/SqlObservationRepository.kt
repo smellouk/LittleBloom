@@ -33,13 +33,18 @@ internal class SqlObservationRepository(
                 .mapToList(dispatchers.io)
                 .map { rows -> rows.groupBy({ it.observation_id }, { it.toModel() }) }
 
-    override fun observeAll(): Flow<List<Observation>> =
+    override fun observeAll(babyId: RecordId): Flow<List<Observation>> =
         withAttachments(
-            q.selectAll().asFlow().mapToList(dispatchers.io),
+            q.selectAll(babyId.value).asFlow().mapToList(dispatchers.io),
         )
 
-    override fun observeRecent(limit: Int): Flow<List<Observation>> =
-        withAttachments(q.selectRecent(limit.coerceAtLeast(0).toLong()).asFlow().mapToList(dispatchers.io))
+    override fun observeRecent(
+        babyId: RecordId,
+        limit: Int,
+    ): Flow<List<Observation>> =
+        withAttachments(
+            q.selectRecent(babyId.value, limit.coerceAtLeast(0).toLong()).asFlow().mapToList(dispatchers.io),
+        )
 
     private fun withAttachments(observations: Flow<List<ObservationRow>>): Flow<List<Observation>> =
         combine(observations, liveAttachments) { rows, attachments ->
@@ -68,6 +73,7 @@ internal class SqlObservationRepository(
                 description = observation.description,
                 note = observation.note,
                 now = clock.now().toMillis(),
+                baby_id = observation.babyId.value,
             )
         }
 

@@ -16,6 +16,7 @@ import io.github.smellouk.littlebloom.core.testing.FakeBabyRepository
 import io.github.smellouk.littlebloom.core.testing.FakeDataWiper
 import io.github.smellouk.littlebloom.core.testing.FakeSettingsRepository
 import io.github.smellouk.littlebloom.core.testing.aBaby
+import io.github.smellouk.littlebloom.core.testing.activeBabyOf
 import io.github.smellouk.littlebloom.feature.legal.FakeScreenSecurity
 import io.github.smellouk.littlebloom.feature.legal.FixedLanguageProvider
 import io.github.smellouk.littlebloom.feature.reminders.ReminderLine
@@ -37,7 +38,7 @@ class SettingsViewModelTest {
     private val wiper =
         FakeDataWiper {
             // Like DataWiperImpl: rows and settings are gone afterwards.
-            babies.baby.value = null
+            babies.babies.value = emptyList()
             settings.settings.value = AppSettings()
         }
 
@@ -57,7 +58,7 @@ class SettingsViewModelTest {
         reminders: ReminderSummarySource = ReminderSummarySource.None,
     ) =
         SettingsViewModel(
-            babyRepository = babies,
+            activeBaby = activeBabyOf(babies, settings),
             settingsRepository = settings,
             dataWiper = wiper,
             screenSecurity = screenSecurity,
@@ -229,7 +230,7 @@ class SettingsViewModelTest {
         runTest {
             val failing =
                 SettingsViewModel(
-                    babies,
+                    activeBabyOf(babies, settings),
                     settings,
                     FakeDataWiper { error("disk full") },
                     screenSecurity,

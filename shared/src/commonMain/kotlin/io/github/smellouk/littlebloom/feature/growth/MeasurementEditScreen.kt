@@ -26,6 +26,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
 import io.github.smellouk.littlebloom.feature.growth.common.DatePickerDialogFor
 import io.github.smellouk.littlebloom.feature.growth.common.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.growth.common.LbFormats
@@ -91,6 +92,7 @@ internal fun MeasurementEditScreen(
                 stringResource(if (state.isNew) Res.string.growth_add_title else Res.string.growth_edit_title),
                 onEmergency,
                 onBack = onBack,
+                baby = BabyHeaderMode.LABEL,
             )
         },
         bottomBar = {

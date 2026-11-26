@@ -38,6 +38,7 @@ class ReminderAlarmViewModelTest {
                 requests,
                 actions,
                 env.notifier,
+                env.activeBaby,
                 env.feedingSession,
                 env.feedings,
                 env.clock,
@@ -75,7 +76,7 @@ class ReminderAlarmViewModelTest {
             runCurrent()
 
             assertThat(s.actions.started).containsExactly(BreastSide.LEFT)
-            assertThat(s.env.notifier.calls).containsExactly(FakeReminderNotifier.Call.CancelReminder)
+            assertThat(s.env.notifier.calls).containsExactly(FakeReminderNotifier.Call.CancelReminder())
             assertThat(s.requests.closedCount).isEqualTo(1)
             assertThat(s.viewModel.state.value.open).isFalse()
             assertThat(s.events).containsExactly(ReminderAlarmEvent.FeedingStarted)
@@ -105,7 +106,7 @@ class ReminderAlarmViewModelTest {
 
             assertThat(s.actions.started).containsExactly()
             assertThat(s.actions.snoozes).containsExactly()
-            assertThat(s.env.notifier.calls).containsExactly(FakeReminderNotifier.Call.CancelReminder)
+            assertThat(s.env.notifier.calls).containsExactly(FakeReminderNotifier.Call.CancelReminder())
             assertThat(s.requests.closedCount).isEqualTo(1)
         }
 

@@ -74,19 +74,21 @@ internal val featureCModule: Module =
         single<ReportStringsProvider> { ResourceReportStrings }
 
         single { ObservationInfoNotice() }
-        viewModel { SymptomsListViewModel(get(), get(), get(), get()) }
-        viewModel { (id: RecordId?) -> ObservationEditViewModel(id, get(), get(), get(), get(), get(), get(), get()) }
-        viewModel { (id: RecordId) -> ObservationDetailViewModel(id, get(), get(), get(), get(), get()) }
+        viewModel { SymptomsListViewModel(get(), get(), get(), get(), get()) }
+        viewModel { (id: RecordId?) ->
+            ObservationEditViewModel(id, get(), get(), get(), get(), get(), get(), get(), get())
+        }
+        viewModel { (id: RecordId) -> ObservationDetailViewModel(id, get(), get(), get(), get(), get(), get()) }
 
         viewModel { GrowthViewModel(get(), get(), get()) }
-        viewModel { (id: RecordId?) -> MeasurementEditViewModel(id, get(), get(), get()) }
+        viewModel { (id: RecordId?) -> MeasurementEditViewModel(id, get(), get(), get(), get()) }
 
-        viewModel { SleepViewModel(get(), get(), get(), get(), get()) }
-        viewModel { (id: RecordId?) -> SleepEditViewModel(id, get(), get(), get(), get()) }
-        viewModel { SleepHistoryViewModel(get(), get(), get()) }
+        viewModel { SleepViewModel(get(), get(), get(), get(), get(), get()) }
+        viewModel { (id: RecordId?) -> SleepEditViewModel(id, get(), get(), get(), get(), get()) }
+        viewModel { SleepHistoryViewModel(get(), get(), get(), get()) }
 
         viewModel { BackupViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
-        viewModel { ExportViewModel(get(), get(), get(), get()) }
+        viewModel { ExportViewModel(get(), get(), get(), get(), get(), get()) }
     }
 
 /**

@@ -3,6 +3,7 @@ package io.github.smellouk.littlebloom.feature.symptoms
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.repository.AttachmentStore
 import io.github.smellouk.littlebloom.core.domain.repository.ObservationRepository
@@ -76,6 +77,7 @@ sealed interface ObservationDetailEvent {
  */
 class ObservationDetailViewModel(
     private val observationId: RecordId,
+    private val activeBaby: ActiveBabyProvider,
     private val repository: ObservationRepository,
     private val attachmentStore: AttachmentStore,
     private val player: AudioPlayer,
@@ -93,8 +95,8 @@ class ObservationDetailViewModel(
 
     init {
         viewModelScope.launch {
-            repository
-                .observeAll()
+            activeBaby
+                .flatMapActive(emptyList()) { repository.observeAll(it) }
                 .map { list -> list.firstOrNull { it.id == observationId } }
                 .collect { observation ->
                     val zone = timeZoneProvider.current()

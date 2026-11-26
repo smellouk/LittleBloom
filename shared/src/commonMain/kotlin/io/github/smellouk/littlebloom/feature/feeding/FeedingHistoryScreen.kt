@@ -37,6 +37,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbTimelineRow
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.feeding_add_past
 import io.github.smellouk.littlebloom.resources.feeding_common_cancel
@@ -87,6 +88,7 @@ fun FeedingHistoryScreen(
                 title = stringResource(Res.string.feeding_history_title),
                 onEmergency = { onAction(FeedingHistoryAction.OpenEmergency) },
                 onBack = { onAction(FeedingHistoryAction.Back) },
+                baby = BabyHeaderMode.LABEL,
             )
         },
         floatingActionButton = {

@@ -11,6 +11,7 @@ import io.github.smellouk.littlebloom.core.testing.FakeBabyRepository
 import io.github.smellouk.littlebloom.core.testing.FakeExternalActions
 import io.github.smellouk.littlebloom.core.testing.FakeSettingsRepository
 import io.github.smellouk.littlebloom.core.testing.aBaby
+import io.github.smellouk.littlebloom.core.testing.activeBabyOf
 import io.github.smellouk.littlebloom.feature.legal.FakeBundledContent
 import io.github.smellouk.littlebloom.feature.legal.FixedLanguageProvider
 import io.github.smellouk.littlebloom.feature.legal.LegalTextLoader
@@ -39,7 +40,7 @@ class EmergencyViewModelTest {
 
     private fun viewModel(content: FakeBundledContent = FakeBundledContent.withLegalTexts()) =
         EmergencyViewModel(
-            babyRepository = FakeBabyRepository(aBaby(name = "Mila")),
+            activeBaby = activeBabyOf(FakeBabyRepository(aBaby(name = "Mila"))),
             settingsRepository = settings,
             loader = LegalTextLoader(content),
             languageProvider = FixedLanguageProvider(),

@@ -19,35 +19,51 @@ import kotlin.time.Instant
 /**
  * Breastfeeding session actions (timer and manual entries). All elapsed time is derived from stored
  * timestamps (see [Feeding]), so a session survives process death.
+ *
+ * Sessions are per baby: each baby has at most one running session, and babies can be fed at the
+ * same time (tandem). Every timer action names the baby it acts on.
  */
 public class FeedingSessionUseCases(
     private val repository: FeedingRepository,
     private val clock: Clock,
     private val newId: () -> RecordId = { RecordId.random() },
 ) {
-    public fun observeRunning(): Flow<Feeding?> = repository.observeRunning()
+    public fun observeRunning(babyId: RecordId): Flow<Feeding?> = repository.observeRunning(babyId)
+
+    public suspend fun get(id: RecordId): Feeding? = repository.get(id)
+
+    /** Running sessions of every baby (Home strip, ongoing notifications, backup checks). */
+    public fun observeRunningAllBabies(): Flow<List<Feeding>> = repository.observeRunningAllBabies()
+
+    /** Stops and saves every baby's running session (e.g. before a restore). */
+    public suspend fun stopAllBabies(): List<Feeding> =
+        repository.observeRunningAllBabies().first().mapNotNull { stop(it.babyId) }
 
     /** Suggested next side, informational only (see [suggestedNextSide]). */
-    public fun observeSuggestedNextSide(): Flow<BreastSide?> =
-        repository.observeAll().map { suggestedNextSide(it.latestFinished()) }
+    public fun observeSuggestedNextSide(babyId: RecordId): Flow<BreastSide?> =
+        repository.observeAll(babyId).map { suggestedNextSide(it.latestFinished()) }
 
-    public suspend fun suggestedNextSide(): BreastSide? =
+    public suspend fun suggestedNextSide(babyId: RecordId): BreastSide? =
         suggestedNextSide(
-            repository.observeAll().first().latestFinished(),
+            repository.observeAll(babyId).first().latestFinished(),
         )
 
     /**
      * Starts a session on [side] (null = side not chosen yet; the first chosen side then counts from
-     * the session start). If a session is already running it is returned unchanged — there is never
-     * a second running session.
+     * the session start). If a session of [babyId] is already running it is returned unchanged —
+     * a baby never has a second running session. Other babies' sessions are not touched.
      */
-    public suspend fun start(side: BreastSide?): Feeding =
+    public suspend fun start(
+        babyId: RecordId,
+        side: BreastSide?,
+    ): Feeding =
         feedingLock.withLock {
-            repository.observeRunning().first()?.let { return it }
+            repository.observeRunning(babyId).first()?.let { return it }
             val now = clock.now()
             val feeding =
                 Feeding(
                     id = newId(),
+                    babyId = babyId,
                     startedAt = now,
                     activeSide = side,
                     activeSideStartedAt = side?.let { now },
@@ -57,24 +73,27 @@ public class FeedingSessionUseCases(
         }
 
     /** Makes the other side active. No-op (returns the session) if no side was chosen yet. */
-    public suspend fun switchSide(): Feeding? =
+    public suspend fun switchSide(babyId: RecordId): Feeding? =
         feedingLock.withLock {
-            val running = repository.observeRunning().first() ?: return null
+            val running = repository.observeRunning(babyId).first() ?: return null
             val current = running.activeSide ?: return running
             activate(running, current.opposite)
         }
 
     /** Makes [side] the active side, resuming if paused. */
-    public suspend fun selectSide(side: BreastSide): Feeding? =
+    public suspend fun selectSide(
+        babyId: RecordId,
+        side: BreastSide,
+    ): Feeding? =
         feedingLock.withLock {
-            val running = repository.observeRunning().first() ?: return null
+            val running = repository.observeRunning(babyId).first() ?: return null
             activate(running, side)
         }
 
     /** Pauses the active side; paused time is not counted. */
-    public suspend fun pauseSide(): Feeding? =
+    public suspend fun pauseSide(babyId: RecordId): Feeding? =
         feedingLock.withLock {
-            val running = repository.observeRunning().first() ?: return null
+            val running = repository.observeRunning(babyId).first() ?: return null
             if (running.activeSide == null || running.activeSideStartedAt == null) return running
             val paused = running.accumulate(clock.now())
             repository.upsert(paused)
@@ -82,9 +101,12 @@ public class FeedingSessionUseCases(
         }
 
     /** Resumes on [side], or on the side that was active before the pause when null. */
-    public suspend fun resumeSide(side: BreastSide? = null): Feeding? =
+    public suspend fun resumeSide(
+        babyId: RecordId,
+        side: BreastSide? = null,
+    ): Feeding? =
         feedingLock.withLock {
-            val running = repository.observeRunning().first() ?: return null
+            val running = repository.observeRunning(babyId).first() ?: return null
             val target = side ?: running.activeSide ?: return running
             if (!running.isPaused && running.activeSide == target) return running
             activate(running, target)
@@ -94,9 +116,9 @@ public class FeedingSessionUseCases(
      * Stops and saves the running session — every session is saved, there is no minimum duration.
      * The last active side is kept as the finishing side.
      */
-    public suspend fun stop(): Feeding? =
+    public suspend fun stop(babyId: RecordId): Feeding? =
         feedingLock.withLock {
-            val running = repository.observeRunning().first() ?: return null
+            val running = repository.observeRunning(babyId).first() ?: return null
             val now = clock.now()
             val stopped = running.accumulate(now).copy(endedAt = maxOf(now, running.startedAt))
             repository.upsert(stopped)
@@ -108,6 +130,7 @@ public class FeedingSessionUseCases(
      * [finishingSide] defaults to the only side with a duration, if exactly one has one.
      */
     public suspend fun addManual(
+        babyId: RecordId,
         startedAt: Instant,
         leftDuration: Duration,
         rightDuration: Duration,
@@ -124,6 +147,7 @@ public class FeedingSessionUseCases(
         val feeding =
             Feeding(
                 id = newId(),
+                babyId = babyId,
                 startedAt = startedAt,
                 endedAt = endedAt,
                 leftDuration = leftDuration,
@@ -136,13 +160,14 @@ public class FeedingSessionUseCases(
         return SaveResult.Saved(feeding)
     }
 
-    /** Saves a corrected feeding (times, durations, finishing side, note). */
+    /** Saves a corrected feeding (times, durations, finishing side, note). Its baby never changes. */
     public suspend fun edit(feeding: Feeding): SaveResult<Feeding> = feedingLock.withLock { editLocked(feeding) }
 
     private suspend fun editLocked(feeding: Feeding): SaveResult<Feeding> {
         val now = clock.now()
         val errors = mutableSetOf<ValidationError>()
-        if (repository.get(feeding.id) == null) errors += ValidationError.NOT_FOUND
+        val stored = repository.get(feeding.id)
+        if (stored == null || stored.babyId != feeding.babyId) errors += ValidationError.NOT_FOUND
         if (feeding.leftDuration.isNegative() || feeding.rightDuration.isNegative()) {
             errors += ValidationError.NEGATIVE_DURATION
         }
@@ -152,7 +177,7 @@ public class FeedingSessionUseCases(
             if (endedAt < feeding.startedAt) errors += ValidationError.END_BEFORE_START
             if (endedAt > now) errors += ValidationError.END_IN_FUTURE
         } else {
-            val running = repository.observeRunning().first()
+            val running = repository.observeRunning(feeding.babyId).first()
             if (running != null && running.id != feeding.id) errors += ValidationError.ANOTHER_SESSION_RUNNING
         }
         if (errors.isNotEmpty()) return SaveResult.Invalid(errors)
@@ -199,8 +224,9 @@ public class FeedingSessionUseCases(
 }
 
 /**
- * Process-wide lock for read-modify-write on the running session. Shared by every instance (the
- * reminder coordinator has its own), so two starts can never both see "nothing running".
+ * Process-wide lock for read-modify-write on running sessions. Shared by every instance (the
+ * reminder coordinator has its own), so two starts for the same baby can never both see "nothing
+ * running".
  */
 private val feedingLock = Mutex()
 

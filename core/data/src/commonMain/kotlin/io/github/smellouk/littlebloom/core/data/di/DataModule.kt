@@ -59,7 +59,7 @@ public val dataModule: Module =
         single { AttachmentCipher(get()) }
         single { AttachmentFiles(get()) }
 
-        single<BabyRepository> { SqlBabyRepository(get(), get(), get()) }
+        single<BabyRepository> { SqlBabyRepository(get(), get(), get(), get()) }
         single<FeedingRepository> { SqlFeedingRepository(get(), get(), get()) }
         single<DiaperRepository> { SqlDiaperRepository(get(), get(), get()) }
         single<SleepRepository> { SqlSleepRepository(get(), get(), get()) }
