@@ -26,6 +26,7 @@ server, the threat surface is the device, exported files, and crash reports.
 | T7 | Malicious or tampered backup on restore | Authenticated encryption (GCM) + manifest/schema validation + size limits; restore in a transaction |
 | T8 | Exported PDF/CSV in plain text | Explicit warning before export that the file is unencrypted; saved only where the user chooses |
 | T9 | Supply chain (malicious dependency) | Small dependency set; Renovate with review; Gradle dependency verification (`verification-metadata.xml`); foss build audited for Google classes |
+| T11 | Baby's name visible on the lock screen in reminder alerts ("Feeding reminder · Mila") | Deliberate (owner decision, needed to tell twins apart at night). Only the first name, never health data. Follow-up: a setting to hide names on the lock screen (Android public notification version / iOS hidden previews) |
 | T10 | Screenshots / screen recording by other apps | `FLAG_SECURE` optional setting (off by default; it also blocks the user's own screenshots) |
 
 Out of scope: a compromised OS, a malicious accessibility service, and someone who knows the device
