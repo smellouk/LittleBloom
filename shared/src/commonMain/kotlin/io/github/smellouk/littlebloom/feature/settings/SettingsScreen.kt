@@ -51,6 +51,7 @@ import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.common_cancel
 import io.github.smellouk.littlebloom.resources.common_off
 import io.github.smellouk.littlebloom.resources.common_on
+import io.github.smellouk.littlebloom.resources.learn_title
 import io.github.smellouk.littlebloom.resources.nav_feeding
 import io.github.smellouk.littlebloom.resources.nav_home
 import io.github.smellouk.littlebloom.resources.settings_about
@@ -82,6 +83,7 @@ import io.github.smellouk.littlebloom.resources.settings_group_appearance
 import io.github.smellouk.littlebloom.resources.settings_group_babies
 import io.github.smellouk.littlebloom.resources.settings_group_baby
 import io.github.smellouk.littlebloom.resources.settings_group_data
+import io.github.smellouk.littlebloom.resources.settings_group_learning
 import io.github.smellouk.littlebloom.resources.settings_group_privacy
 import io.github.smellouk.littlebloom.resources.settings_group_reminders
 import io.github.smellouk.littlebloom.resources.settings_group_safety
@@ -130,6 +132,7 @@ data class SettingsNavigation(
     val onExport: () -> Unit = {},
     val onEmergency: () -> Unit = {},
     val onAboutLegal: () -> Unit = {},
+    val onLearn: () -> Unit = {},
 )
 
 /** Settings (SCREENS.md §10): grouped list; "Delete all data" at the bottom of Privacy & security. */
@@ -237,6 +240,14 @@ fun SettingsScreen(
                 icon = LbIcons.Emergency,
                 onClick = navigation.onEmergency,
                 modifier = Modifier.testTag(SettingsTags.EMERGENCY_INFO),
+            )
+
+            SettingsGroupHeader(stringResource(Res.string.settings_group_learning))
+            SettingsNavRow(
+                title = stringResource(Res.string.learn_title),
+                icon = LbIcons.Info,
+                onClick = navigation.onLearn,
+                modifier = Modifier.testTag("settings_learn"),
             )
 
             SettingsGroupHeader(stringResource(Res.string.settings_about))

@@ -9,6 +9,9 @@ import io.github.smellouk.littlebloom.feature.about.LicensesViewModel
 import io.github.smellouk.littlebloom.feature.about.WhatsNewHistoryViewModel
 import io.github.smellouk.littlebloom.feature.babies.BabiesViewModel
 import io.github.smellouk.littlebloom.feature.emergency.EmergencyViewModel
+import io.github.smellouk.littlebloom.feature.learn.LearnBrowserSession
+import io.github.smellouk.littlebloom.feature.learn.LearnContentLoader
+import io.github.smellouk.littlebloom.feature.learn.LearnViewModel
 import io.github.smellouk.littlebloom.feature.legal.AppLanguageProvider
 import io.github.smellouk.littlebloom.feature.legal.BundledContent
 import io.github.smellouk.littlebloom.feature.legal.ComposeLocaleLanguageProvider
@@ -35,6 +38,9 @@ internal val featureAModule: Module =
         single<BundledContent> { ComposeResourcesBundledContent() }
         single<AppLanguageProvider> { ComposeLocaleLanguageProvider() }
         factory { LegalTextLoader(get()) }
+        single { LearnBrowserSession() }
+        factory { LearnContentLoader(get()) }
+        viewModelOf(::LearnViewModel)
 
         viewModel {
             AppGateViewModel(get(), get(), get(), get(), screenSecurity(), get())

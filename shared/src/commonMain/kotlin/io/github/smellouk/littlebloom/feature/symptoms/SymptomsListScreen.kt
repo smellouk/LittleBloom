@@ -21,6 +21,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,6 +57,7 @@ import io.github.smellouk.littlebloom.resources.c_delete
 import io.github.smellouk.littlebloom.resources.c_edit
 import io.github.smellouk.littlebloom.resources.c_more_options_for
 import io.github.smellouk.littlebloom.resources.c_undo
+import io.github.smellouk.littlebloom.resources.learn_title
 import io.github.smellouk.littlebloom.resources.symptoms_add
 import io.github.smellouk.littlebloom.resources.symptoms_attachments_audio
 import io.github.smellouk.littlebloom.resources.symptoms_attachments_photo
@@ -84,6 +86,7 @@ internal fun SymptomsListRoute(
     onOpen: (RecordId) -> Unit,
     onEdit: (RecordId) -> Unit,
     onEmergency: () -> Unit,
+    onLearn: () -> Unit = {},
     viewModel: SymptomsListViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -94,7 +97,7 @@ internal fun SymptomsListRoute(
             savedStateHandle[DELETED_OBSERVATION_KEY] = null
         }
     }
-    SymptomsListScreen(state, viewModel::onAction, onAdd, onOpen, onEdit, onEmergency)
+    SymptomsListScreen(state, viewModel::onAction, onAdd, onOpen, onEdit, onEmergency, onLearn = onLearn)
 }
 
 @Composable
@@ -106,6 +109,7 @@ internal fun SymptomsListScreen(
     onEdit: (RecordId) -> Unit,
     onEmergency: () -> Unit,
     formats: LbFormats = rememberLbFormats(),
+    onLearn: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val deletedMessage = stringResource(Res.string.symptoms_deleted)
@@ -155,6 +159,11 @@ internal fun SymptomsListScreen(
                         onDismiss = { onAction(SymptomsListAction.DismissInfo) },
                         modifier = Modifier.padding(top = LbSpacing.s2),
                     )
+                }
+            }
+            item(key = "learn") {
+                TextButton(onClick = onLearn, modifier = Modifier.testTag("journal_learn")) {
+                    Text(stringResource(Res.string.learn_title))
                 }
             }
             if (state.hasAny) {

@@ -47,6 +47,8 @@ import kotlinx.serialization.Serializable
 /** Settings → Babies (PRD FR-25). */
 @Serializable data object BabiesRoute
 
+@Serializable data object LearnRoute
+
 @Serializable data object AboutLegalRoute
 
 /** [document] is a [io.github.smellouk.littlebloom.core.model.LegalDocument] name. */

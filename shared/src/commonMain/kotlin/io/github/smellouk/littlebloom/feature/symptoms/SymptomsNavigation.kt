@@ -6,6 +6,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.feature.emergency.EmergencyRoute
+import io.github.smellouk.littlebloom.navigation.LearnRoute
 import io.github.smellouk.littlebloom.navigation.ObservationDetailRoute
 import io.github.smellouk.littlebloom.navigation.ObservationEditRoute
 import kotlinx.serialization.Serializable
@@ -22,6 +23,7 @@ fun NavGraphBuilder.symptomsGraph(navController: NavController) {
             onAdd = { navController.navigate(ObservationEditRoute()) },
             onOpen = { navController.navigate(ObservationDetailRoute(it.value)) },
             onEdit = { navController.navigate(ObservationEditRoute(it.value)) },
+            onLearn = { navController.navigate(LearnRoute) },
             onEmergency = onEmergency,
         )
     }

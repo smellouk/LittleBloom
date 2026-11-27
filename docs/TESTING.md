@@ -147,6 +147,7 @@ locally). Debug builds expose test hooks behind `BuildConfig.DEBUG` only:
 | `whats_new.yaml` | Seeded older `lastSeenVersion` → sheet shown once, then never again |
 | `backup_restore.yaml` | Backup → reset → restore → data present |
 | `emergency.yaml` | Reachable from every tab; call button present |
+| `learn.yaml` | Settings → Learn → resource → confirmation → cancel; Emergency and Journal entry |
 
 ```bash
 ./gradlew :androidApp:installFossDebug
