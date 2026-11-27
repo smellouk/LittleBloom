@@ -47,6 +47,7 @@ tasks.withType<org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask>().config
 }
 
 sqldelight {
+    linkSqlite.set(false)
     databases {
         create("LittleBloomDatabase") {
             packageName.set("io.github.smellouk.littlebloom.core.data.db")

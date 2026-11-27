@@ -14,6 +14,7 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
   headers, readable navigation, full-width primary recording action, simpler Feeding summary,
   consistent preference rows, calmer empty states and keyboard-aware save bars. All screen-state
   fixtures now default to Light/Dark/Night × EN/DE × 100/200 % with a small phone at 200 %.
+- Encrypt the iOS database with SQLCipher and migrate existing plaintext records without losing data.
 - Home redesigned around seeing the day and recording: Left/Right start buttons moved to the
   Feeding tab only, one "Start feeding" action (2 taps to a feed), a small running-feed status
   strip instead of a control panel, one summary surface for today, latest weight with its date,
@@ -55,7 +56,7 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 - Emergency screen reachable from every screen; legal reader, About, open-source licences,
   What's new.
 - Light, Dark and Night themes; English and German.
-- SQLCipher-encrypted database (Android), encrypted attachments, no cloud backup of health data.
+- SQLCipher-encrypted database (Android and iOS), encrypted attachments, no cloud backup of health data.
 - Tests: domain, data, ViewModel, Robolectric platform tests, Roborazzi screenshots, Konsist
   architecture rules, Maestro end-to-end flows.
 - Project documentation: PRD, architecture, ADRs, testing strategy, reminder spec, security model,

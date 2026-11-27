@@ -13,7 +13,7 @@ public interface MasterKeyStore {
 }
 
 public object KeyAliases {
-    /** SQLCipher database key (Android only for the MVP, see ADR-0003). */
+    /** SQLCipher database key on Android and iOS (ADR-0003). */
     public const val DATABASE: String = "database"
 
     /** Wraps the per-file keys of encrypted attachments. */

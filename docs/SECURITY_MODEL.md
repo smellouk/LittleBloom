@@ -43,6 +43,13 @@ passcode.
 
 No custom crypto primitives. Changes to this table require an ADR.
 
+iOS links the official SQLCipher Swift package instead of system SQLite. Existing plaintext
+databases are exported and verified before atomic replacement; SQLDelight schema upgrades then
+run normally. Migration files stay in the protected, backup-excluded database directory. After
+verification the retained plaintext inode is overwritten, synced and unlinked. APFS copy-on-write
+and flash wear levelling prevent a guarantee of physical erasure of historical blocks; iOS Data
+Protection remains an additional layer. No plaintext database is copied into cache or shared storage.
+
 ## 4. Logging
 
 - Kermit with a release-build log level of `Warn`, and no user data in any message.
