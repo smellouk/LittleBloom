@@ -1,0 +1,76 @@
+{
+  "checked": "2026-11-27",
+  "results": [
+    {
+      "url": "https://contact.org.uk/help-for-families/information-advice-services/our-helpline/",
+      "checkedVia": "https://contact.org.uk/help-for-families/information-advice-services/our-helpline/",
+      "status": "200"
+    },
+    {
+      "url": "https://library.sheffieldchildrens.nhs.uk/laryngomalacia-or-floppy-larynx/",
+      "checkedVia": "https://library.sheffieldchildrens.nhs.uk/laryngomalacia-or-floppy-larynx/",
+      "status": "200"
+    },
+    {
+      "url": "https://ukhealthcare.uky.edu/wellness-community/health-information/laryngomalacia",
+      "checkedVia": "https://ukhealthcare.uky.edu/wellness-community/health-information/laryngomalacia",
+      "status": "200"
+    },
+    {
+      "url": "https://www.chop.edu/conditions-diseases/laryngomalacia",
+      "checkedVia": "https://www.chop.edu/conditions-diseases/laryngomalacia",
+      "status": "200"
+    },
+    {
+      "url": "https://www.chop.edu/conditions-diseases/stridor-noisy-breathing",
+      "checkedVia": "https://www.chop.edu/conditions-diseases/stridor-noisy-breathing",
+      "status": "200"
+    },
+    {
+      "url": "https://www.cincinnatichildrens.org/health/l/laryngomalacia-infantile",
+      "checkedVia": "https://www.cincinnatichildrens.org/health/l/laryngomalacia-infantile",
+      "status": "200"
+    },
+    {
+      "url": "https://www.copingwithlm.org/caregiverconnect",
+      "checkedVia": "https://www.copingwithlm.org/caregiverconnect",
+      "status": "200"
+    },
+    {
+      "url": "https://www.klinikum-stuttgart.de/medizin-pflege/hno-heikunde-plastische-operationen/klinische-schwerpunkte-kinder/atemwegsstenosen/atemwegschirurgie-bei-kindern/laryngomalazie",
+      "checkedVia": "https://www.klinikum-stuttgart.de/medizin-pflege/hno-heikunde-plastische-operationen/klinische-schwerpunkte-kinder/atemwegsstenosen/atemwegschirurgie-bei-kindern/laryngomalazie",
+      "status": "200"
+    },
+    {
+      "url": "https://www.nationwidechildrens.org/conditions/laryngomalacia",
+      "checkedVia": "https://www.nationwidechildrens.org/conditions/laryngomalacia",
+      "status": "200"
+    },
+    {
+      "url": "https://www.nationwidechildrens.org/family-resources-education/700childrens/2025/10/laryngomalacia",
+      "checkedVia": "https://www.nationwidechildrens.org/family-resources-education/700childrens/2025/10/laryngomalacia",
+      "status": "200"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=DIA2YCn_CSI",
+      "checkedVia": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DDIA2YCn_CSI&format=json",
+      "status": "200",
+      "title": "laryngomalacia",
+      "author": "The Children's Hospital of Philadelphia"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=doTjvDwwaUk",
+      "checkedVia": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DdoTjvDwwaUk&format=json",
+      "status": "200",
+      "title": "Laryngomalacia - What is it, what are the symptoms, how is it managed",
+      "author": "Gene Liu, MD, MMM, FACS, FAAP a.k.a The ENT Doctor"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=q-cDT9Urr7A",
+      "checkedVia": "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Dq-cDT9Urr7A&format=json",
+      "status": "200",
+      "title": "LARYNGOMALACIA // OUR JOURNEY LIVING WITH LARYNGOMALACIA // STRONGER THAN STRIDOR",
+      "author": "Laura Barnes"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "checked": "2026-11-27",
+  "sections": [
+    {
+      "type": "Article",
+      "items": [
+        {
+          "title": "Laryngomalacia",
+          "summary": "An overview of assessment and care, including when to seek help.",
+          "url": "https://www.chop.edu/conditions-diseases/laryngomalacia",
+          "publisher": "Children’s Hospital of Philadelphia",
+          "language": "en"
+        },
+        {
+          "title": "Infantile laryngomalacia",
+          "summary": "Explains investigations and the different care options families may discuss with their team.",
+          "url": "https://www.cincinnatichildrens.org/health/l/laryngomalacia-infantile",
+          "publisher": "Cincinnati Children’s",
+          "language": "en"
+        },
+        {
+          "title": "Laryngomalacia: symptoms and diagnosis",
+          "summary": "Introduces noisy breathing and how an ENT team assesses laryngomalacia.",
+          "url": "https://www.nationwidechildrens.org/conditions/laryngomalacia",
+          "publisher": "Nationwide Children’s Hospital",
+          "language": "en"
+        },
+        {
+          "title": "A guide to laryngomalacia",
+          "summary": "A short introduction by a paediatric ENT doctor for families new to the diagnosis.",
+          "url": "https://www.nationwidechildrens.org/family-resources-education/700childrens/2025/10/laryngomalacia",
+          "publisher": "Nationwide Children’s Hospital",
+          "language": "en"
+        },
+        {
+          "title": "Laryngomalacia overview",
+          "summary": "Describes the condition and gives an outline of specialist treatment.",
+          "url": "https://ukhealthcare.uky.edu/wellness-community/health-information/laryngomalacia",
+          "publisher": "UK HealthCare",
+          "language": "en"
+        },
+        {
+          "title": "Laryngomalacia or floppy larynx",
+          "summary": "Uses airway illustrations to explain what a floppy larynx means.",
+          "url": "https://library.sheffieldchildrens.nhs.uk/laryngomalacia-or-floppy-larynx/",
+          "publisher": "Sheffield Children’s NHS Foundation Trust",
+          "language": "en"
+        },
+        {
+          "title": "Laryngomalacia (German)",
+          "summary": "A specialist German overview; includes medical airway images and surgical detail.",
+          "url": "https://www.klinikum-stuttgart.de/medizin-pflege/hno-heikunde-plastische-operationen/klinische-schwerpunkte-kinder/atemwegsstenosen/atemwegschirurgie-bei-kindern/laryngomalazie",
+          "publisher": "Klinikum Stuttgart",
+          "language": "de"
+        },
+        {
+          "title": "Stridor (noisy breathing)",
+          "summary": "Explains why noisy breathing has different causes and needs clinical assessment.",
+          "url": "https://www.chop.edu/conditions-diseases/stridor-noisy-breathing",
+          "publisher": "Children’s Hospital of Philadelphia",
+          "language": "en"
+        }
+      ]
+    },
+    {
+      "type": "Parent story",
+      "items": [
+        {
+          "title": "Our journey living with laryngomalacia",
+          "summary": "One parent shares her family’s experience of laryngomalacia.",
+          "url": "https://www.youtube.com/watch?v=q-cDT9Urr7A",
+          "publisher": "Laura Barnes",
+          "language": "en"
+        }
+      ]
+    },
+    {
+      "type": "Clinician video",
+      "items": [
+        {
+          "title": "Laryngomalacia: an ENT explanation",
+          "summary": "An ENT doctor introduces laryngomalacia, its symptoms and management.",
+          "url": "https://www.youtube.com/watch?v=doTjvDwwaUk",
+          "publisher": "Gene Liu, MD",
+          "language": "en"
+        },
+        {
+          "title": "Laryngomalacia: a hospital airway demonstration",
+          "summary": "A short airway-camera clip linked from CHOP’s article; contains internal medical images.",
+          "url": "https://www.youtube.com/watch?v=DIA2YCn_CSI",
+          "publisher": "Children’s Hospital of Philadelphia",
+          "language": "en"
+        }
+      ]
+    },
+    {
+      "type": "Community",
+      "items": [
+        {
+          "title": "Caregiver Connection",
+          "summary": "A charity’s entry point to a private caregiver support group; membership is required.",
+          "url": "https://www.copingwithlm.org/caregiverconnect",
+          "publisher": "Coping With Laryngomalacia, Inc.",
+          "language": "en"
+        },
+        {
+          "title": "Contact: support for UK families",
+          "summary": "Practical support for UK families of children with additional needs; not specific to laryngomalacia.",
+          "url": "https://contact.org.uk/help-for-families/information-advice-services/our-helpline/",
+          "publisher": "Contact",
+          "language": "en"
+        }
+      ]
+    }
+  ]
+}
