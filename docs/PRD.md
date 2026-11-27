@@ -354,6 +354,27 @@ Families with twins or more keep each baby's records apart, in one app, before t
 - **Upgrade:** data from before multiple babies is kept and belongs to the existing baby
   (schema migration 1 → 2).
 
+### FR-26: Learning resources (Must)
+
+Settings → Help & learning and the Journal information area open a bundled learning page.
+It presents articles, personal parent videos, clinician explanations and established support
+communities, with publisher and source-language labels. EN and DE use the same reviewed links;
+English sources have translated titles and summaries in DE. Experiences vary; parents are
+encouraged to discuss questions with their paediatrician. The introduction, safety note and
+resource selection require clinical review before release.
+
+The page works offline. No players, thumbnails, favicons, previews or link checks run inside the
+app. The first link opened in an app session requires a browser confirmation naming the
+publisher; cancelling does not grant consent. Confirming uses the system browser through
+`ExternalActions`, and consent is shared across visits until process restart. Emergency remains
+one tap away. Text wraps at 200 %; all targets are at least 48 dp.
+
+Source review: `docs/resources/LARYNGOMALACIA_RESOURCES.md`. Versioned EN/DE JSON is bundled in
+Compose resources. CI checks schema consistency and HTTPS links; a weekly external link checker
+opens or updates an issue when a link fails. Availability checks are not clinical review.
+
+---
+
 ## 5. Main navigation
 
 Five primary sections:

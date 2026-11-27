@@ -1,0 +1,40 @@
+appId: io.github.smellouk.littlebloom.debug
+name: learn
+---
+- runFlow: subflows/fresh_onboarded.yaml
+- tapOn:
+    id: "nav_settings"
+- scrollUntilVisible:
+    element:
+      id: "settings_learn"
+    direction: DOWN
+- tapOn:
+    id: "settings_learn"
+- assertVisible:
+    id: "learn_screen"
+- scrollUntilVisible:
+    element:
+      id: "learn_item_0"
+    direction: DOWN
+- tapOn:
+    id: "learn_item_0"
+- assertVisible:
+    id: "learn_open_confirm"
+- tapOn:
+    id: "learn_open_cancel"
+- assertNotVisible:
+    id: "learn_open_confirm"
+- assertVisible:
+    id: "learn_screen"
+- tapOn:
+    id: "emergency_button"
+- assertVisible:
+    id: "emergency_call"
+- back
+- back
+- tapOn:
+    id: "nav_symptoms"
+- tapOn:
+    id: "journal_learn"
+- assertVisible:
+    id: "learn_screen"

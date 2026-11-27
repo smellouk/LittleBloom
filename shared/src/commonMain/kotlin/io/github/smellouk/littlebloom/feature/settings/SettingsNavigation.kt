@@ -14,6 +14,7 @@ import io.github.smellouk.littlebloom.navigation.BabiesRoute
 import io.github.smellouk.littlebloom.navigation.BabyProfileRoute
 import io.github.smellouk.littlebloom.navigation.BackupRoute
 import io.github.smellouk.littlebloom.navigation.ExportRoute
+import io.github.smellouk.littlebloom.navigation.LearnRoute
 import io.github.smellouk.littlebloom.navigation.ReminderSettingsRoute
 import io.github.smellouk.littlebloom.navigation.navigateIfRegistered
 import io.github.smellouk.littlebloom.navigation.navigateToEmergency
@@ -36,8 +37,15 @@ fun NavGraphBuilder.settingsGraph(navController: NavController) {
                 onBackup = { navController.navigateIfRegistered(BackupRoute) },
                 onExport = { navController.navigateIfRegistered(ExportRoute) },
                 onEmergency = { navController.navigateToEmergency() },
+                onLearn = { navController.navigate(LearnRoute) { launchSingleTop = true } },
                 onAboutLegal = { navController.navigate(AboutLegalRoute) { launchSingleTop = true } },
             ),
+        )
+    }
+    composable<LearnRoute> {
+        io.github.smellouk.littlebloom.feature.learn.LearnRoute(
+            onBack = { navController.popBackStack() },
+            onEmergency = { navController.navigateToEmergency() },
         )
     }
     composable<BabyProfileRoute> { entry ->

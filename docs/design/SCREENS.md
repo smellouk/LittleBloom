@@ -744,6 +744,8 @@ Growth tab with a segmented control at top: `( Growth )( Sleep )` (DE: Wachstum 
 │ Language · System (Deutsch)    >   │
 │ Safety                             │
 │  Emergency information         >   │
+│ Help & learning                    │
+│  Learn about laryngomalacia     >   │
 │ About & legal                  >   │
 │  Version 1.0.0 (play) · What's new │
 └────────────────────────────────────┘
@@ -1090,3 +1092,29 @@ Rendering rules:
 | Data error | Full screen, with Restore + Emergency | calm copy |
 | Legal re-acceptance pending | Before Home on launch (§13) | one-screen accept |
 | What's new pending | Inline card on Home (§14a) | dismissible, non-modal |
+
+
+## 18. Learn about laryngomalacia (FR-26)
+
+Entry: Settings → **Help & learning** → **Learn about laryngomalacia** (`settings_learn`),
+or the Journal information area (`journal_learn`). MainScreenScaffold provides Back and the
+Emergency action. The Journal link remains available after dismissing its observation notice.
+
+The scrollable page (`learn_screen`) starts with a calm introduction and compact neutral safety
+note, followed by Articles, Videos from parents, Explained by clinicians, and Support communities.
+Rows (`learn_item_<n>`, zero-based across sections) show title, publisher, source language,
+optional duration, short summary and an external-browser icon. All text wraps without truncation,
+including at 200 %. Rows are at least 48 dp tall; headings have heading semantics and links
+announce “Opens in browser”. Colours follow Light, Dark and Night theme tokens.
+
+First link per app process: a modal sheet (`learn_open_confirm`) says “This opens <publisher> in
+your browser” with Open browser and Cancel (`learn_open_cancel`). Cancel/back/swipe closes it
+without opening or remembering consent. Confirming opens the exact selected bundled URL via
+ExternalActions and remembers consent for subsequent Learn links, including after leaving and
+returning to the page. A new process asks again. The app itself never fetches anything.
+
+Content comes only from `files/resources/laryngomalacia/{en,de}.json`, parsed with
+kotlinx-serialization. English-source titles and summaries are translated in German; the source
+language stays visible. A local load error shows a retry action. No medical interpretation,
+embedded media, thumbnails or network previews. Resource selection and all safety copy need
+clinical review; see the source-review document for limits and rejected candidates.
