@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "checked": "2026-11-27",
+  "sections": [
+    {
+      "type": "Article",
+      "items": [
+        {
+          "title": "Laryngomalazie",
+          "summary": "Ein Überblick über Abklärung und Versorgung sowie darüber, wann Hilfe nötig ist.",
+          "url": "https://www.chop.edu/conditions-diseases/laryngomalacia",
+          "publisher": "Children’s Hospital of Philadelphia",
+          "language": "en"
+        },
+        {
+          "title": "Laryngomalazie bei Säuglingen",
+          "summary": "Erklärt Untersuchungen und verschiedene Versorgungsmöglichkeiten für das Gespräch mit dem Behandlungsteam.",
+          "url": "https://www.cincinnatichildrens.org/health/l/laryngomalacia-infantile",
+          "publisher": "Cincinnati Children’s",
+          "language": "en"
+        },
+        {
+          "title": "Laryngomalazie: Symptome und Diagnose",
+          "summary": "Erklärt Atemgeräusche und wie ein HNO-Team Laryngomalazie untersucht.",
+          "url": "https://www.nationwidechildrens.org/conditions/laryngomalacia",
+          "publisher": "Nationwide Children’s Hospital",
+          "language": "en"
+        },
+        {
+          "title": "Ein Wegweiser zur Laryngomalazie",
+          "summary": "Eine kurze Einführung eines Kinder-HNO-Arztes für Familien nach der Diagnose.",
+          "url": "https://www.nationwidechildrens.org/family-resources-education/700childrens/2025/10/laryngomalacia",
+          "publisher": "Nationwide Children’s Hospital",
+          "language": "en"
+        },
+        {
+          "title": "Laryngomalazie im Überblick",
+          "summary": "Beschreibt die Erkrankung und gibt einen Überblick über fachärztliche Behandlung.",
+          "url": "https://ukhealthcare.uky.edu/wellness-community/health-information/laryngomalacia",
+          "publisher": "UK HealthCare",
+          "language": "en"
+        },
+        {
+          "title": "Laryngomalazie oder weicher Kehlkopf",
+          "summary": "Erklärt mit Abbildungen der Atemwege, was ein weicher Kehlkopf bedeutet.",
+          "url": "https://library.sheffieldchildrens.nhs.uk/laryngomalacia-or-floppy-larynx/",
+          "publisher": "Sheffield Children’s NHS Foundation Trust",
+          "language": "en"
+        },
+        {
+          "title": "Laryngomalazie",
+          "summary": "Ein fachärztlicher Überblick mit medizinischen Atemwegsaufnahmen und Einzelheiten zur Operation.",
+          "url": "https://www.klinikum-stuttgart.de/medizin-pflege/hno-heikunde-plastische-operationen/klinische-schwerpunkte-kinder/atemwegsstenosen/atemwegschirurgie-bei-kindern/laryngomalazie",
+          "publisher": "Klinikum Stuttgart",
+          "language": "de"
+        },
+        {
+          "title": "Stridor (Atemgeräusche)",
+          "summary": "Erklärt verschiedene Ursachen von Atemgeräuschen und ihre ärztliche Abklärung.",
+          "url": "https://www.chop.edu/conditions-diseases/stridor-noisy-breathing",
+          "publisher": "Children’s Hospital of Philadelphia",
+          "language": "en"
+        }
+      ]
+    },
+    {
+      "type": "Parent story",
+      "items": [
+        {
+          "title": "Unser Leben mit Laryngomalazie",
+          "summary": "Eine Mutter erzählt von den Erfahrungen ihrer Familie mit Laryngomalazie.",
+          "url": "https://www.youtube.com/watch?v=q-cDT9Urr7A",
+          "publisher": "Laura Barnes",
+          "language": "en"
+        }
+      ]
+    },
+    {
+      "type": "Clinician video",
+      "items": [
+        {
+          "title": "Laryngomalazie: eine HNO-Erklärung",
+          "summary": "Ein HNO-Arzt stellt Laryngomalazie, Symptome und Behandlung vor.",
+          "url": "https://www.youtube.com/watch?v=doTjvDwwaUk",
+          "publisher": "Gene Liu, MD",
+          "language": "en"
+        },
+        {
+          "title": "Laryngomalazie: eine Atemwegsaufnahme aus der Kinderklinik",
+          "summary": "Eine kurze Kameraaufnahme der Atemwege aus dem CHOP-Artikel; enthält medizinische Innenaufnahmen.",
+          "url": "https://www.youtube.com/watch?v=DIA2YCn_CSI",
+          "publisher": "Children’s Hospital of Philadelphia",
+          "language": "en"
+        }
+      ]
+    },
+    {
+      "type": "Community",
+      "items": [
+        {
+          "title": "Caregiver Connection",
+          "summary": "Zugang einer Hilfsorganisation zu einer privaten Angehörigengruppe; eine Anmeldung ist erforderlich.",
+          "url": "https://www.copingwithlm.org/caregiverconnect",
+          "publisher": "Coping With Laryngomalacia, Inc.",
+          "language": "en"
+        },
+        {
+          "title": "Contact: Unterstützung für Familien im Vereinigten Königreich",
+          "summary": "Praktische Unterstützung für Familien mit Kindern mit besonderem Unterstützungsbedarf im Vereinigten Königreich; nicht speziell für Laryngomalazie.",
+          "url": "https://contact.org.uk/help-for-families/information-advice-services/our-helpline/",
+          "publisher": "Contact",
+          "language": "en"
+        }
+      ]
+    }
+  ]
+}
