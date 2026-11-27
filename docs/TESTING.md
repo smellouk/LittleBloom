@@ -172,3 +172,27 @@ maestro test e2e/maestro/
 | `pr-title.yml` | PR opened/edited | Checks the PR title against Conventional Commits (`amannn/action-semantic-pull-request`) |
 | `e2e.yml` | push to `main`, nightly | Android emulator + Maestro |
 | `release.yml` | tag `v*` | signed AAB (`play`), APK (`foss`), GitHub Release |
+
+## 9. iOS database encryption upgrades
+
+Use an isolated simulator and synthetic data, never a parent's only database. Build/install the
+old app first, or copy a schema snapshot into the app-private database directory **and set
+`PRAGMA user_version` to the snapshot version** (SQLDelight's snapshot files themselves use 0).
+Seed multiple babies, care records and an observation with an encrypted attachment. Include
+uncheckpointed WAL writes. Install the new app without uninstalling and launch it.
+
+Verify all records and attachment relationships are still present and attachment bytes/decryption
+are unchanged. With the original Keychain `database` key, SQLCipher must report `integrity_check`
+`ok` and `user_version = 2`; compare all table counts. Plain system `sqlite3` must reject
+`SELECT count(*) FROM sqlite_master` on the file. Locate it with
+`xcrun simctl get_app_container <test-device> io.github.smellouk.littlebloom data`, then
+`Library/Application Support/littlebloom/databases/littlebloom.db`. No `.plaintext` or `.encrypted`
+scratch file should remain. Repeat for schema 1 (encryption then v1 → v2), a fresh install and a
+second launch. Simulate interruption before/after replacement; the next launch must retry safely.
+
+G1 verification (2026-11-28): Xcode simulator build, data iOS compile and full `check` passed.
+Isolated iPhone 17 / iOS 26.5: synthetic schema-2 database with pending WAL writes, two babies,
+one observation and attachment migrated; original raw Keychain key read back matching counts,
+relationship and integrity; attachment bytes unchanged; plain SQLite rejected the result. The
+same readback checks passed after encrypting a schema-1 fixture and upgrading it to schema 2.
+Recovery ordering/failures/wrong-key decisions are covered by `DatabaseEncryptionMigrationTest`.

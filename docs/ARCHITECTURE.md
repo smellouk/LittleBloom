@@ -86,13 +86,17 @@ Each feature package contains:
 
 - **SQLDelight 2** with one database `LittleBloomDatabase` (package `core.data.db`, dialect
   `sqlite-3-38` for `INSERT … ON CONFLICT DO UPDATE`), opened through `DatabaseFactory`.
-- **Encryption at rest** (ADR-0003 incl. its MVP update):
+- **Encryption at rest** (ADR-0003):
   - Android: SQLCipher (`net.zetetic:sqlcipher-android`) via `AndroidSqliteDriver` +
     `SupportOpenHelperFactory`, keyed with a random 256-bit raw key (`x'…'` form, no passphrase KDF).
-  - iOS (MVP): SQLDelight `NativeSqliteDriver` on the system SQLite. The database directory
-    (`Application Support/littlebloom/databases`) uses
-    `NSFileProtectionCompleteUntilFirstUserAuthentication` and is excluded from backup
-    (`NSURLIsExcludedFromBackupKey`). SQLCipher on iOS is a follow-up spike.
+  - iOS: `NativeSqliteDriver` / SQLiter `encryptionConfig` with the Keychain raw key. The host
+    links the official SQLCipher Swift package; SQLDelight `linkSqlite = false` prevents system
+    SQLite linkage. The database directory (`Application Support/littlebloom/databases`) also
+    uses `NSFileProtectionCompleteUntilFirstUserAuthentication` and is excluded from backup.
+    Legacy plaintext databases are exported with `sqlcipher_export`, preserving `user_version`,
+    verified (integrity and every table count), then atomically replaced before schema migrations
+    run. Interrupted exports retry from the original; interrupted cleanup verifies the encrypted
+    database before erasing the retained plaintext inode. See ADR-0003 for durability/erasure limits.
 - **`MasterKeyStore`** holds 256-bit secrets per alias (`database`, `attachments`, `recovery`),
   generated once: Android wraps them with a non-exportable Android Keystore AES-256-GCM key and
   stores `iv || ciphertext` in the private SharedPreferences file `littlebloom_keys`; iOS keeps
