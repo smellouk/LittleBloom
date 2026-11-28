@@ -5,4 +5,6 @@
     <string name="lb_timer_unit_seconds">Sek.</string>
     <string name="lb_side_glyph_left">L</string>
     <string name="lb_side_glyph_right">R</string>
+    <string name="lb_brand_name">Little Bloom</string>
+    <string name="lb_loading">Wird geladen …</string>
 </resources>

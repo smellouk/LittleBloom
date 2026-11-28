@@ -28,6 +28,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -61,6 +62,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbSheetHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.domain.common.DispatcherProvider
 import io.github.smellouk.littlebloom.feature.growth.common.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.growth.common.FileCopy
@@ -440,7 +442,7 @@ private fun BusyCard(busy: BackupBusy) {
                 ),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (!LittleBloomTheme.reducedMotion) LinearProgressIndicator(Modifier.fillMaxWidth())
         }
     }
 }
@@ -652,7 +654,13 @@ private fun PasswordField(
         label = { Text(label) },
         singleLine = true,
         isError = error != null,
-        shape = MaterialTheme.shapes.extraSmall,
+        shape = MaterialTheme.shapes.small,
+        colors =
+            OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                errorContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ),
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
         trailingIcon = {

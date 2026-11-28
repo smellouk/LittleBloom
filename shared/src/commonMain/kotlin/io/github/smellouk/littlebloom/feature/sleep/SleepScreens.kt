@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.smellouk.littlebloom.core.designsystem.component.LbConfirmDialog
 import io.github.smellouk.littlebloom.core.designsystem.component.LbDayHeader
+import io.github.smellouk.littlebloom.core.designsystem.component.LbLoadingState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
@@ -208,6 +209,7 @@ internal fun SleepHistoryScreen(
             contentPadding = PaddingValues(horizontal = LbSpacing.screenPaddingCompact, vertical = LbSpacing.s2),
             verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),
         ) {
+            if (state.loading) item { LbLoadingState() }
             if (!state.loading && state.days.isEmpty()) {
                 item {
                     Text(

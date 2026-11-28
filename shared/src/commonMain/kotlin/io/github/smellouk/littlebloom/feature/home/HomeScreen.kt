@@ -166,8 +166,8 @@ fun HomeScreen(
                 .padding(horizontal = LbSpacing.screenPaddingCompact, vertical = LbSpacing.s2),
             verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
         ) {
-            LastFeedAndReminder(state, onAction)
             RecordSomething(state, onAction)
+            LastFeedAndReminder(state, onAction)
             TodaySummary(state, onAction)
             LatestWeight(state, onAction)
             RecentObservations(state, onAction)

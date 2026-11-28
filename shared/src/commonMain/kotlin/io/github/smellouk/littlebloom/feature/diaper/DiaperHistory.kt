@@ -17,6 +17,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.smellouk.littlebloom.core.designsystem.component.LbDayHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbEmptyState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbExtendedFab
+import io.github.smellouk.littlebloom.core.designsystem.component.LbLoadingState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimelineRow
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
@@ -207,6 +208,7 @@ fun DiaperHistoryScreen(
                 ),
             verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),
         ) {
+            if (state.loading) item { LbLoadingState() }
             if (!state.loading && state.days.isEmpty()) {
                 item(key = "empty") {
                     LbEmptyState(

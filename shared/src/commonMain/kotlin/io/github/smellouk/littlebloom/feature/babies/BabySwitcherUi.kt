@@ -110,7 +110,7 @@ fun babyAwareTitle(
             verticalArrangement = Arrangement.Center,
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title)
             BabyChip(active, if (mode == BabyHeaderMode.SWITCH) handle else null)
         }
     }

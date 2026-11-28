@@ -34,6 +34,7 @@ import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import io.github.smellouk.littlebloom.core.designsystem.component.LbConfirmDialog
 import io.github.smellouk.littlebloom.core.designsystem.component.LbIconBubble
+import io.github.smellouk.littlebloom.core.designsystem.component.LbLoadingState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
@@ -143,6 +144,7 @@ internal fun ObservationDetailScreen(
             verticalArrangement = Arrangement.spacedBy(LbSpacing.s4),
         ) {
             if (observation == null) {
+                if (state.loading) LbLoadingState()
                 if (!state.loading) {
                     Text(
                         stringResource(Res.string.symptoms_not_found),

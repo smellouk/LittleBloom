@@ -38,8 +38,12 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbDayHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbEmptyState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbExtendedFab
 import io.github.smellouk.littlebloom.core.designsystem.component.LbIllustration
+import io.github.smellouk.littlebloom.core.designsystem.component.LbLoadingState
+import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
+import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimelineRow
+import io.github.smellouk.littlebloom.core.designsystem.component.lbIsLargeFontScale
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
@@ -133,12 +137,26 @@ internal fun SymptomsListScreen(
         },
         snackbarHost = { LbSnackbarHost(snackbar) },
         floatingActionButton = {
-            LbExtendedFab(
-                label = stringResource(Res.string.symptoms_add),
-                icon = Icons.Rounded.Add,
-                onClick = onAdd,
-                modifier = Modifier.testTag("symptoms_add"),
-            )
+            if (!lbIsLargeFontScale()) {
+                LbExtendedFab(
+                    label = stringResource(Res.string.symptoms_add),
+                    icon = Icons.Rounded.Add,
+                    onClick = onAdd,
+                    modifier = Modifier.testTag("symptoms_add"),
+                )
+            }
+        },
+        bottomBar = {
+            if (lbIsLargeFontScale()) {
+                LbPinnedBottomBar {
+                    LbPrimaryButton(
+                        text = stringResource(Res.string.symptoms_add),
+                        icon = Icons.Rounded.Add,
+                        onClick = onAdd,
+                        modifier = Modifier.testTag("symptoms_add"),
+                    )
+                }
+            }
         },
     ) { padding ->
         LazyColumn(
@@ -170,7 +188,7 @@ internal fun SymptomsListScreen(
                 item(key = "filters") { CategoryFilter(state.filter) { onAction(SymptomsListAction.SelectFilter(it)) } }
             }
             when {
-                state.loading -> Unit
+                state.loading -> item { LbLoadingState() }
                 !state.hasAny ->
                     item(key = "empty") {
                         LbEmptyState(

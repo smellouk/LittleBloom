@@ -55,7 +55,7 @@
     <string name="home_backup_tip_action">Back up now</string>
     <string name="home_backup_tip_dismiss">Dismiss</string>
     <string name="home_start_feeding">Start feeding</string>
-    <string name="home_record_something">Record something</string>
+    <string name="home_record_something">Quick record</string>
     <string name="home_last_feed_started_ago">Last feed started %1$s ago</string>
     <string name="home_last_feed_started_just_now">Last feed started just now</string>
     <string name="home_previous_feed">Previous feed · %1$s</string>

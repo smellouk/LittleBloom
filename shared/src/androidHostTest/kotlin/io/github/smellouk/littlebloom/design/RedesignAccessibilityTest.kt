@@ -1,0 +1,123 @@
+package io.github.smellouk.littlebloom.design
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import io.github.smellouk.littlebloom.core.designsystem.component.LbEmergencyAction
+import io.github.smellouk.littlebloom.core.designsystem.component.LbNavIcons
+import io.github.smellouk.littlebloom.core.designsystem.component.LbNavItem
+import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationBar
+import io.github.smellouk.littlebloom.core.designsystem.component.LbTopAppBar
+import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotTest
+import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.feature.feeding.FeedingScreen
+import io.github.smellouk.littlebloom.feature.feeding.FeedingUiState
+import io.github.smellouk.littlebloom.feature.settings.SettingsNavigation
+import io.github.smellouk.littlebloom.feature.settings.SettingsScreen
+import io.github.smellouk.littlebloom.feature.settings.SettingsUiState
+import kotlinx.datetime.LocalDate
+import org.junit.Rule
+import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class RedesignAccessibilityTest : LbScreenshotTest() {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun navigation_largeGerman_allTabsHaveNamesTargetsAndSelection() {
+        val labels = listOf("Start", "Stillen", "Tagebuch", "Wachstum", "Optionen")
+        val icons =
+            listOf(LbNavIcons.Home, LbNavIcons.Feeding, LbNavIcons.Symptoms, LbNavIcons.Growth, LbNavIcons.Settings)
+        compose.setContent {
+            LittleBloomTheme(ThemeMode.NIGHT, reducedMotion = true) {
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                    var selected by remember { mutableStateOf(0) }
+                    Box(Modifier.width(360.dp)) {
+                        LbNavigationBar(labels.mapIndexed { i, label -> LbNavItem(i, label, icons[i]) }, selected, {
+                            selected =
+                                it
+                        })
+                    }
+                }
+            }
+        }
+        labels.forEach { label ->
+            val node = compose.onNodeWithContentDescription(label)
+            node.assertIsDisplayed().performClick().assertIsSelected()
+            val bounds = node.getUnclippedBoundsInRoot()
+            assertTrue(bounds.right - bounds.left >= 48.dp && bounds.bottom - bounds.top >= 48.dp)
+        }
+    }
+
+    @Test
+    fun header_longGerman_titleAndEmergencyRemainAccessible() {
+        var opens = 0
+        val title = "Mehr über Laryngomalazie"
+        compose.setContent {
+            LittleBloomTheme(ThemeMode.LIGHT, reducedMotion = true) {
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                    Surface(Modifier.width(360.dp)) {
+                        LbTopAppBar(
+                            title,
+                            emergencyAction = { LbEmergencyAction("Notfall", "Notfallinformationen", { opens++ }) },
+                        )
+                    }
+                }
+            }
+        }
+        compose.onNodeWithText(title).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Notfallinformationen").assertIsDisplayed().performClick()
+        compose.runOnIdle { assertEquals(1, opens) }
+    }
+
+    @Test
+    fun feeding_detailsAreOptional_andCanBeExpandedAndHidden() {
+        compose.setContent {
+            LittleBloomTheme(ThemeMode.LIGHT, reducedMotion = true) {
+                FeedingScreen(FeedingUiState(today = LocalDate(2026, 11, 28)), {})
+            }
+        }
+        compose.onNodeWithTag("feeding_summary").assertDoesNotExist()
+        compose.onNodeWithTag("home_start_left").assertIsDisplayed()
+        compose.onNodeWithTag("feeding_summary_toggle").performClick()
+        compose.onNodeWithTag("feeding_summary").assertExists()
+        compose.onNodeWithTag("feeding_summary_toggle").performScrollTo().performClick()
+        compose.onNodeWithTag("feeding_summary").assertDoesNotExist()
+    }
+
+    @Test
+    fun settings_largeText_lastRowCanScrollIntoViewWhileEmergencyStaysVisible() {
+        compose.setContent {
+            LittleBloomTheme(ThemeMode.NIGHT, reducedMotion = true) {
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                    Box(Modifier.width(360.dp)) {
+                        SettingsScreen(SettingsUiState(), {}, SettingsNavigation())
+                    }
+                }
+            }
+        }
+        compose.onNodeWithTag("settings_about").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("emergency_button").assertIsDisplayed()
+    }
+}

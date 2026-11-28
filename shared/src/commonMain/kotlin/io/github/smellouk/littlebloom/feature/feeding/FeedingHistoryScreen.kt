@@ -31,9 +31,13 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbChipSet
 import io.github.smellouk.littlebloom.core.designsystem.component.LbDayHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbEmptyState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbExtendedFab
+import io.github.smellouk.littlebloom.core.designsystem.component.LbLoadingState
+import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
+import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimelineRow
+import io.github.smellouk.littlebloom.core.designsystem.component.lbIsLargeFontScale
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
@@ -92,12 +96,26 @@ fun FeedingHistoryScreen(
             )
         },
         floatingActionButton = {
-            LbExtendedFab(
-                label = stringResource(Res.string.feeding_add_past),
-                icon = LbIcons.Feeding,
-                onClick = { onAction(FeedingHistoryAction.Add) },
-                modifier = Modifier.testTag(FeedingTestTags.HISTORY_ADD),
-            )
+            if (!lbIsLargeFontScale()) {
+                LbExtendedFab(
+                    label = stringResource(Res.string.feeding_add_past),
+                    icon = LbIcons.Feeding,
+                    onClick = { onAction(FeedingHistoryAction.Add) },
+                    modifier = Modifier.testTag(FeedingTestTags.HISTORY_ADD),
+                )
+            }
+        },
+        bottomBar = {
+            if (lbIsLargeFontScale()) {
+                LbPinnedBottomBar {
+                    LbPrimaryButton(
+                        text = stringResource(Res.string.feeding_add_past),
+                        icon = LbIcons.Feeding,
+                        onClick = { onAction(FeedingHistoryAction.Add) },
+                        modifier = Modifier.testTag(FeedingTestTags.HISTORY_ADD),
+                    )
+                }
+            }
         },
         snackbarHost = { LbSnackbarHost(snackbarHostState) },
     ) { padding ->
@@ -139,6 +157,7 @@ fun FeedingHistoryScreen(
                     suggestedSide = null,
                 )
             }
+            if (state.loading) item { LbLoadingState() }
             if (!state.loading && state.days.isEmpty()) {
                 item(key = "empty") {
                     LbEmptyState(

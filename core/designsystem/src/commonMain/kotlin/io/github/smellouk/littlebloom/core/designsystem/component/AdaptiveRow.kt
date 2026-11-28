@@ -25,7 +25,7 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
  *   glyphs).
  */
 @Composable
-internal fun LbAdaptivePair(
+public fun LbAdaptivePair(
     texts: List<Pair<String, TextStyle>>,
     chrome: Dp,
     modifier: Modifier = Modifier,

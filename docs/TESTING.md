@@ -79,7 +79,8 @@ Roborazzi at `src/androidHostTest/screenshots`, keeps the test JVM small (1.5 GB
 - `LbScreenshotTest` — base class (Robolectric runner, native graphics, the device qualifier).
 - `captureThemed(name, themes, locales, fontScales, padding) { … }` — renders the content in
   `LittleBloomTheme` (reduced motion on) for every theme × locale × font scale and records one PNG
-  per combination. Defaults: all three themes, EN + DE, font scale 1.0. The locale is applied to
+  per combination. Defaults: all three themes, EN + DE, font scales 1.0 and 2.0. At 2.0 the default
+  device is 360 × 640 dp so every state is checked on the small-phone layout. The locale is applied to
   Android resources, Compose resources and `Locale.getDefault()`.
 
 ### Adding a test (features)

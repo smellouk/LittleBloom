@@ -40,7 +40,7 @@ public object LbSizes {
     public val primaryButtonHeight: Dp = 56.dp
 
     /** Home "Start left / right" buttons. */
-    public val feedingStartButtonMinHeight: Dp = 96.dp
+    public val feedingStartButtonMinHeight: Dp = 72.dp
 
     /** Feeding timer side buttons. */
     public val feedingSideButtonMinHeight: Dp = 120.dp

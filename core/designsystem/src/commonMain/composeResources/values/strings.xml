@@ -7,4 +7,6 @@
     <!-- Breast side glyphs: same letters in EN and DE (DESIGN_SYSTEM.md §7). -->
     <string name="lb_side_glyph_left">L</string>
     <string name="lb_side_glyph_right">R</string>
+    <string name="lb_brand_name">Little Bloom</string>
+    <string name="lb_loading">Loading…</string>
 </resources>

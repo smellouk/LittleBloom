@@ -10,6 +10,10 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 ## [Unreleased]
 
 ### Changed
+- Parent-first visual redesign across all screens: warm paper and green palette, content-sized
+  headers, readable navigation, full-width primary recording action, simpler Feeding summary,
+  consistent preference rows, calmer empty states and keyboard-aware save bars. All screen-state
+  fixtures now default to Light/Dark/Night × EN/DE × 100/200 % with a small phone at 200 %.
 - Home redesigned around seeing the day and recording: Left/Right start buttons moved to the
   Feeding tab only, one "Start feeding" action (2 taps to a feed), a small running-feed status
   strip instead of a control panel, one summary surface for today, latest weight with its date,

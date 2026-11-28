@@ -1,0 +1,5 @@
+<resources>
+    <string name="redesign_feeding_intro">Wähle die Seite, die du aufzeichnest. Eine Notiz kannst du ergänzen, während der Timer läuft.</string>
+    <string name="redesign_show_summary">Heutige Übersicht anzeigen</string>
+    <string name="redesign_hide_summary">Übersicht ausblenden</string>
+</resources>

@@ -369,7 +369,7 @@ internal fun ObservationEditScreen(
             if (state.attachmentBusy) {
                 Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
                     Text(stringResource(Res.string.symptoms_encrypting), style = MaterialTheme.typography.bodyMedium)
-                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (!LittleBloomTheme.reducedMotion) LinearProgressIndicator(Modifier.fillMaxWidth())
                 }
             }
             state.attachmentProblem?.let { problem ->

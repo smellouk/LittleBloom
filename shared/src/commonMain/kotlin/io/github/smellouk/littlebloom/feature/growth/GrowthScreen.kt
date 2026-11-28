@@ -53,10 +53,14 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbEmptyState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbExtendedFab
 import io.github.smellouk.littlebloom.core.designsystem.component.LbIllustration
 import io.github.smellouk.littlebloom.core.designsystem.component.LbLineChart
+import io.github.smellouk.littlebloom.core.designsystem.component.LbLoadingState
+import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
+import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSectionHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimelineRow
+import io.github.smellouk.littlebloom.core.designsystem.component.lbIsLargeFontScale
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
@@ -191,20 +195,43 @@ internal fun GrowthTabScreen(
         },
         snackbarHost = { LbSnackbarHost(snackbar) },
         floatingActionButton = {
-            if (tab == GrowthTab.GROWTH) {
-                LbExtendedFab(
-                    label = stringResource(Res.string.growth_add),
-                    icon = Icons.Rounded.Add,
-                    onClick = navigation.onAddMeasurement,
-                    modifier = Modifier.testTag("growth_add"),
-                )
-            } else {
-                LbExtendedFab(
-                    label = stringResource(Res.string.sleep_add),
-                    icon = Icons.Rounded.Add,
-                    onClick = navigation.onAddSleep,
-                    modifier = Modifier.testTag("sleep_add"),
-                )
+            if (!lbIsLargeFontScale()) {
+                if (tab == GrowthTab.GROWTH) {
+                    LbExtendedFab(
+                        label = stringResource(Res.string.growth_add),
+                        icon = Icons.Rounded.Add,
+                        onClick = navigation.onAddMeasurement,
+                        modifier = Modifier.testTag("growth_add"),
+                    )
+                } else {
+                    LbExtendedFab(
+                        label = stringResource(Res.string.sleep_add),
+                        icon = Icons.Rounded.Add,
+                        onClick = navigation.onAddSleep,
+                        modifier = Modifier.testTag("sleep_add"),
+                    )
+                }
+            }
+        },
+        bottomBar = {
+            if (lbIsLargeFontScale()) {
+                LbPinnedBottomBar {
+                    if (tab == GrowthTab.GROWTH) {
+                        LbPrimaryButton(
+                            text = stringResource(Res.string.growth_add),
+                            icon = Icons.Rounded.Add,
+                            onClick = navigation.onAddMeasurement,
+                            modifier = Modifier.testTag("growth_add"),
+                        )
+                    } else {
+                        LbPrimaryButton(
+                            text = stringResource(Res.string.sleep_add),
+                            icon = Icons.Rounded.Add,
+                            onClick = navigation.onAddSleep,
+                            modifier = Modifier.testTag("sleep_add"),
+                        )
+                    }
+                }
             }
         },
     ) { padding ->
@@ -256,7 +283,10 @@ private fun LazyListScope.growthContent(
     navigation: GrowthNavigation,
     formats: LbFormats,
 ) {
-    if (state.loading) return
+    if (state.loading) {
+        item { LbLoadingState() }
+        return
+    }
     if (state.rows.isEmpty() && state.points.isEmpty()) {
         item(key = "growth-empty") {
             LbEmptyState(

@@ -7,6 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import io.github.smellouk.littlebloom.core.designsystem.component.LbLoadingState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
@@ -42,6 +43,7 @@ fun BabyProfileScreen(
             }
         },
     ) { padding ->
+        if (state.isLoading) LbLoadingState(Modifier.padding(padding))
         if (!state.isLoading) {
             BabyProfileFields(
                 form = state.form,

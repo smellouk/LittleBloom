@@ -2,14 +2,24 @@
 
 | | |
 |---|---|
-| Status | v2 — after Codex review rounds (see `DESIGN_REVIEW.md`) |
-| Source of truth for features | `docs/PRD.md` (v1.2) |
+| Status | v3 — parent-first visual and accessibility redesign |
+| Source of truth for features | `docs/PRD.md` |
 | Base | Material 3 (Compose Multiplatform `androidx.compose.material3`) |
 | Companion docs | `SCREENS.md` (per-screen specs), `DESIGN_REVIEW.md` (review log) |
 
 ---
 
-## 0. Inspiration and what we took from it
+## 0. Visual direction (v3)
+
+The v3 interface uses warm paper surfaces, a deep green primary accent, rounded rectangular
+controls, soft activity colours and clear title/body hierarchy. It keeps Material’s platform
+behaviour while replacing the default toolbar, navigation and preference-list presentation.
+The parent’s next task has priority over summaries and configuration. Avoid decorative dashboards,
+metrics that look like scores, and several equally prominent actions.
+
+See [REDESIGN_COVERAGE.md](REDESIGN_COVERAGE.md) for the screen/state review matrix.
+
+### Historical inspiration
 
 Reference: *"Baby Tracker & Parenting App UI Design ✦ Newborn Care Log"* by Sahil Dobariya / Heloxone
 Design Studio on Dribbble (shot 26965035). A plain HTTP fetch is blocked by a bot challenge; the
@@ -33,7 +43,7 @@ shot **was viewed** through a real browser session on 2026-11-25. Dribbble lists
 | Floating, translucent "glass" bottom bar with 4 items | We need 5 tabs (PRD §5); blur is expensive in CMP and hurts contrast. Use the standard M3 `NavigationBar` |
 | Large hero illustration on Home | Wastes the first screen; at 3 am the dashboard must show data. Illustrations only in empty states/onboarding, drawn in-house and released under the project licence |
 | Bottle / Solid feed types, ml amounts, "%" insights | Out of MVP scope (breastfeeding only) and drifts toward interpretation |
-| Saturated violet `#9042EE` | Too vivid for night use; we use a muted violet `#65499C` (light) and amber in Night |
+| Saturated violet `#9042EE` | Too vivid for night use; we use a muted violet `#315F50` (light) and amber in Night |
 
 ---
 
@@ -89,10 +99,10 @@ ours, which would leak into Night. Additional roles:
 
 | M3 role | Light | Dark | Night |
 |---|---|---|---|
-| surfaceVariant | `#E6E0E8` | `#36343B` | `#281E18` |
+| surfaceVariant | `#E5E6DE` | `#303B33` | `#281E18` |
 | surfaceTint | = primary | = primary | = primary |
-| surfaceDim | `#DED8DD` | `#141218` | `#0D0907` |
-| surfaceBright | `#FDF8FC` | `#3B383E` | `#2E231C` |
+| surfaceDim | `#DADDD2` | `#131A16` | `#0D0907` |
+| surfaceBright | `#FAF8F2` | `#354138` | `#2E231C` |
 | scrim | `#000000` | `#000000` | `#000000` |
 | *Fixed roles (if exposed by the M3 version used) | = the matching `*Container` / `on*Container` of the same theme | | |
 
@@ -114,17 +124,17 @@ every type also has its own icon and text label.
 | Token | Light | Dark | Night |
 |---|---|---|---|
 | feeding | `#9A3F6A` | `#FFAFD0` | `#D79A9A` |
-| feedingContainer / onFeedingContainer | `#FFD8E7` / `#3D0022` | `#7B2852` / `#FFD8E7` | `#3A1F1F` / `#E8BDB8` |
+| feedingContainer / onFeedingContainer | `#F4E0DC` / `#3D0022` | `#7B2852` / `#F4E0DC` | `#3A1F1F` / `#E8BDB8` |
 | diaperWet | `#21628A` | `#93CCFA` | `#9FB0A8` |
-| diaperWetContainer / on… | `#CCE5FF` / `#001D31` | `#004A6E` / `#CCE5FF` | `#1F2624` / `#C3CFC8` |
+| diaperWetContainer / on… | `#E2ECEB` / `#001D31` | `#004A6E` / `#E2ECEB` | `#1F2624` / `#C3CFC8` |
 | diaperDirty | `#7B5800` | `#EDC14E` | `#C9A76A` |
-| diaperDirtyContainer / on… | `#FFE08F` / `#261A00` | `#5C4200` / `#FFE08F` | `#32270F` / `#E0C796` |
+| diaperDirtyContainer / on… | `#F0E5CC` / `#261A00` | `#5C4200` / `#F0E5CC` | `#32270F` / `#E0C796` |
 | sleep | `#4A5A9C` | `#B8C4FF` | `#B1A2C0` |
-| sleepContainer / on… | `#DDE1FF` / `#00164E` | `#324282` / `#DDE1FF` | `#2A2230` / `#D0C3DA` |
+| sleepContainer / on… | `#E4E6F0` / `#00164E` | `#324282` / `#E4E6F0` | `#2A2230` / `#D0C3DA` |
 | symptom | `#2B6A64` | `#A0D1C9` | `#A7B08A` |
-| symptomContainer / on… | `#BCEDE5` / `#00201D` | `#0F504B` / `#BCEDE5` | `#262A17` / `#CBD2AE` |
+| symptomContainer / on… | `#DCEBE0` / `#00201D` | `#0F504B` / `#DCEBE0` | `#262A17` / `#CBD2AE` |
 | growth | `#4A6A2C` | `#B0D391` | `#BFAE7C` |
-| growthContainer / on… | `#CCEFAB` / `#0F2000` | `#335117` / `#CCEFAB` | `#2E2814` / `#DCCD9F` |
+| growthContainer / on… | `#E5EBCF` / `#0F2000` | `#335117` / `#E5EBCF` | `#2E2814` / `#DCCD9F` |
 | **emergency** | `#B71C1C` | `#D32F2F` | `#B83A2C` |
 | **onEmergency** | `#FFFFFF` | `#FFFFFF` | `#FFE3DC` |
 | emergencyContainer / on… | `#FFE2DE` / `#5F0B0B` | `#5C1414` / `#FFDAD6` | `#3E120D` / `#F4B4A6` |
@@ -137,33 +147,14 @@ journal action, not an alarm.
 Night record colours are intentionally close to each other (desaturated, warm). In Night, the icon
 and label carry the distinction; colour is a secondary hint.
 
-### 2.4 Contrast verification (computed, WCAG 2.x relative-luminance formula)
+### 2.4 Contrast verification
 
-Computed with a script (sRGB → linear → `L = 0.2126R + 0.7152G + 0.0722B`, ratio
-`(L1+0.05)/(L2+0.05)`), not by eye. 150 pairs checked, **0 failures**. Thresholds: 4.5:1 for text,
-3:1 for non-text UI (icons, outlines, chart lines; WCAG 1.4.11). Selected key pairs:
+`core/designsystem/src/commonTest/.../ContrastTest.kt` checks rendered colour roles in Light,
+Dark and Night: text ≥ 4.5:1, control outlines and activity icons ≥ 3:1 across all surface roles.
+It also checks primary/secondary containers, activity containers, warning and emergency colours,
+and inverse snackbar text/actions. Disabled controls are excluded; colour never carries meaning
+on its own. The palette tables are an inventory; automated tests validate the current values.
 
-| Pair | Light | Dark | Night |
-|---|---|---|---|
-| onSurface / surface (body text) | 16.27 | 14.35 | 8.09 |
-| onSurfaceVariant / surface (secondary text) | 8.91 | 10.91 | 6.36 |
-| onSurfaceVariant / surfaceContainerHighest | 7.21 | 7.20 | 5.23 |
-| onPrimary / primary (filled button) | 7.03 | 7.72 | 7.95 |
-| onPrimaryContainer / primaryContainer | 13.32 | 7.69 | 8.30 |
-| primary / surface (text button, link) | 6.70 | 10.91 | 9.22 |
-| outline / surface (field border, 3:1) | 4.28 | 5.89 | 3.94 |
-| onEmergency / emergency (Call 112 button) | 6.57 | 4.98 | 4.69 |
-| emergency / surface (emergency icon/outline, 3:1) | 6.26 | 3.73 | 3.47 |
-| onWarningContainer / warningContainer | 14.98 | 9.92 | 8.66 |
-| inversePrimary / inverseSurface (snackbar Undo) | 7.73 | 5.43 | 5.18 |
-| on{Type}Container / {type}Container (min of 6 types) | 13.26 | 7.08 | 8.89 |
-| {type} accent / surface (min of 6 types, 3:1) | 5.90 | 10.85 | 8.31 |
-
-Every pair, per theme, is listed in **Appendix A**.
-
-Re-run the check whenever a token changes (see Appendix A for the method).
-
----
 
 ## 3. Typography
 
@@ -228,11 +219,11 @@ Rules:
 
 | Token | Radius | Use |
 |---|---|---|
-| extraSmall | 8 dp | Text fields, small tags |
-| small | 12 dp | Chips, snackbars |
-| medium | 16 dp | List cards, timeline row containers |
+| extraSmall | 12 dp | Text fields, small tags |
+| small | 16 dp | Chips, snackbars |
+| medium | 20 dp | List cards, timeline row containers |
 | large | 24 dp | Stat cards, quick-action tiles, sheets (top corners) |
-| extraLarge | 32 dp | Feeding timer side buttons, dialogs |
+| extraLarge | 24 dp | Feeding timer side buttons, dialogs |
 | full | 50 % | Icon bubbles, FAB, pills, nav indicator |
 
 ### 4.2 Spacing — 4 dp grid
@@ -242,7 +233,7 @@ Rules:
 - Screen horizontal padding: 16 dp (compact), 24 dp (medium width ≥ 600 dp).
 - Gap between cards: 12 dp. Card inner padding: 16 dp.
 - Min touch target: **48 × 48 dp** for everything; **56 dp** height for primary buttons; **≥ 96 dp**
-  height for the feeding side buttons and the Home "Start feeding" buttons.
+  height for timer side buttons; feeding start buttons are ≥ 72 dp and Home’s primary ≥ 56 dp.
 - Spacing between adjacent targets ≥ 8 dp (reduces mis-taps when exhausted).
 - Compact controls (filter chips, time-shortcut chips, ⓘ icons, steppers, attachment remove ×,
   "Show as table" toggle) each get a **visible or invisible 48 × 48 dp hit region that does not
@@ -340,53 +331,35 @@ All sizes in dp. "Night:" notes only where behaviour differs from Dark.
 
 ### 8.1 Top app bar (all main tabs)
 
-- `TopAppBar` (small, start-aligned title) on every main tab, Home included. Height 64.
-- **Trailing actions (fixed order, every main tab):** `[Night toggle]` (Home + Feeding only)
-  `[Emergency]`. The emergency action is always the right-most item → one tap from every main
-  screen (PRD FR-12).
-- **Emergency action**: `FilledTonalButton`-style pill, 48 high, `emergencyContainer` background,
-  `onEmergencyContainer` icon `emergency` + label "Notfall" / "Emergency". The **label is always
-  visible**. When title + actions don't fit on one row (large font scale, long DE titles), the
-  screen switches to `MediumTopAppBar` (title on its own row below the actions), so the emergency
-  pill keeps its label. `contentDescription` "Notfall-Informationen" / "Emergency information".
-- Uses the container (not the saturated red) to stay calm on every screen; the full red appears
-  only on the Emergency screen itself.
+A custom, content-sized two-row header replaces fixed-height Material app bars. The first row
+holds Back, the quiet brand mark, contextual controls and the always-labelled Emergency action.
+The second row holds the full, start-aligned title and optional baby identity. No fixed-height
+medium toolbar, ellipsis or scaled-down title. Emergency appears within the first three
+screen-reader stops. Onboarding/legal flow headers use the same spacing and wrapping pattern.
 
 ### 8.2 Bottom navigation
 
-- M3 `NavigationBar`, 5 items, `surfaceContainer`. **Labels always shown** on every item. Height
-  80 at 100 %, grows with content (labels may wrap to 2 lines; centred). Known limit: at 200 %
-  a 5-item bar on a 360 dp phone gives each label ~72 dp; the short labels below fit on 2 lines at
-  24 sp. The current screen's full title is always shown in the top bar at full scale.
-- Labels (short keys, separate from screen titles):
-
-| Key | EN | DE |
-|---|---|---|
-| nav_home | Home | Start |
-| nav_feeding | Feeding | Stillen |
-| nav_symptoms | Symptoms | Symptome |
-| nav_growth | Growth | Wachstum |
-| nav_settings | Settings | Optionen *(screen title: "Einstellungen")* |
-
-  "Einstellungen" (≈ 84 dp at 12 sp) does not fit a 72 dp slot on a 360 dp phone, hence the
-  shorter nav label "Optionen" (open question for the user, see `DESIGN_REVIEW.md`).
-- Feeding tab shows a small dot badge (no number) while a feeding timer runs; Growth tab shows the
-  dot while a sleep session runs (sleep lives under Growth per PRD §5).
+Five stable destinations: Home/Start, Feeding/Stillen, Journal/Tagebuch, Growth/Wachstum and
+Settings/Optionen. A soft rectangular selected background and icon/text identify the current tab.
+At ordinary font scales all labels wrap naturally. At ≥ 150 % the icons keep their full touch
+regions and accessible names; the selected destination has a full-width, full-scale label below
+the row. Do not auto-size or shrink labels to fit five columns. Running timers retain their
+labelled dot state. Minimum tab target is 48 dp; the row uses a 56 dp minimum height.
 
 ### 8.3 Recording actions (Home) and the feeding start row (Feeding)
 
 Home is for seeing the day and recording; the Feeding tab owns side choice and the timer
 (2026-11-25 Home review, PRD FR-02).
 
-1. **Home "Record something"** — `Start feeding` (primary: `feedingContainer` fill, no border) ·
+1. **Home "Quick record"** — `Start feeding` (primary: `feedingContainer` fill, no border) ·
    `Log diaper` · `Start sleep` · `Add observation` (quiet: `surfaceContainerLow`, 1 dp `outline`,
    24 dp icon in `onSurfaceVariant`, no icon bubble). `medium` shape, min 56 high for the
-   primary and 48 for the others; two equal columns with an 8 dp gap only when every label fits
+   primary and 48 for the others. The primary always occupies a full row above the secondary actions; two equal columns with an 8 dp gap only when every label fits
    on one line at half width, otherwise one column (always at font scale ≥ 1.5). A lone last tile takes the full width (never a blank cell).
    Start feeding navigates to the Feeding root (2 taps to a feed) and is hidden while one runs.
    Running sleep becomes a full-width block "Sleeping · 42 min ›" with a separate
    `[Stop & save sleep]` (`LbSecondaryButton`).
-2. **Feeding start row** (Feeding tab only) — two large buttons side by side, each ≥ 96 high,
+2. **Feeding start row** (Feeding tab only) — two large buttons side by side, each ≥ 72 high,
    `large` shape: `[ L  Start left ]  [ R  Start right ]`, `feedingContainer`, with the neutral
    "Last finished: Left" line above. Pinned bottom bar directly above the navigation bar,
    content-sized, visible on arrival at any font scale. While a feeding runs the same area holds
@@ -493,8 +466,8 @@ exists; shown only when reminders are on or paused):
 
 ### 8.9 Empty states
 
-- Centered column, max width 320: small in-house spot illustration (≤ 120 dp, decorative, drawn
-  in its own colours with `Image`, never tinted, hidden from screen readers) · `titleMedium` one
+- Quiet rounded panel, centred column, max width 320: small in-house spot illustration (≤ 96 dp, decorative, drawn
+  in its own colours with `Image`, never tinted, hidden from screen readers and omitted at large text) · `titleMedium` one
   line · `bodyLarge` one sentence · one primary button.
 - Tone: inviting, not guilt-inducing. "No feedings recorded yet today." + "Start feeding". Never
   "You haven't logged…".
@@ -510,7 +483,8 @@ exists; shown only when reminders are on or paused):
   observation"), Growth ("Messung" / "Add measurement"), Feeding history ("Nachtragen" / "Add past
   feeding"). Collapses to icon-only on scroll **only** when reduced motion is off; content
   description keeps the label.
-- FAB never overlaps the last list item: lists get 88 dp bottom padding.
+- FAB labels wrap without auto-sizing. Lists retain generous bottom clearance and are checked at
+  200 % on 360 dp. Save/action bars use IME padding so the keyboard cannot cover the action.
 
 ### 8.11 Dialogs
 
@@ -549,7 +523,10 @@ exists; shown only when reminders are on or paused):
 
 ### 8.14 Forms & pickers
 
-- Text fields: `OutlinedTextField`, label always visible (no placeholder-only).
+- Text fields: warm filled paper with a clear outlined boundary, 16 dp corner, always-visible
+  label (no placeholder-only). Date/time controls stack when their values do not fit.
+- Settings and About use the same padded preference rows, decorative icon tiles, supporting
+  text and trailing chevron/switch. At large text switches move below the text.
 - Time/date default to **now**; edit via M3 `TimePicker` (24 h, `is24Hour = true`) and
   `DatePicker`. Quick chips for past times: "Jetzt", "−15 min", "−30 min", "−1 h".
 - Numeric inputs: `KeyboardType.Decimal`, accept both `,` and `.` as decimal separator, display in
@@ -751,7 +728,7 @@ object LittleBloomTheme {
   - Android 12+: call `UiModeManager.setApplicationNightMode(MODE_NIGHT_YES)` whenever the user's
     mode is Dark, Night **or Night-on-schedule** (any time of day), so the system splash and window
     background use the dark `values-night` resources. Splash background `#0D0907` in
-    `values-night` (Night-compatible for Dark users too), `#FDF8FC` otherwise. A dark splash in the
+    `values-night` (Night-compatible for Dark users too), `#FAF8F2` otherwise. A dark splash in the
     daytime is harmless; a light one at 3 am is not. Android 8–11: same via
     `AppCompatDelegate.setDefaultNightMode` + window background.
   - iOS: the launch screen is static and follows the **system** appearance; we set its
@@ -789,190 +766,13 @@ object LittleBloomTheme {
 
 ---
 
-## Appendix A — Full contrast table (generated)
+## Appendix A — Validation sources
 
-Method: Python script implementing WCAG 2.x relative luminance:
+The current palette is defined in `ColorSchemes.kt` and `ExtendedColors.kt`. `ContrastTest`
+checks those actual values rather than a second copied palette. Luminance uses linear sRGB,
+contrast = `(max(L1,L2) + .05) / (min(L1,L2) + .05)`.
 
-```python
-def lum(hex):
-    r, g, b = (int(hex[i:i+2], 16) / 255 for i in (1, 3, 5))
-    f = lambda c: c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
-
-def ratio(a, b):
-    hi, lo = sorted((lum(a), lum(b)), reverse=True)
-    return (hi + 0.05) / (lo + 0.05)
-```
-
-Required: 4.5:1 text, 3.0:1 non-text UI.
-
-### A.1 Light
-| Foreground | Background | Ratio | Required | Result |
-|---|---|---|---|---|
-| onPrimary `#FFFFFF` | primary `#65499C` | 7.03:1 | 4.5:1 | PASS |
-| onPrimaryContainer `#21005D` | primaryContainer `#EADDFF` | 13.32:1 | 4.5:1 | PASS |
-| onSecondaryContainer `#311300` | secondaryContainer `#FFDCC6` | 13.32:1 | 4.5:1 | PASS |
-| onTertiaryContainer `#002113` | tertiaryContainer `#C2ECD2` | 13.22:1 | 4.5:1 | PASS |
-| onSurface `#1D1B20` | surface `#FDF8FC` | 16.27:1 | 4.5:1 | PASS |
-| onSurfaceVariant `#49454E` | surface `#FDF8FC` | 8.91:1 | 4.5:1 | PASS |
-| onSurface `#1D1B20` | surfaceContainerLow `#F8F2F8` | 15.49:1 | 4.5:1 | PASS |
-| onSurfaceVariant `#49454E` | surfaceContainerLow `#F8F2F8` | 8.49:1 | 4.5:1 | PASS |
-| onSurface `#1D1B20` | surfaceContainerHighest `#E6E0E8` | 13.17:1 | 4.5:1 | PASS |
-| onSurfaceVariant `#49454E` | surfaceContainerHighest `#E6E0E8` | 7.21:1 | 4.5:1 | PASS |
-| primary `#65499C` | surface `#FDF8FC` | 6.70:1 | 4.5:1 | PASS |
-| primary `#65499C` | surfaceContainerLow `#F8F2F8` | 6.38:1 | 4.5:1 | PASS |
-| secondary `#8B4F24` | surface `#FDF8FC` | 6.17:1 | 3.0:1 | PASS |
-| outline `#7A757F` | surface `#FDF8FC` | 4.28:1 | 3.0:1 | PASS |
-| outline `#7A757F` | surfaceContainerLow `#F8F2F8` | 4.07:1 | 3.0:1 | PASS |
-| error `#B3261E` | surface `#FDF8FC` | 6.23:1 | 4.5:1 | PASS |
-| onError `#FFFFFF` | error `#B3261E` | 6.54:1 | 4.5:1 | PASS |
-| onErrorContainer `#410E0B` | errorContainer `#F9DEDC` | 12.77:1 | 4.5:1 | PASS |
-| inverseOnSurface `#F5EFF7` | inverseSurface `#322F35` | 11.65:1 | 4.5:1 | PASS |
-| inversePrimary `#D0BCFF` | inverseSurface `#322F35` | 7.73:1 | 4.5:1 | PASS |
-| onSurfaceVariant `#49454E` | surfaceContainerHigh `#ECE6ED` | 7.62:1 | 4.5:1 | PASS |
-| primary `#65499C` | surfaceContainer `#F2ECF3` | 6.05:1 | 4.5:1 | PASS |
-| onEmergency `#FFFFFF` | emergency `#B71C1C` | 6.57:1 | 4.5:1 | PASS |
-| emergency `#B71C1C` | surface `#FDF8FC` | 6.26:1 | 3.0:1 | PASS |
-| onEmergencyContainer `#5F0B0B` | emergencyContainer `#FFE2DE` | 11.16:1 | 4.5:1 | PASS |
-| emergency `#B71C1C` | surfaceContainer `#F2ECF3` | 5.65:1 | 3.0:1 | PASS |
-| primary `#65499C` | surfaceContainerHighest `#E6E0E8` | 5.42:1 | 3.0:1 | PASS |
-| onSurface `#1D1B20` | surfaceContainer `#F2ECF3` | 14.69:1 | 4.5:1 | PASS |
-| onSurfaceVariant `#49454E` | surfaceContainer `#F2ECF3` | 8.05:1 | 4.5:1 | PASS |
-| onSurface `#1D1B20` | surfaceContainerHigh `#ECE6ED` | 13.91:1 | 4.5:1 | PASS |
-| onWarningContainer `#261A00` | warningContainer `#FFEFC7` | 14.98:1 | 4.5:1 | PASS |
-| warning `#7A5900` | surface `#FDF8FC` | 6.14:1 | 3.0:1 | PASS |
-| onFeedingContainer `#3D0022` | feedingContainer `#FFD8E7` | 13.29:1 | 4.5:1 | PASS |
-| feeding `#9A3F6A` | surface `#FDF8FC` | 6.08:1 | 3.0:1 | PASS |
-| feeding `#9A3F6A` | surfaceContainerLow `#F8F2F8` | 5.78:1 | 3.0:1 | PASS |
-| onDiaperWetContainer `#001D31` | diaperWetContainer `#CCE5FF` | 13.29:1 | 4.5:1 | PASS |
-| diaperWet `#21628A` | surface `#FDF8FC` | 6.29:1 | 3.0:1 | PASS |
-| diaperWet `#21628A` | surfaceContainerLow `#F8F2F8` | 5.99:1 | 3.0:1 | PASS |
-| onDiaperDirtyContainer `#261A00` | diaperDirtyContainer `#FFE08F` | 13.26:1 | 4.5:1 | PASS |
-| diaperDirty `#7B5800` | surface `#FDF8FC` | 6.18:1 | 3.0:1 | PASS |
-| diaperDirty `#7B5800` | surfaceContainerLow `#F8F2F8` | 5.88:1 | 3.0:1 | PASS |
-| onSleepContainer `#00164E` | sleepContainer `#DDE1FF` | 13.30:1 | 4.5:1 | PASS |
-| sleep `#4A5A9C` | surface `#FDF8FC` | 6.19:1 | 3.0:1 | PASS |
-| sleep `#4A5A9C` | surfaceContainerLow `#F8F2F8` | 5.89:1 | 3.0:1 | PASS |
-| onSymptomContainer `#00201D` | symptomContainer `#BCEDE5` | 13.38:1 | 4.5:1 | PASS |
-| symptom `#2B6A64` | surface `#FDF8FC` | 5.98:1 | 3.0:1 | PASS |
-| symptom `#2B6A64` | surfaceContainerLow `#F8F2F8` | 5.69:1 | 3.0:1 | PASS |
-| onGrowthContainer `#0F2000` | growthContainer `#CCEFAB` | 13.45:1 | 4.5:1 | PASS |
-| growth `#4A6A2C` | surface `#FDF8FC` | 5.90:1 | 3.0:1 | PASS |
-| growth `#4A6A2C` | surfaceContainerLow `#F8F2F8` | 5.62:1 | 3.0:1 | PASS |
-
-Relative luminance of onSurface text: Y = 0.011
-
-
-### A.2 Dark
-| Foreground | Background | Ratio | Required | Result |
-|---|---|---|---|---|
-| onPrimary `#371E73` | primary `#D0BCFF` | 7.72:1 | 4.5:1 | PASS |
-| onPrimaryContainer `#EADDFF` | primaryContainer `#4D3383` | 7.69:1 | 4.5:1 | PASS |
-| onSecondaryContainer `#FFDCC6` | secondaryContainer `#6E390F` | 7.23:1 | 4.5:1 | PASS |
-| onTertiaryContainer `#C2ECD2` | tertiaryContainer `#284E3B` | 7.23:1 | 4.5:1 | PASS |
-| onSurface `#E6E0E9` | surface `#141218` | 14.35:1 | 4.5:1 | PASS |
-| onSurfaceVariant `#CAC4D0` | surface `#141218` | 10.91:1 | 4.5:1 | PASS |
-| onSurface `#E6E0E9` | surfaceContainerLow `#1D1B20` | 13.17:1 | 4.5:1 | PASS |
-| onSurfaceVariant `#CAC4D0` | surfaceContainerLow `#1D1B20` | 10.02:1 | 4.5:1 | PASS |
-| onSurface `#E6E0E9` | surfaceContainerHighest `#36343B` | 9.47:1 | 4.5:1 | PASS |
-| onSurfaceVariant `#CAC4D0` | surfaceContainerHighest `#36343B` | 7.20:1 | 4.5:1 | PASS |
-| primary `#D0BCFF` | surface `#141218` | 10.91:1 | 4.5:1 | PASS |
-| primary `#D0BCFF` | surfaceContainerLow `#1D1B20` | 10.02:1 | 4.5:1 | PASS |
-| secondary `#FFB785` | surface `#141218` | 10.95:1 | 3.0:1 | PASS |
-| outline `#948F99` | surface `#141218` | 5.89:1 | 3.0:1 | PASS |
-| outline `#948F99` | surfaceContainerLow `#1D1B20` | 5.41:1 | 3.0:1 | PASS |
-| error `#FFB4AB` | surface `#141218` | 10.95:1 | 4.5:1 | PASS |
-| onError `#690005` | error `#FFB4AB` | 7.72:1 | 4.5:1 | PASS |
-| onErrorContainer `#FFDAD6` | errorContainer `#93000A` | 7.24:1 | 4.5:1 | PASS |
-| inverseOnSurface `#322F35` | inverseSurface `#E6E0E9` | 10.17:1 | 4.5:1 | PASS |
-| inversePrimary `#65499C` | inverseSurface `#E6E0E9` | 5.43:1 | 4.5:1 | PASS |
-| onSurfaceVariant `#CAC4D0` | surfaceContainerHigh `#2B2930` | 8.42:1 | 4.5:1 | PASS |
-| primary `#D0BCFF` | surfaceContainer `#211F26` | 9.56:1 | 4.5:1 | PASS |
-| onEmergency `#FFFFFF` | emergency `#D32F2F` | 4.98:1 | 4.5:1 | PASS |
-| emergency `#D32F2F` | surface `#141218` | 3.73:1 | 3.0:1 | PASS |
-| onEmergencyContainer `#FFDAD6` | emergencyContainer `#5C1414` | 10.38:1 | 4.5:1 | PASS |
-| emergency `#D32F2F` | surfaceContainer `#211F26` | 3.27:1 | 3.0:1 | PASS |
-| primary `#D0BCFF` | surfaceContainerHighest `#36343B` | 7.20:1 | 3.0:1 | PASS |
-| onSurface `#E6E0E9` | surfaceContainer `#211F26` | 12.57:1 | 4.5:1 | PASS |
-| onSurfaceVariant `#CAC4D0` | surfaceContainer `#211F26` | 9.56:1 | 4.5:1 | PASS |
-| onSurface `#E6E0E9` | surfaceContainerHigh `#2B2930` | 11.08:1 | 4.5:1 | PASS |
-| onWarningContainer `#FFEFC7` | warningContainer `#4A3800` | 9.92:1 | 4.5:1 | PASS |
-| warning `#F0C04A` | surface `#141218` | 10.93:1 | 3.0:1 | PASS |
-| onFeedingContainer `#FFD8E7` | feedingContainer `#7B2852` | 7.16:1 | 4.5:1 | PASS |
-| feeding `#FFAFD0` | surface `#141218` | 10.89:1 | 3.0:1 | PASS |
-| feeding `#FFAFD0` | surfaceContainerLow `#1D1B20` | 10.00:1 | 3.0:1 | PASS |
-| onDiaperWetContainer `#CCE5FF` | diaperWetContainer `#004A6E` | 7.36:1 | 4.5:1 | PASS |
-| diaperWet `#93CCFA` | surface `#141218` | 10.85:1 | 3.0:1 | PASS |
-| diaperWet `#93CCFA` | surfaceContainerLow `#1D1B20` | 9.97:1 | 3.0:1 | PASS |
-| onDiaperDirtyContainer `#FFE08F` | diaperDirtyContainer `#5C4200` | 7.30:1 | 4.5:1 | PASS |
-| diaperDirty `#EDC14E` | surface `#141218` | 10.92:1 | 3.0:1 | PASS |
-| diaperDirty `#EDC14E` | surfaceContainerLow `#1D1B20` | 10.03:1 | 3.0:1 | PASS |
-| onSleepContainer `#DDE1FF` | sleepContainer `#324282` | 7.28:1 | 4.5:1 | PASS |
-| sleep `#B8C4FF` | surface `#141218` | 10.96:1 | 3.0:1 | PASS |
-| sleep `#B8C4FF` | surfaceContainerLow `#1D1B20` | 10.06:1 | 3.0:1 | PASS |
-| onSymptomContainer `#BCEDE5` | symptomContainer `#0F504B` | 7.22:1 | 4.5:1 | PASS |
-| symptom `#A0D1C9` | surface `#141218` | 11.03:1 | 3.0:1 | PASS |
-| symptom `#A0D1C9` | surfaceContainerLow `#1D1B20` | 10.13:1 | 3.0:1 | PASS |
-| onGrowthContainer `#CCEFAB` | growthContainer `#335117` | 7.08:1 | 4.5:1 | PASS |
-| growth `#B0D391` | surface `#141218` | 11.13:1 | 3.0:1 | PASS |
-| growth `#B0D391` | surfaceContainerLow `#1D1B20` | 10.22:1 | 3.0:1 | PASS |
-
-Relative luminance of onSurface text: Y = 0.760
-
-
-### A.3 Night
-| Foreground | Background | Ratio | Required | Result |
-|---|---|---|---|---|
-| onPrimary `#2A1800` | primary `#D9A86C` | 7.95:1 | 4.5:1 | PASS |
-| onPrimaryContainer `#E8C49A` | primaryContainer `#3D2A16` | 8.30:1 | 4.5:1 | PASS |
-| onSecondaryContainer `#DDB89C` | secondaryContainer `#352218` | 8.19:1 | 4.5:1 | PASS |
-| onTertiaryContainer `#CFCA9F` | tertiaryContainer `#2C2A16` | 8.69:1 | 4.5:1 | PASS |
-| onSurface `#BFA083` | surface `#0D0907` | 8.09:1 | 4.5:1 | PASS |
-| onSurfaceVariant `#A88D76` | surface `#0D0907` | 6.36:1 | 4.5:1 | PASS |
-| onSurface `#BFA083` | surfaceContainerLow `#140E0B` | 7.81:1 | 4.5:1 | PASS |
-| onSurfaceVariant `#A88D76` | surfaceContainerLow `#140E0B` | 6.14:1 | 4.5:1 | PASS |
-| onSurface `#BFA083` | surfaceContainerHighest `#281E18` | 6.65:1 | 4.5:1 | PASS |
-| onSurfaceVariant `#A88D76` | surfaceContainerHighest `#281E18` | 5.23:1 | 4.5:1 | PASS |
-| primary `#D9A86C` | surface `#0D0907` | 9.22:1 | 4.5:1 | PASS |
-| primary `#D9A86C` | surfaceContainerLow `#140E0B` | 8.90:1 | 4.5:1 | PASS |
-| secondary `#C99A7A` | surface `#0D0907` | 7.92:1 | 3.0:1 | PASS |
-| outline `#806B5B` | surface `#0D0907` | 3.94:1 | 3.0:1 | PASS |
-| outline `#806B5B` | surfaceContainerLow `#140E0B` | 3.80:1 | 3.0:1 | PASS |
-| error `#E89A84` | surface `#0D0907` | 8.86:1 | 4.5:1 | PASS |
-| onError `#2E0C04` | error `#E89A84` | 8.02:1 | 4.5:1 | PASS |
-| onErrorContainer `#F0B9A8` | errorContainer `#4A1C12` | 8.33:1 | 4.5:1 | PASS |
-| inverseOnSurface `#1A120E` | inverseSurface `#BFA083` | 7.54:1 | 4.5:1 | PASS |
-| inversePrimary `#4A2C0A` | inverseSurface `#BFA083` | 5.18:1 | 4.5:1 | PASS |
-| onSurfaceVariant `#A88D76` | surfaceContainerHigh `#201813` | 5.61:1 | 4.5:1 | PASS |
-| primary `#D9A86C` | surfaceContainer `#19120E` | 8.61:1 | 4.5:1 | PASS |
-| onEmergency `#FFE3DC` | emergency `#B83A2C` | 4.69:1 | 4.5:1 | PASS |
-| emergency `#B83A2C` | surface `#0D0907` | 3.47:1 | 3.0:1 | PASS |
-| onEmergencyContainer `#F4B4A6` | emergencyContainer `#3E120D` | 9.19:1 | 4.5:1 | PASS |
-| emergency `#B83A2C` | surfaceContainer `#19120E` | 3.24:1 | 3.0:1 | PASS |
-| primary `#D9A86C` | surfaceContainerHighest `#281E18` | 7.58:1 | 3.0:1 | PASS |
-| onSurface `#BFA083` | surfaceContainer `#19120E` | 7.56:1 | 4.5:1 | PASS |
-| onSurfaceVariant `#A88D76` | surfaceContainer `#19120E` | 5.94:1 | 4.5:1 | PASS |
-| onSurface `#BFA083` | surfaceContainerHigh `#201813` | 7.13:1 | 4.5:1 | PASS |
-| onWarningContainer `#E9CB8E` | warningContainer `#3A2C0E` | 8.66:1 | 4.5:1 | PASS |
-| warning `#D7AE5A` | surface `#0D0907` | 9.53:1 | 3.0:1 | PASS |
-| onFeedingContainer `#E8BDB8` | feedingContainer `#3A1F1F` | 8.89:1 | 4.5:1 | PASS |
-| feeding `#D79A9A` | surface `#0D0907` | 8.48:1 | 3.0:1 | PASS |
-| feeding `#D79A9A` | surfaceContainerLow `#140E0B` | 8.18:1 | 3.0:1 | PASS |
-| onDiaperWetContainer `#C3CFC8` | diaperWetContainer `#1F2624` | 9.61:1 | 4.5:1 | PASS |
-| diaperWet `#9FB0A8` | surface `#0D0907` | 8.73:1 | 3.0:1 | PASS |
-| diaperWet `#9FB0A8` | surfaceContainerLow `#140E0B` | 8.43:1 | 3.0:1 | PASS |
-| onDiaperDirtyContainer `#E0C796` | diaperDirtyContainer `#32270F` | 8.92:1 | 4.5:1 | PASS |
-| diaperDirty `#C9A76A` | surface `#0D0907` | 8.70:1 | 3.0:1 | PASS |
-| diaperDirty `#C9A76A` | surfaceContainerLow `#140E0B` | 8.40:1 | 3.0:1 | PASS |
-| onSleepContainer `#D0C3DA` | sleepContainer `#2A2230` | 9.12:1 | 4.5:1 | PASS |
-| sleep `#B1A2C0` | surface `#0D0907` | 8.31:1 | 3.0:1 | PASS |
-| sleep `#B1A2C0` | surfaceContainerLow `#140E0B` | 8.02:1 | 3.0:1 | PASS |
-| onSymptomContainer `#CBD2AE` | symptomContainer `#262A17` | 9.38:1 | 4.5:1 | PASS |
-| symptom `#A7B08A` | surface `#0D0907` | 8.70:1 | 3.0:1 | PASS |
-| symptom `#A7B08A` | surfaceContainerLow `#140E0B` | 8.40:1 | 3.0:1 | PASS |
-| onGrowthContainer `#DCCD9F` | growthContainer `#2E2814` | 9.29:1 | 4.5:1 | PASS |
-| growth `#BFAE7C` | surface `#0D0907` | 9.03:1 | 3.0:1 | PASS |
-| growth `#BFAE7C` | surfaceContainerLow `#140E0B` | 8.71:1 | 3.0:1 | PASS |
-
-Relative luminance of onSurface text: Y = 0.379
-
+Accessibility reference: [W3C Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow)
+and [WCAG 2.2](https://www.w3.org/TR/WCAG22/). These inform the review; passing screenshots and
+contrast tests is not a claim of full WCAG compliance or a substitute for assistive-technology
+and parent usability testing.

@@ -22,7 +22,7 @@ class OnboardingScreenshotTest : LbScreenshotTest() {
 
     private fun capture(
         name: String,
-        fontScales: List<Float> = listOf(1f),
+        fontScales: List<Float> = listOf(1f, 2f),
         state: () -> OnboardingUiState,
     ) = captureThemed("onboarding/$name", fontScales = fontScales, padding = 0) {
         OnboardingScreen(state(), onAction = {}, onEmergency = {}, onReadDocument = {}, onLink = {})

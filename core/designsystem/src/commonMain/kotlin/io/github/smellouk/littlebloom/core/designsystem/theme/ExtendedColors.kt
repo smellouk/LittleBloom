@@ -59,12 +59,12 @@ public enum class LbRecordType { Feeding, DiaperWet, DiaperDirty, Sleep, Symptom
 
 internal val LightExtendedColors =
     LittleBloomColors(
-        feeding = LbColorRole(Color(0xFF9A3F6A), Color(0xFFFFD8E7), Color(0xFF3D0022)),
-        diaperWet = LbColorRole(Color(0xFF21628A), Color(0xFFCCE5FF), Color(0xFF001D31)),
-        diaperDirty = LbColorRole(Color(0xFF7B5800), Color(0xFFFFE08F), Color(0xFF261A00)),
-        sleep = LbColorRole(Color(0xFF4A5A9C), Color(0xFFDDE1FF), Color(0xFF00164E)),
-        symptom = LbColorRole(Color(0xFF2B6A64), Color(0xFFBCEDE5), Color(0xFF00201D)),
-        growth = LbColorRole(Color(0xFF4A6A2C), Color(0xFFCCEFAB), Color(0xFF0F2000)),
+        feeding = LbColorRole(Color(0xFF9A3F6A), Color(0xFFF4E0DC), Color(0xFF3D0022)),
+        diaperWet = LbColorRole(Color(0xFF21628A), Color(0xFFE2ECEB), Color(0xFF001D31)),
+        diaperDirty = LbColorRole(Color(0xFF7B5800), Color(0xFFF0E5CC), Color(0xFF261A00)),
+        sleep = LbColorRole(Color(0xFF4A5A9C), Color(0xFFE4E6F0), Color(0xFF00164E)),
+        symptom = LbColorRole(Color(0xFF2B6A64), Color(0xFFDCEBE0), Color(0xFF00201D)),
+        growth = LbColorRole(Color(0xFF4A6A2C), Color(0xFFE5EBCF), Color(0xFF0F2000)),
         emergency = LbColorRole(Color(0xFFB71C1C), Color(0xFFFFE2DE), Color(0xFF5F0B0B)),
         onEmergency = Color(0xFFFFFFFF),
         warning = LbColorRole(Color(0xFF7A5900), Color(0xFFFFEFC7), Color(0xFF261A00)),
