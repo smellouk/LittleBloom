@@ -17,7 +17,7 @@ import kotlin.time.Instant
  * (docs/REMINDERS.md §4).
  */
 public interface AlarmScheduler {
-    /** [babyName] is shown by the alert ("Feeding reminder · Mila"). */
+    /** [babyName] is the alert display name; empty means omit it for lock-screen privacy. */
     public suspend fun schedule(babyId: RecordId, babyName: String, slot: AlarmSlot, at: Instant)
 
     public suspend fun cancel(babyId: RecordId, slot: AlarmSlot)

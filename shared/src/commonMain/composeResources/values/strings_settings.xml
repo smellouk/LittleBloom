@@ -63,4 +63,6 @@
     <string name="profile_error_length">Please check the length — it looks like a typo.</string>
     <string name="settings_start_page">Start page</string>
     <string name="settings_start_page_supporting">Used when opening the app afresh. Returning to the app keeps your place.</string>
+    <string name="settings_show_baby_name">Show baby’s name on the lock screen</string>
+    <string name="settings_show_baby_name_supporting">Turn off to hide names in alerts.</string>
 </resources>

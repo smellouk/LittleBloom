@@ -74,8 +74,16 @@ slot**; scheduling is idempotent (same baby and slot replaces) and never touches
 | `ReminderActions` | `reconcile()`, `onAlarmFired(babyId, slot)`, `snooze(babyId, d)`, `startFeedingFromReminder(babyId, side)`, `babyName(babyId)` |
 | `ReminderNotifier` | `showReminder(babyId, babyName, side)`, `cancelReminder(babyId)`, `showRunningFeeding(babyId, babyName?, …)`, `hideRunningFeeding(babyId)` |
 
-Alert copy names the baby: "Feeding reminder · Mila" / "Still-Erinnerung · Mila" (notification,
-AlarmKit alert, in-app alarm screen). Alerts of different babies never replace each other.
+Alert copy names the baby by default: "Feeding reminder · Mila" / "Still-Erinnerung · Mila".
+Settings → Privacy → “Show baby’s name on the lock screen” is on by default. Off: Android
+notifications (including ongoing feeds) use `VISIBILITY_PRIVATE` and a public version with no
+name; the full-screen alarm name appears after unlock and disappears again when locked. iOS
+notification and AlarmKit titles omit names altogether. The coordinator passes an empty display
+name to the scheduling ports when off; baby ids, slot ids, times and action routing are unchanged.
+Changing the setting reschedules PLANNED, SNOOZE and upcoming fixed-time alerts and silently
+refreshes posted Android notifications. iOS replaces upcoming titles even if their dates match;
+old delivered named notifications are cleared when applying the hidden-name choice. Alerts of
+different babies never replace each other.
 
 ## 4. Platform implementation
 
@@ -169,14 +177,21 @@ pause skips fixed; pause clamps interval; disabled; DST spring-forward / fall-ba
 (`Europe/Berlin`); midnight wrap; time-zone change; snooze doesn't change PLANNED; editing/deleting
 last feeding. Per baby (`ReminderCoordinatorMultiBabyTest`): twins scheduled from their own plans
 and feedings; one baby's fire/snooze/feeding never touches the other; tandem start; archived and
-deleted babies cancelled; unknown baby is stale; upcoming limit shared.
+deleted babies cancelled; unknown baby is stale; upcoming limit shared. Privacy: absent preference
+keeps names on; turning it off reschedules planned/snooze/upcoming alerts without changing times
+or baby routing; posted Android notifications get a generic public version without ringing again;
+the full-screen ViewModel hides/reveals the name as keyguard state changes. Settings persistence,
+ViewModel toggle and EN/DE screenshots (including 200 % text) cover the preference itself.
 
 **Instrumented (Android):** alarm registered with `AlarmManager` (via `ShadowAlarmManager` in
 Robolectric + one emulator test); boot receiver reschedules.
 
 **Manual release checklist (real devices):** Pixel (stock), Samsung (One UI), Xiaomi (HyperOS),
 iPhone on iOS 26 and on iOS 17/18. Scenarios: app swiped away, phone locked 2 h, Do-Not-Disturb,
-reboot, silent switch (iOS), low battery mode.
+reboot, silent switch (iOS), low battery mode. With the name preference off, check notification,
+AlarmKit and Android full-screen copy while locked; unlock/relock Android and check both twins’
+actions still route correctly. Change the preference with upcoming alerts already scheduled and
+check those titles too (including iOS notification fallback).
 
 **E2E (Maestro):** debug-only setting "Fire test reminder in 10 s" → assert notification and
 "Start feeding" action.

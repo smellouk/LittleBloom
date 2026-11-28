@@ -22,6 +22,7 @@ class SettingsRepositoryImplTest {
     fun observeSettings_emptyStorage_emitsDefaults() =
         runTest {
             val repo = SettingsRepositoryImpl(storage, TestDispatchers(UnconfinedTestDispatcher(testScheduler)))
+            assertEquals(true, repo.currentSettings.showBabyNameOnLockScreen)
             repo.observeSettings().test { assertEquals(AppSettings(), awaitItem()) }
         }
 
@@ -40,6 +41,7 @@ class SettingsRepositoryImplTest {
                     lastSeenVersionCode = 100,
                     appLockEnabled = true,
                     secureScreenEnabled = true,
+                    showBabyNameOnLockScreen = false,
                     firstUseAt = Instant.parse("2026-01-01T08:00:00Z"),
                     backupTipDismissed = true,
                     startPage = StartPage.FEEDING,
@@ -112,6 +114,7 @@ class SettingsRepositoryImplTest {
             val repo = SettingsRepositoryImpl(storage, TestDispatchers(UnconfinedTestDispatcher(testScheduler)))
             repo.update { it.copy(themeMode = ThemeMode.DARK) }
             repo.clear()
+            assertEquals(true, repo.currentSettings.showBabyNameOnLockScreen)
             repo.observeSettings().test { assertEquals(AppSettings(), awaitItem()) }
             assertEquals(emptySet(), storage.keys)
         }

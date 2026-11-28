@@ -52,6 +52,8 @@ public data class AppSettings(
      * first non-archived baby.
      */
     val activeBabyId: RecordId? = null,
+    /** Include the baby name in lock-screen alerts (on by default to distinguish twins). */
+    val showBabyNameOnLockScreen: Boolean = true,
 ) {
     public val onboardingCompleted: Boolean get() = onboardingStep == OnboardingStep.DONE
 }

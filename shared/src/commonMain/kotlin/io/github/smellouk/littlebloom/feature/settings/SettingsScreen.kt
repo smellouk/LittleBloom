@@ -93,6 +93,8 @@ import io.github.smellouk.littlebloom.resources.settings_reminders_paused
 import io.github.smellouk.littlebloom.resources.settings_secure_screen
 import io.github.smellouk.littlebloom.resources.settings_secure_screen_supporting
 import io.github.smellouk.littlebloom.resources.settings_secure_screen_supporting_ios
+import io.github.smellouk.littlebloom.resources.settings_show_baby_name
+import io.github.smellouk.littlebloom.resources.settings_show_baby_name_supporting
 import io.github.smellouk.littlebloom.resources.settings_start_page
 import io.github.smellouk.littlebloom.resources.settings_start_page_supporting
 import io.github.smellouk.littlebloom.resources.settings_theme
@@ -115,6 +117,7 @@ object SettingsTags {
     const val START_PAGE = "settings_start_page"
     const val BACKUP = "settings_backup"
     const val EXPORT = "settings_export"
+    const val SHOW_BABY_NAME = "settings_show_baby_name"
     const val SECURE_SCREEN = "settings_secure_screen"
     const val CRASH_REPORTS = "settings_crash_reports"
     const val DELETE_ALL = "settings_delete_all"
@@ -201,6 +204,10 @@ fun SettingsScreen(
             )
 
             SettingsGroupHeader(stringResource(Res.string.settings_group_privacy))
+            BabyNamePrivacySetting(
+                showName = state.showBabyNameOnLockScreen,
+                onCheckedChange = { onAction(SettingsAction.SetShowBabyNameOnLockScreen(it)) },
+            )
             SettingsSwitchRow(
                 title = stringResource(Res.string.settings_secure_screen),
                 supporting =
@@ -588,4 +595,16 @@ private fun BabySettingsRows(
             modifier = Modifier.testTag(SettingsTags.BABIES),
         )
     }
+}
+
+@Composable
+internal fun BabyNamePrivacySetting(showName: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    SettingsSwitchRow(
+        title = stringResource(Res.string.settings_show_baby_name),
+        supporting = stringResource(Res.string.settings_show_baby_name_supporting),
+        icon = Icons.Rounded.ChildCare,
+        checked = showName,
+        onCheckedChange = onCheckedChange,
+        modifier = Modifier.testTag(SettingsTags.SHOW_BABY_NAME),
+    )
 }

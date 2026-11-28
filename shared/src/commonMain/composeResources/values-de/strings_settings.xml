@@ -62,4 +62,6 @@
     <string name="profile_error_length">Bitte prüfe die Größe – sie sieht nach einem Tippfehler aus.</string>
     <string name="settings_start_page">Startseite</string>
     <string name="settings_start_page_supporting">Gilt, wenn du die App neu öffnest. Kehrst du zur App zurück, bleibst du, wo du warst.</string>
+    <string name="settings_show_baby_name">Namen deines Babys auf dem Sperrbildschirm anzeigen</string>
+    <string name="settings_show_baby_name_supporting">Schalte dies aus, um Namen in Hinweisen auszublenden.</string>
 </resources>

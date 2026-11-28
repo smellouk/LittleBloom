@@ -31,6 +31,7 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 - Learn about laryngomalacia (FR-26), available from Settings and Journal: bundled EN/DE
   resources, source-language labels and a browser confirmation once per app session. Includes
   a weekly CI link checker. Resource selection and safety copy require clinical review.
+- Settings → Privacy: optional hiding of baby names in lock-screen reminder alerts and feeding notifications (on by default).
 - Multiple babies (twins or more, PRD FR-25): every record belongs to a baby; a fast switcher
   (header chip + sheet, one-tap swap with two babies, hidden with one baby); tandem feeding with
   one running strip and ongoing notification per baby; feeding reminders per baby whose alerts

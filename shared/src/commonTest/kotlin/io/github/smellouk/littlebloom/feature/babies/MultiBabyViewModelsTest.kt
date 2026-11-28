@@ -291,6 +291,7 @@ class MultiBabyViewModelsTest {
                     env.feedings,
                     env.clock,
                     env.timeZone,
+                    env.settings,
                     env.ticks.ticks,
                 )
             keepCollecting(vm.state)
@@ -319,6 +320,7 @@ class MultiBabyViewModelsTest {
                     env.feedings,
                     env.clock,
                     env.timeZone,
+                    env.settings,
                     env.ticks.ticks,
                 )
             keepCollecting(vm.state)

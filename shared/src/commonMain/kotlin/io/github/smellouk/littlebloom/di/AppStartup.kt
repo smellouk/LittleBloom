@@ -4,6 +4,7 @@ import co.touchlab.kermit.Logger
 import io.github.smellouk.littlebloom.core.data.backup.RestoreRecovery
 import io.github.smellouk.littlebloom.core.data.maintenance.DataPurger
 import io.github.smellouk.littlebloom.core.domain.platform.CrashReporter
+import io.github.smellouk.littlebloom.core.domain.platform.ReminderNotifier
 import io.github.smellouk.littlebloom.core.domain.reminder.ReminderCoordinator
 import io.github.smellouk.littlebloom.core.domain.repository.AttachmentStore
 import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
@@ -38,6 +39,14 @@ object AppStartup {
                 .map { it.crashReportingEnabled }
                 .distinctUntilChanged()
                 .collect { crashReporter.setEnabled(it) }
+        }
+        scope.launch {
+            koin
+                .get<SettingsRepository>()
+                .observeSettings()
+                .map { it.showBabyNameOnLockScreen }
+                .distinctUntilChanged()
+                .collect { koin.get<ReminderNotifier>().refreshLockScreenPrivacy() }
         }
         koin.get<ReminderCoordinator>().start()
         scope.launch {

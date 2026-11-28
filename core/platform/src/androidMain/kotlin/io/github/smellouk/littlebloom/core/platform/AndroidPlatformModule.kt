@@ -6,6 +6,7 @@ import io.github.smellouk.littlebloom.core.domain.platform.NotificationPermissio
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderHealthProvider
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderNotifier
 import io.github.smellouk.littlebloom.core.domain.platform.ScreenSecurity
+import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.platform.reminder.AndroidAlarmScheduler
 import io.github.smellouk.littlebloom.core.platform.reminder.AndroidReminderHealthProvider
 import io.github.smellouk.littlebloom.core.platform.reminder.AndroidReminderNotifier
@@ -24,7 +25,10 @@ import org.koin.dsl.module
  */
 public val androidPlatformModule: Module =
     module {
-        single { AndroidReminderNotifier(androidContext()) } bind ReminderNotifier::class
+        single {
+            val settings = get<SettingsRepository>()
+            AndroidReminderNotifier(androidContext()) { settings.currentSettings.showBabyNameOnLockScreen }
+        } bind ReminderNotifier::class
         single<AlarmScheduler> { AndroidAlarmScheduler(androidContext()) }
         single<ReminderHealthProvider> { AndroidReminderHealthProvider(androidContext(), get()) }
         single<ExternalActions> { AndroidExternalActions(androidContext()) }
