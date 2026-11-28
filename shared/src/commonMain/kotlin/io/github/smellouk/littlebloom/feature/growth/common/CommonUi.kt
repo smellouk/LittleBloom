@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import io.github.smellouk.littlebloom.core.designsystem.component.LbAdaptivePair
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTopAppBar
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
@@ -139,11 +140,21 @@ internal fun DateTimeFields(
 ) {
     var showDate by rememberSaveable { mutableStateOf(false) }
     var showTime by rememberSaveable { mutableStateOf(false) }
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3)) {
-        PickerButton(dateLabel, formats.dateLong(date), onClick = { showDate = true }, modifier = Modifier.weight(1f))
-        if (time != null) {
-            PickerButton(timeLabel, formats.time(time), onClick = { showTime = true }, modifier = Modifier.weight(1f))
-        }
+    if (time == null) {
+        PickerButton(
+            dateLabel,
+            formats.dateLong(date),
+            onClick = { showDate = true },
+            modifier = modifier.fillMaxWidth(),
+        )
+    } else {
+        LbAdaptivePair(
+            texts = listOf(formats.dateLong(date), formats.time(time)).map { it to MaterialTheme.typography.bodyLarge },
+            chrome = LbSpacing.s4 * 2,
+            modifier = modifier,
+            first = { PickerButton(dateLabel, formats.dateLong(date), onClick = { showDate = true }, modifier = it) },
+            second = { PickerButton(timeLabel, formats.time(time), onClick = { showTime = true }, modifier = it) },
+        )
     }
     if (showDate) {
         DatePickerDialogFor(date, onDismiss = { showDate = false }, onPicked = {

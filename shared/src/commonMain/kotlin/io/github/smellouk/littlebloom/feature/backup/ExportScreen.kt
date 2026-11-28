@@ -45,6 +45,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryBut
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.domain.backup.ExportFormat
 import io.github.smellouk.littlebloom.core.domain.backup.ExportSection
 import io.github.smellouk.littlebloom.core.domain.common.DispatcherProvider
@@ -297,7 +298,7 @@ internal fun ExportScreen(
             }
             if (state.busy) {
                 Text(stringResource(Res.string.export_busy), style = MaterialTheme.typography.bodyLarge)
-                LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (!LittleBloomTheme.reducedMotion) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
             state.problem?.let { problem ->
                 InfoNote(

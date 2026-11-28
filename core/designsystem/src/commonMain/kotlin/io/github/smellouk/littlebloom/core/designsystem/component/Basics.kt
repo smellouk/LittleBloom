@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -137,6 +138,7 @@ public fun LbPrimaryButton(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().heightIn(min = LbSizes.primaryButtonHeight),
         enabled = enabled,
+        shape = MaterialTheme.shapes.medium,
         colors = ButtonDefaults.buttonColors(containerColor = containerColor, contentColor = contentColor),
         contentPadding = PaddingValues(horizontal = LbSpacing.s6, vertical = LbSpacing.s3),
     ) {
@@ -157,6 +159,7 @@ public fun LbSecondaryButton(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().heightIn(min = LbSizes.primaryButtonHeight),
         enabled = enabled,
+        shape = MaterialTheme.shapes.medium,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         contentPadding = PaddingValues(horizontal = LbSpacing.s6, vertical = LbSpacing.s3),
     ) {
@@ -201,7 +204,7 @@ public fun LbPinnedBottomBar(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    Surface(modifier = modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(modifier = modifier.fillMaxWidth().imePadding(), color = MaterialTheme.colorScheme.surface) {
         Column(
             Modifier
                 .navigationBarsPadding()

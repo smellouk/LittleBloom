@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.LbDayHeader
+import io.github.smellouk.littlebloom.core.designsystem.component.LbLoadingState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSectionHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
@@ -75,7 +76,10 @@ internal fun LazyListScope.sleepContent(
     onEdit: (RecordId) -> Unit,
     onHistory: () -> Unit,
 ) {
-    if (state.loading) return
+    if (state.loading) {
+        item { LbLoadingState() }
+        return
+    }
     item(key = "sleep-timer") { SleepTimerCard(state, onAction, formats) }
     item(key = "sleep-summary") {
         Text(

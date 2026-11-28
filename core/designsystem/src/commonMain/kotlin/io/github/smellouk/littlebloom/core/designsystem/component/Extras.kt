@@ -3,12 +3,14 @@ package io.github.smellouk.littlebloom.core.designsystem.component
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
@@ -34,7 +36,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbElevation
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
@@ -53,6 +54,7 @@ public data class LbWhatsNewItem(
  * Non-modal, dismissible What's new card on Home (DESIGN_SYSTEM.md §8.18): up to 4 items (icon +
  * `titleMedium` + one `bodyMedium` sentence), "All updates →", close ✕ (48 dp) and "Got it".
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 public fun LbWhatsNewCard(
     title: String,
@@ -105,7 +107,10 @@ public fun LbWhatsNewCard(
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(end = LbSpacing.s3), horizontalArrangement = Arrangement.SpaceBetween) {
+            FlowRow(
+                Modifier.fillMaxWidth().padding(end = LbSpacing.s3),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
                 LbTextButton(allUpdatesLabel, onClick = onAllUpdates)
                 LbTextButton(gotItLabel, onClick = onGotIt)
             }
@@ -114,7 +119,6 @@ public fun LbWhatsNewCard(
 }
 
 private const val MAX_WHATS_NEW_ITEMS = 4
-private val FAB_LABEL_MIN_SIZE = 8.sp
 
 /**
  * Extended FAB with an always-visible label (Symptoms, Growth, Feeding history; never Home or
@@ -131,23 +135,10 @@ public fun LbExtendedFab(
 ) {
     val shadow = if (LittleBloomTheme.colors.isNight) LbElevation.level0 else LbElevation.fabShadow
     ExtendedFloatingActionButton(
-        // One line at any font scale: a long label (DE, 200 %) steps its size down instead of
-        // wrapping into a tall pill that covers the list.
-        text = {
-            Text(
-                label,
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                autoSize =
-                    TextAutoSize.StepBased(
-                        minFontSize = FAB_LABEL_MIN_SIZE,
-                        maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
-                    ),
-            )
-        },
+        text = { Text(label, style = MaterialTheme.typography.labelLarge) },
         icon = { Icon(icon, contentDescription = null) },
         onClick = onClick,
-        modifier = modifier.semantics { contentDescription = label },
+        modifier = modifier.widthIn(max = 320.dp).semantics { contentDescription = label },
         expanded = expanded || LittleBloomTheme.reducedMotion,
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,

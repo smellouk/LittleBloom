@@ -1,37 +1,43 @@
 package io.github.smellouk.littlebloom.core.designsystem.component
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumTopAppBar
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
+import io.github.smellouk.littlebloom.core.designsystem.resources.Res
+import io.github.smellouk.littlebloom.core.designsystem.resources.lb_brand_name
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The emergency entry point in every main tab's top bar (DESIGN_SYSTEM.md §8.1): a tonal pill in
@@ -57,7 +63,7 @@ public fun LbEmergencyAction(
             modifier
                 .heightIn(min = LbSizes.minTouchTarget)
                 .semantics { this.contentDescription = contentDescription },
-        shape = CircleShape,
+        shape = MaterialTheme.shapes.medium,
         colors = ButtonDefaults.buttonColors(containerColor = role.container, contentColor = role.onContainer),
         contentPadding = contentPadding,
     ) {
@@ -98,10 +104,10 @@ public fun LbNightModeToggle(
 /**
  * Top app bar of the main tabs. The emergency action is always the right-most item.
  *
- * At large font scale (≥ 1.3) it switches to a medium bar (title on its own row below the actions)
- * so the emergency pill keeps its label.
+ * The actions row precedes a wrapping title. Both rows are content-sized, so large text
+ * never creates a fixed-height toolbar or pushes Emergency out of the available width.
  *
- * @param centered `CenterAlignedTopAppBar` (Home) vs small `TopAppBar`.
+ * @param centered retained for source compatibility; titles now consistently align to the start.
  * @param navigationIcon e.g. back button.
  * @param actions extra actions placed *before* the emergency action (e.g. [LbNightModeToggle]).
  * @param emergencyAction usually [LbEmergencyAction].
@@ -114,50 +120,55 @@ public fun LbTopAppBar(
     title: String,
     emergencyAction: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    centered: Boolean = false,
+    @Suppress("UNUSED_PARAMETER") centered: Boolean = false,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     titleContent: (@Composable () -> Unit)? = null,
 ) {
-    val colors =
-        TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-        )
-    val resolvedTitle: @Composable () -> Unit = titleContent ?: { Text(title) }
-    val allActions: @Composable RowScope.() -> Unit = {
-        actions()
-        Row(Modifier.padding(end = LbSpacing.s2)) { emergencyAction() }
-    }
-    when {
-        LocalDensity.current.fontScale >= LARGE_FONT_SCALE ->
-            MediumTopAppBar(
-                title = resolvedTitle,
-                modifier = modifier,
-                navigationIcon = navigationIcon,
-                actions = allActions,
-                colors = colors,
-            )
-        centered ->
-            CenterAlignedTopAppBar(
-                title = resolvedTitle,
-                modifier = modifier,
-                navigationIcon = navigationIcon,
-                actions = allActions,
-                colors = colors,
-            )
-        else ->
-            TopAppBar(
-                title = resolvedTitle,
-                modifier = modifier,
-                navigationIcon = navigationIcon,
-                actions = allActions,
-                colors = colors,
-            )
+    // Content-sized in every theme and locale: no fixed Material toolbar heights or hidden title.
+    Column(
+        modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .statusBarsPadding()
+            .padding(horizontal = LbSpacing.s4, vertical = LbSpacing.s2),
+        verticalArrangement = Arrangement.spacedBy(LbSpacing.s1),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            navigationIcon()
+            Row(
+                Modifier.weight(1f).clearAndSetSemantics {},
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
+            ) {
+                LbIconBubble(
+                    Icons.Rounded.Spa,
+                    MaterialTheme.colorScheme.primaryContainer,
+                    MaterialTheme.colorScheme.onPrimaryContainer,
+                    size = 32.dp,
+                )
+                if (!lbIsLargeFontScale()) {
+                    Text(
+                        stringResource(Res.string.lb_brand_name),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) { actions() }
+            emergencyAction()
+        }
+        ProvideTextStyle(MaterialTheme.typography.titleLarge) {
+            Box(
+                Modifier.fillMaxWidth().padding(bottom = LbSpacing.s2).semantics { heading() },
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                if (titleContent != null) titleContent() else Text(title, color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
     }
 }
-
-private const val LARGE_FONT_SCALE = 1.3f
 
 @Preview
 @Composable

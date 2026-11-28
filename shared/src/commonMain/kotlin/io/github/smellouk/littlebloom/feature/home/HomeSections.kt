@@ -195,22 +195,17 @@ internal fun RecordSomething(
     SectionLabel(stringResource(Res.string.home_record_something))
     val sleeping = state.sleepRunning
     if (sleeping != null) SleepRunningBlock(sleeping, onAction)
+    if (state.running == null) {
+        ActionTile(
+            stringResource(Res.string.home_start_feeding),
+            LbIcons.Feeding,
+            onClick = { onAction(HomeAction.StartFeeding) },
+            modifier = Modifier.fillMaxWidth().testTag(HomeTestTags.START_FEEDING),
+            primary = true,
+        )
+    }
     val cells =
         buildList {
-            if (state.running == null) {
-                val label = stringResource(Res.string.home_start_feeding)
-                add(
-                    ActionCell(label) { m ->
-                        ActionTile(
-                            label,
-                            LbIcons.Feeding,
-                            onClick = { onAction(HomeAction.StartFeeding) },
-                            modifier = m.testTag(HomeTestTags.START_FEEDING),
-                            primary = true,
-                        )
-                    },
-                )
-            }
             val diaper = stringResource(Res.string.home_tile_diaper)
             add(
                 ActionCell(diaper) { m ->
@@ -306,7 +301,8 @@ private fun ActionTile(
                 tint = if (primary) feeding.onContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(24.dp),
             )
-            Text(label, style = MaterialTheme.typography.titleMedium)
+            Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            if (primary) LbChevron()
         }
     }
 }

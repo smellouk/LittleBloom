@@ -1,3 +1,9 @@
+> **v3 redesign:** shared presentation and large-text rules are in DESIGN_SYSTEM.md and
+> REDESIGN_COVERAGE.md. Home puts Quick record before the last-feed overview, with one full-width
+> feeding action. Feeding’s detailed summary is collapsed until requested. All screens inherit
+> the warm palette, wrapping content-sized headers, consistent form controls and accessible
+> navigation. Existing safety wording and business rules remain the source of truth below.
+
 # Little Bloom — Screen Specifications
 
 Companion to `DESIGN_SYSTEM.md` (tokens & components) and `docs/PRD.md` (requirements).

@@ -1,22 +1,34 @@
 package io.github.smellouk.littlebloom.core.designsystem.component
 
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -63,67 +75,78 @@ public fun <K> LbNavigationBar(
     onSelect: (K) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Five labels share the width. Rather than break a word ("Feedi/ng") at large font scales,
-    // every label uses the largest size at which the longest one fits on one line.
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val base = MaterialTheme.typography.labelMedium
-    BoxWithConstraints(modifier) {
-        val slotPx = with(density) { (maxWidth / items.size.coerceAtLeast(1) - NAV_LABEL_PADDING).toPx() }
-        val widest = items.maxOfOrNull { measurer.measure(it.label, base, softWrap = false).size.width } ?: 0
-        val shrink = if (widest > slotPx && widest > 0) slotPx / widest else 1f
-        val labelStyle =
-            if (shrink <
-                1f
-            ) {
-                base.copy(fontSize = base.fontSize * shrink, lineHeight = base.lineHeight * shrink)
-            } else {
-                base
-            }
-        NavigationBarContent(items, selectedKey, onSelect, labelStyle)
-    }
-}
-
-@Composable
-private fun <K> NavigationBarContent(
-    items: List<LbNavItem<K>>,
-    selectedKey: K,
-    onSelect: (K) -> Unit,
-    labelStyle: TextStyle,
-) {
-    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-        items.forEach { item ->
-            val selected = item.key == selectedKey
-            NavigationBarItem(
-                selected = selected,
-                onClick = { onSelect(item.key) },
-                modifier = if (item.testTag != null) Modifier.testTag(item.testTag) else Modifier,
-                alwaysShowLabel = true,
-                icon = {
-                    BadgedBox(badge = { if (item.showDot) Badge(containerColor = MaterialTheme.colorScheme.primary) }) {
-                        Icon(
-                            if (selected) item.selectedIcon else item.icon,
-                            contentDescription = if (item.showDot) item.dotDescription else null,
-                        )
+    val large = LocalDensity.current.fontScale >= 1.5f
+    Surface(modifier = modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(Modifier.navigationBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                items.forEach { item ->
+                    val selected = item.key == selectedKey
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = 56.dp)
+                            .clip(MaterialTheme.shapes.medium)
+                            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                            .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(item.key) })
+                            .then(if (item.testTag != null) Modifier.testTag(item.testTag) else Modifier)
+                            .semantics(mergeDescendants = true) {
+                                contentDescription =
+                                    listOfNotNull(
+                                        item.label,
+                                        item.dotDescription.takeIf { item.showDot },
+                                    ).joinToString(", ")
+                            }.padding(vertical = 8.dp, horizontal = 2.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        BadgedBox(
+                            badge = { if (item.showDot) Badge(containerColor = MaterialTheme.colorScheme.primary) },
+                        ) {
+                            Icon(
+                                if (selected) item.selectedIcon else item.icon,
+                                contentDescription = null,
+                                tint =
+                                    if (selected) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
+                        if (!large) {
+                            Text(
+                                item.label,
+                                style = MaterialTheme.typography.labelMedium,
+                                textAlign = TextAlign.Center,
+                                color =
+                                    if (selected) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                modifier = Modifier.clearAndSetSemantics {},
+                            )
+                        }
                     }
-                },
-                label = {
-                    Text(item.label, style = labelStyle, textAlign = TextAlign.Center, maxLines = 1)
-                },
-                colors =
-                    NavigationBarItemDefaults.colors(
-                        indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
-                        selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
-            )
+                }
+            }
+            // At large text the selected destination gets the full width; icon targets and spoken
+            // labels remain available for all five tabs. Text is never reduced to fit a slot.
+            if (large) {
+                items.firstOrNull { it.key == selectedKey }?.let {
+                    Text(
+                        it.label,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp).clearAndSetSemantics {},
+                    )
+                }
+            }
         }
     }
 }
-
-private val NAV_LABEL_PADDING = 8.dp
 
 @Preview
 @Composable

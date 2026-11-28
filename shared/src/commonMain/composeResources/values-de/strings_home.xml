@@ -55,7 +55,7 @@
     <string name="home_backup_tip_action">Jetzt sichern</string>
     <string name="home_backup_tip_dismiss">Ausblenden</string>
     <string name="home_start_feeding">Stillen starten</string>
-    <string name="home_record_something">Etwas eintragen</string>
+    <string name="home_record_something">Schnell eintragen</string>
     <string name="home_last_feed_started_ago">Letztes Stillen begann vor %1$s</string>
     <string name="home_last_feed_started_just_now">Letztes Stillen hat gerade begonnen</string>
     <string name="home_previous_feed">Vorheriges Stillen · %1$s</string>

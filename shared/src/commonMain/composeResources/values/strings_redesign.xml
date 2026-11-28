@@ -1,0 +1,5 @@
+<resources>
+    <string name="redesign_feeding_intro">Choose the side you’re recording. You can add a note while the timer runs.</string>
+    <string name="redesign_show_summary">Show today’s summary</string>
+    <string name="redesign_hide_summary">Hide summary</string>
+</resources>

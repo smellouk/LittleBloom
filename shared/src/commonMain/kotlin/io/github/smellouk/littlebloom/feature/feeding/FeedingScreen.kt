@@ -52,6 +52,9 @@ import io.github.smellouk.littlebloom.resources.feeding_timer_description
 import io.github.smellouk.littlebloom.resources.feeding_timer_description_paused
 import io.github.smellouk.littlebloom.resources.feeding_title
 import io.github.smellouk.littlebloom.resources.feeding_total_time
+import io.github.smellouk.littlebloom.resources.redesign_feeding_intro
+import io.github.smellouk.littlebloom.resources.redesign_hide_summary
+import io.github.smellouk.littlebloom.resources.redesign_show_summary
 import org.jetbrains.compose.resources.stringResource
 
 /** Feeding tab: the running timer while a feeding runs, otherwise the idle overview (SCREENS.md §3). */
@@ -188,13 +191,23 @@ private fun IdleContent(
     state: FeedingUiState,
     onAction: (FeedingAction) -> Unit,
 ) {
-    FeedingSummaryCard(
-        title = stringResource(Res.string.feeding_summary_today),
-        count = state.summary.count,
-        total = state.summary.total,
-        average = state.summary.average,
-        lastAt = state.summary.lastAt,
-        suggestedSide = state.suggestedSide,
+    var summaryExpanded by rememberSaveable { mutableStateOf(false) }
+    Text(stringResource(Res.string.redesign_feeding_intro), style = MaterialTheme.typography.bodyLarge)
+    if (summaryExpanded) {
+        FeedingSummaryCard(
+            title = stringResource(Res.string.feeding_summary_today),
+            modifier = Modifier.testTag("feeding_summary"),
+            count = state.summary.count,
+            total = state.summary.total,
+            average = state.summary.average,
+            lastAt = state.summary.lastAt,
+            suggestedSide = state.suggestedSide,
+        )
+    }
+    LbTextButton(
+        stringResource(if (summaryExpanded) Res.string.redesign_hide_summary else Res.string.redesign_show_summary),
+        onClick = { summaryExpanded = !summaryExpanded },
+        modifier = Modifier.testTag("feeding_summary_toggle"),
     )
     // One delivery warning: the full banner (a link per problem) replaces the card's qualifier.
     if (state.reminder.showDeliveryProblems) {

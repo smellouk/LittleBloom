@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,8 +31,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.smellouk.littlebloom.core.designsystem.resources.Res
+import io.github.smellouk.littlebloom.core.designsystem.resources.lb_loading
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Empty state (DESIGN_SYSTEM.md §8.9): centred column, max width 320: optional decorative
@@ -46,29 +51,36 @@ public fun LbEmptyState(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
-    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Column(
-            Modifier.widthIn(max = 320.dp).padding(vertical = LbSpacing.s6),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
-        ) {
-            if (illustration != null) {
-                LbIllustrationImage(illustration, Modifier.size(width = 120.dp, height = 90.dp))
-            }
-            Text(
-                title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                body,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-            if (actionLabel != null && onAction != null) {
-                LbPrimaryButton(actionLabel, onClick = onAction, modifier = Modifier.padding(top = LbSpacing.s2))
+    Surface(
+        modifier = modifier.fillMaxWidth().padding(vertical = LbSpacing.s3),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Box(Modifier.fillMaxWidth().padding(horizontal = LbSpacing.s4), contentAlignment = Alignment.Center) {
+            Column(
+                Modifier.widthIn(max = 320.dp).padding(vertical = LbSpacing.s6),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+            ) {
+                if (illustration != null && !lbIsLargeFontScale()) {
+                    LbIllustrationImage(illustration, Modifier.size(width = 96.dp, height = 72.dp))
+                }
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    body,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                if (actionLabel != null && onAction != null) {
+                    LbPrimaryButton(actionLabel, onClick = onAction, modifier = Modifier.padding(top = LbSpacing.s2))
+                }
             }
         }
     }
@@ -101,7 +113,10 @@ public fun LbDialogContent(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
-        Column(Modifier.padding(LbSpacing.s6), verticalArrangement = Arrangement.spacedBy(LbSpacing.s4)) {
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(LbSpacing.s6),
+            verticalArrangement = Arrangement.spacedBy(LbSpacing.s4),
+        ) {
             Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
             Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlowRow(
@@ -230,4 +245,15 @@ private fun FeedbackPreview() {
             LbUndoSnackbar("Feeding saved · 20 min", "Undo", onUndo = {})
         }
     }
+}
+
+/** A labelled, quiet loading state; local content must never leave a blank screen. */
+@Composable
+public fun LbLoadingState(modifier: Modifier = Modifier) {
+    Text(
+        stringResource(Res.string.lb_loading),
+        modifier = modifier.fillMaxWidth().padding(LbSpacing.s4),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }

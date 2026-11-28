@@ -82,7 +82,7 @@ fun captureThemed(
     name: String,
     themes: List<LbScreenshotTheme> = AllThemes,
     locales: List<LbScreenshotLocale> = AllLocales,
-    fontScales: List<Float> = listOf(1f),
+    fontScales: List<Float> = listOf(1f, 2f),
     padding: Int = 16,
     device: String = LB_SCREENSHOT_QUALIFIERS,
     content: @Composable () -> Unit,
@@ -90,9 +90,11 @@ fun captureThemed(
     val originalLocale = Locale.getDefault()
     try {
         for (locale in locales) {
-            RuntimeEnvironment.setQualifiers("${locale.tag}-$device")
             Locale.setDefault(Locale.forLanguageTag(locale.tag))
             for (fontScale in fontScales) {
+                val resolvedDevice =
+                    if (fontScale >= 2f && device == LB_SCREENSHOT_QUALIFIERS) LB_SMALL_DEVICE_QUALIFIERS else device
+                RuntimeEnvironment.setQualifiers("${locale.tag}-$resolvedDevice")
                 for (theme in themes) {
                     val scaleSuffix = if (fontScale == 1f) "" else "_fs$fontScale"
                     val file = File(screenshotDir, "${name}_${theme.suffix}_${locale.tag}$scaleSuffix.png")
