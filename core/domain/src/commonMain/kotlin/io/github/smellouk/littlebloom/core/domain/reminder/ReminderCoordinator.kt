@@ -7,6 +7,7 @@ import io.github.smellouk.littlebloom.core.domain.platform.UpcomingAlarmSchedule
 import io.github.smellouk.littlebloom.core.domain.repository.BabyRepository
 import io.github.smellouk.littlebloom.core.domain.repository.FeedingRepository
 import io.github.smellouk.littlebloom.core.domain.repository.ReminderRepository
+import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.model.AlarmSlot
 import io.github.smellouk.littlebloom.core.model.Baby
 import io.github.smellouk.littlebloom.core.model.BreastSide
@@ -49,8 +50,12 @@ public class ReminderCoordinator(
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
     private val scope: CoroutineScope,
+    private val settingsRepository: SettingsRepository,
     private val upcomingAlarmScheduler: UpcomingAlarmScheduler? = null,
 ) : ReminderActions {
+    private fun alertName(baby: Baby): String =
+        baby.name.takeIf { settingsRepository.currentSettings.showBabyNameOnLockScreen }.orEmpty()
+
     private val mutex = Mutex()
     private val feedingSession = FeedingSessionUseCases(feedingRepository, clock)
     private var observeJob: Job? = null
@@ -76,6 +81,8 @@ public class ReminderCoordinator(
                         } else {
                             combine(babies.map(::observeInputs)) { it.toList() }
                         }
+                    }.combine(settingsRepository.observeSettings()) { inputs, settings ->
+                        inputs to settings.showBabyNameOnLockScreen
                     }.distinctUntilChanged()
                     .collect { reconcile() }
             }
@@ -179,7 +186,7 @@ public class ReminderCoordinator(
             val until = clock.now() + duration
             val state = reminderRepository.observeState(babyId).first()
             reminderRepository.saveState(babyId, state.copy(snoozeUntil = until))
-            alarmScheduler.schedule(babyId, baby.name, AlarmSlot.SNOOZE, until)
+            alarmScheduler.schedule(babyId, alertName(baby), AlarmSlot.SNOOZE, until)
             knownBabies += babyId
         }
     }
@@ -230,7 +237,7 @@ public class ReminderCoordinator(
                 lastFiredAnchor = snapshot.state.lastFiredAt,
             )
         if (next != null) {
-            alarmScheduler.schedule(baby.id, baby.name, AlarmSlot.PLANNED, next)
+            alarmScheduler.schedule(baby.id, alertName(baby), AlarmSlot.PLANNED, next)
         } else {
             alarmScheduler.cancel(baby.id, AlarmSlot.PLANNED)
         }
@@ -244,7 +251,7 @@ public class ReminderCoordinator(
             }
             // A snooze missed while the device was off fires as soon as possible, like an overdue interval.
             snoozeUntil != null ->
-                alarmScheduler.schedule(baby.id, baby.name, AlarmSlot.SNOOZE, maxOf(snoozeUntil, snapshot.now))
+                alarmScheduler.schedule(baby.id, alertName(baby), AlarmSlot.SNOOZE, maxOf(snoozeUntil, snapshot.now))
             else -> alarmScheduler.cancel(baby.id, AlarmSlot.SNOOZE)
         }
     }
@@ -273,7 +280,7 @@ public class ReminderCoordinator(
                 baby.id,
             )
         } else {
-            scheduler.scheduleUpcoming(baby.id, baby.name, upcoming)
+            scheduler.scheduleUpcoming(baby.id, alertName(baby), upcoming)
         }
     }
 

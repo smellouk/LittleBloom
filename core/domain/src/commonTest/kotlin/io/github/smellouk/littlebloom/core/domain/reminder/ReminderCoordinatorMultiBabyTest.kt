@@ -8,6 +8,7 @@ import io.github.smellouk.littlebloom.core.testing.FakeAlarmScheduler
 import io.github.smellouk.littlebloom.core.testing.FakeBabyRepository
 import io.github.smellouk.littlebloom.core.testing.FakeFeedingRepository
 import io.github.smellouk.littlebloom.core.testing.FakeReminderRepository
+import io.github.smellouk.littlebloom.core.testing.FakeSettingsRepository
 import io.github.smellouk.littlebloom.core.testing.FakeUpcomingAlarmScheduler
 import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.SecondBabyId
@@ -47,15 +48,53 @@ class ReminderCoordinatorMultiBabyTest {
     private val feedings = FakeFeedingRepository()
     private val reminders = FakeReminderRepository()
     private val alarms = FakeAlarmScheduler()
+    private val settings = FakeSettingsRepository()
     private val upcoming = FakeUpcomingAlarmScheduler()
 
     private fun TestScope.subject() =
-        ReminderCoordinator(babies, feedings, reminders, alarms, clock, zone, backgroundScope, upcoming)
+        ReminderCoordinator(
+            babies,
+            feedings,
+            reminders,
+            alarms,
+            clock,
+            zone,
+            backgroundScope,
+            settings,
+            upcoming,
+        )
 
     private val mila = FixtureBabyId
     private val leo = SecondBabyId
 
     private fun interval(hours: Int) = ReminderPlan(enabled = true, interval = hours.hours)
+
+    @Test
+    fun privacyChanged_reschedulesPlannedSnoozeAndUpcomingWithoutChangingBabyRouting() =
+        runTest {
+            val subject = subject()
+            reminders.planOf(mila).value = ReminderPlan(enabled = true, fixedTimes = listOf(LocalTime(12, 0)))
+            reminders.planOf(leo).value = ReminderPlan(enabled = true, fixedTimes = listOf(LocalTime(13, 0)))
+            subject.start()
+            runCurrent()
+            assertEquals("Mila", alarms.names[mila])
+            assertEquals("Leo", alarms.names[leo])
+            val originalTimes = alarms.scheduledByBaby.toMap()
+            settings.update { it.copy(showBabyNameOnLockScreen = false) }
+            runCurrent()
+            assertEquals("", alarms.names[mila])
+            assertEquals("", alarms.names[leo])
+            assertEquals("", upcoming.names[mila])
+            assertEquals("", upcoming.names[leo])
+            assertEquals(originalTimes, alarms.scheduledByBaby)
+            subject.snooze(leo, 10.minutes)
+            assertEquals("", alarms.names[leo])
+            assertNotNull(alarms.scheduledAt(leo, AlarmSlot.SNOOZE))
+            settings.update { it.copy(showBabyNameOnLockScreen = true) }
+            runCurrent()
+            assertEquals("Mila", alarms.names[mila])
+            assertEquals("Leo", upcoming.names[leo])
+        }
 
     @Test
     fun reconcile_twoBabies_schedulesEachFromOwnPlanAndFeedings() =

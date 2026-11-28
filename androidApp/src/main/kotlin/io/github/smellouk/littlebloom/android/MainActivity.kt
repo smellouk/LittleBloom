@@ -1,6 +1,10 @@
 package io.github.smellouk.littlebloom.android
 
+import android.app.KeyguardManager
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -8,6 +12,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import io.github.smellouk.littlebloom.App
 import io.github.smellouk.littlebloom.core.platform.AndroidNotificationPermissionRequester
@@ -27,6 +32,16 @@ import org.koin.android.ext.android.inject
  * - applies FLAG_SECURE from [AndroidScreenSecurity].
  */
 class MainActivity : ComponentActivity() {
+    private val keyguard: KeyguardManager get() = getSystemService(KeyguardManager::class.java)
+    private val lockStateReceiver =
+        object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                PendingAppIntent.updateDeviceLocked(
+                    intent.action == Intent.ACTION_SCREEN_OFF || keyguard.isKeyguardLocked,
+                )
+            }
+        }
+
     private val permissionRequester: AndroidNotificationPermissionRequester by inject()
     private val screenSecurity: AndroidScreenSecurity by inject()
 
@@ -39,6 +54,17 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        PendingAppIntent.updateDeviceLocked(keyguard.isKeyguardLocked)
+        ContextCompat.registerReceiver(
+            this,
+            lockStateReceiver,
+            IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_USER_PRESENT)
+            },
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         permissionRequester.attach(launchNotificationPermission)
         if (savedInstanceState == null) {
             handleIntent(intent)
@@ -66,6 +92,16 @@ class MainActivity : ComponentActivity() {
         setContent { App() }
     }
 
+    override fun onResume() {
+        super.onResume()
+        PendingAppIntent.updateDeviceLocked(keyguard.isKeyguardLocked)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) PendingAppIntent.updateDeviceLocked(keyguard.isKeyguardLocked)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -80,6 +116,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        unregisterReceiver(lockStateReceiver)
         permissionRequester.detach(launchNotificationPermission)
         super.onDestroy()
     }

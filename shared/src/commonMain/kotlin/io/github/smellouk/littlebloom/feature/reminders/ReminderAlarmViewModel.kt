@@ -9,6 +9,7 @@ import io.github.smellouk.littlebloom.core.domain.feeding.latestFinished
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderNotifier
 import io.github.smellouk.littlebloom.core.domain.reminder.ReminderActions
 import io.github.smellouk.littlebloom.core.domain.repository.FeedingRepository
+import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.model.Baby
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.feature.feeding.everySecond
@@ -40,6 +41,9 @@ import kotlin.time.Duration.Companion.minutes
  */
 interface AlarmScreenRequests {
     val openAlarmScreen: StateFlow<Boolean>
+
+    /** Android keyguard state; iOS cannot show app windows over its lock screen. */
+    val deviceLocked: StateFlow<Boolean>
 
     /** The baby the alarm is for; null = the active baby (alerts of the single-baby version). */
     val alarmBabyId: StateFlow<String?>
@@ -88,6 +92,7 @@ class ReminderAlarmViewModel(
     feedingRepository: FeedingRepository,
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
+    private val settingsRepository: SettingsRepository,
     ticks: Flow<Unit> = everySecond(),
 ) : ViewModel() {
     private val busy = MutableStateFlow(false)
@@ -118,18 +123,25 @@ class ReminderAlarmViewModel(
 
     val state: StateFlow<ReminderAlarmUiState> =
         combine(
-            combine(requests.openAlarmScreen, baby) { open, baby -> open to baby },
+            combine(requests.openAlarmScreen, baby, requests.deviceLocked, settingsRepository.observeSettings()) {
+                open,
+                baby,
+                locked,
+                settings,
+                ->
+                Triple(open, baby, !locked || settings.showBabyNameOnLockScreen)
+            },
             baby.flatMapLatest { it?.let { b -> feedingSession.observeSuggestedNextSide(b.id) } ?: flowOf(null) },
             baby.flatMapLatest { b ->
                 b?.let { feedingRepository.observeAll(it.id).map { list -> list.latestFinished() } } ?: flowOf(null)
             },
             busy,
             ticks.onStart { emit(Unit) },
-        ) { (open, baby), suggested, last, busy, _ ->
+        ) { (open, baby, showName), suggested, last, busy, _ ->
             val now = clock.now()
             ReminderAlarmUiState(
                 open = open,
-                babyName = baby?.name,
+                babyName = baby?.name?.takeIf { showName },
                 now = now.toLocalDateTime(timeZoneProvider.current()).time,
                 suggestedSide = suggested,
                 lastFeedingAgo = last?.let { now - it.startedAt },

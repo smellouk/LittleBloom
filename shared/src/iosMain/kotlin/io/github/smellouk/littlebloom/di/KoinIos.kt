@@ -31,6 +31,8 @@ object KoinIos {
         // SwiftUI may re-create the App struct; starting Koin twice throws.
         if (started || KoinPlatform.getKoinOrNull() != null) return
         started = true
+        io.github.smellouk.littlebloom.core.platform.PendingAppIntent
+            .updateDeviceLocked(false)
         initKoin(
             platformModules =
                 listOf(

@@ -33,6 +33,40 @@ class AndroidReminderNotifierTest {
     private val leo = RecordId("leo")
 
     @Test
+    fun showReminder_namesHidden_publicVersionOmitsNameAndKeepsActions() {
+        val privateNotifier = AndroidReminderNotifier(context) { false }
+        privateNotifier.showReminder(mila, "Mila", null)
+        val full = reminder()
+        assertThat(full.visibility).isEqualTo(Notification.VISIBILITY_PRIVATE)
+        assertThat(full.extras.getString(Notification.EXTRA_TITLE)).isEqualTo("Feeding reminder · Mila")
+        assertThat(full.publicVersion.extras.getString(Notification.EXTRA_TITLE)).isEqualTo("Feeding reminder")
+        assertThat(full.publicVersion.actions.map { it.title.toString() })
+            .containsExactly("Start left", "Start right", "Snooze 10 min")
+    }
+
+    @Test
+    fun refreshPrivacy_existingAlertAndRunningNotification_areRedactedWithoutRinging() {
+        var showNames = true
+        val changingNotifier = AndroidReminderNotifier(context) { showNames }
+        changingNotifier.showReminder(mila, "Mila", null)
+        changingNotifier.showRunningFeeding(leo, "Leo", Instant.fromEpochMilliseconds(0), BreastSide.RIGHT)
+        showNames = false
+        changingNotifier.refreshLockScreenPrivacy()
+        notificationManager.activeNotifications.forEach { posted ->
+            assertThat(posted.notification.visibility).isEqualTo(Notification.VISIBILITY_PRIVATE)
+            val title =
+                posted.notification.publicVersion.extras
+                    .getString(Notification.EXTRA_TITLE)
+            assertThat(title == "Feeding" || title == "Feeding reminder").isTrue()
+            assertThat(posted.notification.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0).isTrue()
+        }
+        showNames = true
+        changingNotifier.refreshLockScreenPrivacy()
+        assertThat(reminder().visibility).isEqualTo(Notification.VISIBILITY_PUBLIC)
+        assertThat(reminder().publicVersion).isNull()
+    }
+
+    @Test
     fun ensureChannels_reminderChannel_isHighImportanceAlarmAudioWithVibration() {
         notifier.ensureChannels()
 

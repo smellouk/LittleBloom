@@ -9,6 +9,7 @@ import kotlin.time.Instant
  * [FixtureBabyId]. [calls] counts every call.
  */
 class FakeUpcomingAlarmScheduler : UpcomingAlarmScheduler {
+    val names = mutableMapOf<RecordId, String>()
     private val _scheduled = mutableMapOf<RecordId, List<Instant>>()
     val scheduledByBaby: Map<RecordId, List<Instant>> get() = _scheduled.toMap()
     val scheduled: List<Instant> get() = _scheduled[FixtureBabyId].orEmpty()
@@ -23,6 +24,7 @@ class FakeUpcomingAlarmScheduler : UpcomingAlarmScheduler {
         at: List<Instant>,
     ) {
         calls++
+        names[babyId] = babyName
         _scheduled[babyId] = at
     }
 

@@ -172,6 +172,9 @@ public interface ReminderRepository {
 }
 
 public interface SettingsRepository {
+    /** Latest local settings, including before any UI/observer starts. */
+    public val currentSettings: AppSettings
+
     public fun observeSettings(): Flow<AppSettings>
 
     public suspend fun update(transform: (AppSettings) -> AppSettings)

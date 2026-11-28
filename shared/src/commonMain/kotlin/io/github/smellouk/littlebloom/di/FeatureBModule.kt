@@ -22,6 +22,7 @@ import org.koin.dsl.module
 /** Adapter: core:platform's hand-over point, exposed to feature code through a feature-owned port. */
 internal object PendingAppIntentAlarmRequests : AlarmScreenRequests {
     override val openAlarmScreen: StateFlow<Boolean> get() = PendingAppIntent.openAlarmScreen
+    override val deviceLocked: StateFlow<Boolean> get() = PendingAppIntent.deviceLocked
     override val alarmBabyId: StateFlow<String?> get() = PendingAppIntent.alarmBabyId
 
     override fun alarmScreenClosed() {
@@ -56,7 +57,7 @@ internal val featureBModule: Module =
         viewModel { FeedingHistoryViewModel(get(), get(), get(), get(), get(), get()) }
         viewModel { params -> FeedingEditViewModel(params.getOrNull(), get(), get(), get(), get(), get()) }
         viewModel { ReminderSettingsViewModel(get(), get(), get(), get(), get(), get()) }
-        viewModel { ReminderAlarmViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
+        viewModel { ReminderAlarmViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModel { BabySwitcherViewModel(get(), get(), get(), get(), get()) }
         viewModel { DiaperLogViewModel(get(), get(), get(), get()) }
         viewModel { DiaperHistoryViewModel(get(), get(), get(), get()) }
