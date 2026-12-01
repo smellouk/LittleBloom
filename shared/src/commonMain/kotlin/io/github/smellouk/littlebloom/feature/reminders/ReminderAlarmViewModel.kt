@@ -9,7 +9,9 @@ import io.github.smellouk.littlebloom.core.domain.feeding.latestFinished
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderNotifier
 import io.github.smellouk.littlebloom.core.domain.reminder.ReminderActions
 import io.github.smellouk.littlebloom.core.domain.repository.FeedingRepository
+import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.model.Baby
+import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.feature.feeding.everySecond
 import kotlinx.coroutines.channels.Channel
@@ -50,6 +52,7 @@ interface AlarmScreenRequests {
 
 data class ReminderAlarmUiState(
     val open: Boolean = false,
+    val theme: BabyTheme = BabyTheme(),
     /** Whose reminder this is ("Feeding reminder · Mila"). */
     val babyName: String? = null,
     val now: LocalTime = LocalTime(0, 0),
@@ -88,6 +91,7 @@ class ReminderAlarmViewModel(
     feedingRepository: FeedingRepository,
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
+    settings: SettingsRepository,
     ticks: Flow<Unit> = everySecond(),
 ) : ViewModel() {
     private val busy = MutableStateFlow(false)
@@ -118,18 +122,21 @@ class ReminderAlarmViewModel(
 
     val state: StateFlow<ReminderAlarmUiState> =
         combine(
-            combine(requests.openAlarmScreen, baby) { open, baby -> open to baby },
+            combine(requests.openAlarmScreen, baby, settings.observeSettings()) { open, baby, preferences ->
+                Triple(open, baby, preferences.themeFor(baby?.id))
+            },
             baby.flatMapLatest { it?.let { b -> feedingSession.observeSuggestedNextSide(b.id) } ?: flowOf(null) },
             baby.flatMapLatest { b ->
                 b?.let { feedingRepository.observeAll(it.id).map { list -> list.latestFinished() } } ?: flowOf(null)
             },
             busy,
             ticks.onStart { emit(Unit) },
-        ) { (open, baby), suggested, last, busy, _ ->
+        ) { (open, baby, theme), suggested, last, busy, _ ->
             val now = clock.now()
             ReminderAlarmUiState(
                 open = open,
                 babyName = baby?.name,
+                theme = theme,
                 now = now.toLocalDateTime(timeZoneProvider.current()).time,
                 suggestedSide = suggested,
                 lastFeedingAgo = last?.let { now - it.startedAt },

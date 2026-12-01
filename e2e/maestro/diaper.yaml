@@ -10,6 +10,7 @@ name: diaper
     id: "home_diaper"
 - tapOn:
     id: "diaper_both"
-- assertVisible:
-    id: "home_diapers_today"
+- scrollUntilVisible:
+    element:
+      id: "home_diapers_today"
 - takeScreenshot: diaper_counts

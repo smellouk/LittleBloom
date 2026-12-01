@@ -79,6 +79,10 @@ AlarmKit alert, in-app alarm screen). Alerts of different babies never replace e
 
 ## 4. Platform implementation
 
+Android reminder and ongoing feeding notifications use the selected design’s accent and family
+thumbnail. Newly scheduled iOS local notifications attach the bundled family image and AlarmKit
+uses the scheduled baby’s accent. Both platforms look up the baby named on the alert, including their Night collection. The OS controls how much artwork a particular notification view shows.
+
 ### Android
 
 - `AlarmManager.setAlarmClock(info, pendingIntent)` — exempt from Doze, shows alarm icon.

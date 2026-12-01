@@ -10,6 +10,7 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 ## [Unreleased]
 
 ### Changed
+- Home opens with the active baby’s illustrated family scene, last feeding and quick log. Each baby has a saved illustration collection and display mode, including a matching Night scene. Theme is available on Welcome and in Settings → Appearance. Reminders use the scheduled baby’s artwork. The launcher has a new otter icon.
 - Parent-first visual redesign across all screens: warm paper and green palette, content-sized
   headers, readable navigation, full-width primary recording action, simpler Feeding summary,
   consistent preference rows, calmer empty states and keyboard-aware save bars. All screen-state
@@ -27,6 +28,9 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
   "Call 112 immediately if your baby has:"; Night-theme buttons are outlined; better 200 % text.
 
 ### Added
+
+- Android’s ongoing feeding notification freezes the elapsed time while paused. Tapping it opens the recorded baby’s timer.
+- Ongoing feeds on iPhone now show a Live Activity with elapsed time, feeding side and the baby’s artwork on the Lock Screen and Dynamic Island. Tap it to reopen that feeding timer.
 - Learn about laryngomalacia (FR-26), available from Settings and Journal: bundled EN/DE
   resources, source-language labels and a browser confirmation once per app session. Includes
   a weekly CI link checker. Resource selection and safety copy require clinical review.

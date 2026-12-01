@@ -25,15 +25,19 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignMasthead
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbRunningChip
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimerDisplay
+import io.github.smellouk.littlebloom.core.designsystem.component.keepMastheadAttached
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
+import io.github.smellouk.littlebloom.feature.babies.babyAwareTitle
 import io.github.smellouk.littlebloom.feature.reminders.ReminderDeliveryBanner
 import io.github.smellouk.littlebloom.feature.reminders.ReminderStatusCard
 import io.github.smellouk.littlebloom.resources.Res
@@ -49,6 +53,7 @@ import io.github.smellouk.littlebloom.resources.feeding_status_running
 import io.github.smellouk.littlebloom.resources.feeding_status_running_no_side
 import io.github.smellouk.littlebloom.resources.feeding_summary_today
 import io.github.smellouk.littlebloom.resources.feeding_timer_description
+import io.github.smellouk.littlebloom.resources.feeding_timer_description_no_side
 import io.github.smellouk.littlebloom.resources.feeding_timer_description_paused
 import io.github.smellouk.littlebloom.resources.feeding_title
 import io.github.smellouk.littlebloom.resources.feeding_total_time
@@ -66,13 +71,15 @@ fun FeedingScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val running = state.running
+    val scrollState = rememberScrollState()
     Scaffold(
         modifier = modifier,
         topBar = {
             FeatureTopBar(
-                title = stringResource(Res.string.feeding_title),
+                title = null,
+                artwork = DesignArt.Night,
+                artworkScrollState = scrollState,
                 onEmergency = { onAction(FeedingAction.OpenEmergency) },
-                baby = BabyHeaderMode.SWITCH,
             )
         },
         bottomBar = {
@@ -94,14 +101,25 @@ fun FeedingScreen(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = LbSpacing.screenPaddingCompact, vertical = LbSpacing.s4),
-            verticalArrangement = Arrangement.spacedBy(LbSpacing.cardGap),
+                .keepMastheadAttached()
+                .verticalScroll(scrollState),
         ) {
-            if (running != null) {
-                RunningTimerContent(running, state.note, onAction)
-            } else {
-                IdleContent(state, onAction)
+            val title = stringResource(Res.string.feeding_title)
+            DesignMasthead(
+                title = title,
+                art = DesignArt.Night,
+                titleContent = babyAwareTitle(title, BabyHeaderMode.SWITCH),
+            )
+            Column(
+                Modifier.padding(horizontal = LbSpacing.screenPaddingCompact, vertical = LbSpacing.s4),
+                verticalArrangement = Arrangement.spacedBy(LbSpacing.cardGap),
+            ) {
+                if (running != null) {
+                    RunningTimerContent(running, state.note, onAction)
+                } else {
+                    Text(stringResource(Res.string.redesign_feeding_intro), style = MaterialTheme.typography.bodyLarge)
+                    IdleContent(state, onAction)
+                }
             }
         }
     }
@@ -131,8 +149,9 @@ private fun RunningTimerContent(
             elapsed = running.total,
             contentDescription =
                 when {
-                    running.paused || side == null ->
+                    running.paused ->
                         stringResource(Res.string.feeding_timer_description_paused, totalText)
+                    side == null -> stringResource(Res.string.feeding_timer_description_no_side, totalText)
                     else -> stringResource(Res.string.feeding_timer_description, sideText(side), totalText)
                 },
         )
@@ -147,7 +166,7 @@ private fun RunningTimerContent(
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.fillMaxWidth(),
         )
-        if (running.longRunning) {
+        if (running.longRunning && !running.paused) {
             Text(
                 stringResource(Res.string.feeding_long_running),
                 style = MaterialTheme.typography.bodyMedium,
@@ -192,7 +211,6 @@ private fun IdleContent(
     onAction: (FeedingAction) -> Unit,
 ) {
     var summaryExpanded by rememberSaveable { mutableStateOf(false) }
-    Text(stringResource(Res.string.redesign_feeding_intro), style = MaterialTheme.typography.bodyLarge)
     if (summaryExpanded) {
         FeedingSummaryCard(
             title = stringResource(Res.string.feeding_summary_today),

@@ -1,6 +1,8 @@
 package io.github.smellouk.littlebloom.core.designsystem.component
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,8 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,15 +26,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.resources.Res
 import io.github.smellouk.littlebloom.core.designsystem.resources.lb_brand_name
+import io.github.smellouk.littlebloom.core.designsystem.theme.LbResolvedTheme
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
@@ -117,54 +125,91 @@ public fun LbNightModeToggle(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun LbTopAppBar(
-    title: String,
+    title: String?,
     emergencyAction: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     @Suppress("UNUSED_PARAMETER") centered: Boolean = false,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     titleContent: (@Composable () -> Unit)? = null,
+    artwork: DesignArt? = null,
+    artworkScrollState: ScrollableState? = null,
 ) {
+    val ground = studioCoverColor()
     // Content-sized in every theme and locale: no fixed Material toolbar heights or hidden title.
-    Column(
-        modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-            .statusBarsPadding()
-            .padding(horizontal = LbSpacing.s4, vertical = LbSpacing.s2),
-        verticalArrangement = Arrangement.spacedBy(LbSpacing.s1),
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            navigationIcon()
-            Row(
-                Modifier.weight(1f).clearAndSetSemantics {},
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
-            ) {
-                LbIconBubble(
-                    Icons.Rounded.Spa,
-                    MaterialTheme.colorScheme.primaryContainer,
-                    MaterialTheme.colorScheme.onPrimaryContainer,
-                    size = 32.dp,
-                )
-                if (!lbIsLargeFontScale()) {
-                    Text(
-                        stringResource(Res.string.lb_brand_name),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) { actions() }
-            emergencyAction()
+    Box(modifier.fillMaxWidth().background(ground)) {
+        if (artwork != null && !lbIsLargeFontScale()) {
+            CoverArtwork(
+                artwork,
+                Modifier.matchParentSize().graphicsLayer {
+                    val indicator = artworkScrollState?.scrollIndicatorState
+                    alpha =
+                        when {
+                            indicator == null -> 1f
+                            artworkScrollState is LazyListState && artworkScrollState.firstVisibleItemIndex > 0 -> 0f
+                            else -> {
+                                val range = (indicator.contentSize - indicator.viewportSize).coerceAtLeast(1)
+                                val fadeDistance = minOf(64.dp.toPx(), range.toFloat())
+                                1f - (indicator.scrollOffset / fadeDistance).coerceIn(0f, 1f)
+                            }
+                        }
+                },
+                toolbar = true,
+            )
         }
-        ProvideTextStyle(MaterialTheme.typography.titleLarge) {
-            Box(
-                Modifier.fillMaxWidth().padding(bottom = LbSpacing.s2).semantics { heading() },
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                if (titleContent != null) titleContent() else Text(title, color = MaterialTheme.colorScheme.onSurface)
+        Column(
+            Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = LbSpacing.s4, vertical = LbSpacing.s2),
+            verticalArrangement = Arrangement.spacedBy(LbSpacing.s1),
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                navigationIcon()
+                Row(
+                    Modifier.weight(1f).clearAndSetSemantics {},
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
+                ) {
+                    val ink =
+                        if (LittleBloomTheme.resolvedTheme == LbResolvedTheme.Light) {
+                            Color(0xFF251E34)
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        }
+                    val petal = MaterialTheme.colorScheme.primary
+                    Canvas(Modifier.size(21.dp)) {
+                        val radius = size.minDimension * 0.21f
+                        repeat(5) { index ->
+                            rotate(
+                                index * 72f,
+                            ) { drawCircle(petal, radius, center.copy(y = center.y - radius * 1.35f)) }
+                        }
+                        drawCircle(petal, radius * 1.05f)
+                        drawCircle(ground, radius * 0.56f)
+                    }
+                    if (!lbIsLargeFontScale()) {
+                        Text(
+                            stringResource(Res.string.lb_brand_name).lowercase(),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = ink,
+                            style =
+                                MaterialTheme.typography.bodyLarge.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 18.sp,
+                                    letterSpacing = (-1).sp,
+                                ),
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) { actions() }
+                emergencyAction()
+            }
+            if (title != null) {
+                ProvideTextStyle(MaterialTheme.typography.titleLarge) {
+                    Box(Modifier.fillMaxWidth().padding(bottom = LbSpacing.s2).semantics { heading() }) {
+                        if (titleContent != null) titleContent() else Text(title)
+                    }
+                }
             }
         }
     }

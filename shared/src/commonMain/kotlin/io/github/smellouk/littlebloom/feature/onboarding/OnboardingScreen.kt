@@ -14,7 +14,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -23,9 +27,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignImage
 import io.github.smellouk.littlebloom.core.designsystem.component.LbIconBubble
-import io.github.smellouk.littlebloom.core.designsystem.component.LbIllustration
-import io.github.smellouk.littlebloom.core.designsystem.component.LbIllustrationImage
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNightModeToggle
 import io.github.smellouk.littlebloom.core.designsystem.component.LbOnboardingScaffold
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
@@ -33,9 +37,12 @@ import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.model.LegalDocument
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
+import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.feature.legal.LegalLoadFailed
 import io.github.smellouk.littlebloom.feature.legal.LegalMarkdownBody
 import io.github.smellouk.littlebloom.feature.settings.BabyProfileFields
+import io.github.smellouk.littlebloom.feature.settings.ThemeDialog
+import io.github.smellouk.littlebloom.feature.settings.ThemePreferenceRow
 import io.github.smellouk.littlebloom.navigation.EmergencyTopBarAction
 import io.github.smellouk.littlebloom.navigation.nightThemeToggleLabel
 import io.github.smellouk.littlebloom.resources.Res
@@ -123,7 +130,7 @@ fun OnboardingScreen(
         ) {
             if (!state.isLoading) {
                 when (step) {
-                    OnboardingStep.WELCOME -> WelcomeStep()
+                    OnboardingStep.WELCOME -> WelcomeStep(state.themeMode, onAction)
                     OnboardingStep.DISCLAIMER -> DisclaimerStep(state, onLink)
                     OnboardingStep.TERMS_PRIVACY -> TermsStep(onReadDocument)
                     // DONE is never rendered: the app root switches to the main app.
@@ -143,7 +150,7 @@ private fun primaryButton(step: OnboardingStep): Pair<StringResource, String> =
     }
 
 @Composable
-private fun WelcomeStep() {
+private fun WelcomeStep(mode: ThemeMode, onAction: (OnboardingAction) -> Unit) {
     Illustration()
     StepTitle(stringResource(Res.string.onboarding_welcome_title))
     BodyText(stringResource(Res.string.onboarding_welcome_body))
@@ -155,6 +162,22 @@ private fun WelcomeStep() {
             modifier = Modifier.padding(top = 2.dp),
         )
         BodyText(stringResource(Res.string.onboarding_welcome_offline))
+    }
+    OnboardingTheme(mode, onAction)
+}
+
+@Composable
+private fun OnboardingTheme(mode: ThemeMode, onAction: (OnboardingAction) -> Unit, babyName: String? = null) {
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    ThemePreferenceRow(mode, onClick = { choosing = true })
+    if (choosing) {
+        ThemeDialog(
+            mode,
+            onSelect = { onAction(OnboardingAction.SetThemeMode(it)) },
+            onDesign = { onAction(OnboardingAction.SetDesign(it)) },
+            onDismiss = { choosing = false },
+            babyName = babyName,
+        )
     }
 }
 
@@ -255,6 +278,7 @@ private fun ProfileStep(
         collapseMeasurements = true,
         showColor = adding,
     )
+    if (adding) OnboardingTheme(state.themeMode, onAction, state.profile.name.ifBlank { null })
     // Optional and low-key (PRD FR-25): single-baby families just tap Done.
     LbTextButton(
         text = stringResource(Res.string.onboarding_add_another_baby),
@@ -268,7 +292,7 @@ private fun ProfileStep(
 private fun Illustration() {
     if (LocalDensity.current.fontScale >= ILLUSTRATION_MAX_FONT_SCALE) return
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        LbIllustrationImage(LbIllustration.Welcome, Modifier.size(width = 160.dp, height = 120.dp))
+        DesignImage(DesignArt.Family, Modifier.size(120.dp))
     }
 }
 

@@ -16,6 +16,8 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
+import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.reminders_alarm_snoozed
 import org.jetbrains.compose.resources.getString
@@ -29,9 +31,23 @@ import org.koin.compose.viewmodel.koinViewModel
  * @param onFeedingStarted called after "Start feeding" so the app root can show the Feeding tab.
  */
 @Composable
-fun ReminderAlarmGate(onFeedingStarted: () -> Unit = {}) {
+fun ReminderAlarmGate(
+    appMode: ThemeMode,
+    onSystemBarAppearance: (Boolean?) -> Unit,
+    onFeedingStarted: () -> Unit = {},
+) {
     val viewModel = koinViewModel<ReminderAlarmViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val mode = if (state.open) state.theme.mode else appMode
+    LaunchedEffect(mode, onSystemBarAppearance) {
+        onSystemBarAppearance(
+            when (mode) {
+                ThemeMode.SYSTEM -> null
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK, ThemeMode.NIGHT -> true
+            },
+        )
+    }
     val snackbarHostState = remember { SnackbarHostState() }
     val currentOnFeedingStarted by rememberUpdatedState(onFeedingStarted)
     LaunchedEffect(viewModel) {
@@ -52,7 +68,9 @@ fun ReminderAlarmGate(onFeedingStarted: () -> Unit = {}) {
                 isBackEnabled = true,
                 onBackCompleted = { viewModel.onAction(ReminderAlarmAction.Dismiss) },
             )
-            ReminderAlarmScreen(state, onAction = viewModel::onAction)
+            LittleBloomTheme(themeMode = state.theme.mode, visualDesign = state.theme.design) {
+                ReminderAlarmScreen(state, onAction = viewModel::onAction)
+            }
         }
         LbSnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
     }

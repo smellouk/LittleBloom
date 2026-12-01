@@ -19,6 +19,7 @@
     <string name="lb_running_title_side">Feeding · %1$s</string>
     <string name="lb_running_title_baby">Feeding · %1$s</string>
     <string name="lb_running_title_baby_side">Feeding · %1$s · %2$s</string>
+    <string name="lb_running_paused">Paused · %1$s</string>
     <string name="lb_running_text">Started %1$s</string>
 
     <string name="lb_side_left">Left</string>

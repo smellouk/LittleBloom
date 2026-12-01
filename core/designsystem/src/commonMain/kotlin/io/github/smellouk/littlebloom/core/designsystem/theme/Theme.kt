@@ -10,6 +10,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.core.model.VisualDesign
 
 /** The palette actually in use after resolving [ThemeMode] against the system and the Night schedule. */
 public enum class LbResolvedTheme { Light, Dark, Night }
@@ -51,6 +52,7 @@ public fun LittleBloomTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     nightScheduleActive: Boolean = false,
     reducedMotion: Boolean? = null,
+    visualDesign: VisualDesign = VisualDesign.OTTER_TIDE,
     content: @Composable () -> Unit,
 ) {
     val resolved = resolveTheme(themeMode, isSystemInDarkTheme(), nightScheduleActive)
@@ -67,6 +69,7 @@ public fun LittleBloomTheme(
     val platformReducedMotion = rememberReducedMotion()
 
     CompositionLocalProvider(
+        LocalVisualDesign provides visualDesign,
         LocalLittleBloomColors provides extended,
         LocalLittleBloomTypography provides extendedTypography,
         LocalLbResolvedTheme provides resolved,
@@ -74,7 +77,7 @@ public fun LittleBloomTheme(
         LocalTonalElevationEnabled provides false,
     ) {
         MaterialTheme(
-            colorScheme = scheme,
+            colorScheme = remember(visualDesign, resolved) { visualDesign.scheme(scheme, resolved) },
             typography = typography,
             shapes = LittleBloomShapes,
             content = content,

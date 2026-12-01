@@ -17,6 +17,7 @@ Don't add modules, layers, or libraries unless a doc or ADR calls for them.
 | `docs/REMINDERS.md` | Anything touching reminders, alarms, notifications |
 | `docs/TESTING.md` | Which tests a change needs, screenshot and E2E workflow |
 | `docs/design/DESIGN_SYSTEM.md`, `docs/design/SCREENS.md` | Any UI work |
+| `iosApp/README.md` | iOS builds, XcodeGen, reminders and the feeding Live Activity |
 | `docs/SECURITY_MODEL.md` | Crypto, storage, backup, logging, crash reporting |
 | `docs/adr/` | Why decisions were made. Add an ADR when changing one. |
 | `docs/ROADMAP.md` | Phase plan and current status |
@@ -57,7 +58,10 @@ androidApp (foss|play) / iosApp (Swift)  →  shared (features, nav, DI)
 - Ports (repositories, `AlarmScheduler`, `CrashReporter`, …) are interfaces in `core:domain`.
 - Inject `Clock`, `TimeZoneProvider`, `DispatcherProvider`. Never use `Clock.System`,
   `Dispatchers.*`, or `TimeZone.currentSystemDefault()` outside `di` (Konsist enforces this).
-- Timers derive elapsed time from stored `startedAt`, never from in-memory counters.
+- Feeding timers use the stored side durations and active-side start time so pauses are excluded.
+  Android's ongoing notification and the iOS Lock Screen and Dynamic Island share the same session clock.
+- Each baby has a saved illustration collection and display mode. Welcome and Settings → Appearance
+  host the theme chooser. Home displays the active baby's theme. Alerts use the receiving baby's artwork.
 - Storage: UUID ids, `created_at`/`updated_at`/`deleted_at` (soft delete), epoch millis UTC,
   grams / millimetres / seconds as integers. Schema changes need a `.sqm` migration.
 - Swift-only APIs (AlarmKit, Firebase) are implemented in `iosApp` and injected into Kotlin.
@@ -75,7 +79,9 @@ androidApp (foss|play) / iosApp (Swift)  →  shared (features, nav, DI)
 maestro test e2e/maestro/                # E2E (needs installed debug build)
 ```
 
-iOS: open `iosApp/iosApp.xcodeproj` in Xcode (needs `GoogleService-Info.plist`; see CONTRIBUTING).
+iOS: open `iosApp/iosApp.xcodeproj` and run the `iosApp` scheme to build the app and its widget
+extension. For target or resource changes, edit `iosApp/project.yml` and regenerate the project
+with XcodeGen as described in `iosApp/README.md`.
 
 ## Definition of done for a change
 

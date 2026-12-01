@@ -60,7 +60,7 @@ public data class LbNavItem<K>(
 public object LbNavIcons {
     public val Home: ImageVector get() = LbIcons.Home
     public val Feeding: ImageVector get() = LbIcons.Feeding
-    public val Symptoms: ImageVector get() = LbIcons.Symptom
+    public val Symptoms: ImageVector get() = LbIcons.Observation
     public val Growth: ImageVector get() = LbIcons.Growth
     public val Settings: ImageVector get() = LbIcons.Settings
 }

@@ -109,8 +109,20 @@ struct NotificationReminderBackend: Sendable {
         content.interruptionLevel = .timeSensitive
         content.userInfo = [ReminderNotifications.slotKey: slot, ReminderNotifications.babyKey: target.babyId]
 
-        let request = UNNotificationRequest(identifier: id, content: content, trigger: Self.trigger(for: date))
-        try await UNUserNotificationCenter.current().add(request)
+        let trigger = Self.trigger(for: date)
+        let center = UNUserNotificationCenter.current()
+        if let url = Bundle.main.url(forResource: IosReminderBridge.shared.notificationArtwork(babyId: target.babyId), withExtension: "png"),
+           let attachment = try? UNNotificationAttachment(identifier: "illustration", url: url) {
+            content.attachments = [attachment]
+            do {
+                try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+                return
+            } catch {
+                // A rejected attachment must never prevent delivery of a feeding reminder.
+                content.attachments = []
+            }
+        }
+        try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
     }
 
     func cancel(babyId: String, slot: String) {

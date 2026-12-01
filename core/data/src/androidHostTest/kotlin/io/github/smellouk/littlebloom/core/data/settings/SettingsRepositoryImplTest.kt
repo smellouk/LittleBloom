@@ -4,9 +4,12 @@ import app.cash.turbine.test
 import com.russhwolf.settings.MapSettings
 import io.github.smellouk.littlebloom.core.data.TestDispatchers
 import io.github.smellouk.littlebloom.core.model.AppSettings
+import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
+import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.core.model.VisualDesign
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -17,6 +20,22 @@ import kotlin.time.Instant
 
 class SettingsRepositoryImplTest {
     private val storage = MapSettings()
+
+    @Test
+    fun babyThemes_surviveRestartAndKeepLegacyDefaultsForOtherBabies() =
+        runTest {
+            val dispatchers = TestDispatchers(UnconfinedTestDispatcher(testScheduler))
+            storage.putString("theme_mode", ThemeMode.DARK.name)
+            val repo = SettingsRepositoryImpl(storage, dispatchers)
+            val first = RecordId("mila")
+            val second = RecordId("leo")
+            val pearl = BabyTheme(VisualDesign.PEARL_POOL, ThemeMode.NIGHT)
+            val before = repo.observeSettings().value.themeFor(second)
+            repo.update { it.withBabyTheme(first, pearl) }
+            val read = SettingsRepositoryImpl(storage, dispatchers).observeSettings().value
+            assertEquals(pearl, read.themeFor(first))
+            assertEquals(before, read.themeFor(second))
+        }
 
     @Test
     fun observeSettings_emptyStorage_emitsDefaults() =
@@ -33,6 +52,7 @@ class SettingsRepositoryImplTest {
             val changed =
                 AppSettings(
                     themeMode = ThemeMode.NIGHT,
+                    visualDesign = VisualDesign.PEARL_POOL,
                     onboardingStep = OnboardingStep.DONE,
                     crashReportingEnabled = true,
                     backupReminderInterval = null,
@@ -93,6 +113,19 @@ class SettingsRepositoryImplTest {
             val repo = SettingsRepositoryImpl(storage, TestDispatchers(UnconfinedTestDispatcher(testScheduler)))
 
             assertEquals(OnboardingStep.WELCOME, repo.observeSettings().first().onboardingStep)
+        }
+
+    @Test
+    fun read_unknownDesign_keepsNightAndDefaultsToOtterTide() =
+        runTest {
+            storage.putString("visual_design", "FUTURE_STYLE")
+            storage.putString("theme_mode", "NIGHT")
+            val settings =
+                SettingsRepositoryImpl(storage, TestDispatchers(UnconfinedTestDispatcher(testScheduler)))
+                    .observeSettings()
+                    .value
+            assertEquals(ThemeMode.NIGHT, settings.themeMode)
+            assertEquals(VisualDesign.OTTER_TIDE, settings.visualDesign)
         }
 
     @Test

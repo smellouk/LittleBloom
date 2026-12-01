@@ -4,7 +4,21 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
+public enum class VisualDesign(public val accentRgb: Int, public val nightAccentRgb: Int) {
+    OTTER_TIDE(0x46345E, 0xC3A8BE),
+    FELT_COVE(0x773F51, 0xDBABA8),
+    BIRCH_BAY(0x234E46, 0xD1B281),
+    PEARL_POOL(0x22535E, 0xA9BDB0),
+}
+
 public enum class ThemeMode { SYSTEM, LIGHT, DARK, NIGHT }
+
+public data class BabyTheme(
+    val design: VisualDesign = VisualDesign.OTTER_TIDE,
+    val mode: ThemeMode = ThemeMode.SYSTEM,
+) {
+    public val accentRgb: Int get() = if (mode == ThemeMode.NIGHT) design.nightAccentRgb else design.accentRgb
+}
 
 /**
  * The tab a fresh launch opens on (SCREENS.md §10 "Start page"). Returning from the background
@@ -52,6 +66,16 @@ public data class AppSettings(
      * first non-archived baby.
      */
     val activeBabyId: RecordId? = null,
+    /** Welcome draft and fallback for profiles upgrading from a single app theme. */
+    val visualDesign: VisualDesign = VisualDesign.OTTER_TIDE,
+    val babyThemes: Map<RecordId, BabyTheme> = emptyMap(),
 ) {
+    public fun themeFor(id: RecordId?): BabyTheme = babyThemes[id] ?: BabyTheme(visualDesign, themeMode)
+
+    public fun withBabyTheme(id: RecordId, theme: BabyTheme): AppSettings =
+        copy(
+            babyThemes = babyThemes + (id to theme),
+        )
+
     public val onboardingCompleted: Boolean get() = onboardingStep == OnboardingStep.DONE
 }

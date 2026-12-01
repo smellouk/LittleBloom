@@ -3,6 +3,7 @@ package io.github.smellouk.littlebloom.feature.onboarding
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isTrue
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.legal.RequiredConsentsUseCase
 import io.github.smellouk.littlebloom.core.model.AppSettings
 import io.github.smellouk.littlebloom.core.model.LegalConsent
@@ -10,6 +11,7 @@ import io.github.smellouk.littlebloom.core.model.LegalDocument
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
 import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.core.testing.FakeBabyRepository
 import io.github.smellouk.littlebloom.core.testing.FakeFeedingRepository
 import io.github.smellouk.littlebloom.core.testing.FakeLegalConsentRepository
 import io.github.smellouk.littlebloom.core.testing.FakeSettingsRepository
@@ -52,6 +54,7 @@ class AppGateViewModelTest {
             requiredConsents = RequiredConsentsUseCase(bundled, consents, TestClock()),
             feedingRepository = feedings,
             sleepRepository = FakeSleepRepository(),
+            activeBaby = ActiveBabyProvider(FakeBabyRepository(), settings),
             screenSecurity = screenSecurity,
             clock = clock,
         )

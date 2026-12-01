@@ -15,6 +15,7 @@ import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.core.model.VisualDesign
 import org.junit.runner.RunWith
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -85,6 +86,7 @@ fun captureThemed(
     fontScales: List<Float> = listOf(1f, 2f),
     padding: Int = 16,
     device: String = LB_SCREENSHOT_QUALIFIERS,
+    visualDesign: VisualDesign = VisualDesign.OTTER_TIDE,
     content: @Composable () -> Unit,
 ) {
     val originalLocale = Locale.getDefault()
@@ -99,7 +101,7 @@ fun captureThemed(
                     val scaleSuffix = if (fontScale == 1f) "" else "_fs$fontScale"
                     val file = File(screenshotDir, "${name}_${theme.suffix}_${locale.tag}$scaleSuffix.png")
                     captureRoboImage(file.path, RoborazziOptions()) {
-                        ThemedFrame(theme, fontScale, padding, content)
+                        ThemedFrame(theme, fontScale, padding, visualDesign, content)
                     }
                 }
             }
@@ -115,11 +117,12 @@ private fun ThemedFrame(
     theme: LbScreenshotTheme,
     fontScale: Float,
     padding: Int,
+    visualDesign: VisualDesign,
     content: @Composable () -> Unit,
 ) {
     val density = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
-        LittleBloomTheme(themeMode = theme.mode, reducedMotion = true) {
+        LittleBloomTheme(themeMode = theme.mode, reducedMotion = true, visualDesign = visualDesign) {
             Box(Modifier.background(MaterialTheme.colorScheme.surface).padding(padding.dp)) {
                 content()
             }

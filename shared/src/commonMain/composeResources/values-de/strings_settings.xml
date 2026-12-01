@@ -62,4 +62,9 @@
     <string name="profile_error_length">Bitte prüfe die Größe – sie sieht nach einem Tippfehler aus.</string>
     <string name="settings_start_page">Startseite</string>
     <string name="settings_start_page_supporting">Gilt, wenn du die App neu öffnest. Kehrst du zur App zurück, bleibst du, wo du warst.</string>
+    <string name="studio_baby_day">%1$s\nheute</string>
+    <string name="studio_library">Wissensbibliothek</string>
+    <string name="studio_mode">Anzeigemodus</string>
+    <string name="studio_age_old">%1$s alt</string>
+    <string name="studio_profile_theme">Design für %1$s</string>
 </resources>

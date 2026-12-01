@@ -33,7 +33,7 @@ internal object PendingAppIntentAlarmRequests : AlarmScreenRequests {
 internal val featureBModule: Module =
     module {
         single<AlarmScreenRequests> { PendingAppIntentAlarmRequests }
-        single { RunningFeedingNotificationSync(get(), get(), get(), get(AppScope)) }
+        single { RunningFeedingNotificationSync(get(), get(), get(), get(AppScope), get()) }
         factory { ReminderStatusProvider(get(), get(), get(), get(), get(), get()) }
 
         viewModel {
@@ -56,7 +56,7 @@ internal val featureBModule: Module =
         viewModel { FeedingHistoryViewModel(get(), get(), get(), get(), get(), get()) }
         viewModel { params -> FeedingEditViewModel(params.getOrNull(), get(), get(), get(), get(), get()) }
         viewModel { ReminderSettingsViewModel(get(), get(), get(), get(), get(), get()) }
-        viewModel { ReminderAlarmViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
+        viewModel { ReminderAlarmViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModel { BabySwitcherViewModel(get(), get(), get(), get(), get()) }
         viewModel { DiaperLogViewModel(get(), get(), get(), get()) }
         viewModel { DiaperHistoryViewModel(get(), get(), get(), get()) }

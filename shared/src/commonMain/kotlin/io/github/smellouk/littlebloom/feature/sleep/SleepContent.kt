@@ -44,8 +44,10 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.feature.growth.common.InsetListContent
 import io.github.smellouk.littlebloom.feature.growth.common.LbFormats
 import io.github.smellouk.littlebloom.feature.growth.common.fill
+import io.github.smellouk.littlebloom.feature.growth.common.insetItem
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.c_delete
 import io.github.smellouk.littlebloom.resources.c_edit
@@ -77,11 +79,11 @@ internal fun LazyListScope.sleepContent(
     onHistory: () -> Unit,
 ) {
     if (state.loading) {
-        item { LbLoadingState() }
+        insetItem { LbLoadingState() }
         return
     }
-    item(key = "sleep-timer") { SleepTimerCard(state, onAction, formats) }
-    item(key = "sleep-summary") {
+    insetItem(key = "sleep-timer") { SleepTimerCard(state, onAction, formats) }
+    insetItem(key = "sleep-summary") {
         Text(
             fill(
                 stringResource(
@@ -93,7 +95,7 @@ internal fun LazyListScope.sleepContent(
             modifier = Modifier.padding(vertical = LbSpacing.s2),
         )
     }
-    item(key = "sleep-week") {
+    insetItem(key = "sleep-week") {
         Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
             LbSectionHeader(stringResource(Res.string.sleep_last_7_days))
             Text(
@@ -104,7 +106,7 @@ internal fun LazyListScope.sleepContent(
             WeekBars(state.week, state.selectedDay, formats) { onAction(SleepAction.SelectDay(it)) }
         }
     }
-    item(key = "sleep-day-header") {
+    insetItem(key = "sleep-day-header") {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 LbDayHeader(formats.dayHeader(state.selectedDay, state.today))
@@ -118,7 +120,7 @@ internal fun LazyListScope.sleepContent(
         }
     }
     if (state.sessions.isEmpty()) {
-        item(key = "sleep-empty") {
+        insetItem(key = "sleep-empty") {
             Text(
                 stringResource(Res.string.sleep_empty_day),
                 style = MaterialTheme.typography.bodyLarge,
@@ -128,12 +130,14 @@ internal fun LazyListScope.sleepContent(
         }
     } else {
         items(state.sessions, key = { "sleep-${it.id.value}" }) { row ->
-            SleepSessionRow(
-                row,
-                formats,
-                onClick = { onEdit(row.id) },
-                onDelete = { onAction(SleepAction.Delete(row.id)) },
-            )
+            InsetListContent {
+                SleepSessionRow(
+                    row,
+                    formats,
+                    onClick = { onEdit(row.id) },
+                    onDelete = { onAction(SleepAction.Delete(row.id)) },
+                )
+            }
         }
     }
 }

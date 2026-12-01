@@ -1,8 +1,6 @@
 package io.github.smellouk.littlebloom.feature.feeding
 
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.SnackbarDuration
@@ -12,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Modifier
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
 import io.github.smellouk.littlebloom.core.designsystem.component.LB_UNDO_SNACKBAR_MIN_MILLIS
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTopAppBar
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
@@ -182,22 +180,16 @@ internal fun sideText(side: BreastSide): String =
     stringResource(if (side == BreastSide.LEFT) Res.string.feeding_side_left else Res.string.feeding_side_right)
 
 /**
- * The screens of team B live inside the main NavHost scaffold, which already pads its content for the
- * system bars (and the bottom navigation). Consume those insets so nested scaffolds don't add them
- * twice. Kept in one place so the app root can change without touching every screen.
- */
-@Composable
-internal fun Modifier.insetsHandledByHost(): Modifier = consumeWindowInsets(WindowInsets.systemBars)
-
-/**
  * Top bar with the emergency action as the right-most item. Temporary until the shared top-bar
  * scaffold from the navigation package is available; keep all call sites going through here.
  */
 @Composable
 internal fun FeatureTopBar(
-    title: String,
+    title: String?,
     onEmergency: () -> Unit,
     onBack: (() -> Unit)? = null,
+    artwork: DesignArt? = null,
+    artworkScrollState: ScrollableState? = null,
     centered: Boolean = false,
     baby: BabyHeaderMode = BabyHeaderMode.NONE,
     titleContent: (@Composable () -> Unit)? = null,
@@ -205,7 +197,9 @@ internal fun FeatureTopBar(
 ) {
     LbTopAppBar(
         title = title,
-        titleContent = titleContent ?: babyAwareTitle(title, baby),
+        artwork = artwork,
+        artworkScrollState = artworkScrollState,
+        titleContent = titleContent ?: title?.let { babyAwareTitle(it, baby) },
         centered = centered,
         navigationIcon = {
             if (onBack != null) {

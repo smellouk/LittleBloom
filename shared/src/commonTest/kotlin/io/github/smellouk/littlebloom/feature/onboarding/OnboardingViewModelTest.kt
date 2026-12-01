@@ -13,9 +13,11 @@ import io.github.smellouk.littlebloom.core.domain.baby.BabyManager
 import io.github.smellouk.littlebloom.core.domain.legal.RequiredConsentsUseCase
 import io.github.smellouk.littlebloom.core.domain.whatsnew.WhatsNewUseCase
 import io.github.smellouk.littlebloom.core.model.AppSettings
+import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.model.LegalDocument
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
 import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.core.model.VisualDesign
 import io.github.smellouk.littlebloom.core.testing.FakeBabyRepository
 import io.github.smellouk.littlebloom.core.testing.FakeLegalConsentRepository
 import io.github.smellouk.littlebloom.core.testing.FakeSettingsRepository
@@ -294,6 +296,7 @@ class OnboardingViewModelTest {
                 ),
             )
 
+            vm.onAction(OnboardingAction.SetDesign(VisualDesign.FELT_COVE))
             vm.onAction(OnboardingAction.AddAnotherBaby)
 
             assertThat(vm.state.value.step).isEqualTo(OnboardingStep.BABY_PROFILE)
@@ -307,7 +310,14 @@ class OnboardingViewModelTest {
                         .copy(name = "Leo", birthDate = LocalDate(2026, 1, 2)),
                 ),
             )
+            vm.onAction(OnboardingAction.SetDesign(VisualDesign.BIRCH_BAY))
+            vm.onAction(OnboardingAction.SetThemeMode(ThemeMode.NIGHT))
             vm.onAction(OnboardingAction.Primary)
+            val stored = settings.settings.value
+            assertThat(stored.themeFor(babies.babies.value[0].id)).isEqualTo(BabyTheme(VisualDesign.FELT_COVE))
+            assertThat(
+                stored.themeFor(babies.babies.value[1].id),
+            ).isEqualTo(BabyTheme(VisualDesign.BIRCH_BAY, ThemeMode.NIGHT))
 
             assertThat(babies.babies.value.map { it.name }).isEqualTo(listOf("Mila", "Leo"))
             // The second baby gets another colour by default.

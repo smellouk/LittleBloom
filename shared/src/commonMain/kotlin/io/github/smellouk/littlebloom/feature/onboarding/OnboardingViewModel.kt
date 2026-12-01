@@ -13,6 +13,7 @@ import io.github.smellouk.littlebloom.core.model.LegalDocument
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.core.model.VisualDesign
 import io.github.smellouk.littlebloom.feature.legal.AppLanguage
 import io.github.smellouk.littlebloom.feature.legal.AppLanguageProvider
 import io.github.smellouk.littlebloom.feature.legal.LegalText
@@ -36,6 +37,7 @@ data class OnboardingUiState(
     val disclaimerLoadFailed: Boolean = false,
     val profile: BabyProfileFormState = BabyProfileFormState(),
     val isNight: Boolean = false,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val isLoading: Boolean = true,
     val isBusy: Boolean = false,
     /** Names of the babies already saved in this step ("Twins or more?"), in order. */
@@ -48,6 +50,10 @@ data class OnboardingUiState(
 }
 
 sealed interface OnboardingAction {
+    data class SetThemeMode(val mode: ThemeMode) : OnboardingAction
+
+    data class SetDesign(val design: VisualDesign) : OnboardingAction
+
     /** The step's primary button. */
     data object Primary : OnboardingAction
 
@@ -107,22 +113,31 @@ class OnboardingViewModel(
     init {
         viewModelScope.launch {
             val settings = settingsRepository.observeSettings().first()
-            // After process death the last saved baby is the one being edited; earlier ones are done.
             val babies = babyRepository.observeBabies().first()
-            val baby = babies.lastOrNull()
+            // A saved theme marks a completed profile. Resume the sibling draft after "Add another baby".
+            val baby = babies.lastOrNull()?.takeUnless { it.id in settings.babyThemes }
+            val adding = baby == null && babies.isNotEmpty()
+            val nextColor = if (adding) babyManager.suggestedColor() else null
             babyId = baby?.id
             _state.update {
                 it.copy(
                     step = settings.onboardingStep,
-                    profile = BabyProfileFormState.from(baby, it.language.decimalSeparator()),
-                    addedBabies = babies.dropLast(1).map { b -> b.name },
+                    profile =
+                        nextColor?.let { color -> BabyProfileFormState(color = color) }
+                            ?: BabyProfileFormState.from(baby, it.language.decimalSeparator()),
+                    addedBabies = babies.filter { b -> b.id != baby?.id }.map { b -> b.name },
                     isLoading = false,
                 )
             }
         }
         viewModelScope.launch {
             settingsRepository.observeSettings().collect { settings ->
-                _state.update { it.copy(isNight = settings.themeMode == ThemeMode.NIGHT) }
+                _state.update {
+                    it.copy(
+                        isNight = settings.themeMode == ThemeMode.NIGHT,
+                        themeMode = settings.themeMode,
+                    )
+                }
             }
         }
         viewModelScope.launch {
@@ -136,6 +151,14 @@ class OnboardingViewModel(
             OnboardingAction.Primary -> primary()
             OnboardingAction.Back -> back()
             is OnboardingAction.UpdateProfile -> _state.update { it.copy(profile = action.form) }
+            is OnboardingAction.SetThemeMode ->
+                viewModelScope.launch {
+                    settingsRepository.update { it.copy(themeMode = action.mode) }
+                }
+            is OnboardingAction.SetDesign ->
+                viewModelScope.launch {
+                    settingsRepository.update { it.copy(visualDesign = action.design) }
+                }
             OnboardingAction.ToggleNight -> toggleNight()
             OnboardingAction.AddAnotherBaby -> addAnotherBaby()
         }
@@ -168,6 +191,7 @@ class OnboardingViewModel(
         val baby = form.toBaby(babyId ?: RecordId.random(), today) ?: return
         busy {
             babyManager.save(baby)
+            settingsRepository.update { it.withBabyTheme(baby.id, it.themeFor(null)) }
             babyId = baby.id
             // Completing onboarding on a fresh install: nothing is "new" yet (FR-16).
             whatsNew.markSeen()
@@ -184,6 +208,13 @@ class OnboardingViewModel(
         _state.update { it.copy(isBusy = true) }
         viewModelScope.launch {
             babyManager.save(baby)
+            settingsRepository.update { settings ->
+                settings
+                    .withBabyTheme(
+                        baby.id,
+                        settings.themeFor(null),
+                    ).copy(visualDesign = VisualDesign.OTTER_TIDE, themeMode = ThemeMode.SYSTEM)
+            }
             babyId = null
             val nextColor = babyManager.suggestedColor()
             _state.update {
@@ -218,7 +249,28 @@ class OnboardingViewModel(
 
     private suspend fun moveTo(step: OnboardingStep) {
         _state.update { it.copy(step = step) }
-        settingsRepository.update { it.copy(onboardingStep = step) }
+        val first =
+            if (step == OnboardingStep.DONE) {
+                babyRepository
+                    .observeBabies()
+                    .first()
+                    .firstOrNull()
+                    ?.id
+            } else {
+                null
+            }
+        settingsRepository.update { settings ->
+            val next = settings.copy(onboardingStep = step)
+            if (first == null) {
+                next
+            } else {
+                next.copy(
+                    activeBabyId = first,
+                    visualDesign = VisualDesign.OTTER_TIDE,
+                    themeMode = ThemeMode.SYSTEM,
+                )
+            }
+        }
     }
 
     private fun toggleNight() {

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -26,6 +27,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignImage
+import io.github.smellouk.littlebloom.core.designsystem.component.lbIsLargeFontScale
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.TABULAR_FIGURES
@@ -88,7 +92,11 @@ private fun AlarmHeader(state: ReminderAlarmUiState) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
     ) {
-        Icon(LbIcons.Reminder, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        if (lbIsLargeFontScale()) {
+            Icon(LbIcons.Reminder, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        } else {
+            DesignImage(DesignArt.Night, Modifier.size(80.dp))
+        }
         Text(
             state.babyName?.let { stringResource(Res.string.reminders_alarm_title_baby, it) }
                 ?: stringResource(Res.string.reminders_alarm_title),

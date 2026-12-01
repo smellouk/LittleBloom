@@ -1,6 +1,7 @@
 package io.github.smellouk.littlebloom.android
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -8,12 +9,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import io.github.smellouk.littlebloom.App
 import io.github.smellouk.littlebloom.core.platform.AndroidNotificationPermissionRequester
 import io.github.smellouk.littlebloom.core.platform.AndroidScreenSecurity
 import io.github.smellouk.littlebloom.core.platform.AppIntents
 import io.github.smellouk.littlebloom.core.platform.PendingAppIntent
+import io.github.smellouk.littlebloom.feature.feeding.RunningFeedingNotificationSync
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 
@@ -28,6 +31,7 @@ import org.koin.android.ext.android.inject
  */
 class MainActivity : ComponentActivity() {
     private val permissionRequester: AndroidNotificationPermissionRequester by inject()
+    private val feedingNotifications: RunningFeedingNotificationSync by inject()
     private val screenSecurity: AndroidScreenSecurity by inject()
 
     private val notificationPermission =
@@ -63,7 +67,15 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        setContent { App() }
+        setContent {
+            App { dark ->
+                val systemDark =
+                    resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+                        Configuration.UI_MODE_NIGHT_YES
+                WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars =
+                    !(dark ?: systemDark)
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -86,7 +98,11 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIntent(intent: Intent) {
         val fromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-        if (!fromRecents && intent.getBooleanExtra(AppIntents.EXTRA_OPEN_ALARM, false)) {
+        if (fromRecents) return
+        val sessionId = intent.getStringExtra(AppIntents.EXTRA_FEEDING_SESSION_ID)
+        if (sessionId != null) {
+            lifecycleScope.launch { feedingNotifications.openTimer(sessionId) }
+        } else if (intent.getBooleanExtra(AppIntents.EXTRA_OPEN_ALARM, false)) {
             PendingAppIntent.requestAlarmScreen(intent.getStringExtra(AppIntents.EXTRA_ALARM_BABY_ID))
         }
     }

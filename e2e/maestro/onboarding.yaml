@@ -12,6 +12,14 @@ name: onboarding
     id: "emergency_call"
 - takeScreenshot: m02_emergency
 - back
+- scrollUntilVisible:
+    element:
+      id: "settings_theme"
+- tapOn:
+    id: "settings_theme"
+- tapOn: "Felt Cove"
+- tapOn:
+    id: "theme_done"
 - tapOn:
     id: "onboarding_next"
 - takeScreenshot: m03_disclaimer
@@ -51,12 +59,35 @@ name: onboarding
 - tapOn:
     id: "nav_settings"
 - takeScreenshot: m08_settings
+- scrollUntilVisible:
+    element:
+      id: "settings_theme"
+- assertVisible: ".*Felt Cove.*"
 - tapOn:
     id: "settings_theme"
-- assertVisible:
-    id: "settings_theme_night"
+- tapOn: "Pearl Pool"
+- tapOn:
+    id: "theme_done"
+- stopApp
+- launchApp
+- tapOn:
+    id: "nav_settings"
+- scrollUntilVisible:
+    element:
+      id: "settings_theme"
+- assertVisible: ".*Pearl Pool.*"
+- scrollUntilVisible:
+    element:
+      id: "settings_theme"
+- tapOn:
+    id: "settings_theme"
+- scrollUntilVisible:
+    element:
+      id: "settings_theme_night"
 - tapOn:
     id: "settings_theme_system"
+- tapOn:
+    id: "theme_done"
 - tapOn:
     id: "emergency_button"
 - assertVisible:

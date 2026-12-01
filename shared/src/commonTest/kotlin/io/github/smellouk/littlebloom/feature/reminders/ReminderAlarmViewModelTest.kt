@@ -43,6 +43,7 @@ class ReminderAlarmViewModelTest {
                 env.feedings,
                 env.clock,
                 env.timeZone,
+                env.settings,
                 env.ticks.ticks,
             )
         keepCollecting(viewModel.state)

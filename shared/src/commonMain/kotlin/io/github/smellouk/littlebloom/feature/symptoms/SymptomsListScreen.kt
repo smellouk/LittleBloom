@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDropDown
@@ -21,7 +22,6 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,27 +34,35 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignMasthead
 import io.github.smellouk.littlebloom.core.designsystem.component.LbDayHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbEmptyState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbExtendedFab
 import io.github.smellouk.littlebloom.core.designsystem.component.LbIllustration
 import io.github.smellouk.littlebloom.core.designsystem.component.LbLoadingState
+import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimelineRow
+import io.github.smellouk.littlebloom.core.designsystem.component.keepMastheadAttached
 import io.github.smellouk.littlebloom.core.designsystem.component.lbIsLargeFontScale
+import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
+import io.github.smellouk.littlebloom.feature.babies.babyAwareTitle
 import io.github.smellouk.littlebloom.feature.growth.common.FAB_CLEARANCE
 import io.github.smellouk.littlebloom.feature.growth.common.FeatureTopBar
+import io.github.smellouk.littlebloom.feature.growth.common.InsetListContent
 import io.github.smellouk.littlebloom.feature.growth.common.LbFormats
 import io.github.smellouk.littlebloom.feature.growth.common.exposeTestTags
 import io.github.smellouk.littlebloom.feature.growth.common.fill
+import io.github.smellouk.littlebloom.feature.growth.common.insetItem
 import io.github.smellouk.littlebloom.feature.growth.common.rememberLbFormats
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.c_delete
@@ -126,13 +134,15 @@ internal fun SymptomsListScreen(
             snackbar.currentSnackbarData?.dismiss()
         }
     }
+    val scrollState = rememberLazyListState()
     Scaffold(
         modifier = Modifier.exposeTestTags(),
         topBar = {
             FeatureTopBar(
-                stringResource(Res.string.symptoms_title),
+                null,
                 onEmergency,
-                baby = BabyHeaderMode.SWITCH,
+                artwork = DesignArt.Note,
+                artworkScrollState = scrollState,
             )
         },
         snackbarHost = { LbSnackbarHost(snackbar) },
@@ -160,17 +170,25 @@ internal fun SymptomsListScreen(
         },
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding).testTag("observation_list"),
+            state = scrollState,
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .keepMastheadAttached()
+                    .testTag("observation_list"),
             contentPadding =
                 PaddingValues(
-                    start = LbSpacing.screenPaddingCompact,
-                    end = LbSpacing.screenPaddingCompact,
                     bottom = FAB_CLEARANCE,
                 ),
             verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),
         ) {
+            item(key = "masthead") {
+                val title = stringResource(Res.string.symptoms_title)
+                DesignMasthead(title, DesignArt.Note, titleContent = babyAwareTitle(title, BabyHeaderMode.SWITCH))
+            }
             if (state.infoVisible) {
-                item(key = "info") {
+                insetItem(key = "info") {
                     CompactInfoRow(
                         text = stringResource(Res.string.symptoms_info),
                         dismissLabel = stringResource(Res.string.symptoms_info_dismiss),
@@ -179,18 +197,23 @@ internal fun SymptomsListScreen(
                     )
                 }
             }
-            item(key = "learn") {
-                TextButton(onClick = onLearn, modifier = Modifier.testTag("journal_learn")) {
-                    Text(stringResource(Res.string.learn_title))
-                }
+            insetItem(key = "learn") {
+                LbNavigationRow(
+                    label = stringResource(Res.string.learn_title),
+                    icon = LbIcons.Library,
+                    onClick = onLearn,
+                    modifier = Modifier.testTag("journal_learn"),
+                )
             }
             if (state.hasAny) {
-                item(key = "filters") { CategoryFilter(state.filter) { onAction(SymptomsListAction.SelectFilter(it)) } }
+                insetItem(
+                    key = "filters",
+                ) { CategoryFilter(state.filter) { onAction(SymptomsListAction.SelectFilter(it)) } }
             }
             when {
-                state.loading -> item { LbLoadingState() }
+                state.loading -> insetItem { LbLoadingState() }
                 !state.hasAny ->
-                    item(key = "empty") {
+                    insetItem(key = "empty") {
                         LbEmptyState(
                             title = stringResource(Res.string.symptoms_empty_title),
                             body = stringResource(Res.string.symptoms_empty_body),
@@ -199,7 +222,7 @@ internal fun SymptomsListScreen(
                         )
                     }
                 state.days.isEmpty() ->
-                    item(key = "filtered-empty") {
+                    insetItem(key = "filtered-empty") {
                         Text(
                             stringResource(Res.string.symptoms_filtered_empty),
                             modifier = Modifier.padding(vertical = LbSpacing.s6),
@@ -207,10 +230,19 @@ internal fun SymptomsListScreen(
                     }
                 else ->
                     state.days.forEach { day ->
-                        item(key = "day-${day.date}") { LbDayHeader(formats.dayHeader(day.date, state.today)) }
+                        insetItem(key = "day-${day.date}") {
+                            LbDayHeader(formats.dayHeader(day.date, state.today))
+                        }
                         items(day.items, key = { it.id.value }) { item ->
-                            ObservationRow(item, formats, onOpen = { onOpen(item.id) }, onEdit = { onEdit(item.id) }) {
-                                onAction(SymptomsListAction.Delete(item.id))
+                            InsetListContent {
+                                ObservationRow(
+                                    item,
+                                    formats,
+                                    onOpen = { onOpen(item.id) },
+                                    onEdit = { onEdit(item.id) },
+                                ) {
+                                    onAction(SymptomsListAction.Delete(item.id))
+                                }
                             }
                         }
                     }

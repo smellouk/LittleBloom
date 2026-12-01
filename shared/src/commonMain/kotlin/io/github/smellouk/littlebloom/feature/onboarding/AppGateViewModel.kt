@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.feature.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.legal.RequiredConsentsUseCase
 import io.github.smellouk.littlebloom.core.domain.platform.ScreenSecurity
 import io.github.smellouk.littlebloom.core.domain.repository.FeedingRepository
@@ -10,6 +11,7 @@ import io.github.smellouk.littlebloom.core.domain.repository.SleepRepository
 import io.github.smellouk.littlebloom.core.model.AppSettings
 import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.core.model.VisualDesign
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +26,7 @@ import kotlin.time.Clock
 enum class AppGate { LOADING, ONBOARDING, REACCEPTANCE, MAIN }
 
 data class AppUiState(
+    val visualDesign: VisualDesign = VisualDesign.OTTER_TIDE,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val gate: AppGate = AppGate.LOADING,
     /**
@@ -70,6 +73,7 @@ class AppGateViewModel(
     requiredConsents: RequiredConsentsUseCase,
     feedingRepository: FeedingRepository,
     sleepRepository: SleepRepository,
+    activeBaby: ActiveBabyProvider,
     private val screenSecurity: ScreenSecurity,
     private val clock: Clock,
 ) : ViewModel() {
@@ -85,12 +89,14 @@ class AppGateViewModel(
 
     val state: StateFlow<AppUiState> =
         combine(
-            settingsRepository.observeSettings(),
+            combine(settingsRepository.observeSettings(), activeBaby.observeActiveBabyId()) { settings, baby ->
+                settings to settings.themeFor(baby.takeIf { settings.onboardingCompleted })
+            },
             requiredConsents(),
             running,
             deferredForFeeding,
             sleepRunning,
-        ) { settings, required, isRunning, deferred, isSleeping ->
+        ) { (settings, theme), required, isRunning, deferred, isSleeping ->
             if (!settings.onboardingCompleted) sawOnboarding = true
             val gate =
                 when {
@@ -99,7 +105,8 @@ class AppGateViewModel(
                     else -> AppGate.MAIN
                 }
             AppUiState(
-                themeMode = settings.themeMode,
+                themeMode = theme.mode,
+                visualDesign = theme.design,
                 gate = gate,
                 startPage = mainStartPage(settings, deferred, sawOnboarding),
                 feedingRunning = isRunning,

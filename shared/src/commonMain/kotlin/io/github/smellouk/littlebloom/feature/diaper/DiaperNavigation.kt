@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -14,7 +13,6 @@ import androidx.navigation.toRoute
 import io.github.smellouk.littlebloom.feature.emergency.EmergencyRoute
 import io.github.smellouk.littlebloom.feature.feeding.DeleteRequests
 import io.github.smellouk.littlebloom.feature.feeding.SnackbarEvents
-import io.github.smellouk.littlebloom.feature.feeding.insetsHandledByHost
 import io.github.smellouk.littlebloom.feature.feeding.requestDeleteAndClose
 import io.github.smellouk.littlebloom.navigation.DiaperEditRoute
 import kotlinx.serialization.Serializable
@@ -36,7 +34,6 @@ fun NavGraphBuilder.diaperDestinations(navController: NavController) {
         DiaperHistoryScreen(
             state = state,
             snackbarHostState = snackbarHostState,
-            modifier = Modifier.insetsHandledByHost(),
             onAction = { action ->
                 when (action) {
                     is DiaperHistoryAction.Edit -> navController.navigate(DiaperEditRoute(action.id))
@@ -61,7 +58,6 @@ private fun DiaperEditDestination(
     LaunchedEffect(viewModel) { viewModel.saved.collect { navController.popBackStack() } }
     DiaperEditScreen(
         state = state,
-        modifier = Modifier.insetsHandledByHost(),
         onAction = { action ->
             when (action) {
                 DiaperEditAction.Back -> navController.popBackStack()

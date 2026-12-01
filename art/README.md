@@ -1,25 +1,24 @@
 # Little Bloom artwork
 
-Source artwork for the app icon and the in-app illustrations. The SVG files in this folder are
-the source of truth. The Android and Compose resources are generated from them; do not edit the
-generated files by hand.
+The launcher uses the otter-family WebP and the monochrome SVG in `icon/`. The original spot
+illustrations have SVG sources here. The four selectable collections ship as WebP originals in
+`core/designsystem/src/commonMain/composeResources/drawable/`.
 
 ## Licence
 
 All artwork in `art/`, and the resources generated from it, is licensed under the project
 licence, **Apache-2.0** (see `/LICENSE`). It was created for Little Bloom with the help of AI
-tooling: OpenAI Codex CLI drew the SVGs from the art briefs in `briefs/`, and Claude Code
-directed, reviewed and integrated them. No third-party artwork, stock illustrations or fonts are
-included.
+tooling. The original SVGs were drawn from the art briefs in `briefs/`. The new launcher uses
+OpenAI-generated artwork.
 
 ## Assets
 
 | Source | Purpose | Generated resource |
 |---|---|---|
-| `icon/ic_launcher_foreground.svg` | Adaptive icon foreground (108-unit grid, art inside the 66-unit safe zone) | `androidApp/src/main/res/drawable/ic_launcher_foreground.xml` |
+| `icon/otter-family.webp` | Adaptive icon foreground (108-unit grid, art inside the 66-unit safe zone) | `androidApp/src/main/res/drawable-nodpi/lb_launcher_otters.webp` |
 | `icon/ic_launcher_monochrome.svg` | Android 13+ themed-icon layer (single colour) | `androidApp/src/main/res/drawable/ic_launcher_monochrome.xml` |
-| `icon/ic_launcher_background.svg` | Flat background `#FFF6EE` | `@color/ic_launcher_background` in `androidApp/src/main/res/values/colors.xml` |
-| `icon/app_icon_full.svg` | Background and foreground composed | `ios/AppIcon-1024.png` (1024×1024, opaque, square corners; the integrator copies it into the iOS asset catalogue) |
+| `icon/ic_launcher_background.svg` | Flat background `#CBB9DE` | `@color/ic_launcher_background` in `androidApp/src/main/res/values/colors.xml` |
+| `icon/otter-family.webp` | Opaque iOS launcher | `ios/AppIcon-1024.png` and the iOS asset catalogue |
 | `illus_welcome.svg` | Onboarding 1: Welcome | `core/designsystem/src/commonMain/composeResources/drawable/illus_welcome.xml` |
 | `illus_disclaimer.svg` | Onboarding 2: Disclaimer (gentle, reassuring) | `…/drawable/illus_disclaimer.xml` |
 | `illus_notifications.svg` | Onboarding 5: Reminders and notifications | `…/drawable/illus_notifications.xml` |
@@ -31,9 +30,13 @@ included.
 | `illus_<name>_dark.svg` | Dark-theme variant of each illustration above | `…/drawable/illus_<name>_dark.xml` |
 | `illus_<name>_night.svg` | Night-theme variant of each illustration above | `…/drawable/illus_<name>_night.xml` |
 
-**Icon concept:** a small, slightly leaning heart-shaped violet bud on a sage stem with two
-leaves, on warm cream. The bud is the "bloom", and its heart shape carries the care theme. It has
-no text, medical cross or face.
+**Launcher:** a clay otter cradles a pup on lavender. The Android themed icon and notification
+status glyph use a simplified silhouette. Run `sh art/tools/export_launcher.sh` to regenerate the
+adaptive foreground, monochrome vector and opaque iOS icon. The older flower SVGs and contact
+sheets are historical design studies.
+
+The four illustration families ship in the design system as bundled WebP files named
+`studio_<family>_<scene>.webp`. Notification thumbnails are small, platform-native PNGs.
 
 **Illustrations:** flat, chunky mid-tone shapes from the design-system palette. Their viewBox is
 160×120, and the generated drawables are 120×90 dp. Each illustration has three variants with the
@@ -84,10 +87,7 @@ for f in art/illus_*.svg; do   # includes the _dark and _night variants
     "core/designsystem/src/commonMain/composeResources/drawable/$(basename "$f" .svg).xml" \
     --width-dp 120 --height-dp 90
 done
-python3 art/tools/svg2vd.py art/icon/ic_launcher_foreground.svg androidApp/src/main/res/drawable/ic_launcher_foreground.xml
-python3 art/tools/svg2vd.py art/icon/ic_launcher_monochrome.svg androidApp/src/main/res/drawable/ic_launcher_monochrome.xml
-# 4. iOS icon (opaque, no alpha)
-magick -density 960 art/icon/app_icon_full.svg -resize 1024x1024 -background '#FFF6EE' -flatten -alpha off art/ios/AppIcon-1024.png
+sh art/tools/export_launcher.sh
 # 5. Verify
 python3 art/tools/validate_vd.py          # only <vector>/<group>/<path>, portable attributes
 bash art/tools/roundtrip_check.sh         # renders the generated XML back to a PNG sheet

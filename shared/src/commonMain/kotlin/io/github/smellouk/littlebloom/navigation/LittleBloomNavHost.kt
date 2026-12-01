@@ -1,9 +1,12 @@
 package io.github.smellouk.littlebloom.navigation
 
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -47,7 +50,7 @@ import org.koin.compose.viewmodel.koinViewModel
  * Main app navigation (after onboarding). Each feature contributes its own graph; the bottom bar
  * shows on the five tab destinations only and each tab keeps its own back stack.
  *
- * The host pads for the system bars and the bottom bar and consumes them as window insets, so
+ * The host handles side and bottom insets. Each screen handles its own top inset, so
  * feature scaffolds (e.g. [MainScreenScaffold]) never pad twice.
  *
  * @param startPage the tab a fresh launch opens on (AppGateViewModel's routing). It is read once
@@ -124,6 +127,11 @@ private fun MainScaffold(
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
+        // Each destination paints the status bar with its header and insets the controls below it.
+        contentWindowInsets =
+            ScaffoldDefaults.contentWindowInsets.only(
+                WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
+            ),
         bottomBar = {
             if (currentTab != null) {
                 LbNavigationBar(

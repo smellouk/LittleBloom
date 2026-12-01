@@ -35,7 +35,10 @@ targets:
       - path: iosApp
         excludes:
           - "GoogleService-Info.plist"
+      - path: FeedingActivityShared
     dependencies:
+      - target: FeedingActivityWidget
+        embed: true
       - package: Firebase
         product: FirebaseCrashlytics
     settings:
@@ -82,3 +85,28 @@ targets:
         - name: Sync version from gradle.properties
           script: '"$SRCROOT/scripts/sync-version.sh"'
           settingsTarget: iosApp
+
+  FeedingActivityWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: FeedingActivityWidget
+      - path: FeedingActivityShared
+      - path: iosApp/Resources
+        includes:
+          - "alert_*.png"
+        buildPhase: resources
+    info:
+      path: FeedingActivityWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Little Bloom
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.smellouk.littlebloom.FeedingActivity
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES

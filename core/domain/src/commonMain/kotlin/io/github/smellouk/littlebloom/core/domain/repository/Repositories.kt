@@ -14,6 +14,7 @@ import io.github.smellouk.littlebloom.core.model.ReminderPlan
 import io.github.smellouk.littlebloom.core.model.ReminderState
 import io.github.smellouk.littlebloom.core.model.Sleep
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.Instant
 
 /*
@@ -172,7 +173,7 @@ public interface ReminderRepository {
 }
 
 public interface SettingsRepository {
-    public fun observeSettings(): Flow<AppSettings>
+    public fun observeSettings(): StateFlow<AppSettings>
 
     public suspend fun update(transform: (AppSettings) -> AppSettings)
 }

@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Material Symbols "alarm" (Apache-2.0), white for the status bar. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
+    android:viewportWidth="62"
+    android:viewportHeight="62">
+    <group android:translateX="-22" android:translateY="-25">
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M22,5.72l-4.6,-3.86 -1.29,1.53 4.6,3.86L22,5.72zM7.88,3.39L6.6,1.86 2,5.71l1.29,1.53 4.59,-3.85zM12.5,8L11,8v6l4.75,2.85 0.75,-1.23 -4,-2.37L12.5,8zM12,4c-4.97,0 -9,4.03 -9,9s4.02,9 9,9c4.97,0 9,-4.03 9,-9s-4.03,-9 -9,-9zM12,20c-3.87,0 -7,-3.13 -7,-7s3.13,-7 7,-7 7,3.13 7,7 -3.13,7 -7,7z" />
+        android:pathData="M29 49 Q26 42 32 39 Q32 31 39 31 Q43 31 45 34 Q54 29 61 33 Q67 29 71 34 Q75 38 70 44 Q71 48 69 51 Q74 49 78 53 Q81 57 78 61 Q81 68 75 73 Q67 79 55 83 Q28 71 28 56 Q28 52 29 49 Z M37 46 a2.3 2.3 0 1 0 4.6 0 a2.3 2.3 0 1 0 -4.6 0 Z M53 43 a2.3 2.3 0 1 0 4.6 0 a2.3 2.3 0 1 0 -4.6 0 Z M44 50 Q46 47 50 48 Q53 49 50 52 Q47 55 44 52 Z M55 60 a1.9 1.9 0 1 0 3.8 0 a1.9 1.9 0 1 0 -3.8 0 Z M68 59 a1.9 1.9 0 1 0 3.8 0 a1.9 1.9 0 1 0 -3.8 0 Z M60 65 Q63 62 66 64 Q66 67 63 68 Q61 67 60 65 Z"
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd" />
+</group>
 </vector>

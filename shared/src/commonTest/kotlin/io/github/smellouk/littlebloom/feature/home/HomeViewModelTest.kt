@@ -14,7 +14,6 @@ import io.github.smellouk.littlebloom.core.model.DiaperKind
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
 import io.github.smellouk.littlebloom.core.model.ReminderIssue
 import io.github.smellouk.littlebloom.core.model.ReminderPlan
-import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.aBaby
 import io.github.smellouk.littlebloom.core.testing.aDiaper
@@ -214,21 +213,6 @@ class HomeViewModelTest {
 
             assertThat(s.viewModel.state.value.whatsNewVersions).hasSize(0)
             assertThat(s.env.settings.settings.value.lastSeenVersionCode).isEqualTo(100)
-        }
-
-    @Test
-    fun toggleNight_switchesBetweenNightAndSystem() =
-        vmTest {
-            val s = setup()
-
-            s.viewModel.onAction(HomeAction.ToggleNight)
-            runCurrent()
-            assertThat(s.env.settings.settings.value.themeMode).isEqualTo(ThemeMode.NIGHT)
-            assertThat(s.viewModel.state.value.isNight).isTrue()
-
-            s.viewModel.onAction(HomeAction.ToggleNight)
-            runCurrent()
-            assertThat(s.env.settings.settings.value.themeMode).isEqualTo(ThemeMode.SYSTEM)
         }
 
     @Test

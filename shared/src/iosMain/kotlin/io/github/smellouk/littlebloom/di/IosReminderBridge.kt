@@ -3,9 +3,12 @@ package io.github.smellouk.littlebloom.di
 import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.platform.CrashReporter
 import io.github.smellouk.littlebloom.core.domain.reminder.ReminderActions
+import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.model.AlarmSlot
+import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.core.platform.PendingAppIntent
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -29,6 +32,19 @@ import kotlin.time.Duration.Companion.minutes
  */
 object IosReminderBridge {
     // TODO(integration): read the parent's snooze length from settings once it's in the model.
+    private fun theme(babyId: String): BabyTheme =
+        KoinPlatform.getKoinOrNull()?.getOrNull<SettingsRepository>()?.observeSettings()?.value?.themeFor(
+            RecordId(babyId),
+        )
+            ?: BabyTheme()
+
+    fun notificationArtwork(babyId: String): String {
+        val theme = theme(babyId)
+        return "alert_" + theme.design.name.lowercase() + if (theme.mode == ThemeMode.NIGHT) "_night" else ""
+    }
+
+    fun notificationAccent(babyId: String): Int = theme(babyId).accentRgb
+
     private val defaultSnooze: Duration = 10.minutes
 
     private val scope = MainScope()

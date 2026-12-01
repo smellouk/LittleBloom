@@ -53,6 +53,7 @@
     <string name="feeding_side_left">Links</string>
     <string name="feeding_side_right">Rechts</string>
     <string name="feeding_active">Aktiv</string>
+    <string name="feeding_tap_to_resume">Tippen zum Fortsetzen</string>
     <string name="feeding_tap_to_switch">Tippen zum Wechseln</string>
     <string name="feeding_status_running">Läuft · %1$s</string>
     <string name="feeding_status_running_no_side">Läuft · Seite wählen</string>
@@ -64,6 +65,7 @@
     <string name="feeding_stop_and_save">Beenden &amp; speichern</string>
     <string name="feeding_long_running">Dieser Timer läuft noch. Du kannst Start- oder Endzeit nach dem Speichern korrigieren.</string>
     <string name="feeding_timer_description">Stillen, %1$s, %2$s</string>
+    <string name="feeding_timer_description_no_side">Stillen läuft, %1$s</string>
     <string name="feeding_timer_description_paused">Stillen pausiert, %1$s</string>
     <string name="feeding_side_active_description">%1$s aktiv</string>
     <string name="feeding_saved">Stillen gespeichert · %1$s</string>

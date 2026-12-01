@@ -73,7 +73,7 @@ later Home card.
 | 3 | Terms & privacy summary | **Yes, not skippable** | `[Akzeptieren und weiter / Accept and continue]` |
 | 4 | Baby profile | **required** (name + DOB); measurements optional | `[Speichern und loslegen / Save and start]` → Home |
 
-**1 · Welcome** — app name, small in-house illustration, "Track feeds, diapers, sleep, growth and
+**1 · Welcome** — app name, family illustration, optional Theme chooser, "Track feeds, diapers, sleep, growth and
 observations." Second line with `lock` icon: "Works offline; your records stay on this phone."
 (Exceptions such as exports are explained in the privacy notice, not here.) Language follows the
 system.
@@ -120,20 +120,9 @@ reinstall." and block.
 live on the Feeding tab; Home has one labelled shortcut into them and never repeats them.
 
 Content hierarchy (top → bottom):
-1. Compact top bar: baby name + age ("Mila · 5 weeks"), Night toggle, Emergency (stays visible
-   while scrolling). With two or more babies the title is the **baby switcher chip** (§2b) and,
-   with exactly two, a one-tap swap avatar sits before the Night toggle.
-2. **Last feed + reminder card** (one surface, divider between): "Last feed started 2 h 10 min ago" /
-   "11:45 · Left 12 min · Right 8 min" / "Last finished: Left" → opens that record. Reminder as one
-   row → Reminder settings: "Next reminder: today 14:30", "Reminders not set up · Set up",
-   "Reminders off", "Reminders paused until 06:00", or the real scheduling state while a feed runs
-   ("Reminder set after this feeding ends"). At most **one** delivery warning, inside this card
-   (qualifier + `[Check settings]`), never repeated elsewhere on Home.
-3. **Record something:** `Start feeding` (primary, feeding container colour) · `Log diaper` ·
-   `Start sleep` · `Add observation` — quiet outlined tiles (48 dp; Start feeding 56 dp), two
-   columns only when every label fits on one line at half width, otherwise one column (always at
-   large font). Start feeding opens the **Feeding root** (start controls). It is removed
-   while a feed runs, without leaving a blank cell (a lone last tile takes the full width).
+1. **Illustrated cover.** The active baby's collection fills the width of Home and extends behind the system status bar. The clock and system icons stay visible. The wordmark and labelled Emergency button stay above the scrolling content. With two babies the swap shortcut sits beside Emergency. The heading shows the baby's name and age, with the baby switcher in multi-baby families.
+2. **Latest feeding.** The record shows when the last feeding started, time on each side and the finishing side. Tapping it opens the record. The full-width feeding button opens the start controls or returns to a running timer.
+3. **Quick record and reminders.** Three illustrated tiles open diaper logging, sleep and observation entry. At large text sizes they stack. An active sleep session shows its elapsed time and stop action. The reminder row opens Reminder settings and shows the scheduling state and any delivery warning.
 4. **Today:** one surface with divider rows Feedings `6` · Diapers `4 wet · 2 dirty` · Sleep
    `9 h 20 min` (or "Nothing recorded"); each opens its history. No feeding total on Home.
 5. **Latest weight:** "4.21 kg · Yesterday ›" → Growth; empty: "No weight recorded · Add weight ›"
@@ -381,10 +370,10 @@ States:
 | Long-running timer (> 2 h, a *recording* sanity check, not a feeding threshold) | Neutral inline note "This timer is still recording. You can correct the start or end time after saving." — no alarm, no red, no notification. |
 | Stop | Saves **every** session (no minimum), haptic Confirm, navigates to Feeding tab idle with snackbar "Feeding saved · 20 min [Undo]". If interval reminders are on, the reminder card updates to new time. |
 
-Notifications: Android shows a low-importance ongoing notification "Feeding · Left · started 21:14"
-with actions `Switch side` and `Stop` (silent, no sound/vibration). iOS shows **no** notification
-for a running timer in MVP (Time-Sensitive is reserved for reminders; Live Activity is future
-scope).
+Android shows a silent ongoing notification with the baby’s artwork, feeding side and elapsed
+time. On iOS, a Live Activity shows the timer on the Lock Screen and on iPhones with Dynamic
+Island. Pausing freezes the displayed duration on both platforms. Tapping the notification or
+Live Activity opens that baby’s feeding timer. Saving the session clears it.
 
 The session records the **last active side** at stop time = "finishing side", used for the
 suggested next side.
@@ -728,7 +717,7 @@ Growth tab with a segmented control at top: `( Growth )( Sleep )` (DE: Wachstum 
 │ Reminders                          │
 │  Feeding reminders · On        >   │
 │ Appearance                         │
-│  Theme · System                >   │  opens 4 choices
+│  Theme · Otter Tide · System   >   │  edits this baby’s collection and display mode
 │  Start page                    >   │  opens Home / Feeding
 │   Home                             │
 │   Used when opening the app afresh.│

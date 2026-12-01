@@ -53,6 +53,7 @@
     <string name="feeding_side_left">Left</string>
     <string name="feeding_side_right">Right</string>
     <string name="feeding_active">Active</string>
+    <string name="feeding_tap_to_resume">Tap to resume</string>
     <string name="feeding_tap_to_switch">Tap to switch</string>
     <string name="feeding_status_running">Running · %1$s</string>
     <string name="feeding_status_running_no_side">Running · choose a side</string>
@@ -64,6 +65,7 @@
     <string name="feeding_stop_and_save">Stop &amp; save</string>
     <string name="feeding_long_running">This timer is still recording. You can correct the start or end time after saving.</string>
     <string name="feeding_timer_description">Feeding, %1$s, %2$s</string>
+    <string name="feeding_timer_description_no_side">Feeding in progress, %1$s</string>
     <string name="feeding_timer_description_paused">Feeding paused, %1$s</string>
     <string name="feeding_side_active_description">%1$s active</string>
     <string name="feeding_saved">Feeding saved · %1$s</string>

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.DropdownMenu
@@ -46,6 +47,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignMasthead
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChartPoint
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChipOption
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChipSet
@@ -60,6 +63,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbSectionHeade
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimelineRow
+import io.github.smellouk.littlebloom.core.designsystem.component.keepMastheadAttached
 import io.github.smellouk.littlebloom.core.designsystem.component.lbIsLargeFontScale
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
@@ -67,11 +71,14 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
+import io.github.smellouk.littlebloom.feature.babies.babyAwareTitle
 import io.github.smellouk.littlebloom.feature.growth.common.FAB_CLEARANCE
 import io.github.smellouk.littlebloom.feature.growth.common.FeatureTopBar
+import io.github.smellouk.littlebloom.feature.growth.common.InsetListContent
 import io.github.smellouk.littlebloom.feature.growth.common.LbFormats
 import io.github.smellouk.littlebloom.feature.growth.common.exposeTestTags
 import io.github.smellouk.littlebloom.feature.growth.common.fill
+import io.github.smellouk.littlebloom.feature.growth.common.insetItem
 import io.github.smellouk.littlebloom.feature.growth.common.rememberLbFormats
 import io.github.smellouk.littlebloom.feature.sleep.SleepAction
 import io.github.smellouk.littlebloom.feature.sleep.SleepUiState
@@ -184,13 +191,15 @@ internal fun GrowthTabScreen(
             )
         }
     }
+    val scrollState = rememberLazyListState()
     Scaffold(
         modifier = Modifier.exposeTestTags(),
         topBar = {
             FeatureTopBar(
-                stringResource(if (tab == GrowthTab.SLEEP) Res.string.sleep_title else Res.string.growth_title),
+                null,
                 navigation.onEmergency,
-                baby = BabyHeaderMode.SWITCH,
+                artwork = if (tab == GrowthTab.SLEEP) DesignArt.Sleep else DesignArt.Growth,
+                artworkScrollState = scrollState,
             )
         },
         snackbarHost = { LbSnackbarHost(snackbar) },
@@ -236,16 +245,38 @@ internal fun GrowthTabScreen(
         },
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
+            state = scrollState,
+            modifier = Modifier.fillMaxSize().padding(padding).keepMastheadAttached(),
             contentPadding =
                 PaddingValues(
-                    start = LbSpacing.screenPaddingCompact,
-                    end = LbSpacing.screenPaddingCompact,
                     bottom = FAB_CLEARANCE,
                 ),
             verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),
         ) {
-            item(key = "segments") { TabSegments(tab, onTab) }
+            item(key = "masthead") {
+                val title =
+                    stringResource(
+                        if (tab ==
+                            GrowthTab.SLEEP
+                        ) {
+                            Res.string.sleep_title
+                        } else {
+                            Res.string.growth_title
+                        },
+                    )
+                DesignMasthead(
+                    title,
+                    if (tab ==
+                        GrowthTab.SLEEP
+                    ) {
+                        DesignArt.Sleep
+                    } else {
+                        DesignArt.Growth
+                    },
+                    titleContent = babyAwareTitle(title, BabyHeaderMode.SWITCH),
+                )
+            }
+            insetItem(key = "segments") { TabSegments(tab, onTab) }
             when (tab) {
                 GrowthTab.GROWTH -> growthContent(growth, onGrowthAction, navigation, formats)
                 GrowthTab.SLEEP ->
@@ -284,11 +315,11 @@ private fun LazyListScope.growthContent(
     formats: LbFormats,
 ) {
     if (state.loading) {
-        item { LbLoadingState() }
+        insetItem { LbLoadingState() }
         return
     }
     if (state.rows.isEmpty() && state.points.isEmpty()) {
-        item(key = "growth-empty") {
+        insetItem(key = "growth-empty") {
             LbEmptyState(
                 title = stringResource(Res.string.growth_empty_title),
                 body = stringResource(Res.string.growth_empty_body),
@@ -299,7 +330,7 @@ private fun LazyListScope.growthContent(
         }
         return
     }
-    item(key = "metrics") {
+    insetItem(key = "metrics") {
         val options =
             listOf(
                 LbChipOption(GrowthMetric.WEIGHT, stringResource(GrowthMetric.WEIGHT.label), LbIcons.Weight),
@@ -308,15 +339,17 @@ private fun LazyListScope.growthContent(
             )
         LbChipSet(options, setOf(state.metric), onToggle = { onAction(GrowthAction.SelectMetric(it)) })
     }
-    item(key = "chart") { GrowthChartCard(state, formats) }
-    item(key = "measurements-header") { LbSectionHeader(stringResource(Res.string.growth_measurements)) }
+    insetItem(key = "chart") { GrowthChartCard(state, formats) }
+    insetItem(key = "measurements-header") { LbSectionHeader(stringResource(Res.string.growth_measurements)) }
     items(state.rows, key = { it.id.value }) { row ->
-        MeasurementListRow(
-            row = row,
-            formats = formats,
-            onClick = { navigation.onEditMeasurement(row.id) },
-            onDelete = { onAction(GrowthAction.Delete(row.id)) },
-        )
+        InsetListContent {
+            MeasurementListRow(
+                row = row,
+                formats = formats,
+                onClick = { navigation.onEditMeasurement(row.id) },
+                onDelete = { onAction(GrowthAction.Delete(row.id)) },
+            )
+        }
     }
 }
 
@@ -345,6 +378,17 @@ private fun GrowthChartCard(
             }
 
             fun dateOf(point: GrowthPoint) = if (point.isBirth) birth else formats.dateShort(point.date)
+            LbTextButton(
+                stringResource(if (showTable) Res.string.growth_table_hide else Res.string.growth_table_show),
+                onClick = { showTable = !showTable },
+                modifier = Modifier.testTag("growth_table_toggle"),
+            )
+            if (showTable) {
+                MeasurementTable(
+                    header = stringResource(state.metric.label),
+                    rows = points.reversed().map { dateOf(it) to formats.metricValue(state.metric, it.value, units) },
+                )
+            }
             // The newest value is shown by default; tapping the chart picks the nearest point.
             var selected by remember(state.metric, points) { mutableStateOf(points.lastIndex) }
             val max = points.maxOf { it.value }
@@ -386,17 +430,6 @@ private fun GrowthChartCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            LbTextButton(
-                stringResource(if (showTable) Res.string.growth_table_hide else Res.string.growth_table_show),
-                onClick = { showTable = !showTable },
-                modifier = Modifier.testTag("growth_table_toggle"),
-            )
-            if (showTable) {
-                MeasurementTable(
-                    header = stringResource(state.metric.label),
-                    rows = points.reversed().map { dateOf(it) to formats.metricValue(state.metric, it.value, units) },
-                )
-            }
         }
     }
 }

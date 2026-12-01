@@ -38,17 +38,25 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignMasthead
+import io.github.smellouk.littlebloom.core.designsystem.component.IllustrationChoices
 import io.github.smellouk.littlebloom.core.designsystem.component.LbConfirmDialog
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
+import io.github.smellouk.littlebloom.core.designsystem.component.keepMastheadAttached
+import io.github.smellouk.littlebloom.core.designsystem.component.label
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.core.designsystem.theme.LocalVisualDesign
 import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.core.model.VisualDesign
 import io.github.smellouk.littlebloom.feature.legal.formatDate
 import io.github.smellouk.littlebloom.navigation.MainScreenScaffold
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.common_cancel
+import io.github.smellouk.littlebloom.resources.common_done
 import io.github.smellouk.littlebloom.resources.common_off
 import io.github.smellouk.littlebloom.resources.common_on
 import io.github.smellouk.littlebloom.resources.learn_title
@@ -101,6 +109,8 @@ import io.github.smellouk.littlebloom.resources.settings_theme_light
 import io.github.smellouk.littlebloom.resources.settings_theme_night
 import io.github.smellouk.littlebloom.resources.settings_theme_system
 import io.github.smellouk.littlebloom.resources.settings_title
+import io.github.smellouk.littlebloom.resources.studio_mode
+import io.github.smellouk.littlebloom.resources.studio_profile_theme
 import io.github.smellouk.littlebloom.testTagsAsResourceIds
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -143,8 +153,11 @@ fun SettingsScreen(
     navigation: SettingsNavigation,
     modifier: Modifier = Modifier,
 ) {
+    val scrollState = rememberScrollState()
     MainScreenScaffold(
-        title = stringResource(Res.string.settings_title),
+        title = null,
+        artwork = DesignArt.Settings,
+        artworkScrollState = scrollState,
         onEmergency = navigation.onEmergency,
         modifier = modifier.testTag(SettingsTags.SCREEN),
     ) { padding ->
@@ -152,9 +165,15 @@ fun SettingsScreen(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
+                .keepMastheadAttached()
+                .verticalScroll(scrollState)
                 .padding(bottom = LbSpacing.s6),
         ) {
+            DesignMasthead(
+                stringResource(Res.string.settings_title),
+                DesignArt.Settings,
+                subtitle = state.baby?.name,
+            )
             BabySettingsRows(state, navigation)
 
             SettingsGroupHeader(stringResource(Res.string.settings_group_reminders))
@@ -167,13 +186,7 @@ fun SettingsScreen(
             )
 
             SettingsGroupHeader(stringResource(Res.string.settings_group_appearance))
-            SettingsNavRow(
-                title = stringResource(Res.string.settings_theme),
-                supporting = stringResource(state.themeMode.label()),
-                icon = if (state.themeMode == ThemeMode.NIGHT) LbIcons.NightMode else Icons.Rounded.Palette,
-                onClick = { onAction(SettingsAction.OpenTheme) },
-                modifier = Modifier.testTag(SettingsTags.THEME),
-            )
+            ThemePreferenceRow(state.themeMode, onClick = { onAction(SettingsAction.OpenTheme) })
             SettingsNavRow(
                 title = stringResource(Res.string.settings_start_page),
                 supporting =
@@ -245,7 +258,7 @@ fun SettingsScreen(
             SettingsGroupHeader(stringResource(Res.string.settings_group_learning))
             SettingsNavRow(
                 title = stringResource(Res.string.learn_title),
-                icon = LbIcons.Info,
+                icon = LbIcons.Library,
                 onClick = navigation.onLearn,
                 modifier = Modifier.testTag("settings_learn"),
             )
@@ -271,6 +284,8 @@ fun SettingsScreen(
         SettingsDialog.THEME ->
             ThemeDialog(
                 selected = state.themeMode,
+                babyName = state.baby?.name,
+                onDesign = { onAction(SettingsAction.SetDesign(it)) },
                 onSelect = { onAction(SettingsAction.SetThemeMode(it)) },
                 onDismiss = { onAction(SettingsAction.DismissDialog) },
             )
@@ -327,14 +342,29 @@ private fun ReminderSummary.label(): StringResource =
         ReminderSummary.PAUSED -> Res.string.settings_reminders_paused
     }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ThemeDialog(
+internal fun ThemePreferenceRow(mode: ThemeMode, onClick: () -> Unit) {
+    val design = stringResource(LocalVisualDesign.current.label())
+    SettingsNavRow(
+        title = stringResource(Res.string.settings_theme),
+        supporting = "$design · ${stringResource(mode.label())}",
+        icon = Icons.Rounded.Palette,
+        onClick = onClick,
+        modifier = Modifier.testTag(SettingsTags.THEME),
+    )
+}
+
+@Composable
+internal fun ThemeDialog(
     selected: ThemeMode,
     onSelect: (ThemeMode) -> Unit,
+    onDesign: (VisualDesign) -> Unit,
     onDismiss: () -> Unit,
+    babyName: String? = null,
 ) {
-    ChoiceDialog(onDismiss) { ThemeDialogContent(selected, onSelect, onDismiss) }
+    ChoiceDialog(
+        onDismiss,
+    ) { ThemeDialogContent(selected, onSelect, onDismiss, onDesign = onDesign, babyName = babyName) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -346,24 +376,57 @@ private fun ChoiceDialog(
     BasicAlertDialog(onDismissRequest = onDismiss) { content() }
 }
 
-/** The four theme choices as radio rows; picking one applies it and closes. Public for screenshots. */
+/** A single chooser for the baby's illustration collection and display mode. Both preview immediately. */
 @Composable
 fun ThemeDialogContent(
     selected: ThemeMode,
     onSelect: (ThemeMode) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    onDesign: (VisualDesign) -> Unit = {},
+    babyName: String? = null,
 ) {
-    ChoiceDialogContent(
-        title = stringResource(Res.string.settings_theme),
-        options = ThemeMode.entries,
-        selected = selected,
-        label = { stringResource(it.label()) },
-        tag = { "${SettingsTags.THEME}_${it.name.lowercase()}" },
-        onSelect = onSelect,
-        onDismiss = onDismiss,
-        modifier = modifier,
-    )
+    Surface(
+        modifier.testTagsAsResourceIds().widthIn(min = 280.dp, max = 560.dp),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(Modifier.padding(20.dp)) {
+            Text(
+                babyName?.let { stringResource(Res.string.studio_profile_theme, it) }
+                    ?: stringResource(Res.string.settings_theme),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                IllustrationChoices(onDesign)
+                Text(
+                    stringResource(Res.string.studio_mode),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(vertical = 8.dp).semantics { heading() },
+                )
+                Column(Modifier.selectableGroup()) {
+                    ThemeMode.entries.forEach { mode ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .selectable(selected == mode, role = Role.RadioButton) { onSelect(mode) }
+                                .testTag("${SettingsTags.THEME}_${mode.name.lowercase()}"),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            RadioButton(selected == mode, onClick = null)
+                            Text(stringResource(mode.label()))
+                        }
+                    }
+                }
+            }
+            TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End).testTag("theme_done")) {
+                Text(stringResource(Res.string.common_done))
+            }
+        }
+    }
 }
 
 /**

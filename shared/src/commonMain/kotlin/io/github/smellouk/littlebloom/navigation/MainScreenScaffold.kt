@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.navigation
 
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
@@ -10,6 +11,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
 import io.github.smellouk.littlebloom.core.designsystem.component.LbEmergencyAction
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTopAppBar
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
@@ -87,10 +89,12 @@ fun TopBarBackButton(
  */
 @Composable
 fun MainScreenScaffold(
-    title: String,
+    title: String?,
     onEmergency: () -> Unit,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
+    artwork: DesignArt? = null,
+    artworkScrollState: ScrollableState? = null,
     centered: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
@@ -104,6 +108,8 @@ fun MainScreenScaffold(
         topBar = {
             LbTopAppBar(
                 title = title,
+                artwork = artwork,
+                artworkScrollState = artworkScrollState,
                 centered = centered,
                 navigationIcon = { if (onBack != null) TopBarBackButton(onBack) },
                 actions = actions,
