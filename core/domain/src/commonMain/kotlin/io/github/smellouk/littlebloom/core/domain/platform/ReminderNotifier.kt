@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.core.domain.platform
 
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.RecordId
+import kotlin.time.Duration
 import kotlin.time.Instant
 
 /**
@@ -20,11 +21,18 @@ public interface ReminderNotifier {
 
     public fun cancelReminder(babyId: RecordId)
 
-    /**
-     * Silent ongoing notification with a chronometer counting from [startedAt]. [babyName] is null
-     * when there is only one baby (the text then stays as before).
-     */
-    public fun showRunningFeeding(babyId: RecordId, babyName: String?, startedAt: Instant, side: BreastSide?)
+    /** A silent notification that follows the session across side changes, pauses and resumes. */
+    public fun showRunningFeeding(timer: RunningFeedingTimer, babyName: String?)
 
     public fun hideRunningFeeding(babyId: RecordId)
 }
+
+/** The system clock counts from [timerStart] while recording and shows [pausedDuration] while paused. */
+public data class RunningFeedingTimer(
+    val sessionId: RecordId,
+    val babyId: RecordId,
+    val side: BreastSide?,
+    val startedAt: Instant,
+    val timerStart: Instant,
+    val pausedDuration: Duration?,
+)

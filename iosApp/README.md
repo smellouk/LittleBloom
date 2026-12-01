@@ -91,6 +91,14 @@ Known limits:
   infer it: if an alarm is still ringing when the app becomes active, it is stopped and the screen opens.
 - AlarmKit needs a real device for a meaningful test; the simulator only checks that it builds.
 
+## Ongoing feeding Live Activity
+
+The app publishes one ActivityKit activity per ongoing feeding session. The widget shows elapsed
+feeding time and side on the Lock Screen and on iPhones with Dynamic Island. Pausing freezes the
+timer, switching sides updates it, and stopping removes it. A tap opens the corresponding baby’s
+timer. The system’s Live Activities setting controls availability. Scheduled reminders use AlarmKit
+or local notifications independently of the feeding timer.
+
 ## Screen security
 
 `IosScreenSecurity` implements the `ScreenSecurity` port: while the setting is on, it covers every

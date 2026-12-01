@@ -40,6 +40,26 @@ name: multi_baby
 - assertVisible:
     id: "baby_switcher"
 - assertVisible: ".*Mila.*"
+- assertNotVisible: "Turn on Night theme"
+# Save Mila's collection and Night mode in the same Theme chooser.
+- tapOn:
+    id: "nav_settings"
+- scrollUntilVisible:
+    element:
+      id: "settings_theme"
+- tapOn:
+    id: "settings_theme"
+- tapOn: "Birch Bay"
+- scrollUntilVisible:
+    element:
+      id: "settings_theme_night"
+- tapOn:
+    id: "settings_theme_night"
+- tapOn:
+    id: "theme_done"
+- tapOn:
+    id: "nav_home"
+- assertNotVisible: "Turn off Night theme"
 # Start a feed for baby 1.
 - tapOn:
     id: "home_start_feeding"
@@ -62,16 +82,36 @@ name: multi_baby
 - assertVisible: "Feeding · Mila · Left.*"
 - assertVisible:
     id: "home_start_feeding"
+# Leo has his own collection and display mode.
+- tapOn:
+    id: "nav_settings"
+- scrollUntilVisible:
+    element:
+      id: "settings_theme"
+- assertVisible: ".*Otter Tide.*"
+- tapOn:
+    id: "settings_theme"
+- tapOn: "Pearl Pool"
+- tapOn:
+    id: "theme_done"
+- tapOn:
+    id: "nav_home"
 # Log a diaper for baby 2.
 - tapOn:
     id: "home_diaper"
 - tapOn:
     id: "diaper_wet"
-- assertVisible: "1 wet · 0 dirty"
+- scrollUntilVisible:
+    element:
+      text: "1 wet · 0 dirty"
 - takeScreenshot: multi_baby_leo
 # Back to baby 1 with the one-tap swap: her Home has no diaper and her feed is running.
 - tapOn:
     id: "baby_switcher_swap"
+- scrollUntilVisible:
+    element:
+      id: "baby_switcher"
+    direction: UP
 - assertVisible: "Mila · .*"
 - assertNotVisible: "1 wet · 0 dirty"
 - assertNotVisible:
@@ -83,3 +123,12 @@ name: multi_baby
     id: "home_running_strip"
 - tapOn:
     id: "feeding_stop"
+# Mila's saved night collection returns after switching profiles and reopening the app.
+- stopApp
+- launchApp
+- tapOn:
+    id: "nav_settings"
+- scrollUntilVisible:
+    element:
+      id: "settings_theme"
+- assertVisible: ".*Birch Bay.*Night.*"

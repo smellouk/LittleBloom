@@ -63,4 +63,9 @@
     <string name="profile_error_length">Please check the length — it looks like a typo.</string>
     <string name="settings_start_page">Start page</string>
     <string name="settings_start_page_supporting">Used when opening the app afresh. Returning to the app keeps your place.</string>
+    <string name="studio_baby_day">%1$s’s\nday</string>
+    <string name="studio_library">Learning library</string>
+    <string name="studio_mode">Display mode</string>
+    <string name="studio_age_old">%1$s old</string>
+    <string name="studio_profile_theme">Theme for %1$s</string>
 </resources>

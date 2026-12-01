@@ -7,7 +7,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -22,7 +21,6 @@ import io.github.smellouk.littlebloom.feature.diaper.DiaperLogViewModel
 import io.github.smellouk.littlebloom.feature.diaper.diaperDestinations
 import io.github.smellouk.littlebloom.feature.emergency.EmergencyRoute
 import io.github.smellouk.littlebloom.feature.feeding.SnackbarEvents
-import io.github.smellouk.littlebloom.feature.feeding.insetsHandledByHost
 import io.github.smellouk.littlebloom.feature.feeding.navigateToFeedingStart
 import io.github.smellouk.littlebloom.feature.growth.GrowthRoute
 import io.github.smellouk.littlebloom.feature.reminders.ReminderCardAction
@@ -69,7 +67,6 @@ private fun HomeDestination(navController: NavController) {
         state = state,
         whatsNew = whatsNewCard(entries, state.whatsNewVersions),
         snackbarHostState = snackbarHostState,
-        modifier = Modifier.insetsHandledByHost(),
         onAction = { action ->
             when (action) {
                 HomeAction.OpenDiaperSheet -> {

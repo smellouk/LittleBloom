@@ -22,7 +22,6 @@ import io.github.smellouk.littlebloom.core.model.Feeding
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.ReminderIssue
-import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.feature.feeding.RunningFeedingNotificationSync
 import io.github.smellouk.littlebloom.feature.feeding.RunningFeedingUi
 import io.github.smellouk.littlebloom.feature.feeding.SnackbarMessage
@@ -111,7 +110,6 @@ data class HomeUiState(
     val today: LocalDate,
     val babyName: String? = null,
     val babyAge: BabyAge? = null,
-    val isNight: Boolean = false,
     val lastFeeding: LastFeedingUi? = null,
     /** The active baby's running feeding (the last-feed card reads it). */
     val running: RunningFeedingUi? = null,
@@ -134,8 +132,6 @@ sealed interface HomeAction {
     data object StopSleep : HomeAction
 
     data object DismissBackupTip : HomeAction
-
-    data object ToggleNight : HomeAction
 
     data class Reminder(
         val action: ReminderCardAction,
@@ -230,9 +226,8 @@ class HomeViewModel(
             activeBaby.observeActiveBaby(),
             activeBaby.observeBabies(),
             settingsRepository.observeSettings(),
-        ) { baby, babies, settings ->
-            Header(baby, babies, settings.themeMode == ThemeMode.NIGHT, settings)
-        }
+            ::Header,
+        )
 
     private val feeding =
         combine(
@@ -255,7 +250,7 @@ class HomeViewModel(
             activeBaby.flatMapActive(null) { observeDailySummary.today(it, minuteTicks) },
             extras,
             ticks.onStart { emit(Unit) },
-        ) { (baby, babies, night, settings), (runningAll, last), summary, extras, _ ->
+        ) { (baby, babies, settings), (runningAll, last), summary, extras, _ ->
             val now = clock.now()
             val timeZone = timeZoneProvider.current()
             val today = clock.today(timeZone)
@@ -264,7 +259,6 @@ class HomeViewModel(
                 today = today,
                 babyName = baby?.name,
                 babyAge = baby?.age(today),
-                isNight = night,
                 lastFeeding =
                     last?.let {
                         LastFeedingUi(
@@ -310,12 +304,6 @@ class HomeViewModel(
             HomeAction.StopSleep -> launchLocked { stopSleep() }
             HomeAction.DismissBackupTip ->
                 viewModelScope.launch { settingsRepository.update { it.copy(backupTipDismissed = true) } }
-            HomeAction.ToggleNight ->
-                viewModelScope.launch {
-                    settingsRepository.update {
-                        it.copy(themeMode = if (it.themeMode == ThemeMode.NIGHT) ThemeMode.SYSTEM else ThemeMode.NIGHT)
-                    }
-                }
             is HomeAction.Reminder ->
                 when (action.action) {
                     ReminderCardAction.TurnOn -> viewModelScope.launch { reminderStatus.turnOn() }
@@ -377,7 +365,6 @@ class HomeViewModel(
     private data class Header(
         val baby: Baby?,
         val babies: List<Baby>,
-        val night: Boolean,
         val settings: AppSettings,
     )
 

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -27,13 +26,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignMasthead
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChevron
-import io.github.smellouk.littlebloom.core.designsystem.component.LbNightModeToggle
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNotMedicalDeviceLink
 import io.github.smellouk.littlebloom.core.designsystem.component.LbReminderRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
 import io.github.smellouk.littlebloom.core.designsystem.component.formatTimer
-import io.github.smellouk.littlebloom.core.designsystem.component.lbInteractiveBorder
+import io.github.smellouk.littlebloom.core.designsystem.component.keepMastheadAttached
 import io.github.smellouk.littlebloom.core.designsystem.component.lbIsLargeFontScale
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
@@ -50,7 +50,6 @@ import io.github.smellouk.littlebloom.feature.feeding.sidesText
 import io.github.smellouk.littlebloom.feature.reminders.ReminderLine
 import io.github.smellouk.littlebloom.feature.reminders.reminderContent
 import io.github.smellouk.littlebloom.feature.reminders.whenText
-import io.github.smellouk.littlebloom.navigation.nightThemeToggleLabel
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.home_age_days
 import io.github.smellouk.littlebloom.resources.home_age_months
@@ -72,8 +71,9 @@ import io.github.smellouk.littlebloom.resources.home_running_strip_baby_paused
 import io.github.smellouk.littlebloom.resources.home_running_strip_no_side
 import io.github.smellouk.littlebloom.resources.home_running_strip_paused
 import io.github.smellouk.littlebloom.resources.home_title
-import io.github.smellouk.littlebloom.resources.home_title_baby
 import io.github.smellouk.littlebloom.resources.home_view_timer
+import io.github.smellouk.littlebloom.resources.studio_age_old
+import io.github.smellouk.littlebloom.resources.studio_baby_day
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.minutes
@@ -110,21 +110,16 @@ fun HomeScreen(
     whatsNew: WhatsNewCardUi? = null,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
+    val scrollState = rememberScrollState()
     Scaffold(
         modifier = modifier,
         topBar = {
             FeatureTopBar(
-                title = homeTitle(state),
+                title = null,
+                artwork = DesignArt.Family,
+                artworkScrollState = scrollState,
                 onEmergency = { onAction(HomeAction.OpenEmergency) },
-                titleContent = homeBabyTitle(),
-                actions = {
-                    BabySwapButton()
-                    LbNightModeToggle(
-                        isNight = state.isNight,
-                        contentDescription = nightThemeToggleLabel(state.isNight),
-                        onToggle = { onAction(HomeAction.ToggleNight) },
-                    )
-                },
+                actions = { BabySwapButton() },
             )
         },
         bottomBar = {
@@ -162,34 +157,47 @@ fun HomeScreen(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = LbSpacing.screenPaddingCompact, vertical = LbSpacing.s2),
-            verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+                .keepMastheadAttached()
+                .verticalScroll(scrollState),
         ) {
-            RecordSomething(state, onAction)
-            LastFeedAndReminder(state, onAction)
-            TodaySummary(state, onAction)
-            LatestWeight(state, onAction)
-            RecentObservations(state, onAction)
-            // Housekeeping comes after the parent's own records and actions.
-            if (state.showBackupTip) BackupTip(onAction)
-            if (whatsNew != null && state.whatsNewVersions.isNotEmpty()) WhatsNewNotice(whatsNew, onAction)
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                LbNotMedicalDeviceLink(
-                    stringResource(Res.string.home_not_medical_device),
-                    onClick = { onAction(HomeAction.OpenDisclaimer) },
-                    modifier = Modifier.testTag(HomeTestTags.DISCLAIMER),
-                )
+            val baby = state.babyName
+            DesignMasthead(
+                art = DesignArt.Family,
+                title =
+                    if (baby ==
+                        null
+                    ) {
+                        stringResource(Res.string.home_title)
+                    } else {
+                        stringResource(Res.string.studio_baby_day, baby)
+                    },
+                subtitle = state.babyAge?.let { stringResource(Res.string.studio_age_old, ageText(it)) },
+                detail = homeBabyTitle(),
+            )
+            Column(
+                Modifier.padding(horizontal = LbSpacing.screenPaddingCompact, vertical = LbSpacing.s2),
+                verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+            ) {
+                LastFeed(state, onAction)
+                FeedingShortcut(state.running != null, onAction)
+                RecordSomething(state, onAction)
+                HomeReminderRow(state, onAction)
+                TodaySummary(state, onAction)
+                LatestWeight(state, onAction)
+                RecentObservations(state, onAction)
+                // Housekeeping comes after the parent's own records and actions.
+                if (state.showBackupTip) BackupTip(onAction)
+                if (whatsNew != null && state.whatsNewVersions.isNotEmpty()) WhatsNewNotice(whatsNew, onAction)
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    LbNotMedicalDeviceLink(
+                        stringResource(Res.string.home_not_medical_device),
+                        onClick = { onAction(HomeAction.OpenDisclaimer) },
+                        modifier = Modifier.testTag(HomeTestTags.DISCLAIMER),
+                    )
+                }
             }
         }
     }
-}
-
-@Composable
-private fun homeTitle(state: HomeUiState): String {
-    val name = state.babyName ?: return stringResource(Res.string.home_title)
-    val age = state.babyAge ?: return name
-    return stringResource(Res.string.home_title_baby, name, ageText(age))
 }
 
 /** "3 weeks" / "3 Wochen". */
@@ -271,26 +279,6 @@ private fun RunningStrip(
                 statusText(Modifier.weight(1f))
                 viewTimer()
             }
-        }
-    }
-}
-
-/** One card: the last finished feed (opens that record) and a one-row reminder state. */
-@Composable
-private fun LastFeedAndReminder(
-    state: HomeUiState,
-    onAction: (HomeAction) -> Unit,
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = lbInteractiveBorder(),
-    ) {
-        Column {
-            LastFeed(state, onAction)
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            HomeReminderRow(state, onAction)
         }
     }
 }

@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
@@ -66,7 +65,6 @@ private fun FeedingDestination(navController: NavController) {
     FeedingScreen(
         state = state,
         snackbarHostState = snackbarHostState,
-        modifier = Modifier.insetsHandledByHost(),
         onAction = { action ->
             when (action) {
                 FeedingAction.OpenHistory -> navController.navigate(FeedingHistoryRoute)
@@ -100,7 +98,6 @@ private fun FeedingHistoryDestination(
     FeedingHistoryScreen(
         state = state,
         snackbarHostState = snackbarHostState,
-        modifier = Modifier.insetsHandledByHost(),
         onAction = { action ->
             when (action) {
                 is FeedingHistoryAction.Edit -> navController.navigate(FeedingEditRoute(action.id))
@@ -125,7 +122,6 @@ private fun FeedingEditDestination(
     }
     FeedingEditScreen(
         state = state,
-        modifier = Modifier.insetsHandledByHost(),
         onAction = { action ->
             when (action) {
                 FeedingEditAction.Back -> navController.popBackStack()

@@ -22,8 +22,12 @@ struct FeedingReminderMetadata: AlarmMetadata {
 final class AlarmKitReminderBackend {
     static let shared = AlarmKitReminderBackend()
 
-    // Design system primary (light), DESIGN_SYSTEM.md.
-    private static let tint = Color(red: 0x65 / 255, green: 0x49 / 255, blue: 0x9C / 255)
+    private static func tint(babyId: String) -> Color {
+        let rgb = Int(IosReminderBridge.shared.notificationAccent(babyId: babyId))
+        return Color(red: Double((rgb >> 16) & 255) / 255,
+                     green: Double((rgb >> 8) & 255) / 255,
+                     blue: Double(rgb & 255) / 255)
+    }
 
     /// AlarmKit's `alarms`, `cancel` and `stop` are synchronous XPC calls. They must never run on
     /// the main thread: if the AlarmKit service doesn't answer (seen in the iOS Simulator) the UI
@@ -160,7 +164,7 @@ final class AlarmKitReminderBackend {
         let attributes = AlarmAttributes<FeedingReminderMetadata>(
             presentation: AlarmPresentation(alert: Self.alert(babyName: target.babyName)),
             metadata: FeedingReminderMetadata(slot: slot, babyId: target.babyId),
-            tintColor: Self.tint
+            tintColor: Self.tint(babyId: target.babyId)
         )
         let configuration = AlarmManager.AlarmConfiguration<FeedingReminderMetadata>.alarm(
             schedule: .fixed(max(date, Date().addingTimeInterval(1))),

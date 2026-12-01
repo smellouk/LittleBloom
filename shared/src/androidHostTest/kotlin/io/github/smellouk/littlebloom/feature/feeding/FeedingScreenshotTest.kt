@@ -35,7 +35,7 @@ object FeedingFixtures {
     val paused =
         FeedingUiState(
             today = today,
-            running = runningUi.copy(paused = true, total = 2.hours + 14.minutes, longRunning = true),
+            running = runningUi.copy(paused = true, longRunning = true),
             note = "Sleepy, short breaks",
         )
 

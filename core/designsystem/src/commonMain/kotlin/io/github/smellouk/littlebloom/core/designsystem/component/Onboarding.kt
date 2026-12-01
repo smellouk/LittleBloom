@@ -86,7 +86,7 @@ public fun LbFlowHeader(
     Column(
         modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
+            .background(studioCoverColor())
             .statusBarsPadding()
             .padding(horizontal = LbSpacing.s4, vertical = LbSpacing.s2),
         verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),

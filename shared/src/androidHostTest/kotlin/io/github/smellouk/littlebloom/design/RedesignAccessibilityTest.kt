@@ -9,16 +9,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.LbEmergencyAction
@@ -31,12 +37,15 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.feature.feeding.FeedingScreen
 import io.github.smellouk.littlebloom.feature.feeding.FeedingUiState
+import io.github.smellouk.littlebloom.feature.home.HomeFixtures
+import io.github.smellouk.littlebloom.feature.home.HomeScreen
 import io.github.smellouk.littlebloom.feature.settings.SettingsNavigation
 import io.github.smellouk.littlebloom.feature.settings.SettingsScreen
 import io.github.smellouk.littlebloom.feature.settings.SettingsUiState
 import kotlinx.datetime.LocalDate
 import org.junit.Rule
 import org.junit.Test
+import kotlin.math.abs
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -89,6 +98,44 @@ class RedesignAccessibilityTest : LbScreenshotTest() {
         compose.onNodeWithText(title).assertIsDisplayed()
         compose.onNodeWithContentDescription("Notfallinformationen").assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(1, opens) }
+    }
+
+    @Test
+    fun homeHeader_artFadesToSolidAndReturnsWithScroll() {
+        compose.setContent {
+            LittleBloomTheme(ThemeMode.LIGHT, reducedMotion = true) { HomeScreen(HomeFixtures.typical, {}) }
+        }
+
+        fun scrollBy(dp: Int) {
+            val pixels = with(compose.density) { dp.dp.toPx() }
+            compose.onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, pixels) }
+            compose.waitForIdle()
+        }
+
+        fun toolbarContrast(): Double {
+            val pixels = compose.onRoot().captureToImage().toPixelMap()
+            // Sample the artwork below the controls against the solid theme color at the left edge.
+            val y = with(compose.density) { 62.dp.roundToPx() }
+            val ground = pixels[0, y]
+            return (pixels.width / 2 until pixels.width)
+                .map { x ->
+                    val color = pixels[x, y]
+                    (
+                        abs(
+                            color.red - ground.red,
+                        ) + abs(color.green - ground.green) + abs(color.blue - ground.blue)
+                    ).toDouble()
+                }.average()
+        }
+        val atTop = toolbarContrast()
+        assertTrue(atTop > 0.01)
+        scrollBy(32)
+        assertTrue(toolbarContrast() in atTop * 0.35..atTop * 0.65)
+        scrollBy(180)
+        assertTrue(toolbarContrast() < 0.002)
+        compose.onNodeWithTag("emergency_button").assertIsDisplayed()
+        scrollBy(-212)
+        assertEquals(atTop, toolbarContrast(), 0.002)
     }
 
     @Test

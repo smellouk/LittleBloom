@@ -3,14 +3,19 @@ package io.github.smellouk.littlebloom.feature.feeding
 import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.feeding.FeedingSessionUseCases
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderNotifier
-import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.core.domain.platform.RunningFeedingTimer
+import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
+import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.core.platform.PendingAppIntent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlin.time.Instant
 
 /**
  * Keeps one ongoing "feeding in progress" notification per baby in sync with that baby's running
@@ -23,6 +28,7 @@ class RunningFeedingNotificationSync(
     private val activeBaby: ActiveBabyProvider,
     private val notifier: ReminderNotifier,
     private val scope: CoroutineScope,
+    private val settings: SettingsRepository,
 ) {
     private var job: Job? = null
 
@@ -30,23 +36,15 @@ class RunningFeedingNotificationSync(
         if (job?.isActive == true) return
         job =
             scope.launch {
-                var shown = emptyMap<RecordId, Shown>()
-                combine(feedingSession.observeRunningAllBabies(), activeBaby.observeBabies()) { running, babies ->
-                    val named = babies.size > 1
-                    running.associate { feeding ->
-                        feeding.babyId to
-                            Shown(
-                                startedAt = feeding.startedAt,
-                                side = feeding.activeSide,
-                                babyName = babies.firstOrNull { it.id == feeding.babyId }?.name?.takeIf { named },
-                            )
-                    }
-                }.distinctUntilChanged()
+                var shown = emptyMap<RecordId, Session>()
+                observeSessions()
+                    .map { sessions -> sessions.associateBy { it.timer.babyId } }
+                    .distinctUntilChanged()
                     .collect { wanted ->
                         (shown.keys - wanted.keys).forEach { notifier.hideRunningFeeding(it) }
                         wanted.forEach { (babyId, item) ->
                             if (shown[babyId] != item) {
-                                notifier.showRunningFeeding(babyId, item.babyName, item.startedAt, item.side)
+                                notifier.showRunningFeeding(item.timer, item.babyName)
                             }
                         }
                         shown = wanted
@@ -54,9 +52,34 @@ class RunningFeedingNotificationSync(
             }
     }
 
-    private data class Shown(
-        val startedAt: Instant,
-        val side: BreastSide?,
-        val babyName: String?,
-    )
+    suspend fun openTimer(sessionId: String) {
+        val feeding =
+            feedingSession.observeRunningAllBabies().first().firstOrNull { it.id.value == sessionId } ?: return
+        activeBaby.select(feeding.babyId)
+        PendingAppIntent.requestFeedingTimer()
+    }
+
+    internal data class Session(val timer: RunningFeedingTimer, val babyName: String?, val theme: BabyTheme)
+
+    internal fun observeSessions(): Flow<List<Session>> =
+        combine(feedingSession.observeRunningAllBabies(), activeBaby.observeBabies(), settings.observeSettings()) {
+            running,
+            babies,
+            settings,
+            ->
+            running.map { feeding ->
+                val name = babies.firstOrNull { it.id == feeding.babyId }?.name?.takeIf { babies.size > 1 }
+                val accumulated = feeding.leftDuration + feeding.rightDuration
+                val timer =
+                    RunningFeedingTimer(
+                        sessionId = feeding.id,
+                        babyId = feeding.babyId,
+                        side = feeding.activeSide,
+                        startedAt = feeding.startedAt,
+                        timerStart = feeding.activeSideStartedAt?.minus(accumulated) ?: feeding.startedAt,
+                        pausedDuration = accumulated.takeIf { feeding.isPaused },
+                    )
+                Session(timer, name, settings.themeFor(feeding.babyId))
+            }
+        }
 }

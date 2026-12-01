@@ -54,6 +54,7 @@ import io.github.smellouk.littlebloom.resources.feeding_summary_suggested_hint
 import io.github.smellouk.littlebloom.resources.feeding_summary_total
 import io.github.smellouk.littlebloom.resources.feeding_switch_to_left
 import io.github.smellouk.littlebloom.resources.feeding_switch_to_right
+import io.github.smellouk.littlebloom.resources.feeding_tap_to_resume
 import io.github.smellouk.littlebloom.resources.feeding_tap_to_switch
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
@@ -168,6 +169,7 @@ internal fun FeedingSideButtons(
     val haptics = LocalHapticFeedback.current
     val activeLabel = stringResource(Res.string.feeding_active)
     val tapLabel = stringResource(Res.string.feeding_tap_to_switch)
+    val resumeLabel = stringResource(Res.string.feeding_tap_to_resume)
     val button: @Composable (BreastSide, Modifier) -> Unit = { side, m ->
         val active = side == running.countingSide
         val name = sideText(side)
@@ -176,7 +178,12 @@ internal fun FeedingSideButtons(
             side = side,
             sideLabel = name,
             time = time,
-            stateLabel = if (active) activeLabel else tapLabel,
+            stateLabel =
+                when {
+                    active -> activeLabel
+                    running.paused && side == running.side -> resumeLabel
+                    else -> tapLabel
+                },
             active = active,
             onClick = {
                 if (!active) {
@@ -197,6 +204,7 @@ internal fun FeedingSideButtons(
                 sideText(BreastSide.RIGHT) to sideStyle,
                 activeLabel to MaterialTheme.typography.labelLarge,
                 tapLabel to MaterialTheme.typography.bodyMedium,
+                (if (running.paused) resumeLabel else "") to MaterialTheme.typography.bodyMedium,
                 formatTimer(running.left) to LittleBloomTheme.typography.timerSide,
                 formatTimer(running.right) to LittleBloomTheme.typography.timerSide,
             ),

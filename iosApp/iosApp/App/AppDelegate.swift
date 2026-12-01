@@ -4,6 +4,7 @@ import UserNotifications
 
 /// Wires the Swift implementations of the Kotlin ports into Koin before the first Compose frame.
 final class AppDelegate: NSObject, UIApplicationDelegate {
+    private let feedingActivities = FeedingLiveActivities()
     private let healthProvider = IosReminderHealthProvider()
     private let screenSecurity = IosScreenSecurity()
     private var systemTimeObserver: SystemTimeObserver?
@@ -34,6 +35,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             )
         )
         AppStartup.shared.run()
+        feedingActivities.start()
 
         let healthProvider = self.healthProvider
         systemTimeObserver = SystemTimeObserver {
@@ -45,6 +47,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 
     /// Foreground (and launch): recompute alarms and re-check permissions (REMINDERS.md §4).
     func appDidBecomeActive() {
+        feedingActivities.refresh()
         // AlarmKit doesn't tell the app it was opened from an alarm. A ringing alarm while we
         // become active means the parent most likely tapped it: silence it and let the in-app
         // alarm screen of that baby take over.

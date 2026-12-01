@@ -9,8 +9,10 @@ import io.github.smellouk.littlebloom.core.domain.repository.DataWiper
 import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.model.AppSettings
 import io.github.smellouk.littlebloom.core.model.Baby
+import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.core.model.VisualDesign
 import io.github.smellouk.littlebloom.feature.legal.AppLanguage
 import io.github.smellouk.littlebloom.feature.legal.AppLanguageProvider
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,6 +50,8 @@ data class SettingsUiState(
 )
 
 sealed interface SettingsAction {
+    data class SetDesign(val design: VisualDesign) : SettingsAction
+
     /** "Theme: System" row → the four choices. */
     data object OpenTheme : SettingsAction
 
@@ -85,7 +89,7 @@ sealed interface SettingsAction {
  * reset with it, so the app root returns to onboarding by itself.
  */
 class SettingsViewModel(
-    activeBaby: ActiveBabyProvider,
+    private val activeBaby: ActiveBabyProvider,
     private val settingsRepository: SettingsRepository,
     private val dataWiper: DataWiper,
     private val screenSecurity: ScreenSecurity,
@@ -115,7 +119,7 @@ class SettingsViewModel(
             initial.copy(
                 baby = baby,
                 babies = babies,
-                themeMode = settings.themeMode,
+                themeMode = settings.themeFor(baby?.id).mode,
                 startPage = settings.startPage,
                 reminderSummary = reminders,
                 crashReportingEnabled = settings.crashReportingEnabled,
@@ -129,10 +133,8 @@ class SettingsViewModel(
     fun onAction(action: SettingsAction) {
         when (action) {
             SettingsAction.OpenTheme -> ui.update { it.copy(dialog = SettingsDialog.THEME) }
-            is SettingsAction.SetThemeMode -> {
-                ui.update { it.copy(dialog = SettingsDialog.NONE) }
-                updateSettings { it.copy(themeMode = action.mode) }
-            }
+            is SettingsAction.SetDesign -> updateTheme { it.copy(design = action.design) }
+            is SettingsAction.SetThemeMode -> updateTheme { it.copy(mode = action.mode) }
             SettingsAction.OpenStartPage -> ui.update { it.copy(dialog = SettingsDialog.START_PAGE) }
             is SettingsAction.SetStartPage -> {
                 ui.update { it.copy(dialog = SettingsDialog.NONE) }
@@ -177,6 +179,14 @@ class SettingsViewModel(
                     deleteFailed = result.isFailure,
                 )
             }
+        }
+    }
+
+    private fun updateTheme(transform: (BabyTheme) -> BabyTheme) {
+        val displayed = state.value.baby?.id
+        viewModelScope.launch {
+            val id = displayed ?: activeBaby.activeBabyId() ?: return@launch
+            settingsRepository.update { it.withBabyTheme(id, transform(it.themeFor(id))) }
         }
     }
 

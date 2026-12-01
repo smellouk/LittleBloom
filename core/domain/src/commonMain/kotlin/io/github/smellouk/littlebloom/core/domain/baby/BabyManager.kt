@@ -114,6 +114,7 @@ public class BabyManager(
                 return@withLock BabyChangeResult.LAST_ACTIVE_BABY
             }
             babies.deleteWithRecords(id)
+            activeBaby.forget(id)
             BabyChangeResult.DONE
         }
 }

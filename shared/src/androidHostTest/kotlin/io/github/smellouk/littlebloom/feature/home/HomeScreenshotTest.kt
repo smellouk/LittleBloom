@@ -12,11 +12,13 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbNavItem
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationBar
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotLocale
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotTest
+import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotTheme
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.captureThemed
 import io.github.smellouk.littlebloom.core.domain.reminder.NoReminderReason
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.ReminderIssue
+import io.github.smellouk.littlebloom.core.model.VisualDesign
 import io.github.smellouk.littlebloom.feature.feeding.RunningFeedingUi
 import io.github.smellouk.littlebloom.feature.reminders.ReminderLine
 import io.github.smellouk.littlebloom.feature.reminders.ReminderStatus
@@ -145,6 +147,22 @@ object HomeFixtures {
 private const val TALL_DEVICE = "w411dp-h1500dp-xxhdpi"
 
 class HomeScreenshotTest : LbScreenshotTest() {
+    @Test
+    fun illustrationStyles() {
+        for (design in VisualDesign.entries) {
+            captureThemed(
+                "home/styles/${design.name.lowercase()}",
+                themes = listOf(LbScreenshotTheme.Light, LbScreenshotTheme.Night),
+                locales = listOf(LbScreenshotLocale.EN),
+                fontScales = listOf(1f),
+                padding = 0,
+                visualDesign = design,
+            ) {
+                WithNavigation { HomeScreen(HomeFixtures.typical, onAction = {}) }
+            }
+        }
+    }
+
     @Test
     fun empty() =
         captureThemed("home/empty", padding = 0) {

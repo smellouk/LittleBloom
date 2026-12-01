@@ -41,7 +41,7 @@ shot **was viewed** through a real browser session on 2026-11-25. Dribbble lists
 |---|---|
 | Grey-on-grey inactive chip labels (very low contrast) | Fails WCAG AA; all our labels ≥ 4.5:1 |
 | Floating, translucent "glass" bottom bar with 4 items | We need 5 tabs (PRD §5); blur is expensive in CMP and hurts contrast. Use the standard M3 `NavigationBar` |
-| Large hero illustration on Home | Wastes the first screen; at 3 am the dashboard must show data. Illustrations only in empty states/onboarding, drawn in-house and released under the project licence |
+| Large hero illustration on Home | A scrollable illustrated heading introduces the baby’s day. The latest feed and feeding shortcut follow immediately. At larger text sizes the heading has the full width. |
 | Bottle / Solid feed types, ml amounts, "%" insights | Out of MVP scope (breastfeeding only) and drifts toward interpretation |
 | Saturated violet `#9042EE` | Too vivid for night use; we use a muted violet `#315F50` (light) and amber in Night |
 
@@ -80,8 +80,9 @@ shot **was viewed** through a real browser session on 2026-11-25. Dribbble lists
 | Night | Manual toggle, or scheduled (default **off**; user picks e.g. 21:00–07:00), or "follow system dark" replaced by Night | Warm amber/brown, max text luminance Y ≈ 0.38 (vs 0.76 in Dark), no blue-dominant colours |
 
 Settings → Appearance: `System (Light/Dark)` · `Light` · `Dark` · `Night` · `Night on schedule`.
-A **moon quick-toggle** sits in the Home and Feeding-timer top app bars so it can be switched
-without leaving the feeding flow.
+Welcome and Settings → Appearance → Theme open the same chooser. Each baby has a saved collection and display mode. Switching profiles restores both. Otter Tide, Felt Cove,
+Birch Bay and Pearl Pool each include a family portrait, night and library scenes, three quick-log illustrations, Settings sliders and a stacking toy for Growth. Light and Dark use the chosen palette. Night uses muted plum for Otter Tide, rose for Felt Cove, amber for Birch Bay and sea glass for Pearl Pool. The night scene replaces the daytime family portrait. Each image is bundled for offline use.
+The main tab and library covers extend behind the status bar. Forms use a compact header in the same collection colours. Its wordmark and the coral Emergency button sit below the clock and system icons. The baby’s name and age sit beside the illustration.
 
 Night rules beyond colour:
 - Optional "Dim screen while Night is active" (Android: `WindowManager.LayoutParams.screenBrightness`

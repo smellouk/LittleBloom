@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.core.platform.PendingAppIntent
 import io.github.smellouk.littlebloom.feature.legal.ReacceptanceFlow
 import io.github.smellouk.littlebloom.feature.onboarding.AppAction
 import io.github.smellouk.littlebloom.feature.onboarding.AppGate
@@ -27,14 +28,15 @@ import org.koin.compose.viewmodel.koinViewModel
  * The reminder alarm (team B) is rendered above everything.
  */
 @Composable
-fun App() {
+fun App(onSystemBarAppearance: (Boolean?) -> Unit = {}) {
     val viewModel = koinViewModel<AppGateViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Set when a feeding is started from the reminder alarm: the main app opens the Feeding root.
     // Reset once handled, so a nav host that re-enters composition (e.g. after re-acceptance)
     // doesn't replay an old request.
+    val openLiveTimer by PendingAppIntent.openFeedingTimer.collectAsStateWithLifecycle()
     var openFeedingRequest by remember { mutableIntStateOf(0) }
-    LittleBloomTheme(themeMode = state.themeMode) {
+    LittleBloomTheme(themeMode = state.themeMode, visualDesign = state.visualDesign) {
         Box(
             Modifier
                 .fillMaxSize()
@@ -54,11 +56,16 @@ fun App() {
                         startPage = state.startPage,
                         feedingRunning = state.feedingRunning,
                         sleepRunning = state.sleepRunning,
-                        openFeedingRequest = openFeedingRequest,
-                        onFeedingRequestHandled = { openFeedingRequest = 0 },
+                        openFeedingRequest = if (openLiveTimer) 1 else openFeedingRequest,
+                        onFeedingRequestHandled = {
+                            openFeedingRequest = 0
+                            PendingAppIntent.feedingTimerOpened()
+                        },
                     )
             }
             ReminderAlarmGate(
+                appMode = state.themeMode,
+                onSystemBarAppearance = onSystemBarAppearance,
                 onFeedingStarted = {
                     // Outside main (re-acceptance) the running feeding opens main on the Feeding tab.
                     if (state.gate ==

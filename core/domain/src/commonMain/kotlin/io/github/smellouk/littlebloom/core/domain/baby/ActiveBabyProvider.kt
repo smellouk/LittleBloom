@@ -42,6 +42,16 @@ public class ActiveBabyProvider(
 
     public suspend fun activeBabyId(): RecordId? = activeBaby()?.id
 
+    internal suspend fun forget(id: RecordId) {
+        settings.update {
+            it.copy(
+                activeBabyId = it.activeBabyId?.takeUnless { active -> active == id },
+                babyThemes =
+                    it.babyThemes - id,
+            )
+        }
+    }
+
     /** Makes [id] the active baby. One tap in the switcher. */
     public suspend fun select(id: RecordId) {
         settings.update { if (it.activeBabyId == id) it else it.copy(activeBabyId = id) }

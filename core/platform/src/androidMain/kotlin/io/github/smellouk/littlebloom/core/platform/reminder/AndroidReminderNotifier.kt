@@ -6,19 +6,24 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
 import android.provider.Settings
 import android.text.format.DateFormat
+import android.text.format.DateUtils
 import androidx.core.app.NotificationCompat
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderNotifier
+import io.github.smellouk.littlebloom.core.domain.platform.RunningFeedingTimer
+import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.core.model.VisualDesign
 import io.github.smellouk.littlebloom.core.platform.AppIntents
 import io.github.smellouk.littlebloom.core.platform.R
 import java.util.Date
-import kotlin.time.Instant
 
 /**
  * Posts the feeding reminder alert and the ongoing "feeding in progress" notification
@@ -33,10 +38,54 @@ import kotlin.time.Instant
 public class AndroidReminderNotifier internal constructor(
     private val context: Context,
     private val codes: ReminderRequestCodes,
+    private val currentDesign: (RecordId) -> BabyTheme = { BabyTheme() },
 ) : ReminderNotifier {
-    public constructor(context: Context) : this(context, ReminderRequestCodes(context))
+    public constructor(context: Context, currentDesign: (RecordId) -> BabyTheme = { BabyTheme() }) :
+        this(context, ReminderRequestCodes(context), currentDesign)
 
     private val notificationManager: NotificationManager = context.getSystemService(NotificationManager::class.java)
+
+    private fun NotificationCompat.Builder.withArtwork(babyId: RecordId): NotificationCompat.Builder {
+        val theme = currentDesign(babyId)
+        val image =
+            when (theme.design) {
+                VisualDesign.OTTER_TIDE ->
+                    if (theme.mode ==
+                        ThemeMode.NIGHT
+                    ) {
+                        R.drawable.alert_otter_tide_night
+                    } else {
+                        R.drawable.alert_otter_tide
+                    }
+                VisualDesign.FELT_COVE ->
+                    if (theme.mode ==
+                        ThemeMode.NIGHT
+                    ) {
+                        R.drawable.alert_felt_cove_night
+                    } else {
+                        R.drawable.alert_felt_cove
+                    }
+                VisualDesign.BIRCH_BAY ->
+                    if (theme.mode ==
+                        ThemeMode.NIGHT
+                    ) {
+                        R.drawable.alert_birch_bay_night
+                    } else {
+                        R.drawable.alert_birch_bay
+                    }
+                VisualDesign.PEARL_POOL ->
+                    if (theme.mode ==
+                        ThemeMode.NIGHT
+                    ) {
+                        R.drawable.alert_pearl_pool_night
+                    } else {
+                        R.drawable.alert_pearl_pool
+                    }
+            }
+        return setSmallIcon(R.drawable.lb_ic_notification_reminder)
+            .setColor(theme.accentRgb or android.graphics.Color.BLACK)
+            .setLargeIcon(BitmapFactory.decodeResource(context.resources, image))
+    }
 
     /** Creates both channels. Idempotent; the user's later changes to a channel are kept by the OS. */
     public fun ensureChannels() {
@@ -95,7 +144,7 @@ public class AndroidReminderNotifier internal constructor(
         val builder =
             NotificationCompat
                 .Builder(context, REMINDER_CHANNEL_ID)
-                .setSmallIcon(R.drawable.lb_ic_notification_reminder)
+                .withArtwork(babyId)
                 .setContentTitle(context.getString(R.string.lb_reminder_title_baby, babyName))
                 .setContentText(context.getString(R.string.lb_reminder_text))
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -143,15 +192,11 @@ public class AndroidReminderNotifier internal constructor(
         notificationManager.cancel(ReminderRequestCodes.LEGACY_REMINDER_NOTIFICATION)
     }
 
-    override fun showRunningFeeding(
-        babyId: RecordId,
-        babyName: String?,
-        startedAt: Instant,
-        side: BreastSide?,
-    ) {
+    override fun showRunningFeeding(timer: RunningFeedingTimer, babyName: String?) {
         ensureChannels()
         notificationManager.cancel(ReminderRequestCodes.LEGACY_RUNNING_NOTIFICATION)
-        val startedAtMillis = startedAt.toEpochMilliseconds()
+        val babyId = timer.babyId
+        val side = timer.side
         val title =
             when {
                 babyName == null && side == null -> context.getString(R.string.lb_running_title)
@@ -161,25 +206,32 @@ public class AndroidReminderNotifier internal constructor(
                 else ->
                     context.getString(R.string.lb_running_title_baby_side, babyName, context.getString(sideLabel(side)))
             }
-        val startedText = DateFormat.getTimeFormat(context).format(Date(startedAtMillis))
+        val paused = timer.pausedDuration
+        val status =
+            if (paused != null) {
+                context.getString(R.string.lb_running_paused, DateUtils.formatElapsedTime(paused.inWholeSeconds))
+            } else {
+                val started = DateFormat.getTimeFormat(context).format(Date(timer.startedAt.toEpochMilliseconds()))
+                context.getString(R.string.lb_running_text, started)
+            }
         val notification =
             NotificationCompat
                 .Builder(context, RUNNING_CHANNEL_ID)
-                .setSmallIcon(R.drawable.lb_ic_notification_reminder)
+                .withArtwork(babyId)
                 .setContentTitle(title)
-                .setContentText(context.getString(R.string.lb_running_text, startedText))
+                .setContentText(status)
                 .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setSilent(true)
-                .setShowWhen(true)
-                .setWhen(startedAtMillis)
-                .setUsesChronometer(true)
+                .setShowWhen(paused == null)
+                .setWhen(timer.timerStart.toEpochMilliseconds())
+                .setUsesChronometer(paused == null)
                 .setContentIntent(
                     activityPendingIntent(
                         codes.action(babyId, ReminderRequestCodes.Action.OPEN_APP),
-                        AppIntents.openApp(context),
+                        AppIntents.openFeedingTimer(context, timer.sessionId.value),
                     ),
                 ).build()
         notifySafely(codes.runningNotificationId(babyId), notification)

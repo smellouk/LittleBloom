@@ -5,6 +5,7 @@ import io.github.smellouk.littlebloom.core.domain.feeding.FeedingSessionUseCases
 import io.github.smellouk.littlebloom.core.domain.feeding.ObserveFeedingHistory
 import io.github.smellouk.littlebloom.core.domain.platform.NotificationPermissionRequester
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderNotifier
+import io.github.smellouk.littlebloom.core.domain.platform.RunningFeedingTimer
 import io.github.smellouk.littlebloom.core.domain.reminder.ReminderActions
 import io.github.smellouk.littlebloom.core.domain.reminder.ReminderCoordinator
 import io.github.smellouk.littlebloom.core.domain.sleep.SleepSessionUseCases
@@ -114,13 +115,8 @@ class FakeReminderNotifier : ReminderNotifier {
         calls += Call.CancelReminder(babyId)
     }
 
-    override fun showRunningFeeding(
-        babyId: RecordId,
-        babyName: String?,
-        startedAt: Instant,
-        side: BreastSide?,
-    ) {
-        calls += Call.ShowRunning(startedAt, side, babyId, babyName)
+    override fun showRunningFeeding(timer: RunningFeedingTimer, babyName: String?) {
+        calls += Call.ShowRunning(timer.startedAt, timer.side, timer.babyId, babyName)
     }
 
     override fun hideRunningFeeding(babyId: RecordId) {
@@ -229,7 +225,7 @@ class TeamBEnv(
     val feedingHistory = ObserveFeedingHistory(feedings, clock, timeZone)
     val coordinator = ReminderCoordinator(babies, feedings, reminders, alarms, clock, timeZone, scope)
     val reminderStatus = ReminderStatusProvider(activeBaby, coordinator, reminders, health, clock, timeZone)
-    val notificationSync = RunningFeedingNotificationSync(feedingSession, activeBaby, notifier, scope)
+    val notificationSync = RunningFeedingNotificationSync(feedingSession, activeBaby, notifier, scope, settings)
 
     fun whatsNew(
         current: Int = 100,

@@ -17,6 +17,7 @@
     <string name="lb_running_title_side">Stillen · %1$s</string>
     <string name="lb_running_title_baby">Stillen · %1$s</string>
     <string name="lb_running_title_baby_side">Stillen · %1$s · %2$s</string>
+    <string name="lb_running_paused">Pausiert · %1$s</string>
     <string name="lb_running_text">Gestartet um %1$s</string>
 
     <string name="lb_side_left">Links</string>

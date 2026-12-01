@@ -4,6 +4,9 @@ import android.Manifest
 import android.app.Application
 import android.app.Notification
 import android.app.NotificationManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
 import android.media.AudioAttributes
 import assertk.assertThat
 import assertk.assertions.containsExactly
@@ -12,15 +15,22 @@ import assertk.assertions.isFalse
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import io.github.smellouk.littlebloom.core.domain.platform.RunningFeedingTimer
+import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.core.model.VisualDesign
 import io.github.smellouk.littlebloom.core.platform.AppIntents
+import io.github.smellouk.littlebloom.core.platform.R
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
@@ -69,6 +79,39 @@ class AndroidReminderNotifierTest {
     }
 
     @Test
+    fun showReminder_usesCurrentDesignOnEachPost() {
+        var design = VisualDesign.FELT_COVE
+        val styled = AndroidReminderNotifier(context) { BabyTheme(design) }
+        for (choice in VisualDesign.entries) {
+            design = choice
+            styled.showReminder(mila, "Mila", suggestedSide = null)
+            assertThat(reminder().color).isEqualTo(choice.accentRgb or android.graphics.Color.BLACK)
+            assertThat(reminder().getLargeIcon()).isNotNull()
+        }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun notificationArtwork_usesTheReceivingBabysThemeForAlertsAndTimers() {
+        val themes = mapOf(mila to BabyTheme(VisualDesign.FELT_COVE, ThemeMode.NIGHT), leo to BabyTheme())
+        val styled = AndroidReminderNotifier(context, currentDesign = themes::getValue)
+        for ((baby, drawable) in listOf(mila to R.drawable.alert_felt_cove_night, leo to R.drawable.alert_otter_tide)) {
+            styled.showReminder(baby, baby.value, null)
+            styled.showRunningFeeding(timer(baby), baby.value)
+            val timer = shadowOf(notificationManager).getNotification(styled.runningNotificationId(baby))
+            val expected = BitmapFactory.decodeResource(context.resources, drawable)
+            for (notification in listOf(reminder(baby), timer)) {
+                val icon = notification.getLargeIcon().loadDrawable(context) as BitmapDrawable
+                val scaled = Bitmap.createScaledBitmap(expected, icon.bitmap.width, icon.bitmap.height, true)
+                assertThat(icon.bitmap.sameAs(scaled)).isTrue()
+                assertThat(
+                    notification.color,
+                ).isEqualTo(themes.getValue(baby).accentRgb or android.graphics.Color.BLACK)
+            }
+        }
+    }
+
+    @Test
     fun showReminder_suggestedSide_offersSingleStartWithSideAndSnooze() {
         notifier.showReminder(mila, "Mila", suggestedSide = BreastSide.RIGHT)
 
@@ -99,7 +142,7 @@ class AndroidReminderNotifierTest {
     fun showRunningFeeding_side_isOngoingChronometerFromStart() {
         val startedAt = Instant.fromEpochMilliseconds(1_764_072_000_000)
 
-        notifier.showRunningFeeding(mila, null, startedAt, BreastSide.LEFT)
+        notifier.showRunningFeeding(timer(mila, BreastSide.LEFT, startedAt), null)
 
         val notification = shadowOf(notificationManager).getNotification(notifier.runningNotificationId(mila))
         assertThat(notification.channelId).isEqualTo(AndroidReminderNotifier.RUNNING_CHANNEL_ID)
@@ -111,7 +154,7 @@ class AndroidReminderNotifierTest {
 
     @Test
     fun hideRunningFeeding_afterShow_removesNotification() {
-        notifier.showRunningFeeding(mila, null, Instant.fromEpochMilliseconds(0), null)
+        notifier.showRunningFeeding(timer(mila), null)
 
         notifier.hideRunningFeeding(mila)
 
@@ -145,8 +188,8 @@ class AndroidReminderNotifierTest {
 
     @Test
     fun showRunningFeeding_withName_namesTheBaby() {
-        notifier.showRunningFeeding(leo, "Leo", Instant.fromEpochMilliseconds(0), BreastSide.RIGHT)
-        notifier.showRunningFeeding(mila, "Mila", Instant.fromEpochMilliseconds(0), null)
+        notifier.showRunningFeeding(timer(leo, BreastSide.RIGHT), "Leo")
+        notifier.showRunningFeeding(timer(mila), "Mila")
 
         val leoTitle =
             shadowOf(notificationManager)
@@ -161,6 +204,30 @@ class AndroidReminderNotifierTest {
                 .getString(Notification.EXTRA_TITLE)
         assertThat(milaTitle).isEqualTo("Feeding · Mila")
     }
+
+    @Test
+    fun pausedAndResumedTimer_keepsElapsedTimeAndOpensTheSameSession() {
+        val paused = timer(leo, BreastSide.RIGHT).copy(pausedDuration = 7.minutes)
+        notifier.showRunningFeeding(paused, "Leo")
+        val id = notifier.runningNotificationId(leo)
+        val notification = shadowOf(notificationManager).getNotification(id)
+        assertThat(notification.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)).isFalse()
+        assertThat(notification.extras.getString(Notification.EXTRA_TEXT)).isEqualTo("Paused · 07:00")
+        assertThat(shadowOf(notification.contentIntent).savedIntent.getStringExtra(AppIntents.EXTRA_FEEDING_SESSION_ID))
+            .isEqualTo(paused.sessionId.value)
+
+        val resumed = paused.copy(timerStart = paused.startedAt + 3.minutes, pausedDuration = null)
+        notifier.showRunningFeeding(resumed, "Leo")
+        val updated = shadowOf(notificationManager).getNotification(id)
+        assertThat(updated.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)).isTrue()
+        assertThat(updated.`when`).isEqualTo(resumed.timerStart.toEpochMilliseconds())
+    }
+
+    private fun timer(
+        babyId: RecordId,
+        side: BreastSide? = null,
+        start: Instant = Instant.fromEpochMilliseconds(0),
+    ) = RunningFeedingTimer(RecordId("feed-${babyId.value}"), babyId, side, start, start, null)
 
     private fun reminder(babyId: RecordId = mila): Notification =
         shadowOf(notificationManager).getNotification(notifier.reminderNotificationId(babyId))

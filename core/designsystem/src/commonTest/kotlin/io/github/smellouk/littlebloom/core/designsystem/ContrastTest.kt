@@ -5,10 +5,13 @@ import androidx.compose.ui.graphics.luminance
 import io.github.smellouk.littlebloom.core.designsystem.theme.DarkColorScheme
 import io.github.smellouk.littlebloom.core.designsystem.theme.DarkExtendedColors
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
+import io.github.smellouk.littlebloom.core.designsystem.theme.LbResolvedTheme
 import io.github.smellouk.littlebloom.core.designsystem.theme.LightColorScheme
 import io.github.smellouk.littlebloom.core.designsystem.theme.LightExtendedColors
 import io.github.smellouk.littlebloom.core.designsystem.theme.NightColorScheme
 import io.github.smellouk.littlebloom.core.designsystem.theme.NightExtendedColors
+import io.github.smellouk.littlebloom.core.designsystem.theme.scheme
+import io.github.smellouk.littlebloom.core.model.VisualDesign
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -19,7 +22,9 @@ class ContrastTest {
             LightColorScheme to LightExtendedColors,
             DarkColorScheme to DarkExtendedColors,
             NightColorScheme to NightExtendedColors,
-        ).forEach { (scheme, extended) ->
+        ).flatMapIndexed { index, (scheme, extended) ->
+            VisualDesign.entries.map { it.scheme(scheme, LbResolvedTheme.entries[index]) to extended }
+        }.forEach { (scheme, extended) ->
             val surfaces =
                 listOf(
                     scheme.surface,

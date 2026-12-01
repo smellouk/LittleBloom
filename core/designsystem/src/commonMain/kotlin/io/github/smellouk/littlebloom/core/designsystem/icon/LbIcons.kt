@@ -3,6 +3,7 @@ package io.github.smellouk.littlebloom.core.designsystem.icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.ShowChart
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Alarm
@@ -58,6 +59,7 @@ public object LbIcons {
     public val Symptom: ImageVector get() = Icons.Rounded.Air
 
     /** "Add observation": a neutral notebook, so it isn't read as gas or weather. */
+    public val Library: ImageVector get() = Icons.AutoMirrored.Rounded.MenuBook
     public val Observation: ImageVector get() = Icons.Rounded.EditNote
     public val Weight: ImageVector get() = Icons.Rounded.MonitorWeight
     public val Length: ImageVector get() = Icons.Rounded.Straighten
@@ -89,7 +91,7 @@ public object LbIcons {
     public val Restore: ImageVector get() = Icons.Rounded.SettingsBackupRestore
     public val Encrypted: ImageVector get() = Icons.Rounded.Lock
     public val Home: ImageVector get() = Icons.Rounded.Home
-    public val Growth: ImageVector get() = Icons.Rounded.MonitorWeight
+    public val Growth: ImageVector get() = Chart
     public val Settings: ImageVector get() = Icons.Rounded.Settings
     public val More: ImageVector get() = Icons.Rounded.MoreVert
     public val Close: ImageVector get() = Icons.Rounded.Close

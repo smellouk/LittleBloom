@@ -24,6 +24,7 @@ import io.github.smellouk.littlebloom.core.model.ReminderState
 import io.github.smellouk.littlebloom.core.model.Sleep
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -344,7 +345,7 @@ class FakeSettingsRepository(
 ) : SettingsRepository {
     val settings = MutableStateFlow(initial)
 
-    override fun observeSettings(): Flow<AppSettings> = settings.asStateFlow()
+    override fun observeSettings(): StateFlow<AppSettings> = settings.asStateFlow()
 
     override suspend fun update(transform: (AppSettings) -> AppSettings) {
         settings.update(transform)

@@ -43,7 +43,7 @@ internal val featureAModule: Module =
         viewModelOf(::LearnViewModel)
 
         viewModel {
-            AppGateViewModel(get(), get(), get(), get(), screenSecurity(), get())
+            AppGateViewModel(get(), get(), get(), get(), get(), screenSecurity(), get())
         }
         viewModelOf(::OnboardingViewModel)
         viewModelOf(::ReacceptanceViewModel)

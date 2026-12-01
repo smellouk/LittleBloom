@@ -8,9 +8,13 @@ import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import io.github.smellouk.littlebloom.core.domain.baby.BabyManager
+import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.DiaperKind
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.core.model.VisualDesign
+import io.github.smellouk.littlebloom.core.platform.PendingAppIntent
 import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.SecondBabyId
 import io.github.smellouk.littlebloom.core.testing.aBaby
@@ -34,6 +38,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlin.test.Test
+import kotlin.time.Duration.Companion.minutes
 
 /** PRD FR-25: the switcher, per-baby screens, tandem feeds and Settings → Babies. */
 class MultiBabyViewModelsTest {
@@ -256,6 +261,57 @@ class MultiBabyViewModelsTest {
         }
 
     @Test
+    fun timerNotification_tandemFeeds_opensCorrectBabyAndIgnoresFinishedSession() =
+        vmTest {
+            val env = twins()
+            env.feedingSession.start(FixtureBabyId, null)
+            val second = env.feedingSession.start(SecondBabyId, BreastSide.LEFT)
+            try {
+                env.notificationSync.openTimer(second.id.value)
+                assertThat(env.activeBaby.activeBabyId()).isEqualTo(SecondBabyId)
+                assertThat(PendingAppIntent.openFeedingTimer.value).isTrue()
+                PendingAppIntent.feedingTimerOpened()
+
+                env.feedingSession.stop(SecondBabyId)
+                env.activeBaby.select(FixtureBabyId)
+                env.notificationSync.openTimer(second.id.value)
+                assertThat(env.activeBaby.activeBabyId()).isEqualTo(FixtureBabyId)
+                assertThat(PendingAppIntent.openFeedingTimer.value).isFalse()
+            } finally {
+                PendingAppIntent.feedingTimerOpened()
+            }
+        }
+
+    @Test
+    fun notificationClock_excludesTimePaused() =
+        vmTest {
+            val env = twins()
+            val start = env.feedingSession.start(FixtureBabyId, BreastSide.LEFT).startedAt
+            env.clock.advanceBy(2.minutes)
+            env.feedingSession.switchSide(FixtureBabyId)
+            env.clock.advanceBy(3.minutes)
+            env.feedingSession.pauseSide(FixtureBabyId)
+            env.clock.advanceBy(4.minutes)
+            assertThat(
+                env.notificationSync
+                    .observeSessions()
+                    .first()
+                    .single()
+                    .timer.pausedDuration,
+            ).isEqualTo(5.minutes)
+
+            env.feedingSession.resumeSide(FixtureBabyId)
+            val timer =
+                env.notificationSync
+                    .observeSessions()
+                    .first()
+                    .single()
+                    .timer
+            assertThat(timer.pausedDuration).isNull()
+            assertThat(timer.timerStart).isEqualTo(start + 4.minutes)
+        }
+
+    @Test
     fun diaperLog_logsForTheActiveBaby() =
         vmTest {
             val env = twins()
@@ -279,6 +335,8 @@ class MultiBabyViewModelsTest {
     fun alarm_forSecondBaby_namesItAndStartsItsFeed() =
         vmTest {
             val env = twins()
+            val theme = BabyTheme(VisualDesign.FELT_COVE, ThemeMode.NIGHT)
+            env.settings.update { it.withBabyTheme(SecondBabyId, theme) }
             val actions = FakeReminderActions()
             val requests = FakeAlarmScreenRequests(open = true, babyId = SecondBabyId.value)
             val vm =
@@ -291,10 +349,12 @@ class MultiBabyViewModelsTest {
                     env.feedings,
                     env.clock,
                     env.timeZone,
+                    env.settings,
                     env.ticks.ticks,
                 )
             keepCollecting(vm.state)
             assertThat(vm.state.value.babyName).isEqualTo("Leo")
+            assertThat(vm.state.value.theme).isEqualTo(theme)
 
             vm.onAction(ReminderAlarmAction.StartFeeding(BreastSide.LEFT))
             runCurrent()
@@ -319,6 +379,7 @@ class MultiBabyViewModelsTest {
                     env.feedings,
                     env.clock,
                     env.timeZone,
+                    env.settings,
                     env.ticks.ticks,
                 )
             keepCollecting(vm.state)

@@ -102,7 +102,14 @@ class SettingsViewModelTest {
         runTest {
             viewModel().onAction(SettingsAction.SetThemeMode(ThemeMode.NIGHT))
 
-            assertThat(settings.settings.value.themeMode).isEqualTo(ThemeMode.NIGHT)
+            assertThat(
+                settings.settings.value
+                    .themeFor(
+                        babies.babies.value
+                            .first()
+                            .id,
+                    ).mode,
+            ).isEqualTo(ThemeMode.NIGHT)
         }
 
     @Test
@@ -122,7 +129,7 @@ class SettingsViewModelTest {
         }
 
     @Test
-    fun theme_openThenPick_appliesAndClosesDialog() =
+    fun theme_openThenPick_previewsUntilDone() =
         runTest {
             val vm = viewModel()
             vm.state.test {
@@ -131,7 +138,9 @@ class SettingsViewModelTest {
 
                 vm.onAction(SettingsAction.SetThemeMode(ThemeMode.DARK))
                 val state = expectMostRecentItem()
-                assertThat(state.dialog).isEqualTo(SettingsDialog.NONE)
+                assertThat(state.dialog).isEqualTo(SettingsDialog.THEME)
+                vm.onAction(SettingsAction.DismissDialog)
+                assertThat(expectMostRecentItem().dialog).isEqualTo(SettingsDialog.NONE)
                 assertThat(state.themeMode).isEqualTo(ThemeMode.DARK)
             }
         }

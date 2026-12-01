@@ -21,16 +21,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignImage
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChevron
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
@@ -76,6 +75,7 @@ import io.github.smellouk.littlebloom.resources.home_tile_sleep_running
 import io.github.smellouk.littlebloom.resources.home_tile_sleep_start
 import io.github.smellouk.littlebloom.resources.home_tile_sleep_stop
 import io.github.smellouk.littlebloom.resources.home_today
+import io.github.smellouk.littlebloom.resources.home_view_timer
 import io.github.smellouk.littlebloom.resources.home_weight_none_add
 import io.github.smellouk.littlebloom.resources.home_weight_with_day
 import io.github.smellouk.littlebloom.resources.home_whats_new_all
@@ -175,134 +175,123 @@ internal fun ValueRow(
 
 // --- Record something ---------------------------------------------------------------------------
 
-private class ActionCell(
-    val label: String,
-    val content: @Composable (Modifier) -> Unit,
-)
-
-/** Padding + icon + gap inside an action tile: what is left of half the width for the label. */
-private val ACTION_CHROME = 60.dp
-
-/**
- * Start feeding (primary; hidden while a feed runs, without leaving a gap), Log diaper, Start sleep
- * and Add observation. While sleep runs, its state and a separate Stop & save get their own block.
- */
 @Composable
-internal fun RecordSomething(
-    state: HomeUiState,
-    onAction: (HomeAction) -> Unit,
-) {
-    SectionLabel(stringResource(Res.string.home_record_something))
-    val sleeping = state.sleepRunning
-    if (sleeping != null) SleepRunningBlock(sleeping, onAction)
-    if (state.running == null) {
-        ActionTile(
-            stringResource(Res.string.home_start_feeding),
-            LbIcons.Feeding,
-            onClick = { onAction(HomeAction.StartFeeding) },
-            modifier = Modifier.fillMaxWidth().testTag(HomeTestTags.START_FEEDING),
-            primary = true,
-        )
-    }
-    val cells =
-        buildList {
-            val diaper = stringResource(Res.string.home_tile_diaper)
-            add(
-                ActionCell(diaper) { m ->
-                    ActionTile(
-                        diaper,
-                        LbIcons.Diaper,
-                        onClick = { onAction(HomeAction.OpenDiaperSheet) },
-                        modifier = m.testTag(HomeTestTags.DIAPER),
-                    )
-                },
+internal fun FeedingShortcut(running: Boolean, onAction: (HomeAction) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = { onAction(if (running) HomeAction.OpenFeeding else HomeAction.StartFeeding) },
+        modifier =
+            Modifier.fillMaxWidth().testTag(
+                if (running) "home_return_to_feeding" else HomeTestTags.START_FEEDING,
+            ),
+        shape = MaterialTheme.shapes.medium,
+        color = colors.primary,
+        contentColor = colors.onPrimary,
+    ) {
+        Row(
+            Modifier
+                .heightIn(
+                    min = LbSizes.primaryButtonHeight,
+                ).padding(horizontal = LbSpacing.s4, vertical = LbSpacing.s2),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
+        ) {
+            Icon(LbIcons.Feeding, contentDescription = null)
+            Text(
+                stringResource(if (running) Res.string.home_view_timer else Res.string.home_start_feeding),
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium,
             )
-            if (sleeping == null) {
-                val sleep = stringResource(Res.string.home_tile_sleep_start)
-                add(
-                    ActionCell(sleep) { m ->
-                        ActionTile(
-                            sleep,
-                            LbIcons.Sleep,
-                            onClick = { onAction(HomeAction.StartSleep) },
-                            modifier = m.testTag(HomeTestTags.SLEEP),
-                        )
-                    },
-                )
-            }
-            val observation = stringResource(Res.string.home_tile_observation)
-            add(
-                ActionCell(observation) { m ->
-                    ActionTile(
-                        observation,
-                        LbIcons.Observation,
-                        onClick = { onAction(HomeAction.AddObservation) },
-                        modifier = m.testTag(HomeTestTags.OBSERVATION),
-                    )
-                },
-            )
+            Icon(LbIcons.Chevron, contentDescription = null)
         }
-    ActionGrid(cells)
+    }
 }
 
-/**
- * Two cells per row, or one per row as soon as any label would wrap at half width (so tiles never
- * grow unevenly), or at large font scale. A last cell on its own takes the full width.
- */
 @Composable
-private fun ActionGrid(cells: List<ActionCell>) {
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val style = MaterialTheme.typography.titleMedium
-    BoxWithConstraints {
-        val slotPx =
-            with(density) { ((maxWidth - LbSpacing.s2) / 2 - ACTION_CHROME).roundToPx() }.coerceAtLeast(1)
-        val tooWide =
-            cells.any { cell ->
-                measurer.measure(cell.label, style, constraints = Constraints(maxWidth = slotPx)).lineCount > 1
+internal fun RecordSomething(state: HomeUiState, onAction: (HomeAction) -> Unit) {
+    SectionLabel(stringResource(Res.string.home_record_something))
+    state.sleepRunning?.let { SleepRunningBlock(it, onAction) }
+    val cells =
+        buildList {
+            add(
+                QuickLog(
+                    Res.string.home_tile_diaper,
+                    DesignArt.Diaper,
+                    HomeTestTags.DIAPER,
+                    HomeAction.OpenDiaperSheet,
+                ),
+            )
+            if (state.sleepRunning == null) {
+                add(
+                    QuickLog(
+                        Res.string.home_tile_sleep_start,
+                        DesignArt.Sleep,
+                        HomeTestTags.SLEEP,
+                        HomeAction.StartSleep,
+                    ),
+                )
             }
-        val perRow = if (tooWide || lbIsLargeFontScale()) 1 else 2
-        Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
-            cells.chunked(perRow).forEach { row ->
-                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
-                    row.forEach { cell -> cell.content(Modifier.weight(1f).fillMaxHeight()) }
+            add(
+                QuickLog(
+                    Res.string.home_tile_observation,
+                    DesignArt.Note,
+                    HomeTestTags.OBSERVATION,
+                    HomeAction.AddObservation,
+                ),
+            )
+        }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val stacked = lbIsLargeFontScale() || maxWidth < 300.dp
+        if (stacked) {
+            Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
+                cells.forEach { cell -> QuickLogTile(cell, true, { onAction(cell.action) }, Modifier.fillMaxWidth()) }
+            }
+        } else {
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
+                cells.forEach { cell ->
+                    QuickLogTile(cell, false, { onAction(cell.action) }, Modifier.weight(1f).fillMaxHeight())
                 }
             }
         }
     }
 }
 
-/** A recording action: filled in the feeding colour when [primary], otherwise outlined and quiet. */
+private data class QuickLog(val label: StringResource, val art: DesignArt, val tag: String, val action: HomeAction)
+
 @Composable
-private fun ActionTile(
-    label: String,
-    icon: ImageVector,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    primary: Boolean = false,
-) {
-    val feeding = LittleBloomTheme.colors.feeding
+private fun QuickLogTile(cell: QuickLog, stacked: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = if (primary) LbSizes.primaryButtonHeight else LbSizes.minTouchTarget),
+        modifier = modifier.heightIn(min = LbSizes.minTouchTarget).testTag(cell.tag),
+        color = colors.surfaceContainerHigh,
+        contentColor = colors.onSurface,
         shape = MaterialTheme.shapes.medium,
-        color = if (primary) feeding.container else MaterialTheme.colorScheme.surfaceContainerLow,
-        contentColor = if (primary) feeding.onContainer else MaterialTheme.colorScheme.onSurface,
-        border = if (primary) null else lbInteractiveBorder(),
+        border = lbInteractiveBorder(),
     ) {
-        Row(
-            Modifier.padding(horizontal = LbSpacing.s3 + LbSpacing.s1, vertical = LbSpacing.s2),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
-        ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = if (primary) feeding.onContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp),
-            )
-            Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            if (primary) LbChevron()
+        if (stacked) {
+            Row(
+                Modifier.padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                DesignImage(cell.art, Modifier.size(36.dp))
+                Text(stringResource(cell.label), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                LbChevron()
+            }
+        } else {
+            Column(
+                Modifier.padding(horizontal = 6.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                DesignImage(cell.art, Modifier.size(58.dp))
+                Text(
+                    stringResource(cell.label),
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }

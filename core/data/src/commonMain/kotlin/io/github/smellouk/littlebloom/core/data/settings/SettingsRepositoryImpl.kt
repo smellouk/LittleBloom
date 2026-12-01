@@ -4,10 +4,13 @@ import com.russhwolf.settings.Settings
 import io.github.smellouk.littlebloom.core.domain.common.DispatcherProvider
 import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.model.AppSettings
+import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
 import io.github.smellouk.littlebloom.core.model.RecordId
-import kotlinx.coroutines.flow.Flow
+import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.core.model.VisualDesign
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -26,7 +29,7 @@ internal class SettingsRepositoryImpl(
     private val mutex = Mutex()
     private val state by lazy { MutableStateFlow(read()) }
 
-    override fun observeSettings(): Flow<AppSettings> = state.asStateFlow()
+    override fun observeSettings(): StateFlow<AppSettings> = state.asStateFlow()
 
     override suspend fun update(transform: (AppSettings) -> AppSettings): Unit =
         mutex.withLock {
@@ -45,6 +48,8 @@ internal class SettingsRepositoryImpl(
     private fun read(): AppSettings {
         val defaults = AppSettings()
         return AppSettings(
+            babyThemes = readBabyThemes(),
+            visualDesign = enumOrDefault(settings.getStringOrNull(VISUAL_DESIGN), defaults.visualDesign),
             themeMode = enumOrDefault(settings.getStringOrNull(THEME), defaults.themeMode),
             onboardingStep = onboardingStep(settings.getStringOrNull(ONBOARDING_STEP), defaults.onboardingStep),
             crashReportingEnabled = settings.getBoolean(CRASH_REPORTING, defaults.crashReportingEnabled),
@@ -65,7 +70,33 @@ internal class SettingsRepositoryImpl(
         )
     }
 
+    private fun readBabyThemes(): Map<RecordId, BabyTheme> =
+        buildMap {
+            for (key in settings.keys.filter { it.startsWith(BABY_THEME_PREFIX) }) {
+                val value = settings.getStringOrNull(key)?.split(',') ?: continue
+                if (value.size == 2) {
+                    put(
+                        RecordId(key.removePrefix(BABY_THEME_PREFIX)),
+                        BabyTheme(
+                            enumOrDefault(value[0], VisualDesign.OTTER_TIDE),
+                            enumOrDefault(value[1], ThemeMode.SYSTEM),
+                        ),
+                    )
+                }
+            }
+        }
+
     private fun write(value: AppSettings) {
+        val previous = state.value.babyThemes
+        (previous.keys - value.babyThemes.keys).forEach { settings.remove(BABY_THEME_PREFIX + it.value) }
+        value.babyThemes.forEach { (id, theme) ->
+            if (previous[id] !=
+                theme
+            ) {
+                settings.putString(BABY_THEME_PREFIX + id.value, "${theme.design.name},${theme.mode.name}")
+            }
+        }
+        settings.putString(VISUAL_DESIGN, value.visualDesign.name)
         settings.putString(THEME, value.themeMode.name)
         settings.putString(ONBOARDING_STEP, value.onboardingStep.name)
         settings.putBoolean(CRASH_REPORTING, value.crashReportingEnabled)
@@ -98,6 +129,8 @@ internal class SettingsRepositoryImpl(
     ): E = name?.let { n -> enumValues<E>().firstOrNull { it.name == n } } ?: default
 
     private companion object {
+        const val BABY_THEME_PREFIX = "baby_theme."
+        const val VISUAL_DESIGN = "visual_design"
         const val THEME = "theme_mode"
         const val ONBOARDING_STEP = "onboarding_step"
         val LEGACY_STEPS_AFTER_PROFILE = setOf("NOTIFICATIONS", "CRASH_REPORTING", "BACKUP_TIP")

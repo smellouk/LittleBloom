@@ -1,12 +1,15 @@
 package io.github.smellouk.littlebloom.feature.growth.common
 
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -33,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
 import io.github.smellouk.littlebloom.core.designsystem.component.LbAdaptivePair
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTopAppBar
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
@@ -56,14 +60,18 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 internal fun FeatureTopBar(
-    title: String,
+    title: String?,
     onEmergency: () -> Unit,
     onBack: (() -> Unit)? = null,
+    artwork: DesignArt? = null,
+    artworkScrollState: ScrollableState? = null,
     baby: BabyHeaderMode = BabyHeaderMode.NONE,
 ) {
     LbTopAppBar(
         title = title,
-        titleContent = babyAwareTitle(title, baby),
+        artwork = artwork,
+        artworkScrollState = artworkScrollState,
+        titleContent = title?.let { babyAwareTitle(it, baby) },
         emergencyAction = { EmergencyTopBarAction(onClick = onEmergency) },
         navigationIcon = {
             if (onBack != null) {
@@ -224,4 +232,14 @@ internal fun InterceptBack(
         isBackEnabled = enabled,
         onBackCompleted = onBack,
     )
+}
+
+/** Gutter for a body item in a list with a full-width illustrated heading. */
+@Composable
+internal fun InsetListContent(content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = LbSpacing.screenPaddingCompact)) { content() }
+}
+
+internal fun LazyListScope.insetItem(key: String? = null, content: @Composable () -> Unit) {
+    item(key = key) { InsetListContent(content) }
 }

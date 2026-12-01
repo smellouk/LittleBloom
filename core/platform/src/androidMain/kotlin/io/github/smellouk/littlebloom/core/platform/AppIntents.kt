@@ -21,6 +21,11 @@ public object AppIntents {
      */
     public const val ALARM_ENTRY_ACTIVITY: String = "io.github.smellouk.littlebloom.android.ReminderAlarmEntry"
 
+    public const val EXTRA_FEEDING_SESSION_ID: String = "io.github.smellouk.littlebloom.extra.FEEDING_SESSION_ID"
+
+    public fun openFeedingTimer(context: Context, sessionId: String): Intent =
+        openApp(context).putExtra(EXTRA_FEEDING_SESSION_ID, sessionId)
+
     /** Opens the app like the launcher does. */
     public fun openApp(context: Context): Intent =
         (
