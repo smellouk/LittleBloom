@@ -1,15 +1,20 @@
 # Laryngomalacia resource review
 
-Checked: 2026-11-27. Version 1. Both app locales contain the same links; source language is preserved. Titles and summaries are original editorial labels, not quoted source text.
+Original review: 2026-11-27. German additions reviewed 2026-12-02. Version 1. Both app locales contain the same links; source language is preserved. Titles and summaries are original editorial labels, not quoted source text.
 
 ## Counts
 
 | Section | Items in EN locale | Items in DE locale | Source languages |
 |---|---:|---:|---|
-| Articles | 8 | 8 | 7 English, 1 German |
+| Articles | 10 | 10 | 7 English, 3 German |
 | Videos from parents | 1 | 1 | English |
 | Explained by clinicians | 2 | 2 | English |
 | Support communities | 2 | 2 | English |
+
+The German catalogue opens with three German-language resources. Both locales offer a German-only filter.
+
+- [gesund.bund.de](https://gesund.bund.de/icd-code-suche/q31-5) explains the diagnosis code Q31.5 in everyday German. The federal health portal commissioned this explanation for people reading medical records.
+- [LMU Klinikum München](https://www.lmu-klinikum.de/hauner/kinder-und-kinderpoliklinik/abteilungen/intensiv-und-notfallmedizin/bronchoskopie-trachealkanulen-sprechstunde/8a67670271313586) describes its paediatric airway clinic, including investigation of noisy breathing and follow-up for laryngomalacia.
 
 ## Verification and review limits
 

@@ -62,6 +62,7 @@ class SettingsRepositoryImplTest {
                     appLockEnabled = true,
                     secureScreenEnabled = true,
                     showBabyNameOnLockScreen = false,
+                    keepScreenOnWhileFeeding = true,
                     firstUseAt = Instant.parse("2026-01-01T08:00:00Z"),
                     backupTipDismissed = true,
                     startPage = StartPage.FEEDING,

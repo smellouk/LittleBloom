@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
@@ -78,12 +79,12 @@ public data class LbReminderContent(
  * [onClick] the text part opens Reminder settings (chevron shown); the action buttons stay
  * separate controls.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 public fun LbReminderRow(
     content: LbReminderContent,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    horizontalInset: Dp = LbSpacing.s4,
 ) {
     val icon =
         when (content.state) {
@@ -103,7 +104,7 @@ public fun LbReminderRow(
                 .fillMaxWidth()
                 .heightIn(min = LbSizes.minTouchTarget + LbSpacing.s4)
                 .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-                .padding(start = LbSpacing.s4, end = LbSpacing.s3, top = LbSpacing.s3, bottom = LbSpacing.s3)
+                .padding(horizontal = horizontalInset, vertical = LbSpacing.s3)
                 .semantics(mergeDescendants = true) {},
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
@@ -138,41 +139,35 @@ public fun LbReminderRow(
         }
         if (content.qualifier != null) {
             Surface(
-                Modifier.fillMaxWidth().padding(start = LbSpacing.s3, end = LbSpacing.s3, bottom = LbSpacing.s3),
+                Modifier.fillMaxWidth().padding(horizontal = horizontalInset).padding(bottom = LbSpacing.s3),
                 shape = MaterialTheme.shapes.medium,
                 color = warning.container,
                 contentColor = warning.onContainer,
             ) {
-                FlowRow(
-                    Modifier.padding(horizontal = LbSpacing.s3, vertical = LbSpacing.s2),
-                    horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
-                    verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),
-                    itemVerticalAlignment = Alignment.CenterVertically,
+                Row(
+                    Modifier.padding(LbSpacing.s3),
+                    horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
                 ) {
-                    Row(
-                        Modifier.weight(1f).semantics(mergeDescendants = true) {},
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
-                    ) {
-                        Icon(
-                            LbIcons.Warning,
-                            contentDescription = null,
-                            tint = warning.accent,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Column {
+                    Icon(
+                        LbIcons.Warning,
+                        contentDescription = null,
+                        tint = warning.accent,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.s1)) {
+                        Column(Modifier.semantics(mergeDescendants = true) {}) {
                             Text(content.qualifier, style = MaterialTheme.typography.titleSmall)
                             if (content.qualifierDetail != null) {
                                 Text(content.qualifierDetail, style = MaterialTheme.typography.bodyMedium)
                             }
                         }
-                    }
-                    if (content.qualifierActionLabel != null && content.onQualifierAction != null) {
-                        WarningActionButton(
-                            content.qualifierActionLabel,
-                            warning.onContainer,
-                            content.onQualifierAction,
-                        )
+                        if (content.qualifierActionLabel != null && content.onQualifierAction != null) {
+                            WarningActionButton(
+                                content.qualifierActionLabel,
+                                warning.onContainer,
+                                content.onQualifierAction,
+                            )
+                        }
                     }
                 }
             }

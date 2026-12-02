@@ -1,9 +1,14 @@
 {
-  "checked": "2026-11-27",
+  "checked": "2026-12-02",
   "results": [
     {
       "url": "https://contact.org.uk/help-for-families/information-advice-services/our-helpline/",
       "checkedVia": "https://contact.org.uk/help-for-families/information-advice-services/our-helpline/",
+      "status": "200"
+    },
+    {
+      "url": "https://gesund.bund.de/icd-code-suche/q31-5",
+      "checkedVia": "https://gesund.bund.de/icd-code-suche/q31-5",
       "status": "200"
     },
     {
@@ -39,6 +44,11 @@
     {
       "url": "https://www.klinikum-stuttgart.de/medizin-pflege/hno-heikunde-plastische-operationen/klinische-schwerpunkte-kinder/atemwegsstenosen/atemwegschirurgie-bei-kindern/laryngomalazie",
       "checkedVia": "https://www.klinikum-stuttgart.de/medizin-pflege/hno-heikunde-plastische-operationen/klinische-schwerpunkte-kinder/atemwegsstenosen/atemwegschirurgie-bei-kindern/laryngomalazie",
+      "status": "200"
+    },
+    {
+      "url": "https://www.lmu-klinikum.de/hauner/kinder-und-kinderpoliklinik/abteilungen/intensiv-und-notfallmedizin/bronchoskopie-trachealkanulen-sprechstunde/8a67670271313586",
+      "checkedVia": "https://www.lmu-klinikum.de/hauner/kinder-und-kinderpoliklinik/abteilungen/intensiv-und-notfallmedizin/bronchoskopie-trachealkanulen-sprechstunde/8a67670271313586",
       "status": "200"
     },
     {

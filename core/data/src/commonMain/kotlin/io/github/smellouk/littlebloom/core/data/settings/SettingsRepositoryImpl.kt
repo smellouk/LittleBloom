@@ -69,6 +69,11 @@ internal class SettingsRepositoryImpl(
             backupTipDismissed = settings.getBoolean(BACKUP_TIP_DISMISSED, defaults.backupTipDismissed),
             startPage = enumOrDefault(settings.getStringOrNull(START_PAGE), defaults.startPage),
             activeBabyId = settings.getStringOrNull(ACTIVE_BABY_ID)?.let { RecordId(it) },
+            keepScreenOnWhileFeeding =
+                settings.getBoolean(
+                    KEEP_SCREEN_ON_WHILE_FEEDING,
+                    defaults.keepScreenOnWhileFeeding,
+                ),
             showBabyNameOnLockScreen = settings.getBoolean(SHOW_BABY_NAME, defaults.showBabyNameOnLockScreen),
         )
     }
@@ -109,6 +114,7 @@ internal class SettingsRepositoryImpl(
         value.lastSeenVersionCode?.let { settings.putInt(LAST_SEEN_VERSION, it) } ?: settings.remove(LAST_SEEN_VERSION)
         settings.putBoolean(APP_LOCK, value.appLockEnabled)
         settings.putBoolean(SECURE_SCREEN, value.secureScreenEnabled)
+        settings.putBoolean(KEEP_SCREEN_ON_WHILE_FEEDING, value.keepScreenOnWhileFeeding)
         settings.putBoolean(SHOW_BABY_NAME, value.showBabyNameOnLockScreen)
         value.firstUseAt?.let { settings.putLong(FIRST_USE_AT, it.toEpochMilliseconds()) }
             ?: settings.remove(FIRST_USE_AT)
@@ -144,6 +150,7 @@ internal class SettingsRepositoryImpl(
         const val LAST_BACKUP_AT = "last_backup_at"
         const val LAST_SEEN_VERSION = "last_seen_version_code"
         const val APP_LOCK = "app_lock_enabled"
+        const val KEEP_SCREEN_ON_WHILE_FEEDING = "keep_screen_on_while_feeding"
         const val SHOW_BABY_NAME = "show_baby_name_on_lock_screen"
         const val SECURE_SCREEN = "secure_screen_enabled"
         const val FIRST_USE_AT = "first_use_at"

@@ -16,4 +16,5 @@
     <string name="learn_loading">Loading bundled resources…</string>
     <string name="learn_failed">The bundled resources could not be loaded. Please try again.</string>
     <string name="learn_retry">Try again</string>
+    <string name="learn_german_only">German sources only</string>
 </resources>

@@ -17,6 +17,7 @@ import io.github.smellouk.littlebloom.core.testing.FakeLegalConsentRepository
 import io.github.smellouk.littlebloom.core.testing.FakeSettingsRepository
 import io.github.smellouk.littlebloom.core.testing.FakeSleepRepository
 import io.github.smellouk.littlebloom.core.testing.FixtureNow
+import io.github.smellouk.littlebloom.core.testing.SecondBabyId
 import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.aFeeding
 import io.github.smellouk.littlebloom.core.testing.aRunningFeeding
@@ -134,6 +135,30 @@ class AppGateViewModelTest {
             feedings.setAll(listOf(aFeeding(id = running.id)))
             assertThat(vm.state.value.gate).isEqualTo(AppGate.REACCEPTANCE)
             assertThat(vm.state.value.startPage).isEqualTo(StartPage.HOME)
+        }
+
+    @Test
+    fun keepScreenOn_onlyWhileEnabledAndAnyBabyIsRecording() =
+        runTest {
+            val first = aRunningFeeding()
+            val paused = first.copy(activeSideStartedAt = null)
+            val second = aRunningFeeding(babyId = SecondBabyId)
+            val vm = viewModel()
+            feedings.setAll(listOf(first))
+            assertThat(vm.state.value.keepScreenOn).isEqualTo(false)
+            settings.update { it.copy(keepScreenOnWhileFeeding = true) }
+            assertThat(vm.state.value.keepScreenOn).isTrue()
+            feedings.setAll(listOf(paused))
+            assertThat(vm.state.value.keepScreenOn).isEqualTo(false)
+            assertThat(vm.state.value.feedingRunning).isTrue()
+            feedings.setAll(listOf(paused, second))
+            assertThat(vm.state.value.keepScreenOn).isTrue()
+            feedings.setAll(emptyList())
+            assertThat(vm.state.value.keepScreenOn).isEqualTo(false)
+            feedings.setAll(listOf(first.copy(activeSide = null, activeSideStartedAt = null)))
+            assertThat(vm.state.value.keepScreenOn).isTrue()
+            settings.update { it.copy(keepScreenOnWhileFeeding = false) }
+            assertThat(vm.state.value.keepScreenOn).isEqualTo(false)
         }
 
     @Test

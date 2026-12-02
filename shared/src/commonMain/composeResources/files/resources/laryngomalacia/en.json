@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checked": "2026-11-27",
+  "checked": "2026-12-02",
   "sections": [
     {
       "type": "Article",
@@ -60,6 +60,20 @@
           "url": "https://www.chop.edu/conditions-diseases/stridor-noisy-breathing",
           "publisher": "Children’s Hospital of Philadelphia",
           "language": "en"
+        },
+        {
+          "title": "What does a diagnosis of laryngomalacia mean?",
+          "summary": "Germany’s federal health portal explains the soft voice box and the diagnosis code Q31.5 in plain German.",
+          "url": "https://gesund.bund.de/icd-code-suche/q31-5",
+          "publisher": "gesund.bund.de",
+          "language": "de"
+        },
+        {
+          "title": "What does the airway clinic assess?",
+          "summary": "The Munich children’s hospital describes its assessment of noisy breathing and follow-up care for laryngomalacia.",
+          "url": "https://www.lmu-klinikum.de/hauner/kinder-und-kinderpoliklinik/abteilungen/intensiv-und-notfallmedizin/bronchoskopie-trachealkanulen-sprechstunde/8a67670271313586",
+          "publisher": "LMU Klinikum München",
+          "language": "de"
         }
       ]
     },

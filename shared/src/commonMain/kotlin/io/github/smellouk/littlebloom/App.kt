@@ -10,7 +10,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.keepScreenOn
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.currentStateAsState
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.platform.PendingAppIntent
 import io.github.smellouk.littlebloom.feature.legal.ReacceptanceFlow
@@ -31,6 +35,8 @@ import org.koin.compose.viewmodel.koinViewModel
 fun App(onSystemBarAppearance: (Boolean?) -> Unit = {}) {
     val viewModel = koinViewModel<AppGateViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val keepAwake = state.keepScreenOn && lifecycleState == Lifecycle.State.RESUMED
     // Set when a feeding is started from the reminder alarm: the main app opens the Feeding root.
     // Reset once handled, so a nav host that re-enters composition (e.g. after re-acceptance)
     // doesn't replay an old request.
@@ -40,6 +46,7 @@ fun App(onSystemBarAppearance: (Boolean?) -> Unit = {}) {
         Box(
             Modifier
                 .fillMaxSize()
+                .then(if (keepAwake) Modifier.keepScreenOn() else Modifier)
                 .background(MaterialTheme.colorScheme.surface)
                 .testTagsAsResourceIds(),
         ) {
