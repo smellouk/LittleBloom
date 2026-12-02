@@ -70,4 +70,6 @@
     <string name="studio_profile_theme">Theme for %1$s</string>
     <string name="settings_show_baby_name">Show baby’s name on the lock screen</string>
     <string name="settings_show_baby_name_supporting">Turn off to hide names in alerts.</string>
+    <string name="settings_keep_screen_on">Keep screen on while feeding</string>
+    <string name="settings_keep_screen_on_supporting">While Little Bloom is open and a feeding timer is running.</string>
 </resources>

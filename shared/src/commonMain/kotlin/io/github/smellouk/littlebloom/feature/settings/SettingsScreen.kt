@@ -95,6 +95,8 @@ import io.github.smellouk.littlebloom.resources.settings_group_learning
 import io.github.smellouk.littlebloom.resources.settings_group_privacy
 import io.github.smellouk.littlebloom.resources.settings_group_reminders
 import io.github.smellouk.littlebloom.resources.settings_group_safety
+import io.github.smellouk.littlebloom.resources.settings_keep_screen_on
+import io.github.smellouk.littlebloom.resources.settings_keep_screen_on_supporting
 import io.github.smellouk.littlebloom.resources.settings_reminders
 import io.github.smellouk.littlebloom.resources.settings_reminders_not_set_up
 import io.github.smellouk.littlebloom.resources.settings_reminders_paused
@@ -124,6 +126,7 @@ object SettingsTags {
     const val BABIES = "settings_babies"
     const val REMINDERS = "settings_reminders"
     const val THEME = "settings_theme"
+    const val KEEP_SCREEN_ON = "settings_keep_screen_on"
     const val START_PAGE = "settings_start_page"
     const val BACKUP = "settings_backup"
     const val EXPORT = "settings_export"
@@ -198,6 +201,15 @@ fun SettingsScreen(
                 icon = Icons.Rounded.Start,
                 onClick = { onAction(SettingsAction.OpenStartPage) },
                 modifier = Modifier.testTag(SettingsTags.START_PAGE),
+            )
+
+            SettingsSwitchRow(
+                title = stringResource(Res.string.settings_keep_screen_on),
+                supporting = stringResource(Res.string.settings_keep_screen_on_supporting),
+                icon = LbIcons.Feeding,
+                checked = state.keepScreenOnWhileFeeding,
+                onCheckedChange = { onAction(SettingsAction.SetKeepScreenOnWhileFeeding(it)) },
+                modifier = Modifier.testTag(SettingsTags.KEEP_SCREEN_ON),
             )
 
             SettingsGroupHeader(stringResource(Res.string.settings_group_data))

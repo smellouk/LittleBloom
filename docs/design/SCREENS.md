@@ -363,7 +363,7 @@ the timer screen occupies the tab:
 States:
 | State | Behaviour |
 |---|---|
-| Running | As above. Screen stays awake **only** if user enables "Keep screen on during feeding" (default off — battery + light). |
+| Running | As above. Settings → Appearance → “Keep screen on while feeding” is off by default. When enabled, the screen stays on across tabs while Little Bloom is in the foreground and any baby’s feeding timer is recording. Pausing all feeds, saving the last feed or leaving the app restores normal screen timeout. |
 | Paused | Digits in onSurfaceVariant; status chip "Paused"; `[Resume]` replaces `[Pause]`. Paused time not counted. |
 | Both sides done | Nothing special; parent may switch back and forth freely. |
 | Restored after kill | Computed from timestamps; snackbar not shown (seamless). |

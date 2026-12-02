@@ -16,4 +16,5 @@
     <string name="learn_loading">Gespeicherte Informationen werden geladen …</string>
     <string name="learn_failed">Die gespeicherten Informationen konnten nicht geladen werden. Versuch es bitte erneut.</string>
     <string name="learn_retry">Erneut versuchen</string>
+    <string name="learn_german_only">Nur deutschsprachige Quellen</string>
 </resources>

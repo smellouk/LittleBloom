@@ -13,6 +13,15 @@ class LearnContentTest {
             listOf("en", "de").map {
                 LearnContent.parse(ScreenshotFixtures.sharedResource("files/resources/laryngomalacia/$it.json"))
             }
+        assertEquals(
+            "de",
+            contents[1]
+                .sections
+                .first()
+                .items
+                .first()
+                .language,
+        )
         assertEquals(contents[0].version, contents[1].version)
         assertEquals(contents[0].checked, contents[1].checked)
         assertEquals(contents[0].sections.map { it.items.size }, contents[1].sections.map { it.items.size })
@@ -23,14 +32,14 @@ class LearnContentTest {
             assertTrue(items.all { it.url.startsWith("https://") && it.language in listOf("en", "de") })
             assertTrue(items.all { it.title.isNotBlank() && it.summary.isNotBlank() && it.publisher.isNotBlank() })
         }
-        assertEquals(
-            contents[0]
-                .sections
-                .flatMap {
-                    it.items
-                }.map { it.url },
-            contents[1].sections.flatMap { it.items }.map { it.url },
-        )
+        val catalogues =
+            contents.map { content ->
+                content.sections
+                    .flatMap { it.items }
+                    .map { it.url }
+                    .toSet()
+            }
+        assertEquals(catalogues.first(), catalogues.last())
     }
 
     @Test

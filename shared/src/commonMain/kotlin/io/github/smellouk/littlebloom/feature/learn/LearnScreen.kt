@@ -16,12 +16,17 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +50,7 @@ import io.github.smellouk.littlebloom.resources.learn_duration
 import io.github.smellouk.littlebloom.resources.learn_english
 import io.github.smellouk.littlebloom.resources.learn_failed
 import io.github.smellouk.littlebloom.resources.learn_german
+import io.github.smellouk.littlebloom.resources.learn_german_only
 import io.github.smellouk.littlebloom.resources.learn_intro
 import io.github.smellouk.littlebloom.resources.learn_loading
 import io.github.smellouk.littlebloom.resources.learn_open
@@ -65,6 +71,7 @@ fun LearnScreen(
     onBack: () -> Unit,
     onEmergency: () -> Unit,
 ) {
+    var germanOnly by rememberSaveable { mutableStateOf(false) }
     val scrollState = rememberLazyListState()
     MainScreenScaffold(
         title = null,
@@ -113,8 +120,20 @@ fun LearnScreen(
             } else if (state.content == null) {
                 item { Text(stringResource(Res.string.learn_loading), Modifier.padding(16.dp)) }
             }
+            if (state.content != null) {
+                item {
+                    FilterChip(
+                        selected = germanOnly,
+                        onClick = { germanOnly = !germanOnly },
+                        label = { Text(stringResource(Res.string.learn_german_only)) },
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
+            }
             var index = 0
             state.content?.sections?.forEach { section ->
+                val resources = if (germanOnly) section.items.filter { it.language == "de" } else section.items
+                if (resources.isEmpty()) return@forEach
                 item(key = section.type) {
                     Text(
                         stringResource(section.type.title()),
@@ -122,7 +141,7 @@ fun LearnScreen(
                         style = MaterialTheme.typography.titleMedium,
                     )
                 }
-                section.items.forEach { resource ->
+                resources.forEach { resource ->
                     val number = index++
                     item(
                         key = resource.url,

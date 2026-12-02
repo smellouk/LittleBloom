@@ -1,10 +1,31 @@
 {
   "version": 1,
-  "checked": "2026-11-27",
+  "checked": "2026-12-02",
   "sections": [
     {
       "type": "Article",
       "items": [
+        {
+          "title": "Was bedeutet die Diagnose Laryngomalazie?",
+          "summary": "Das Bundesgesundheitsportal erklärt in einfachen Worten, was ein weicher Kehlkopf ist und was der Diagnosecode Q31.5 bedeutet.",
+          "url": "https://gesund.bund.de/icd-code-suche/q31-5",
+          "publisher": "gesund.bund.de",
+          "language": "de"
+        },
+        {
+          "title": "Laryngomalazie",
+          "summary": "Ein fachärztlicher Überblick mit medizinischen Atemwegsaufnahmen und Einzelheiten zur Operation.",
+          "url": "https://www.klinikum-stuttgart.de/medizin-pflege/hno-heikunde-plastische-operationen/klinische-schwerpunkte-kinder/atemwegsstenosen/atemwegschirurgie-bei-kindern/laryngomalazie",
+          "publisher": "Klinikum Stuttgart",
+          "language": "de"
+        },
+        {
+          "title": "Was untersucht die Atemwegssprechstunde?",
+          "summary": "Die Münchner Kinderklinik beschreibt, wie sie Kinder mit auffälligen Atemgeräuschen untersucht und nach einer Laryngomalazie betreut.",
+          "url": "https://www.lmu-klinikum.de/hauner/kinder-und-kinderpoliklinik/abteilungen/intensiv-und-notfallmedizin/bronchoskopie-trachealkanulen-sprechstunde/8a67670271313586",
+          "publisher": "LMU Klinikum München",
+          "language": "de"
+        },
         {
           "title": "Laryngomalazie",
           "summary": "Ein Überblick über Abklärung und Versorgung sowie darüber, wann Hilfe nötig ist.",
@@ -46,13 +67,6 @@
           "url": "https://library.sheffieldchildrens.nhs.uk/laryngomalacia-or-floppy-larynx/",
           "publisher": "Sheffield Children’s NHS Foundation Trust",
           "language": "en"
-        },
-        {
-          "title": "Laryngomalazie",
-          "summary": "Ein fachärztlicher Überblick mit medizinischen Atemwegsaufnahmen und Einzelheiten zur Operation.",
-          "url": "https://www.klinikum-stuttgart.de/medizin-pflege/hno-heikunde-plastische-operationen/klinische-schwerpunkte-kinder/atemwegsstenosen/atemwegschirurgie-bei-kindern/laryngomalazie",
-          "publisher": "Klinikum Stuttgart",
-          "language": "de"
         },
         {
           "title": "Stridor (Atemgeräusche)",

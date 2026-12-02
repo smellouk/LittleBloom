@@ -37,6 +37,7 @@ data class AppUiState(
     /** Dot badges on the Feeding / Growth tabs while a timer runs (DESIGN_SYSTEM.md §8.2). */
     val feedingRunning: Boolean = false,
     val sleepRunning: Boolean = false,
+    val keepScreenOn: Boolean = false,
 )
 
 sealed interface AppAction {
@@ -84,7 +85,7 @@ class AppGateViewModel(
     private var sawOnboarding = false
 
     // Any baby's timer counts: re-acceptance must never cover a running feed (tandem included).
-    private val running = feedingRepository.observeRunningAllBabies().map { it.isNotEmpty() }.distinctUntilChanged()
+    private val runningFeeds = feedingRepository.observeRunningAllBabies()
     private val sleepRunning = sleepRepository.observeRunningAllBabies().map { it.isNotEmpty() }.distinctUntilChanged()
 
     val state: StateFlow<AppUiState> =
@@ -93,10 +94,11 @@ class AppGateViewModel(
                 settings to settings.themeFor(baby.takeIf { settings.onboardingCompleted })
             },
             requiredConsents(),
-            running,
+            runningFeeds,
             deferredForFeeding,
             sleepRunning,
-        ) { (settings, theme), required, isRunning, deferred, isSleeping ->
+        ) { (settings, theme), required, feeds, deferred, isSleeping ->
+            val isRunning = feeds.isNotEmpty()
             if (!settings.onboardingCompleted) sawOnboarding = true
             val gate =
                 when {
@@ -111,6 +113,7 @@ class AppGateViewModel(
                 startPage = mainStartPage(settings, deferred, sawOnboarding),
                 feedingRunning = isRunning,
                 sleepRunning = isSleeping,
+                keepScreenOn = settings.keepScreenOnWhileFeeding && feeds.any { !it.isPaused },
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, AppUiState())
 
@@ -144,7 +147,7 @@ class AppGateViewModel(
                 .collect { screenSecurity.setSecure(it) }
         }
         viewModelScope.launch {
-            running.collect { isRunning ->
+            runningFeeds.map { it.isNotEmpty() }.distinctUntilChanged().collect { isRunning ->
                 if (!deferredForFeeding.value) return@collect
                 if (isRunning) {
                     sawRunningWhileDeferred = true

@@ -301,7 +301,7 @@ private fun LastFeed(
                 },
             ).semantics(mergeDescendants = true) {}
             .testTag(HomeTestTags.FEEDING_CARD)
-            .padding(start = LbSpacing.s4, end = LbSpacing.s3, top = LbSpacing.s3, bottom = LbSpacing.s3),
+            .padding(vertical = LbSpacing.s3),
         verticalArrangement = Arrangement.spacedBy(LbSpacing.s1),
     ) {
         if (last == null) {
@@ -384,5 +384,6 @@ private fun HomeReminderRow(
         content.copy(lines = lines, actionLabel = null, onAction = null),
         onClick = { onAction(HomeAction.OpenReminderSettings) },
         modifier = Modifier.testTag(HomeTestTags.REMINDER_ROW),
+        horizontalInset = 0.dp,
     )
 }

@@ -71,6 +71,7 @@ public data class AppSettings(
     val babyThemes: Map<RecordId, BabyTheme> = emptyMap(),
     /** Include the baby name in lock-screen alerts (on by default to distinguish twins). */
     val showBabyNameOnLockScreen: Boolean = true,
+    val keepScreenOnWhileFeeding: Boolean = false,
 ) {
     public fun themeFor(id: RecordId?): BabyTheme = babyThemes[id] ?: BabyTheme(visualDesign, themeMode)
 
