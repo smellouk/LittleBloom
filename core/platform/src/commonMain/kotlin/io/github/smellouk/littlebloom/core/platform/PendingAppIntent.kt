@@ -30,6 +30,14 @@ public object PendingAppIntent {
         openTimer.value = false
     }
 
+    private val locked = MutableStateFlow(true)
+
+    public val deviceLocked: StateFlow<Boolean> = locked.asStateFlow()
+
+    public fun updateDeviceLocked(value: Boolean) {
+        locked.value = value
+    }
+
     private val openAlarm = MutableStateFlow(false)
     private val babyId = MutableStateFlow<String?>(null)
 

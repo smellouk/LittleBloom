@@ -34,8 +34,7 @@ Don't add modules, layers, or libraries unless a doc or ADR calls for them.
 3. **Crashlytics only in `androidApp/src/play` and `iosApp`**, behind the `CrashReporter` port, off
    until the user opts in. Never attach custom keys, logs, or breadcrumbs. Never put user data
    (names, notes, measurements, record contents) in exception messages or logs.
-4. **Health data stays encrypted at rest.** DB via SQLCipher on Android; on iOS the DB is protected
-   by iOS Data Protection until the SQLCipher spike lands (ADR-0003, release blocker in ROADMAP);
+4. **Health data stays encrypted at rest.** DB via SQLCipher on Android and iOS (ADR-0003);
    attachments and backups AES-GCM; keys only in Keystore/Keychain. Never write plaintext health data to shared/external storage or caches that
    outlive viewing.
 5. **Emergency screen is reachable in one tap from every main screen.** Don't break this.
@@ -60,6 +59,7 @@ androidApp (foss|play) / iosApp (Swift)  →  shared (features, nav, DI)
   `Dispatchers.*`, or `TimeZone.currentSystemDefault()` outside `di` (Konsist enforces this).
 - Feeding timers use the stored side durations and active-side start time so pauses are excluded.
   Android's ongoing notification and the iOS Lock Screen and Dynamic Island share the same session clock.
+  Apply the lock-screen name preference to active timers as well as scheduled reminders.
 - Each baby has a saved illustration collection and display mode. Welcome and Settings → Appearance
   host the theme chooser. Home displays the active baby's theme. Alerts use the receiving baby's artwork.
 - Storage: UUID ids, `created_at`/`updated_at`/`deleted_at` (soft delete), epoch millis UTC,

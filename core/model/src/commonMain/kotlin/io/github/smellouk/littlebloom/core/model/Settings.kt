@@ -69,6 +69,8 @@ public data class AppSettings(
     /** Welcome draft and fallback for profiles upgrading from a single app theme. */
     val visualDesign: VisualDesign = VisualDesign.OTTER_TIDE,
     val babyThemes: Map<RecordId, BabyTheme> = emptyMap(),
+    /** Include the baby name in lock-screen alerts (on by default to distinguish twins). */
+    val showBabyNameOnLockScreen: Boolean = true,
 ) {
     public fun themeFor(id: RecordId?): BabyTheme = babyThemes[id] ?: BabyTheme(visualDesign, themeMode)
 

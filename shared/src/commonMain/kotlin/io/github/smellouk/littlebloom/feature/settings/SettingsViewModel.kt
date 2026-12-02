@@ -38,6 +38,7 @@ data class SettingsUiState(
     val hasCrashReporting: Boolean = false,
     val crashReportingEnabled: Boolean = false,
     val secureScreenEnabled: Boolean = false,
+    val showBabyNameOnLockScreen: Boolean = true,
     /** Android (FLAG_SECURE) also blocks screenshots; iOS can only cover the app-switcher preview. */
     val secureScreenBlocksScreenshots: Boolean = true,
     val versionName: String = "",
@@ -65,6 +66,8 @@ sealed interface SettingsAction {
     data class SetThemeMode(
         val mode: ThemeMode,
     ) : SettingsAction
+
+    data class SetShowBabyNameOnLockScreen(val enabled: Boolean) : SettingsAction
 
     data class SetSecureScreen(
         val enabled: Boolean,
@@ -124,6 +127,7 @@ class SettingsViewModel(
                 reminderSummary = reminders,
                 crashReportingEnabled = settings.crashReportingEnabled,
                 secureScreenEnabled = settings.secureScreenEnabled,
+                showBabyNameOnLockScreen = settings.showBabyNameOnLockScreen,
                 dialog = ui.dialog,
                 isDeleting = ui.isDeleting,
                 deleteFailed = ui.deleteFailed,
@@ -140,6 +144,8 @@ class SettingsViewModel(
                 ui.update { it.copy(dialog = SettingsDialog.NONE) }
                 updateSettings { it.copy(startPage = action.page) }
             }
+            is SettingsAction.SetShowBabyNameOnLockScreen ->
+                updateSettings { it.copy(showBabyNameOnLockScreen = action.enabled) }
             is SettingsAction.SetSecureScreen -> {
                 screenSecurity.setSecure(action.enabled)
                 updateSettings { it.copy(secureScreenEnabled = action.enabled) }

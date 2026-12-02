@@ -11,6 +11,7 @@ import io.github.smellouk.littlebloom.core.testing.FakeAlarmScheduler.Call
 import io.github.smellouk.littlebloom.core.testing.FakeBabyRepository
 import io.github.smellouk.littlebloom.core.testing.FakeFeedingRepository
 import io.github.smellouk.littlebloom.core.testing.FakeReminderRepository
+import io.github.smellouk.littlebloom.core.testing.FakeSettingsRepository
 import io.github.smellouk.littlebloom.core.testing.FakeUpcomingAlarmScheduler
 import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.TestClock
@@ -58,6 +59,7 @@ class ReminderCoordinatorTest {
             clock,
             zone,
             scope,
+            FakeSettingsRepository(),
         )
 
     private fun intervalPlan(
@@ -603,7 +605,17 @@ class ReminderCoordinatorTest {
     // --- upcoming fixed times (iOS) ---
 
     private fun TestScope.subjectWithUpcoming(upcoming: FakeUpcomingAlarmScheduler) =
-        ReminderCoordinator(babies, feedings, reminders, alarms, clock, zone, backgroundScope, upcoming)
+        ReminderCoordinator(
+            babies,
+            feedings,
+            reminders,
+            alarms,
+            clock,
+            zone,
+            backgroundScope,
+            FakeSettingsRepository(),
+            upcoming,
+        )
 
     @Test
     fun reconcile_fixedTimesWithUpcomingScheduler_schedulesAllButPlanned() =

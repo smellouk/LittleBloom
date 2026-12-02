@@ -5,8 +5,7 @@ import app.cash.sqldelight.db.SqlDriver
 internal const val DATABASE_NAME: String = "littlebloom.db"
 
 /**
- * Opens the platform driver for [LittleBloomDatabase]: SQLCipher on Android, the system SQLite
- * with iOS Data Protection on iOS (ADR-0003, MVP update).
+ * Opens the SQLCipher platform driver for [LittleBloomDatabase] (ADR-0003).
  */
 public expect class DatabaseFactory {
     public fun createDriver(): SqlDriver

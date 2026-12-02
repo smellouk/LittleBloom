@@ -16,7 +16,8 @@ public interface UpcomingAlarmScheduler {
     /**
      * Replaces the whole set of upcoming alarms of [babyId] with [at] (sorted, distinct, never
      * containing the instant of that baby's PLANNED slot). An empty list behaves like
-     * [cancelUpcoming]. Other babies' upcoming alarms are untouched.
+     * [cancelUpcoming]. Other babies' upcoming alarms are untouched. An empty [babyName] omits
+     * the name from alert copy; replacing this set also refreshes changed names/privacy.
      */
     public suspend fun scheduleUpcoming(babyId: RecordId, babyName: String, at: List<Instant>)
 

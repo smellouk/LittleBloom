@@ -76,6 +76,21 @@ class SettingsViewModelTest {
         )
 
     @Test
+    fun setShowBabyName_togglesAndPreservesOtherSettings() =
+        runTest {
+            val vm = viewModel()
+            vm.state.test {
+                assertThat(expectMostRecentItem().showBabyNameOnLockScreen).isTrue()
+                vm.onAction(SettingsAction.SetShowBabyNameOnLockScreen(false))
+                assertThat(expectMostRecentItem().showBabyNameOnLockScreen).isFalse()
+                assertThat(settings.currentSettings.showBabyNameOnLockScreen).isFalse()
+                assertThat(settings.currentSettings.onboardingCompleted).isTrue()
+                vm.onAction(SettingsAction.SetShowBabyNameOnLockScreen(true))
+                assertThat(expectMostRecentItem().showBabyNameOnLockScreen).isTrue()
+            }
+        }
+
+    @Test
     fun state_reflectsBabySettingsAndBuild() =
         runTest {
             viewModel().state.test {

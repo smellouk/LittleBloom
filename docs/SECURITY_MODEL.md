@@ -26,8 +26,8 @@ server, the threat surface is the device, exported files, and crash reports.
 | T7 | Malicious or tampered backup on restore | Authenticated encryption (GCM) + manifest/schema validation + size limits; restore in a transaction |
 | T8 | Exported PDF/CSV in plain text | Explicit warning before export that the file is unencrypted; saved only where the user chooses |
 | T9 | Supply chain (malicious dependency) | Small dependency set; Renovate with review; Gradle dependency verification (`verification-metadata.xml`); foss build audited for Google classes |
-| T11 | Baby's name visible on the lock screen in reminder alerts ("Feeding reminder · Mila") | Deliberate (owner decision, needed to tell twins apart at night). Only the first name, never health data. Follow-up: a setting to hide names on the lock screen (Android public notification version / iOS hidden previews) |
 | T10 | Screenshots / screen recording by other apps | `FLAG_SECURE` optional setting (off by default; it also blocks the user's own screenshots) |
+| T11 | Baby’s name visible on the lock screen in reminder alerts | Settings → Privacy → “Show baby’s name on the lock screen” (default on to distinguish twins). Off: Android uses private notifications with a name-free public version (including ongoing feeds), and hides the full-screen alarm name until unlock; iOS omits the name from notification and AlarmKit titles. Changing the setting refreshes posted Android notifications and reschedules pending iOS alerts; baby ids/actions stay unchanged. |
 
 Out of scope: a compromised OS, a malicious accessibility service, and someone who knows the device
 passcode.
@@ -42,6 +42,13 @@ passcode.
 | Key storage | Android Keystore (AES key wrapping master key) / iOS Keychain | platform |
 
 No custom crypto primitives. Changes to this table require an ADR.
+
+iOS links the official SQLCipher Swift package instead of system SQLite. Existing plaintext
+databases are exported and verified before atomic replacement; SQLDelight schema upgrades then
+run normally. Migration files stay in the protected, backup-excluded database directory. After
+verification the retained plaintext inode is overwritten, synced and unlinked. APFS copy-on-write
+and flash wear levelling prevent a guarantee of physical erasure of historical blocks; iOS Data
+Protection remains an additional layer. No plaintext database is copied into cache or shared storage.
 
 ## 4. Logging
 

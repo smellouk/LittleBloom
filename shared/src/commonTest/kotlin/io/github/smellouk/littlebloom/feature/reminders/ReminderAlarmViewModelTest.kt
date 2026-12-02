@@ -53,6 +53,27 @@ class ReminderAlarmViewModelTest {
     }
 
     @Test
+    fun state_privateAlarm_hidesNameUntilUnlockAndHidesAgainWhenRelocked() =
+        vmTest {
+            val s = setup()
+            s.requests.deviceLocked.value = true
+            runCurrent()
+            assertThat(s.viewModel.state.value.babyName).isEqualTo("Mila")
+            s.env.settings.update { it.copy(showBabyNameOnLockScreen = false) }
+            runCurrent()
+            assertThat(s.viewModel.state.value.babyName).isEqualTo(null)
+            s.requests.deviceLocked.value = false
+            runCurrent()
+            assertThat(s.viewModel.state.value.babyName).isEqualTo("Mila")
+            s.requests.deviceLocked.value = true
+            runCurrent()
+            assertThat(s.viewModel.state.value.babyName).isEqualTo(null)
+            s.viewModel.onAction(ReminderAlarmAction.Snooze)
+            runCurrent()
+            assertThat(s.events).containsExactly(ReminderAlarmEvent.Snoozed)
+        }
+
+    @Test
     fun state_showsLastFeedingAndSuggestedSide() =
         vmTest {
             val s = setup()

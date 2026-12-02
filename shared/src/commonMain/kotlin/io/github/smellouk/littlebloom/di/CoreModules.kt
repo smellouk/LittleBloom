@@ -45,7 +45,7 @@ internal val environmentModule =
 
 internal val domainModule =
     module {
-        single { ReminderCoordinator(get(), get(), get(), get(), get(), get(), get(AppScope), getOrNull()) } bind
+        single { ReminderCoordinator(get(), get(), get(), get(), get(), get(), get(AppScope), get(), getOrNull()) } bind
             ReminderActions::class
         single { ActiveBabyProvider(get(), get()) }
         single { BabyManager(get(), get(), get()) }

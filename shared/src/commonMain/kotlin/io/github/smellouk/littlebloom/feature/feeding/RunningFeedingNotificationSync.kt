@@ -61,14 +61,18 @@ class RunningFeedingNotificationSync(
 
     internal data class Session(val timer: RunningFeedingTimer, val babyName: String?, val theme: BabyTheme)
 
-    internal fun observeSessions(): Flow<List<Session>> =
+    internal fun observeSessions(forLockScreen: Boolean = false): Flow<List<Session>> =
         combine(feedingSession.observeRunningAllBabies(), activeBaby.observeBabies(), settings.observeSettings()) {
             running,
             babies,
             settings,
             ->
             running.map { feeding ->
-                val name = babies.firstOrNull { it.id == feeding.babyId }?.name?.takeIf { babies.size > 1 }
+                val name =
+                    babies
+                        .firstOrNull { it.id == feeding.babyId }
+                        ?.name
+                        ?.takeIf { babies.size > 1 && (!forLockScreen || settings.showBabyNameOnLockScreen) }
                 val accumulated = feeding.leftDuration + feeding.rightDuration
                 val timer =
                     RunningFeedingTimer(

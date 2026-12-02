@@ -67,4 +67,6 @@
     <string name="studio_mode">Anzeigemodus</string>
     <string name="studio_age_old">%1$s alt</string>
     <string name="studio_profile_theme">Design für %1$s</string>
+    <string name="settings_show_baby_name">Namen deines Babys auf dem Sperrbildschirm anzeigen</string>
+    <string name="settings_show_baby_name_supporting">Schalte dies aus, um Namen in Hinweisen auszublenden.</string>
 </resources>

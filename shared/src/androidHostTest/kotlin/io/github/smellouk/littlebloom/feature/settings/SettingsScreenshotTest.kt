@@ -24,6 +24,12 @@ class SettingsScreenshotTest : LbScreenshotTest() {
         )
 
     @Test
+    fun privacy_namesHidden() =
+        captureThemed("settings/privacy_names_hidden", fontScales = listOf(1f, 2f)) {
+            BabyNamePrivacySetting(showName = false, onCheckedChange = {})
+        }
+
+    @Test
     fun settings_play() =
         captureThemed("settings/settings_play", padding = 0) {
             SettingsScreen(settings(hasCrashReporting = true), onAction = {}, navigation = SettingsNavigation())

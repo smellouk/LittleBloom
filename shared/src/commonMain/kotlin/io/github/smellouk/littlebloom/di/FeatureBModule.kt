@@ -22,6 +22,7 @@ import org.koin.dsl.module
 /** Adapter: core:platform's hand-over point, exposed to feature code through a feature-owned port. */
 internal object PendingAppIntentAlarmRequests : AlarmScreenRequests {
     override val openAlarmScreen: StateFlow<Boolean> get() = PendingAppIntent.openAlarmScreen
+    override val deviceLocked: StateFlow<Boolean> get() = PendingAppIntent.deviceLocked
     override val alarmBabyId: StateFlow<String?> get() = PendingAppIntent.alarmBabyId
 
     override fun alarmScreenClosed() {

@@ -16,7 +16,7 @@ public actual fun platformDataModule(): Module =
     module {
         single<MasterKeyStore> { KeychainMasterKeyStore() }
         single<DataDirectories> { DataProtection.defaultDirectories() }
-        single { DatabaseFactory(get()) }
+        single { DatabaseFactory(get(), get()) }
         single<SqlDriver> { get<DatabaseFactory>().createDriver() }
         single<Settings> { NSUserDefaultsSettings(NSUserDefaults.standardUserDefaults) }
     }

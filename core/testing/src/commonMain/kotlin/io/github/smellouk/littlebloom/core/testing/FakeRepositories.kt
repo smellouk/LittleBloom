@@ -345,6 +345,8 @@ class FakeSettingsRepository(
 ) : SettingsRepository {
     val settings = MutableStateFlow(initial)
 
+    override val currentSettings: AppSettings get() = settings.value
+
     override fun observeSettings(): StateFlow<AppSettings> = settings.asStateFlow()
 
     override suspend fun update(transform: (AppSettings) -> AppSettings) {
