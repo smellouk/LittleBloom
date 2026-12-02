@@ -27,7 +27,11 @@ public val androidPlatformModule: Module =
     module {
         single {
             val settings = get<SettingsRepository>()
-            AndroidReminderNotifier(androidContext()) { settings.observeSettings().value.themeFor(it) }
+            AndroidReminderNotifier(
+                androidContext(),
+                currentDesign = { settings.currentSettings.themeFor(it) },
+                showNamesOnLockScreen = { settings.currentSettings.showBabyNameOnLockScreen },
+            )
         } bind ReminderNotifier::class
         single<AlarmScheduler> { AndroidAlarmScheduler(androidContext()) }
         single<ReminderHealthProvider> { AndroidReminderHealthProvider(androidContext(), get()) }

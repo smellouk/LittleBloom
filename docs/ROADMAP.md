@@ -13,7 +13,7 @@ Phase 5 is partial: sleep, growth and summaries are done; app lock is not built 
 | **4. Backup & export** | `.lbbackup` backup/restore, backup reminder, PDF report, CSV | Round-trip tests incl. attachments; Maestro `backup_restore` | ☑ |
 | **5. Should-haves** | Sleep tracker, growth measurements + charts, daily/weekly summaries, app lock | Screenshots; domain tests for summaries | ◐ |
 | **5b. What's new** | In-app What's new sheet + history | Maestro `whats_new` | ☑ |
-| **6. Release** | **Blockers:** iOS database encryption via SQLCipher (ADR-0003), real-device reminder matrix, clinical review of safety copy, legal review of terms/privacy. Then: privacy policy published, store listings (DE/EN), Play internal → production, F-Droid submission, App Store | [RELEASING.md](RELEASING.md) checklist | ☐ |
+| **6. Release** | **Blockers:** real-device reminder matrix, clinical review of safety copy, legal review of terms/privacy. Then: privacy policy published, store listings (DE/EN), Play internal → production, F-Droid submission, App Store | [RELEASING.md](RELEASING.md) checklist | ☐ |
 
 ## After MVP (planned)
 

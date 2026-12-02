@@ -19,6 +19,9 @@ public interface ReminderNotifier {
      */
     public fun showReminder(babyId: RecordId, babyName: String, suggestedSide: BreastSide?)
 
+    /** Reapply the current privacy choice to already posted notifications, without sound. */
+    public fun refreshLockScreenPrivacy(): Unit = Unit
+
     public fun cancelReminder(babyId: RecordId)
 
     /** A silent notification that follows the session across side changes, pauses and resumes. */

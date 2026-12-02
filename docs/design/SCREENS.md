@@ -756,6 +756,10 @@ Growth tab with a segmented control at top: `( Growth )( Sleep )` (DE: Wachstum 
 - Crash reports row absent in `foss`. Turning on shows a short explainer sheet with `[Turn on]`.
 - Language: System / Deutsch / English (in-app per-app language on Android 13+ via system; else
   app-level override).
+- Privacy: “Show baby’s name on the lock screen” (on by default). Off: Android uses generic
+  public notification text, while the alarm screen reveals the name after device unlock; iOS
+  notification and AlarmKit titles omit the name. Snooze/start actions still target the same baby.
+
 - Destructive: "Delete all data" at the bottom of **Privacy & security** (matches the path named in
   the bundled privacy notices: Settings → Privacy → Delete all data) → dialog with clear consequence text, a
   "Back up first" link and an error-coloured `[Delete everything]` text button. No type-to-confirm

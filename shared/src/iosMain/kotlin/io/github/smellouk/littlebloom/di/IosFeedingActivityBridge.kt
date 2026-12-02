@@ -32,7 +32,7 @@ object IosFeedingActivityBridge {
                 KoinPlatform
                     .getKoin()
                     .get<RunningFeedingNotificationSync>()
-                    .observeSessions()
+                    .observeSessions(forLockScreen = true)
                     .map { sessions ->
                         sessions.map { (timer, name, theme) ->
                             val suffix = if (theme.mode == ThemeMode.NIGHT) "_night" else ""

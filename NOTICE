@@ -2,3 +2,6 @@ Little Bloom
 Copyright 2026 Sidali Mellouk and contributors
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The iOS app includes SQLCipher, Copyright (c) 2025 ZETETIC LLC.
+See iosApp/iosApp/Resources/SQLCipher-LICENSE.md for its BSD-style license.

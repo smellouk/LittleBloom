@@ -43,6 +43,9 @@ import kotlin.time.Duration.Companion.minutes
 interface AlarmScreenRequests {
     val openAlarmScreen: StateFlow<Boolean>
 
+    /** Android keyguard state; iOS cannot show app windows over its lock screen. */
+    val deviceLocked: StateFlow<Boolean>
+
     /** The baby the alarm is for; null = the active baby (alerts of the single-baby version). */
     val alarmBabyId: StateFlow<String?>
 
@@ -122,8 +125,14 @@ class ReminderAlarmViewModel(
 
     val state: StateFlow<ReminderAlarmUiState> =
         combine(
-            combine(requests.openAlarmScreen, baby, settings.observeSettings()) { open, baby, preferences ->
-                Triple(open, baby, preferences.themeFor(baby?.id))
+            combine(requests.openAlarmScreen, baby, requests.deviceLocked, settings.observeSettings()) {
+                open,
+                baby,
+                locked,
+                preferences,
+                ->
+                val name = baby?.name?.takeIf { !locked || preferences.showBabyNameOnLockScreen }
+                Triple(open, name, preferences.themeFor(baby?.id))
             },
             baby.flatMapLatest { it?.let { b -> feedingSession.observeSuggestedNextSide(b.id) } ?: flowOf(null) },
             baby.flatMapLatest { b ->
@@ -131,11 +140,11 @@ class ReminderAlarmViewModel(
             },
             busy,
             ticks.onStart { emit(Unit) },
-        ) { (open, baby, theme), suggested, last, busy, _ ->
+        ) { (open, name, theme), suggested, last, busy, _ ->
             val now = clock.now()
             ReminderAlarmUiState(
                 open = open,
-                babyName = baby?.name,
+                babyName = name,
                 theme = theme,
                 now = now.toLocalDateTime(timeZoneProvider.current()).time,
                 suggestedSide = suggested,

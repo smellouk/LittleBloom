@@ -186,6 +186,7 @@ class FakeAlarmScreenRequests(
         private set
 
     override val openAlarmScreen: StateFlow<Boolean> = state.asStateFlow()
+    override val deviceLocked = MutableStateFlow(false)
     override val alarmBabyId: StateFlow<String?> = baby.asStateFlow()
 
     fun open(babyId: String? = null) {
@@ -223,7 +224,7 @@ class TeamBEnv(
     val sleepSession = SleepSessionUseCases(sleeps, clock)
     val dailySummary = ObserveDailySummary(feedings, diapers, sleeps, measurements, clock, timeZone)
     val feedingHistory = ObserveFeedingHistory(feedings, clock, timeZone)
-    val coordinator = ReminderCoordinator(babies, feedings, reminders, alarms, clock, timeZone, scope)
+    val coordinator = ReminderCoordinator(babies, feedings, reminders, alarms, clock, timeZone, scope, settings)
     val reminderStatus = ReminderStatusProvider(activeBaby, coordinator, reminders, health, clock, timeZone)
     val notificationSync = RunningFeedingNotificationSync(feedingSession, activeBaby, notifier, scope, settings)
 

@@ -68,4 +68,6 @@
     <string name="studio_mode">Display mode</string>
     <string name="studio_age_old">%1$s old</string>
     <string name="studio_profile_theme">Theme for %1$s</string>
+    <string name="settings_show_baby_name">Show baby’s name on the lock screen</string>
+    <string name="settings_show_baby_name_supporting">Turn off to hide names in alerts.</string>
 </resources>

@@ -283,6 +283,28 @@ class MultiBabyViewModelsTest {
         }
 
     @Test
+    fun liveActivity_hidesAndRestoresNameDuringSameFeeding() =
+        vmTest {
+            val env = twins()
+            val feeding = env.feedingSession.start(SecondBabyId, BreastSide.RIGHT)
+            val sessions = env.notificationSync.observeSessions(forLockScreen = true)
+            assertThat(sessions.first().single().babyName).isEqualTo("Leo")
+            env.settings.update { it.copy(showBabyNameOnLockScreen = false) }
+            val hidden = sessions.first().single()
+            assertThat(hidden.babyName).isNull()
+            assertThat(hidden.timer.sessionId).isEqualTo(feeding.id)
+            assertThat(
+                env.notificationSync
+                    .observeSessions()
+                    .first()
+                    .single()
+                    .babyName,
+            ).isEqualTo("Leo")
+            env.settings.update { it.copy(showBabyNameOnLockScreen = true) }
+            assertThat(sessions.first().single().babyName).isEqualTo("Leo")
+        }
+
+    @Test
     fun notificationClock_excludesTimePaused() =
         vmTest {
             val env = twins()

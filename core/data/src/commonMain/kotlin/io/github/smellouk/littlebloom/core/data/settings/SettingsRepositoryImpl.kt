@@ -29,6 +29,8 @@ internal class SettingsRepositoryImpl(
     private val mutex = Mutex()
     private val state by lazy { MutableStateFlow(read()) }
 
+    override val currentSettings: AppSettings get() = state.value
+
     override fun observeSettings(): StateFlow<AppSettings> = state.asStateFlow()
 
     override suspend fun update(transform: (AppSettings) -> AppSettings): Unit =
@@ -67,6 +69,7 @@ internal class SettingsRepositoryImpl(
             backupTipDismissed = settings.getBoolean(BACKUP_TIP_DISMISSED, defaults.backupTipDismissed),
             startPage = enumOrDefault(settings.getStringOrNull(START_PAGE), defaults.startPage),
             activeBabyId = settings.getStringOrNull(ACTIVE_BABY_ID)?.let { RecordId(it) },
+            showBabyNameOnLockScreen = settings.getBoolean(SHOW_BABY_NAME, defaults.showBabyNameOnLockScreen),
         )
     }
 
@@ -106,6 +109,7 @@ internal class SettingsRepositoryImpl(
         value.lastSeenVersionCode?.let { settings.putInt(LAST_SEEN_VERSION, it) } ?: settings.remove(LAST_SEEN_VERSION)
         settings.putBoolean(APP_LOCK, value.appLockEnabled)
         settings.putBoolean(SECURE_SCREEN, value.secureScreenEnabled)
+        settings.putBoolean(SHOW_BABY_NAME, value.showBabyNameOnLockScreen)
         value.firstUseAt?.let { settings.putLong(FIRST_USE_AT, it.toEpochMilliseconds()) }
             ?: settings.remove(FIRST_USE_AT)
         settings.putBoolean(BACKUP_TIP_DISMISSED, value.backupTipDismissed)
@@ -140,6 +144,7 @@ internal class SettingsRepositoryImpl(
         const val LAST_BACKUP_AT = "last_backup_at"
         const val LAST_SEEN_VERSION = "last_seen_version_code"
         const val APP_LOCK = "app_lock_enabled"
+        const val SHOW_BABY_NAME = "show_baby_name_on_lock_screen"
         const val SECURE_SCREEN = "secure_screen_enabled"
         const val FIRST_USE_AT = "first_use_at"
         const val BACKUP_TIP_DISMISSED = "backup_tip_dismissed"

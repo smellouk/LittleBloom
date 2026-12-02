@@ -61,14 +61,16 @@ enum ReminderNotifications {
 /// Can't bypass the mute switch; the UI says so (REMINDERS.md §4).
 struct NotificationReminderBackend: Sendable {
     func schedule(_ target: ReminderTarget, slot: String, at date: Date) async throws {
+        await removeNamedDeliveredIfHidden(target)
         // Same identifier replaces the pending request: scheduling a baby's slot is idempotent.
         try await add(id: ReminderNotifications.requestId(babyId: target.babyId, slot: slot), target: target, slot: slot, at: date)
     }
 
     /// Makes [target]'s pending upcoming fixed-time reminders match [dates]. They fire as that
-    /// baby's PLANNED, so the delegate records them like the planned reminder. Pending ones that are
-    /// still wanted are kept; other babies' requests are never touched.
+    /// baby's PLANNED, so the delegate records them like the planned reminder. Replacing retained
+    /// requests also refreshes their titles after privacy/name changes; other babies are untouched.
     func syncUpcoming(_ target: ReminderTarget, dates: [Date]) async throws {
+        await removeNamedDeliveredIfHidden(target)
         let center = UNUserNotificationCenter.current()
         var wanted: [String: Date] = [:]
         for date in dates where date.timeIntervalSinceNow >= 1 {
@@ -76,14 +78,19 @@ struct NotificationReminderBackend: Sendable {
         }
         let pending = await pendingUpcomingIds(babyId: target.babyId)
         center.removePendingNotificationRequests(withIdentifiers: pending.filter { wanted[$0] == nil })
-        for (id, date) in wanted.sorted(by: { $0.value < $1.value }) where !pending.contains(id) {
+        for (id, date) in wanted.sorted(by: { $0.value < $1.value }) {
             try await add(id: id, target: target, slot: AlarmSlot.planned.name, at: date)
         }
     }
 
     func cancelUpcoming(babyId: String) async {
         let pending = await pendingUpcomingIds(babyId: babyId)
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: pending)
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: pending)
+        let prefix = ReminderNotifications.upcomingIdPrefix(babyId: babyId)
+        let delivered = await center.deliveredNotifications()
+            .map { $0.request.identifier }.filter { $0.hasPrefix(prefix) }
+        center.removeDeliveredNotifications(withIdentifiers: delivered)
     }
 
     /// Removes pending requests of the single-baby version (their ids carry no baby).
@@ -101,9 +108,20 @@ struct NotificationReminderBackend: Sendable {
             .filter { $0.hasPrefix(prefix) }
     }
 
+    private func removeNamedDeliveredIfHidden(_ target: ReminderTarget) async {
+        guard target.babyName.isEmpty else { return }
+        let center = UNUserNotificationCenter.current()
+        let ids = await center.deliveredNotifications()
+            .filter { ($0.request.content.userInfo[ReminderNotifications.babyKey] as? String) == target.babyId }
+            .map { $0.request.identifier }
+        center.removeDeliveredNotifications(withIdentifiers: ids)
+    }
+
     private func add(id: String, target: ReminderTarget, slot: String, at date: Date) async throws {
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "reminder.title.baby \(target.babyName)")
+        content.title = target.babyName.isEmpty
+            ? String(localized: "reminder.title")
+            : String(localized: "reminder.title.baby \(target.babyName)")
         content.sound = .default
         content.categoryIdentifier = ReminderNotifications.categoryId
         content.interruptionLevel = .timeSensitive

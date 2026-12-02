@@ -39,9 +39,13 @@ public class AndroidReminderNotifier internal constructor(
     private val context: Context,
     private val codes: ReminderRequestCodes,
     private val currentDesign: (RecordId) -> BabyTheme = { BabyTheme() },
+    private val showNamesOnLockScreen: () -> Boolean = { true },
 ) : ReminderNotifier {
-    public constructor(context: Context, currentDesign: (RecordId) -> BabyTheme = { BabyTheme() }) :
-        this(context, ReminderRequestCodes(context), currentDesign)
+    public constructor(
+        context: Context,
+        currentDesign: (RecordId) -> BabyTheme = { BabyTheme() },
+        showNamesOnLockScreen: () -> Boolean = { true },
+    ) : this(context, ReminderRequestCodes(context), currentDesign, showNamesOnLockScreen)
 
     private val notificationManager: NotificationManager = context.getSystemService(NotificationManager::class.java)
 
@@ -184,7 +188,9 @@ public class AndroidReminderNotifier internal constructor(
             context.getString(R.string.lb_reminder_action_snooze, ReminderActionReceiver.DEFAULT_SNOOZE_MINUTES),
             snoozeIntent(babyId),
         )
-        notifySafely(codes.reminderNotificationId(babyId), builder.build())
+        val notification = builder.build()
+        applyPrivacy(notification, running = false)
+        notifySafely(codes.reminderNotificationId(babyId), notification)
     }
 
     override fun cancelReminder(babyId: RecordId) {
@@ -234,6 +240,7 @@ public class AndroidReminderNotifier internal constructor(
                         AppIntents.openFeedingTimer(context, timer.sessionId.value),
                     ),
                 ).build()
+        applyPrivacy(notification, running = true)
         notifySafely(codes.runningNotificationId(babyId), notification)
     }
 
@@ -246,6 +253,43 @@ public class AndroidReminderNotifier internal constructor(
     internal fun reminderNotificationId(babyId: RecordId): Int = codes.reminderNotificationId(babyId)
 
     internal fun runningNotificationId(babyId: RecordId): Int = codes.runningNotificationId(babyId)
+
+    override fun refreshLockScreenPrivacy() {
+        notificationManager.activeNotifications.forEach { posted ->
+            val running = posted.notification.channelId == RUNNING_CHANNEL_ID
+            if (running || posted.notification.channelId == REMINDER_CHANNEL_ID) {
+                val notification = posted.notification
+                applyPrivacy(notification, running)
+                // Reposting a privacy change must not ring again.
+                notification.flags = notification.flags or Notification.FLAG_ONLY_ALERT_ONCE
+                notifySafely(posted.id, notification)
+            }
+        }
+    }
+
+    private fun applyPrivacy(notification: Notification, running: Boolean) {
+        if (showNamesOnLockScreen()) {
+            notification.visibility = Notification.VISIBILITY_PUBLIC
+            notification.publicVersion = null
+        } else {
+            notification.visibility = Notification.VISIBILITY_PRIVATE
+            notification.publicVersion =
+                NotificationCompat
+                    .Builder(context, notification.channelId)
+                    .setSmallIcon(R.drawable.lb_ic_notification_reminder)
+                    .setContentTitle(
+                        context.getString(if (running) R.string.lb_running_title else R.string.lb_reminder_title),
+                    ).setContentIntent(notification.contentIntent)
+                    .setCategory(notification.category)
+                    .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                    .setOngoing(running)
+                    .build()
+                    .apply {
+                        // Actions contain no names and retain each baby's original routing.
+                        actions = notification.actions
+                    }
+        }
+    }
 
     private fun notifySafely(id: Int, notification: Notification) {
         try {

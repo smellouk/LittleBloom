@@ -40,6 +40,7 @@ final class AlarmKitReminderBackend {
     private(set) var isUnresponsive = false
 
     private let registry = AlarmRegistry()
+    private var upcomingNames: [String: String] = [:]
 
     /// Runs a blocking AlarmKit call off the main thread. Returns nil on timeout.
     private func offMain<T: Sendable>(_ body: @escaping @Sendable () -> T) async -> T? {
@@ -93,10 +94,11 @@ final class AlarmKitReminderBackend {
             uniquingKeysWith: { first, _ in first }
         )
         guard let existing = await upcomingAlarms(babyId: target.babyId) else { return dates }
+        let nameChanged = upcomingNames[target.babyId] != target.babyName
         var kept = Set<UUID>()
         var toCancel: [UUID] = []
         for alarm in existing where alarm.state != .alerting {
-            if wanted[alarm.id] != nil {
+            if wanted[alarm.id] != nil && !nameChanged {
                 kept.insert(alarm.id)
             } else {
                 toCancel.append(alarm.id)
@@ -118,6 +120,7 @@ final class AlarmKitReminderBackend {
                 failed.append(date)
             }
         }
+        upcomingNames[target.babyId] = failed.isEmpty ? target.babyName : nil
         return failed
     }
 
@@ -199,7 +202,7 @@ final class AlarmKitReminderBackend {
     }
 
     private static func alert(babyName: String) -> AlarmPresentation.Alert {
-        let title: LocalizedStringResource = "reminder.title.baby \(babyName)"
+        let title: LocalizedStringResource = babyName.isEmpty ? "reminder.title" : "reminder.title.baby \(babyName)"
         let snooze = AlarmButton(
             text: "reminder.action.snooze",
             textColor: .white,
