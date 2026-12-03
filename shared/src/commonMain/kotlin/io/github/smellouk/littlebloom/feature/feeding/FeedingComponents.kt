@@ -37,7 +37,9 @@ import io.github.smellouk.littlebloom.core.designsystem.component.formatTimer
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.core.designsystem.theme.LocalVisualDesign
 import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.core.model.VisualDesign
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.feeding_active
 import io.github.smellouk.littlebloom.resources.feeding_pause
@@ -256,13 +258,14 @@ internal fun FeedingControlsBar(
             )
         }
         val feeding = LittleBloomTheme.colors.feeding
+        val dim = LittleBloomTheme.colors.isNight && LocalVisualDesign.current == VisualDesign.OTTER_TIDE
         LbPrimaryButton(
             text = stringResource(Res.string.feeding_stop_and_save),
             onClick = onStop,
             icon = LbIcons.Stop,
             modifier = Modifier.testTag(FeedingTestTags.STOP),
-            containerColor = feeding.onContainer,
-            contentColor = feeding.container,
+            containerColor = if (dim) feeding.container else feeding.onContainer,
+            contentColor = if (dim) feeding.onContainer else feeding.container,
         )
     }
 }

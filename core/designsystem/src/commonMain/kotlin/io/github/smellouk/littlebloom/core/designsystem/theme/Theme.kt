@@ -68,16 +68,27 @@ public fun LittleBloomTheme(
     val extendedTypography = remember(inter) { littleBloomExtendedTypography(inter) }
     val platformReducedMotion = rememberReducedMotion()
 
+    val palette = remember(visualDesign, resolved) { visualDesign.scheme(scheme, resolved) }
+    val colors =
+        remember(visualDesign, palette) {
+            if (visualDesign == VisualDesign.OTTER_TIDE) {
+                extended.copy(
+                    feeding = LbColorRole(palette.secondary, palette.secondaryContainer, palette.onSecondaryContainer),
+                )
+            } else {
+                extended
+            }
+        }
     CompositionLocalProvider(
         LocalVisualDesign provides visualDesign,
-        LocalLittleBloomColors provides extended,
+        LocalLittleBloomColors provides colors,
         LocalLittleBloomTypography provides extendedTypography,
         LocalLbResolvedTheme provides resolved,
         LocalReducedMotion provides (reducedMotion ?: platformReducedMotion),
         LocalTonalElevationEnabled provides false,
     ) {
         MaterialTheme(
-            colorScheme = remember(visualDesign, resolved) { visualDesign.scheme(scheme, resolved) },
+            colorScheme = palette,
             typography = typography,
             shapes = LittleBloomShapes,
             content = content,

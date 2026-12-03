@@ -3,11 +3,26 @@ package io.github.smellouk.littlebloom.core.designsystem.component
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.resources.Res
+import io.github.smellouk.littlebloom.core.designsystem.resources.lake_diaper
+import io.github.smellouk.littlebloom.core.designsystem.resources.lake_diaper_moon
+import io.github.smellouk.littlebloom.core.designsystem.resources.lake_family
+import io.github.smellouk.littlebloom.core.designsystem.resources.lake_family_moon
+import io.github.smellouk.littlebloom.core.designsystem.resources.lake_growth
+import io.github.smellouk.littlebloom.core.designsystem.resources.lake_growth_moon
+import io.github.smellouk.littlebloom.core.designsystem.resources.lake_library
+import io.github.smellouk.littlebloom.core.designsystem.resources.lake_library_moon
+import io.github.smellouk.littlebloom.core.designsystem.resources.lake_note
+import io.github.smellouk.littlebloom.core.designsystem.resources.lake_note_moon
+import io.github.smellouk.littlebloom.core.designsystem.resources.lake_settings
+import io.github.smellouk.littlebloom.core.designsystem.resources.lake_settings_moon
+import io.github.smellouk.littlebloom.core.designsystem.resources.lake_sleep
+import io.github.smellouk.littlebloom.core.designsystem.resources.lake_sleep_moon
 import io.github.smellouk.littlebloom.core.designsystem.resources.studio_birch
 import io.github.smellouk.littlebloom.core.designsystem.resources.studio_birch_diaper
 import io.github.smellouk.littlebloom.core.designsystem.resources.studio_birch_family
@@ -119,6 +134,17 @@ public enum class DesignArt(internal val image: (VisualDesign) -> DrawableResour
     }),
 }
 
+internal fun DesignArt.lakeImage(moonlit: Boolean): DrawableResource =
+    when (this) {
+        DesignArt.Family, DesignArt.Night -> if (moonlit) Res.drawable.lake_family_moon else Res.drawable.lake_family
+        DesignArt.Settings -> if (moonlit) Res.drawable.lake_settings_moon else Res.drawable.lake_settings
+        DesignArt.Growth -> if (moonlit) Res.drawable.lake_growth_moon else Res.drawable.lake_growth
+        DesignArt.Library -> if (moonlit) Res.drawable.lake_library_moon else Res.drawable.lake_library
+        DesignArt.Diaper -> if (moonlit) Res.drawable.lake_diaper_moon else Res.drawable.lake_diaper
+        DesignArt.Sleep -> if (moonlit) Res.drawable.lake_sleep_moon else Res.drawable.lake_sleep
+        DesignArt.Note -> if (moonlit) Res.drawable.lake_note_moon else Res.drawable.lake_note
+    }
+
 public fun VisualDesign.label(): StringResource =
     when (this) {
         VisualDesign.OTTER_TIDE -> Res.string.studio_tide
@@ -136,9 +162,19 @@ public fun DesignImage(
     val theme = LittleBloomTheme.resolvedTheme
     val scene = if (theme == LbResolvedTheme.Night && art == DesignArt.Family) DesignArt.Night else art
     Image(
-        painter = painterResource(scene.image(design)),
+        painter =
+            painterResource(
+                if (design ==
+                    VisualDesign.OTTER_TIDE
+                ) {
+                    art.lakeImage(theme != LbResolvedTheme.Light)
+                } else {
+                    scene.image(design)
+                },
+            ),
         contentDescription = null,
         modifier = modifier.clip(RoundedCornerShape(16.dp)),
+        alignment = if (design == VisualDesign.OTTER_TIDE) Alignment.CenterEnd else Alignment.Center,
         contentScale = ContentScale.Crop,
         alpha =
             when (theme) {

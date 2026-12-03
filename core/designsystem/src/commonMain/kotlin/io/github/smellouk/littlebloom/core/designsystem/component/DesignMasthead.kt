@@ -72,6 +72,7 @@ public fun DesignMasthead(
 ) {
     val large = lbIsLargeFontScale()
     val prominent = art == DesignArt.Family
+    val lake = LocalVisualDesign.current == VisualDesign.OTTER_TIDE
     val mode = LittleBloomTheme.resolvedTheme
     val ground = studioCoverColor()
     val ink = if (mode == LbResolvedTheme.Light) Color(0xFF251E34) else MaterialTheme.colorScheme.onPrimaryContainer
@@ -81,6 +82,8 @@ public fun DesignMasthead(
         val size =
             when {
                 large -> 29.sp
+                lake && !prominent -> (wide.value * 0.079f).coerceIn(26f, 35f).sp
+                lake -> (wide.value * 0.095f).coerceIn(29f, 42f).sp
                 prominent -> (wide.value * 0.15f).coerceIn(42f, 68f).sp
                 else -> (wide.value * 0.1f).coerceIn(33f, 46f).sp
             }
@@ -90,6 +93,10 @@ public fun DesignMasthead(
                 .fillMaxWidth(
                     if (large) {
                         1f
+                    } else if (lake && !prominent) {
+                        0.66f
+                    } else if (lake) {
+                        0.54f
                     } else if (prominent) {
                         0.56f
                     } else {
@@ -105,7 +112,7 @@ public fun DesignMasthead(
                     fontWeight = FontWeight.SemiBold,
                     fontSize = size,
                     lineHeight = size * 0.98f,
-                    letterSpacing = size * -0.07f,
+                    letterSpacing = size * if (lake) -0.035f else -0.07f,
                 )
             ProvideTextStyle(type) {
                 Box(Modifier.semantics { heading() }) {
@@ -136,6 +143,10 @@ internal fun CoverArtwork(art: DesignArt, modifier: Modifier, toolbar: Boolean) 
     val mode = LittleBloomTheme.resolvedTheme
     val design = LocalVisualDesign.current
     val home = art == DesignArt.Family
+    if (design == VisualDesign.OTTER_TIDE) {
+        LakeCover(art, modifier, toolbar)
+        return
+    }
     val materialDay = home && mode == LbResolvedTheme.Light && design != VisualDesign.OTTER_TIDE
     val scene = if (home && mode == LbResolvedTheme.Night) DesignArt.Night else art
     val bitmap = imageResource(scene.image(design))
@@ -249,11 +260,38 @@ internal fun CoverArtwork(art: DesignArt, modifier: Modifier, toolbar: Boolean) 
     }
 }
 
+/** Both header slots sample a single landscape in the same coordinate system. */
+@Composable
+private fun LakeCover(art: DesignArt, modifier: Modifier, toolbar: Boolean) {
+    val mode = LittleBloomTheme.resolvedTheme
+    val scene = imageResource(art.lakeImage(mode != LbResolvedTheme.Light))
+    val bar = coverToolbarHeight + WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    Canvas(modifier.clipToBounds()) {
+        val width = size.width.roundToInt()
+        val body = coverBodyHeight(size.width.toDp().coerceAtMost(480.dp), art == DesignArt.Family)
+        val height = (bar + body).roundToPx()
+        if (width <= 0 || height <= 0) return@Canvas
+        val scale = maxOf(width.toFloat() / scene.width, height.toFloat() / scene.height)
+        val dest = IntSize((scene.width * scale).roundToInt(), (scene.height * scale).roundToInt())
+        drawImage(
+            scene,
+            dstSize = dest,
+            dstOffset =
+                IntOffset(
+                    (width - dest.width) / 2,
+                    (height - dest.height) / 2 - if (toolbar) 0 else bar.roundToPx(),
+                ),
+            alpha = if (mode == LbResolvedTheme.Night) 0.78f else 1f,
+            filterQuality = FilterQuality.High,
+        )
+    }
+}
+
 @Composable
 internal fun studioCoverColor(): Color {
     if (LittleBloomTheme.resolvedTheme != LbResolvedTheme.Light) return MaterialTheme.colorScheme.primaryContainer
     return when (LocalVisualDesign.current) {
-        VisualDesign.OTTER_TIDE -> Color(0xFFC3ACDF)
+        VisualDesign.OTTER_TIDE -> Color(0xFFF4D8D2)
         VisualDesign.FELT_COVE -> Color(0xFFECC3C1)
         VisualDesign.BIRCH_BAY -> Color(0xFFFFD1A5)
         VisualDesign.PEARL_POOL -> Color(0xFFDCE8E2)
