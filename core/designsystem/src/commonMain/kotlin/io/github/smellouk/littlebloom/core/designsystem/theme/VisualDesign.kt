@@ -18,6 +18,7 @@ private val birch = Inks(Color(0xFF234E46), Color(0xFFB1D8C3), Color(0xFFE1EBD9)
 private val pearl = Inks(Color(0xFF22535E), Color(0xFFB1DBD7), Color(0xFFDDF0EC), Color(0xFFFAFDFB))
 
 internal fun VisualDesign.scheme(base: ColorScheme, mode: LbResolvedTheme): ColorScheme {
+    if (this == VisualDesign.OTTER_TIDE) return lakeScheme(base, mode)
     if (mode == LbResolvedTheme.Night) return nightScheme(base)
     val inks =
         when (this) {
@@ -76,5 +77,65 @@ private fun VisualDesign.nightScheme(base: ColorScheme): ColorScheme {
         surfaceContainerHighest = container,
         secondaryContainer = container,
         onSecondaryContainer = text,
+    )
+}
+
+private fun lakeScheme(base: ColorScheme, mode: LbResolvedTheme): ColorScheme {
+    val day = mode == LbResolvedTheme.Light
+    val night = mode == LbResolvedTheme.Night
+    val paper =
+        if (day) {
+            Color(0xFFF8EEEB)
+        } else if (night) {
+            Color(0xFF121222)
+        } else {
+            Color(0xFF202036)
+        }
+    val card =
+        if (day) {
+            Color(0xFFFFF8F3)
+        } else if (night) {
+            Color(0xFF1E1E31)
+        } else {
+            Color(0xFF2D2C43)
+        }
+    val ink =
+        if (day) {
+            Color(0xFF34243D)
+        } else if (night) {
+            Color(0xFFD8CCD8)
+        } else {
+            Color(0xFFF6EAF1)
+        }
+    val muted = if (day) Color(0xFF605261) else Color(0xFFBCB1C2)
+    val plum = if (day) Color(0xFF664475) else Color(0xFFDEBEE5)
+    val lilac = if (day) Color(0xFFEBD8EA) else Color(0xFF40334F)
+    val water = if (day) Color(0xFF315574) else Color(0xFFB2CFE7)
+    return base.copy(
+        primary = plum,
+        onPrimary = if (day) Color.White else Color(0xFF291B32),
+        primaryContainer = lilac,
+        onPrimaryContainer = ink,
+        secondary = water,
+        onSecondary = if (day) Color.White else Color(0xFF182A3A),
+        secondaryContainer = if (day) Color(0xFFD8E8F2) else Color(0xFF29394B),
+        onSecondaryContainer = if (day) Color(0xFF243E55) else Color(0xFFD1E2EF),
+        surface = paper,
+        background = paper,
+        onSurface = ink,
+        onBackground = ink,
+        onSurfaceVariant = muted,
+        surfaceTint = plum,
+        surfaceContainerLowest = if (day) Color.White else paper,
+        surfaceContainerLow = card,
+        surfaceContainer = lerp(card, lilac, 0.15f),
+        surfaceContainerHigh = lerp(card, lilac, 0.32f),
+        surfaceContainerHighest = lerp(card, lilac, 0.55f),
+        surfaceVariant = lerp(card, lilac, 0.4f),
+        outline = if (day) Color(0xFF887788) else Color(0xFF9D8FA0),
+        outlineVariant = if (day) Color(0xFFD7C7D1) else Color(0xFF51475B),
+        inverseSurface = ink,
+        inverseOnSurface = paper,
+        inversePrimary = if (day) Color(0xFFE5C8EC) else Color(0xFF51325F),
     )
 }

@@ -33,6 +33,8 @@ import io.github.smellouk.littlebloom.core.designsystem.resources.illus_whats_ne
 import io.github.smellouk.littlebloom.core.designsystem.resources.illus_whats_new_night
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbResolvedTheme
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.core.designsystem.theme.LocalVisualDesign
+import io.github.smellouk.littlebloom.core.model.VisualDesign
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.vectorResource
 
@@ -104,6 +106,18 @@ public fun LbIllustrationImage(
     illustration: LbIllustration,
     modifier: Modifier = Modifier,
 ) {
+    if (LocalVisualDesign.current == VisualDesign.OTTER_TIDE) {
+        val scene =
+            when (illustration) {
+                LbIllustration.Welcome, LbIllustration.EmptyFeeding -> DesignArt.Family
+                LbIllustration.Disclaimer, LbIllustration.WhatsNew -> DesignArt.Library
+                LbIllustration.Notifications, LbIllustration.Backup -> DesignArt.Settings
+                LbIllustration.EmptySymptoms -> DesignArt.Note
+                LbIllustration.EmptyGrowth -> DesignArt.Growth
+            }
+        DesignImage(scene, modifier)
+        return
+    }
     Image(
         painter = lbIllustrationPainter(illustration),
         contentDescription = null,

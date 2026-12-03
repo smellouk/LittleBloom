@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.feature.feeding
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -132,7 +133,12 @@ private fun RunningTimerContent(
     onAction: (FeedingAction) -> Unit,
 ) {
     Column(
-        Modifier.fillMaxWidth(),
+        Modifier
+            .fillMaxWidth()
+            .background(
+                MaterialTheme.colorScheme.surfaceContainerLow,
+                MaterialTheme.shapes.large,
+            ).padding(LbSpacing.s4),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(LbSpacing.s4),
     ) {
