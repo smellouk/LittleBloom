@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="settings_group_learning">Aide et ressources</string>
+  <string name="learn_title">Comprendre la laryngomalacie</string>
+  <string name="learn_intro">Retrouvez des informations et des témoignages de familles et d’organismes. Chaque bébé a son propre parcours. Pour toute question sur votre bébé, parlez-en à votre pédiatre.</string>
+  <string name="safety_learn_note">Ces liens proviennent de familles et d’organismes tiers. Ils ne constituent pas des conseils médicaux et Little Bloom ne les cautionne pas. Si la santé de votre bébé vous inquiète, contactez votre pédiatre. En cas d’urgence dans l’Union européenne, appelez le 112.</string>
+  <string name="learn_articles">Articles</string>
+  <string name="learn_parents">Témoignages de familles</string>
+  <string name="learn_clinicians">Explications de professionnels de santé</string>
+  <string name="learn_communities">Communautés de soutien</string>
+  <string name="learn_confirm">Ouvrir %1$s dans votre navigateur</string>
+  <string name="learn_opens_browser">S’ouvre dans le navigateur</string>
+  <string name="learn_open">Ouvrir le navigateur</string>
+  <string name="learn_english">Anglais</string>
+  <string name="learn_german">Allemand</string>
+  <string name="learn_duration">%1$d min</string>
+  <string name="learn_loading">Chargement des ressources intégrées…</string>
+  <string name="learn_failed">Impossible de charger les ressources intégrées. Réessayez.</string>
+  <string name="learn_retry">Réessayer</string>
+  <string name="learn_german_only">Sources en allemand uniquement</string>
+  <string name="learn_all">Toutes</string>
+    <string name="learn_french">Français</string>
+    <string name="learn_arabic">Arabe</string>
+</resources>

@@ -152,7 +152,7 @@ class HomeScreenshotTest : LbScreenshotTest() {
         for (design in VisualDesign.entries) {
             captureThemed(
                 "home/styles/${design.name.lowercase()}",
-                themes = listOf(LbScreenshotTheme.Light, LbScreenshotTheme.Night),
+                themes = listOf(LbScreenshotTheme.Light, LbScreenshotTheme.Dark, LbScreenshotTheme.Night),
                 locales = listOf(LbScreenshotLocale.EN),
                 fontScales = listOf(1f),
                 padding = 0,

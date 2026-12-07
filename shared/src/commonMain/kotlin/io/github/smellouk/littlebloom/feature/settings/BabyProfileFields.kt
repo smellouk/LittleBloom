@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -38,8 +37,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChipOption
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChipSet
-import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
+import io.github.smellouk.littlebloom.core.designsystem.component.LbPickerField
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
+import io.github.smellouk.littlebloom.core.designsystem.component.lbDatePickerColors
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.feature.legal.AppLanguage
@@ -118,17 +118,12 @@ fun BabyProfileFields(
             modifier = Modifier.testTag(BabyProfileTags.NAME),
         )
         Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.s1)) {
-            Text(
-                stringResource(Res.string.profile_birth_date),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            LbSecondaryButton(
-                text =
+            LbPickerField(
+                label = stringResource(Res.string.profile_birth_date),
+                value =
                     form.birthDate?.let { formatDate(it, language) }
                         ?: stringResource(Res.string.profile_birth_date_choose),
                 onClick = { pickerOpen = true },
-                icon = Icons.Rounded.CalendarMonth,
                 modifier = Modifier.testTag(BabyProfileTags.BIRTH_DATE),
             )
             val dateError =
@@ -292,7 +287,7 @@ private fun BirthDatePickerDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_cancel)) } },
     ) {
-        DatePicker(state = pickerState)
+        DatePicker(state = pickerState, colors = lbDatePickerColors())
     }
 }
 

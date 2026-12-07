@@ -8,7 +8,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -24,13 +23,16 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNavItem
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationBar
+import io.github.smellouk.littlebloom.core.designsystem.component.RevealTarget
+import io.github.smellouk.littlebloom.core.designsystem.component.SelectionReveal
+import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.feature.about.aboutGraph
 import io.github.smellouk.littlebloom.feature.babies.BabySwitcherAction
 import io.github.smellouk.littlebloom.feature.babies.BabySwitcherHandle
 import io.github.smellouk.littlebloom.feature.babies.BabySwitcherSheet
 import io.github.smellouk.littlebloom.feature.babies.BabySwitcherViewModel
-import io.github.smellouk.littlebloom.feature.babies.LocalBabySwitcher
+import io.github.smellouk.littlebloom.feature.babies.ProvideBabySwitcher
 import io.github.smellouk.littlebloom.feature.emergency.emergencyGraph
 import io.github.smellouk.littlebloom.feature.feeding.FeedingRoute
 import io.github.smellouk.littlebloom.feature.feeding.feedingGraph
@@ -61,6 +63,7 @@ import org.koin.compose.viewmodel.koinViewModel
  */
 @Composable
 internal fun LittleBloomNavHost(
+    theme: BabyTheme,
     startPage: StartPage = StartPage.HOME,
     feedingRunning: Boolean = false,
     sleepRunning: Boolean = false,
@@ -100,8 +103,14 @@ internal fun LittleBloomNavHost(
     val switcher = koinViewModel<BabySwitcherViewModel>()
     val switcherState by switcher.state.collectAsStateWithLifecycle()
     val switcherHandle =
-        remember(switcherState) {
+        remember(switcherState, currentTab) {
             BabySwitcherHandle(switcherState) { action ->
+                if (action is BabySwitcherAction.Select &&
+                    action.id != switcherState.active?.id &&
+                    currentTab == null
+                ) {
+                    navController.navigate(HomeRoute) { popUpTo(navController.graph.id) }
+                }
                 switcher.onAction(action)
                 if (action == BabySwitcherAction.AddBaby) {
                     navController.navigate(
@@ -110,10 +119,18 @@ internal fun LittleBloomNavHost(
                 }
             }
         }
-    CompositionLocalProvider(LocalBabySwitcher provides switcherHandle) {
-        MainScaffold(navController, startDestination, currentTab, items)
-        if (switcherState.sheetOpen && switcherState.isMulti) {
-            BabySwitcherSheet(switcherState, switcherHandle.onAction)
+    ProvideBabySwitcher(switcherHandle) {
+        val selected =
+            setOfNotNull(
+                RevealTarget.Mode(theme.mode),
+                RevealTarget.Design(theme.design),
+                switcherState.active?.id?.let { RevealTarget.Baby(it) },
+            )
+        SelectionReveal(selected) {
+            MainScaffold(navController, startDestination, currentTab, items)
+            if (switcherState.sheetOpen && switcherState.isMulti) {
+                BabySwitcherSheet(switcherState, switcherHandle.onAction, leavesScreen = currentTab == null)
+            }
         }
     }
 }

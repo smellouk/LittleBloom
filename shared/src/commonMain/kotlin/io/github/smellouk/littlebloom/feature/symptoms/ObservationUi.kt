@@ -14,12 +14,13 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -63,14 +64,13 @@ internal fun PickerField(
     valueIsPlaceholder: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
-    OutlinedButton(
+    FilledTonalButton(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().heightIn(min = LbSizes.primaryButtonHeight),
         shape = MaterialTheme.shapes.extraSmall,
-        border =
-            androidx.compose.foundation.BorderStroke(
-                if (isError) 2.dp else 1.dp,
-                if (isError) colors.error else colors.outline,
+        colors =
+            ButtonDefaults.filledTonalButtonColors(
+                containerColor = if (isError) colors.errorContainer else colors.surfaceContainerHigh,
             ),
     ) {
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start) {

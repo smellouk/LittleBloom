@@ -1,0 +1,88 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="c_emergency">الطوارئ</string>
+  <string name="c_emergency_description">معلومات الطوارئ</string>
+  <string name="c_back">رجوع</string>
+  <string name="c_ok">موافق</string>
+  <string name="c_cancel">إلغاء</string>
+  <string name="c_save">حفظ</string>
+  <string name="c_delete">حذف</string>
+  <string name="c_edit">تعديل</string>
+  <string name="c_undo">تراجع</string>
+  <string name="c_more_options">خيارات إضافية</string>
+  <string name="c_more_options_for">خيارات إضافية لـ%1$s</string>
+  <string name="c_date">التاريخ</string>
+  <string name="c_time">الوقت</string>
+  <string name="c_today">اليوم</string>
+  <string name="c_yesterday">أمس</string>
+  <string name="c_decimal_separator">٫</string>
+  <string name="c_date_short">%1$s %2$s</string>
+  <string name="c_date_long">%1$s %2$s %3$s</string>
+  <string name="c_date_weekday">%1$s, %2$s</string>
+  <string name="c_duration_hm">%1$s س %2$s د</string>
+  <string name="c_duration_m">%1$s د</string>
+  <string-array name="c_months_short">
+    <item>يناير</item>
+    <item>فبراير</item>
+    <item>مارس</item>
+    <item>أبريل</item>
+    <item>مايو</item>
+    <item>يونيو</item>
+    <item>يوليو</item>
+    <item>أغسطس</item>
+    <item>سبتمبر</item>
+    <item>أكتوبر</item>
+    <item>نوفمبر</item>
+    <item>ديسمبر</item>
+  </string-array>
+  <string-array name="c_weekdays_short">
+    <item>الاثنين</item>
+    <item>الثلاثاء</item>
+    <item>الأربعاء</item>
+    <item>الخميس</item>
+    <item>الجمعة</item>
+    <item>السبت</item>
+    <item>الأحد</item>
+  </string-array>
+  <string name="growth_title">النمو</string>
+  <string name="growth_segment_growth">النمو</string>
+  <string name="growth_segment_sleep">النوم</string>
+  <string name="growth_add">إضافة قياس</string>
+  <string name="growth_add_title">قياس جديد</string>
+  <string name="growth_edit_title">تعديل القياس</string>
+  <string name="growth_metric_weight">الوزن</string>
+  <string name="growth_metric_length">الطول</string>
+  <string name="growth_metric_head">محيط الرأس</string>
+  <string name="growth_measurements">القياسات</string>
+  <string name="growth_empty_title">لم تُسجّل قياسات بعد.</string>
+  <string name="growth_empty_body">أضف أول قياس لعرض الرسم البياني.</string>
+  <string name="growth_no_metric_values">لم تُسجَّل قيمة لهذا القياس بعد.</string>
+  <string name="growth_chart_single">توجد قيمة واحدة حتى الآن. سيظهر الخط عند إضافة القياس التالي.</string>
+  <string name="growth_birth">الولادة</string>
+  <string name="growth_change_since">%1$s منذ %2$s</string>
+  <string name="growth_deleted">حُذف القياس</string>
+  <string name="growth_unit_kg">كغ</string>
+  <string name="growth_unit_g">غ</string>
+  <string name="growth_unit_cm">سم</string>
+  <string name="growth_field_weight">الوزن</string>
+  <string name="growth_field_length">الطول</string>
+  <string name="growth_field_head">محيط الرأس</string>
+  <string name="growth_field_note">ملاحظة (اختياري)</string>
+  <string name="growth_hint_one_value">أدخل قيمة واحدة على الأقل.</string>
+  <string name="growth_error_no_value">أدخل قيمة واحدة على الأقل.</string>
+  <string name="growth_error_number">أدخل رقمًا، مثل 4.21</string>
+  <string name="growth_error_range_weight">تحقق من القيمة: يقبل التطبيق من 0.3 إلى 30 كغ.</string>
+  <string name="growth_error_range_length">تحقق من القيمة: يقبل التطبيق من 20 إلى 130 سم.</string>
+  <string name="growth_error_range_head">تحقق من القيمة: يقبل التطبيق من 20 إلى 70 سم.</string>
+  <string name="growth_error_future">هذا التاريخ في المستقبل.</string>
+  <string name="growth_delete_title">حذف هذا القياس؟</string>
+  <string name="growth_delete_text">سيُحذف القياس من القائمة والرسم البياني.</string>
+  <string name="growth_row_weight">الوزن: %1$s</string>
+  <string name="growth_row_length">الطول: %1$s</string>
+  <string name="growth_row_head">محيط الرأس: %1$s</string>
+  <string name="growth_chart_hint">اضغط على نقطة لعرض تاريخها وقيمتها.</string>
+  <string name="growth_chart_point">%1$s: %2$s</string>
+  <string name="growth_table_show">عرض القياسات في جدول</string>
+  <string name="growth_table_hide">إخفاء الجدول</string>
+  <string name="growth_table_date">التاريخ</string>
+</resources>

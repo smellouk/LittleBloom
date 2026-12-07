@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="common_save">حفظ</string>
+  <string name="common_cancel">إلغاء</string>
+  <string name="common_delete">حذف</string>
+  <string name="common_undo">تراجع</string>
+  <string name="common_back">رجوع</string>
+  <string name="common_close">إغلاق</string>
+  <string name="common_continue">متابعة</string>
+  <string name="common_ok">موافق</string>
+  <string name="common_done">تم</string>
+  <string name="common_edit">تعديل</string>
+  <string name="common_on">مفعّل</string>
+  <string name="common_off">متوقف</string>
+  <string name="common_night_mode">الوضع الليلي</string>
+  <string name="common_night_theme_turn_on">تفعيل المظهر الليلي</string>
+  <string name="common_night_theme_turn_off">إيقاف المظهر الليلي</string>
+  <string name="common_emergency">الطوارئ</string>
+  <string name="common_emergency_description">معلومات الطوارئ</string>
+</resources>

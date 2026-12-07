@@ -9,6 +9,8 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.core.model.VisualDesign
 
@@ -40,7 +42,7 @@ public val LocalLbResolvedTheme: ProvidableCompositionLocal<LbResolvedTheme> =
  * - [ThemeMode.NIGHT] (or an active Night schedule) uses the warm, dim Night palette.
  * - Tonal elevation is disabled: surfaces use explicit `surfaceContainer*` colours so no tint
  *   overlay ever lightens Night surfaces. No dynamic colour.
- * - Theme switches are an instant swap (no cross-fade through bright frames).
+ * - Explicit theme selections reveal the new palette from the control when motion is enabled.
  *
  * @param themeMode the user's choice from settings.
  * @param nightScheduleActive true while the user's Night schedule is active (computed by the caller
@@ -70,14 +72,16 @@ public fun LittleBloomTheme(
 
     val palette = remember(visualDesign, resolved) { visualDesign.scheme(scheme, resolved) }
     val colors =
-        remember(visualDesign, palette) {
-            if (visualDesign == VisualDesign.OTTER_TIDE) {
-                extended.copy(
-                    feeding = LbColorRole(palette.secondary, palette.secondaryContainer, palette.onSecondaryContainer),
-                )
-            } else {
-                extended
-            }
+        remember(palette, extended) {
+            val accent = LbColorRole(palette.primary, palette.primaryContainer, palette.onPrimaryContainer)
+            extended.copy(
+                feeding = accent,
+                diaperWet = accent,
+                diaperDirty = accent,
+                sleep = accent,
+                symptom = accent,
+                growth = accent,
+            )
         }
     CompositionLocalProvider(
         LocalVisualDesign provides visualDesign,
@@ -107,6 +111,10 @@ public object LittleBloomTheme {
     public val typography: LittleBloomTypography
         @Composable @ReadOnlyComposable
         get() = LocalLittleBloomTypography.current
+
+    public val cardElevation: Dp
+        @Composable @ReadOnlyComposable
+        get() = if (resolvedTheme == LbResolvedTheme.Light) 2.dp else 0.dp
 
     /** The resolved palette. */
     public val resolvedTheme: LbResolvedTheme

@@ -65,4 +65,5 @@
     <!-- Export: welches Baby. -->
     <string name="export_baby">Baby</string>
     <string name="export_baby_all">Alle Babys</string>
+    <string name="babies_switch_leaves_screen">Wenn du ein anderes Baby auswählst, öffnet sich dessen Startseite. Speichere zuerst deine Änderungen auf dieser Seite.</string>
 </resources>

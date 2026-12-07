@@ -121,4 +121,9 @@ class BabyProfileViewModel(
     }
 }
 
-fun AppLanguage.decimalSeparator(): Char = if (this == AppLanguage.DE) ',' else '.'
+fun AppLanguage.decimalSeparator(): Char =
+    when (this) {
+        AppLanguage.DE, AppLanguage.FR -> ','
+        AppLanguage.AR -> '٫'
+        AppLanguage.EN -> '.'
+    }

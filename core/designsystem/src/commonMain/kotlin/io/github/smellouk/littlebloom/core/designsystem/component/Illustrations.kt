@@ -5,8 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import io.github.smellouk.littlebloom.core.designsystem.resources.Res
+import io.github.smellouk.littlebloom.core.designsystem.resources.empty_growth_booties
+import io.github.smellouk.littlebloom.core.designsystem.resources.empty_journal_bird
 import io.github.smellouk.littlebloom.core.designsystem.resources.illus_backup
 import io.github.smellouk.littlebloom.core.designsystem.resources.illus_backup_dark
 import io.github.smellouk.littlebloom.core.designsystem.resources.illus_backup_night
@@ -33,9 +34,8 @@ import io.github.smellouk.littlebloom.core.designsystem.resources.illus_whats_ne
 import io.github.smellouk.littlebloom.core.designsystem.resources.illus_whats_new_night
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbResolvedTheme
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
-import io.github.smellouk.littlebloom.core.designsystem.theme.LocalVisualDesign
-import io.github.smellouk.littlebloom.core.model.VisualDesign
 import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
 
 /**
@@ -106,21 +106,25 @@ public fun LbIllustrationImage(
     illustration: LbIllustration,
     modifier: Modifier = Modifier,
 ) {
-    if (LocalVisualDesign.current == VisualDesign.OTTER_TIDE) {
-        val scene =
-            when (illustration) {
-                LbIllustration.Welcome, LbIllustration.EmptyFeeding -> DesignArt.Family
-                LbIllustration.Disclaimer, LbIllustration.WhatsNew -> DesignArt.Library
-                LbIllustration.Notifications, LbIllustration.Backup -> DesignArt.Settings
-                LbIllustration.EmptySymptoms -> DesignArt.Note
-                LbIllustration.EmptyGrowth -> DesignArt.Growth
-            }
-        DesignImage(scene, modifier)
-        return
+    when (illustration) {
+        LbIllustration.EmptyGrowth, LbIllustration.EmptySymptoms ->
+            Image(
+                painter =
+                    painterResource(
+                        if (illustration ==
+                            LbIllustration.EmptyGrowth
+                        ) {
+                            Res.drawable.empty_growth_booties
+                        } else {
+                            Res.drawable.empty_journal_bird
+                        },
+                    ),
+                contentDescription = null,
+                modifier = modifier,
+                alpha = illustrationVariant(LittleBloomTheme.resolvedTheme, 1f, 0.88f, 0.72f),
+            )
+        LbIllustration.Welcome, LbIllustration.EmptyFeeding -> DesignImage(DesignArt.Family, modifier)
+        LbIllustration.Disclaimer, LbIllustration.WhatsNew -> DesignImage(DesignArt.Library, modifier)
+        LbIllustration.Notifications, LbIllustration.Backup -> DesignImage(DesignArt.Settings, modifier)
     }
-    Image(
-        painter = lbIllustrationPainter(illustration),
-        contentDescription = null,
-        modifier = modifier.clearAndSetSemantics {},
-    )
 }

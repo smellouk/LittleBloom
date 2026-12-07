@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="redesign_feeding_intro">Choisissez le côté à chronométrer. Vous pouvez ajouter une note pendant la tétée.</string>
+  <string name="redesign_show_summary">Afficher le résumé du jour</string>
+  <string name="redesign_hide_summary">Masquer le résumé</string>
+</resources>

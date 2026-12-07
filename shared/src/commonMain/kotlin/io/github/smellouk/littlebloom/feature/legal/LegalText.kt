@@ -40,7 +40,8 @@ data class EmergencyGuidance(
 /** Small, dependency-free helpers for the bundled Markdown files (docs/legal, licences). */
 object LegalMarkdown {
     /** H2 titles of the disclaimer's emergency section (EN, DE); rendered in an emergency box. */
-    val EmergencySectionHeadings: Set<String> = setOf("In an emergency", "Im Notfall")
+    val EmergencySectionHeadings: Set<String> =
+        setOf("In an emergency", "Im Notfall", "En cas d’urgence", "في حالة الطوارئ")
 
     private val frontMatterRegex = Regex("""\A---\s*\n(.*?)\n---\s*\n""", RegexOption.DOT_MATCHES_ALL)
 

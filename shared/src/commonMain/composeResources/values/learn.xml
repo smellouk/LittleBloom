@@ -4,7 +4,7 @@
     <string name="learn_intro">Here you can find information and experiences from other families and organisations. Every baby’s experience is different. Talk with your paediatrician about questions concerning your baby.</string>
     <string name="safety_learn_note">These links are from other families and organisations. They’re not medical advice and Little Bloom doesn’t endorse them. If you’re worried about your baby, contact your paediatrician. In an emergency call 112.</string>
     <string name="learn_articles">Articles</string>
-    <string name="learn_parents">Videos from parents</string>
+    <string name="learn_parents">Family experiences</string>
     <string name="learn_clinicians">Explained by clinicians</string>
     <string name="learn_communities">Support communities</string>
     <string name="learn_confirm">This opens %1$s in your browser</string>
@@ -17,4 +17,7 @@
     <string name="learn_failed">The bundled resources could not be loaded. Please try again.</string>
     <string name="learn_retry">Try again</string>
     <string name="learn_german_only">German sources only</string>
+    <string name="learn_all">All</string>
+    <string name="learn_french">French</string>
+    <string name="learn_arabic">Arabic</string>
 </resources>

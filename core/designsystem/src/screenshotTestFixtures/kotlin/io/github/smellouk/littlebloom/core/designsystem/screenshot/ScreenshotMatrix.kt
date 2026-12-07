@@ -55,13 +55,15 @@ enum class LbScreenshotTheme(val mode: ThemeMode, val suffix: String) {
 enum class LbScreenshotLocale(val tag: String) {
     EN("en"),
     DE("de"),
+    FR("fr"),
+    AR("ar"),
 }
 
 /** Every theme. */
 val AllThemes: List<LbScreenshotTheme> = LbScreenshotTheme.entries
 
-/** Both app languages. */
-val AllLocales: List<LbScreenshotLocale> = LbScreenshotLocale.entries
+/** Default regression matrix. Translated emergency flows additionally cover French and Arabic. */
+val AllLocales: List<LbScreenshotLocale> = listOf(LbScreenshotLocale.EN, LbScreenshotLocale.DE)
 
 /** Directory the goldens live in (`<module>/src/androidHostTest/screenshots`), set by the convention plugin. */
 private val screenshotDir: File

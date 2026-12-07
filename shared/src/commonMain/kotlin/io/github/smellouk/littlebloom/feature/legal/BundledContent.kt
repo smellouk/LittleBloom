@@ -25,16 +25,19 @@ internal class ComposeResourcesBundledContent : BundledContent {
         runCatching { DesignSystemRes.readBytes(path).decodeToString() }.getOrNull()
 }
 
-/** The two app languages; anything that isn't German falls back to English. */
+/** Languages with bundled content. Individual documents can fall back to English. */
 enum class AppLanguage(
     val tag: String,
 ) {
     EN("en"),
     DE("de"),
+    FR("fr"),
+    AR("ar"),
     ;
 
     companion object {
-        fun fromTag(tag: String): AppLanguage = if (tag.lowercase().startsWith("de")) DE else EN
+        fun fromTag(tag: String): AppLanguage =
+            entries.firstOrNull { it.tag == tag.substringBefore('-').substringBefore('_').lowercase() } ?: EN
     }
 }
 

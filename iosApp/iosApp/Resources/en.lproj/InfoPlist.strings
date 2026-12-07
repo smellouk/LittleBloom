@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Little Bloom";
+"NSAlarmKitUsageDescription" = "Little Bloom uses alarms so the feeding reminders you set can sound even when your iPhone is on silent or in a Focus.";
+"NSCameraUsageDescription" = "Little Bloom uses the camera only when you take a photo to attach to an observation. Photos stay encrypted on this iPhone.";
+"NSMicrophoneUsageDescription" = "Little Bloom uses the microphone only when you record a sound clip to attach to an observation. Recordings stay encrypted on this iPhone.";
+"NSPhotoLibraryUsageDescription" = "Little Bloom opens your photo library only when you choose a photo to attach to an observation. A copy is stored encrypted on this iPhone.";

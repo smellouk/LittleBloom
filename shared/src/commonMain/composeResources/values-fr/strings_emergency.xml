@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="emergency_title">Urgence</string>
+  <string name="emergency_lead_in">Appelez immédiatement le 112 si votre bébé présente l’un des signes suivants :</string>
+  <string name="emergency_call">Appeler le 112</string>
+  <string name="emergency_call_description">Appeler le 112, ouvre l’application Téléphone</string>
+  <string name="emergency_not_medical_device">Little Bloom n’est pas un dispositif médical. L’application ne détecte pas les urgences et ne remplace pas les soins médicaux.</string>
+  <string name="emergency_read_disclaimer">Lire l’avertissement complet</string>
+  <string name="emergency_baby_line">Bébé : %1$s · Date de naissance : %2$s</string>
+  <string name="emergency_eu">Union européenne · 112</string>
+  <string name="emergency_de">Allemagne</string>
+  <string name="emergency_fr">France</string>
+  <string name="emergency_service_de">Médecin de garde (hors urgence vitale)</string>
+  <string name="emergency_service_fr">Service d’aide médicale urgente (Samu)</string>
+    <string name="emergency_local_contacts">Autres services médicaux</string>
+    <string name="emergency_change_country">Changer de pays</string>
+    <string name="emergency_for_call">Informations pour l’appel</string>
+</resources>

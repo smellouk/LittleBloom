@@ -87,6 +87,16 @@ sealed interface FeedingAction {
     data object Resumed : FeedingAction
 
     // Navigation, handled by the route.
+    data object OpenLearn : FeedingAction
+
+    data object SleepLog : FeedingAction
+
+    data object DiaperLog : FeedingAction
+
+    data object AddWeight : FeedingAction
+
+    data object AddObservation : FeedingAction
+
     data object OpenHistory : FeedingAction
 
     data object AddPastFeeding : FeedingAction
@@ -168,6 +178,11 @@ class FeedingViewModel(
                 }
             is FeedingAction.OpenIssueSettings -> reminderStatus.openSettingsFor(action.issue)
             FeedingAction.Resumed -> reminderStatus.refreshHealth()
+            FeedingAction.OpenLearn,
+            FeedingAction.SleepLog,
+            FeedingAction.DiaperLog,
+            FeedingAction.AddWeight,
+            FeedingAction.AddObservation,
             FeedingAction.OpenHistory,
             FeedingAction.AddPastFeeding,
             FeedingAction.OpenReminderSettings,

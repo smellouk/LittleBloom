@@ -9,7 +9,7 @@ name: feeding_timer
     id: "home_start_left"
 - assertVisible:
     id: "feeding_stop"
-# Home shows the running feed only as a status strip that leads back to the timer.
+# Home offers the active timer and a shortcut to its details.
 - tapOn:
     id: "nav_home"
 - assertVisible:
@@ -21,7 +21,16 @@ name: feeding_timer
 - assertVisible:
     id: "feeding_stop"
 - tapOn:
+    id: "feeding_side_inactive"
+- tapOn:
     id: "feeding_switch_side"
+- tapOn:
+    id: "feeding_pause_resume"
+- assertVisible: "Resume"
+- tapOn:
+    id: "feeding_pause_resume"
+- assertVisible: "Pause"
+- assertNotVisible: "Quick access"
 - takeScreenshot: feeding_running
 - tapOn:
     id: "feeding_stop"

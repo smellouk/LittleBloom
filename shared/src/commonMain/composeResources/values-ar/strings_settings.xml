@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="settings_group_baby">الطفل</string>
+  <string name="settings_baby_add">إضافة ملف طفل</string>
+  <string name="settings_baby_born">تاريخ الميلاد: %1$s</string>
+  <string name="settings_group_reminders">التذكيرات</string>
+  <string name="settings_reminders">تذكيرات الرضعات</string>
+  <string name="settings_reminders_not_set_up">لم يتم الإعداد بعد</string>
+  <string name="settings_reminders_paused">متوقفة مؤقتًا</string>
+  <string name="settings_group_data">البيانات</string>
+  <string name="settings_backup">النسخ الاحتياطي والاستعادة</string>
+  <string name="settings_backup_supporting">احفظ نسخة من سجلاتك محمية بكلمة مرور</string>
+  <string name="settings_export">تصدير</string>
+  <string name="settings_export_supporting">إنشاء تقرير للمشاركة (PDF أو CSV)</string>
+  <string name="settings_group_privacy">الخصوصية والأمان</string>
+  <string name="settings_secure_screen">إخفاء معاينة التطبيق</string>
+  <string name="settings_secure_screen_supporting">يمنع لقطات الشاشة أيضًا</string>
+  <string name="settings_secure_screen_supporting_ios">تظل لقطات الشاشة ممكنة</string>
+  <string name="settings_crash_reports">تقارير الأعطال</string>
+  <string name="settings_crash_reports_supporting">معطّلة ما لم تفعّلها</string>
+  <string name="settings_crash_explainer_title">إرسال تقارير الأعطال؟</string>
+  <string name="settings_crash_explainer_text">عند تعطل التطبيق تُرسَل إلى Google Firebase Crashlytics معلومات تقنية (طراز الجهاز وإصدار النظام والتطبيق وتفاصيل الخطأ) ومعرّف تثبيت عشوائي. لا تُرسَل بيانات طفلك أو أسماؤه أو ملاحظاته أو سجلاته. يمكنك إيقاف ذلك متى شئت.</string>
+  <string name="settings_crash_turn_on">تفعيل</string>
+  <string name="settings_delete_all">حذف كل البيانات</string>
+  <string name="settings_delete_title">حذف جميع البيانات؟</string>
+  <string name="settings_delete_text">سيُحذف نهائيًا من هذا الهاتف ملف طفلك وكل السجلات والصور والصوت والفيديو والتذكيرات والإعدادات. يتعذر التراجع عن ذلك. لن تتأثر النسخ الاحتياطية المحفوظة في أماكن أخرى.</string>
+  <string name="settings_delete_back_up_first">النسخ الاحتياطي أولًا</string>
+  <string name="settings_delete_confirm">حذف الكل</string>
+  <string name="settings_delete_failed">حدث خطأ. لم تُحذف البيانات أو حُذف بعضها فقط. حاول مجددًا.</string>
+  <string name="settings_about">عن التطبيق والمعلومات القانونية</string>
+  <string name="settings_about_version">الإصدار %1$s (%2$d) · %3$s · الجديد</string>
+  <string name="settings_flavor_foss">F-Droid</string>
+  <string name="settings_flavor_play">Google Play</string>
+  <string name="settings_flavor_ios">App Store</string>
+  <string name="profile_error_weight">تحقق من الوزن ووحدته (كغ أو غ)، فقد يكون هناك خطأ في الإدخال.</string>
+  <string name="profile_error_length">تحقق من الطول، فقد يكون هناك خطأ في الإدخال.</string>
+  <string name="settings_start_page">صفحة البدء</string>
+  <string name="settings_start_page_supporting">تظهر عند بدء التطبيق من جديد. عند العودة إليه ستجد شاشتك السابقة.</string>
+  <string name="studio_library">مكتبة التعلّم</string>
+  <string name="settings_show_baby_name">إظهار اسم الطفل على شاشة القفل</string>
+  <string name="settings_show_baby_name_supporting">عطّل هذا الخيار لإخفاء الأسماء في التنبيهات.</string>
+  <string name="settings_keep_screen_on">إبقاء الشاشة مضاءة أثناء الرضاعة</string>
+  <string name="settings_keep_screen_on_supporting">عندما يكون Little Bloom مفتوحًا ومؤقّت الرضعة يعمل.</string>
+</resources>

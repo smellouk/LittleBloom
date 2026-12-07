@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="lb_timer_unit_hours">س</string>
+  <string name="lb_timer_unit_minutes">د</string>
+  <string name="lb_timer_unit_seconds">ث</string>
+  <string name="lb_side_glyph_left">يسار</string>
+  <string name="lb_side_glyph_right">يمين</string>
+  <string name="lb_brand_name">Little Bloom</string>
+  <string name="lb_loading">جارٍ التحميل…</string>
+</resources>

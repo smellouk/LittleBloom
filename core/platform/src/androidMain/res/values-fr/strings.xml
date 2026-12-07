@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="lb_reminder_channel_name">Rappels de repas</string>
+  <string name="lb_reminder_channel_description">Alertes pour les rappels de repas que vous avez programmés.</string>
+  <string name="lb_reminder_title">Rappel de repas</string>
+  <string name="lb_reminder_title_baby">Rappel de repas · %1$s</string>
+  <string name="lb_reminder_text">Toucher pour ouvrir Little Bloom</string>
+  <string name="lb_reminder_action_start_suggested_left">Commencer la tétée · Gauche</string>
+  <string name="lb_reminder_action_start_suggested_right">Commencer la tétée · Droite</string>
+  <string name="lb_reminder_action_start_left">Commencer à gauche</string>
+  <string name="lb_reminder_action_start_right">Commencer à droite</string>
+  <string name="lb_reminder_action_snooze">Reporter de %1$d min</string>
+  <string name="lb_running_channel_name">Tétée en cours</string>
+  <string name="lb_running_channel_description">Affiche le minuteur de la tétée en cours en silence.</string>
+  <string name="lb_running_title">Tétée</string>
+  <string name="lb_running_title_side">Tétée · %1$s</string>
+  <string name="lb_running_title_baby">Tétée · %1$s</string>
+  <string name="lb_running_title_baby_side">Tétée · %1$s · %2$s</string>
+  <string name="lb_running_paused">En pause · %1$s</string>
+  <string name="lb_running_text">Début à %1$s</string>
+  <string name="lb_side_left">Gauche</string>
+  <string name="lb_side_right">Droite</string>
+</resources>

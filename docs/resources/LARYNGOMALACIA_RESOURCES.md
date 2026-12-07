@@ -1,17 +1,13 @@
 # Laryngomalacia resource review
 
-Original review: 2026-11-27. German additions reviewed 2026-12-02. Version 1. Both app locales contain the same links; source language is preserved. Titles and summaries are original editorial labels, not quoted source text.
+Reviewed on 2026-12-06. All four catalogues share the same sources. Each section lists sources in the reader’s language first. Language filters refer to the destination page.
 
-## Counts
-
-| Section | Items in EN locale | Items in DE locale | Source languages |
-|---|---:|---:|---|
-| Articles | 10 | 10 | 7 English, 3 German |
-| Videos from parents | 1 | 1 | English |
-| Explained by clinicians | 2 | 2 | English |
-| Support communities | 2 | 2 | English |
-
-The German catalogue opens with three German-language resources. Both locales offer a German-only filter.
+| Section | English | German | French | Arabic |
+|---|---:|---:|---:|---:|
+| Article | 7 | 4 | 2 | 2 |
+| Parent story | 2 | 1 | 1 | 1 |
+| Clinician video | 2 | 0 | 1 | 0 |
+| Community | 2 | 1 | 0 | 0 |
 
 - [gesund.bund.de](https://gesund.bund.de/icd-code-suche/q31-5) explains the diagnosis code Q31.5 in everyday German. The federal health portal commissioned this explanation for people reading medical records.
 - [LMU Klinikum München](https://www.lmu-klinikum.de/hauner/kinder-und-kinderpoliklinik/abteilungen/intensiv-und-notfallmedizin/bronchoskopie-trachealkanulen-sprechstunde/8a67670271313586) describes its paediatric airway clinic, including investigation of noisy breathing and follow-up for laryngomalacia.
@@ -174,6 +170,19 @@ The list is deliberately below the suggested video count: no unverified filler. 
 - KEKS: established German organisation, but its verified scope is principally oesophageal disease and tracheomalacia rather than isolated laryngomalacia; not presented as an LM-specific group.
 - Reddit threads and personal profiles: not established support-group entry points; omitted.
 - Professional surgical films and treatment guidelines: too technical or graphic for this parent page; omitted.
+
+## Multilingual additions reviewed on 2026-12-06
+
+- **Article · fr · Hôpitaux universitaires de Marseille (AP-HM).** The Marseille team describes stridor, how it follows a baby’s growth and breathing, and when it considers surgery. [How the ENT team assesses noisy breathing](https://fr.ap-hm.fr/site/orl-pediatrique/soins/larynx-laryngomalacie)
+- **Article · de · Universitätsklinikum Düsseldorf.** The children’s ENT service describes how it investigates noisy breathing with a camera. See the section on airway conditions. [Inside a paediatric airway examination](https://www.uniklinik-duesseldorf.de/patienten-besucher/klinikeninstitutezentren/klinik-fuer-hals-nasen-ohrenheilkunde-hno/leistungsspektrum/kinder)
+- **Article · ar · تجمع الرياض الصحي الثاني.** An illustrated guide for caregivers on swallowing difficulties and the tests a feeding team may discuss. It includes laryngomalacia among the possible causes. [Understanding a swallowing assessment (PDF)](https://www.rc2.med.sa/ar/HealthEducation/ChildHealth/Documents/HEM1.25.0001758%20Swallowing%20in%20children%20AR.pdf)
+- **Article · ar · سدرة للطب.** Sidra’s nursing team describes a safe sleeping environment for infants. This is general infant sleep information. [Preparing a safe sleep space](https://www.sidra.org/ar/media/news/2021/sidra-medicine-launches-safe-sleep-week/)
+- **Parent story · en · Boston Children’s Hospital.** Jack’s mother describes working with several specialists when feeding remained difficult after his laryngomalacia diagnosis. [Jack’s family looks for answers about feeding](https://answers.childrenshospital.org/finally-getting-answers-about-jacks-reflux/)
+- **Parent story · fr · magicmaman.** Théo’s mother recalls the feeding difficulties she first noticed and how donated leave helped the family during his hospital stay. [How Sophie found time to stay with Théo](https://www.magicmaman.com/%2Cdon-de-rtt-maladie-enfant-loi-mathis%2C3369511.asp)
+- **Parent story · de · REHAkids.** In a public parent discussion, one mother recalls her daughter’s tracheostomy for laryngomalacia and life after the tube was removed. [Families share their experience with CHARGE syndrome](https://www.rehakids.de/ftopic1607-10.html)
+- **Clinician video · fr · Filière TETECOU · Hôpital Necker-Enfants malades.** The Paris children’s hospital team illustrates several ENT procedures. The laryngomalacia segment shows airway anatomy and surgery in 3D. [Understanding airway surgery through animation](https://www.tete-cou.fr/actualites/malformations-orl-des-videos-3d-pour-expliquer-la-chirurgie)
+- **Community · de · ACHSE e. V..** ACHSE helps people affected by rare diseases and their relatives find information and contacts for peer support. [Finding family support in Germany](https://www.achse-online.de/achse-bietet/beratung-fuer-betroffene-und-angehoerige)
+- **Parent story · ar · Sidra Medicine.** A hospital interview quotes the mother and the ENT clinician. The infant had severe laryngomalacia and additional airway findings. [Family interview](https://www.sidra.org/ar/media/news/2023/otolaryngologic-procedures-sidra-medicine-saves-lives/)
 
 ## Release review
 

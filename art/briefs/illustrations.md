@@ -32,3 +32,10 @@ Files to write in art/ :
 Render each on the three backgrounds, review them side by side as a family, and refine.
 Preview files: art/previews/<name>_{light,dark,night}.png and a contact sheet
 art/previews/illustrations_sheet.png.
+
+## Growth and Journal empty states
+
+Built-in image generation produced transparent spot art for `empty_growth_booties.webp` and `empty_journal_bird.webp`. Both prompts used a compact horizontal composition, soft hand-sculpted clay and felt textures, warm daylight, and sage, oatmeal and apricot colours. The entire object should be visible on a transparent background with no lettering, border or backdrop.
+
+- Growth: A pair of tiny handmade apricot baby booties, one a little bigger, next to a single small green sprout. The silhouettes of the two booties read clearly at 96 dp. No ruler, scales, stacked blocks, charts, numerals or text.
+- Journal: A small friendly amber songbird perched on a gracefully curved sage twig, head gently tilted to watch a single floating feather. A quiet moment of noticing. No notebook, pencil, paper, writing or text.

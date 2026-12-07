@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="babies_swap_to">التبديل إلى %1$s</string>
+  <string name="babies_switched">الملف المعروض الآن: %1$s</string>
+  <string name="babies_title">الأطفال</string>
+  <string name="babies_intro">لكل طفل سجلاته وتذكيرات رضعاته. اضغط على اسم طفل لتعديل ملفه.</string>
+  <string name="babies_archived_header">مؤرشف</string>
+  <string name="babies_archived_hint">تختفي الملفات المؤرشفة من قائمة التبديل وتتوقف تذكيراتها. تُحفظ سجلاتها وتبقى ضمن النسخ الاحتياطية والتصدير.</string>
+  <string name="babies_more">خيارات إضافية لـ%1$s</string>
+  <string name="babies_edit">تعديل الملف</string>
+  <string name="babies_move_up">نقل للأعلى</string>
+  <string name="babies_move_down">نقل للأسفل</string>
+  <string name="babies_archive">أرشفة</string>
+  <string name="babies_unarchive">إظهار مجددًا</string>
+  <string name="babies_delete">حذف ملف الطفل…</string>
+  <string name="babies_last_active">يجب إبقاء ملف طفل واحد ظاهرًا على الأقل. أضف طفلًا آخر أو أظهر ملفه أولًا.</string>
+  <string name="babies_archived_done">أُرشف ملف %1$s</string>
+  <string name="babies_delete_title">حذف ملف %1$s وكل سجلاته؟</string>
+  <string name="babies_delete_body">سيُحذف نهائيًا من هذا الهاتف ملف %1$s ورضعاته وحفاضاته ونومه وقياسات نموه ويومياته مع الصور والصوت والفيديو وتذكيرات الرضاعة. لن تتأثر ملفات الأطفال الآخرين. لا يمكن التراجع عن الحذف. لإخفاء ملف %1$s فقط، اختر الأرشفة.</string>
+  <string name="babies_delete_type_name">اكتب %1$s للتأكيد</string>
+  <string name="babies_delete_confirm">حذف نهائي</string>
+  <string name="babies_cancel">إلغاء</string>
+  <string name="babies_deleted">حُذف ملف %1$s</string>
+  <string name="profile_add_title">إضافة طفل</string>
+  <string name="profile_color_lavender">بنفسجي فاتح</string>
+  <string name="profile_color_peach">خوخي</string>
+  <string name="profile_color_mint">نعناعي</string>
+  <string name="profile_color_sky">أزرق سماوي</string>
+  <string name="profile_color_rose">وردي</string>
+  <string name="profile_color_sun">أصفر شمسي</string>
+  <string name="home_running_strip_baby">رضعة · %1$s · %2$s %3$s</string>
+  <string name="home_running_strip_baby_no_side">رضعة · %1$s · %2$s</string>
+  <string name="home_running_strip_baby_paused">رضعة متوقفة مؤقتًا · %1$s · %2$s</string>
+  <string name="reminders_for_baby">تذكيرات %1$s</string>
+  <string name="reminders_alarm_title_baby">تذكير بالرضعة · %1$s</string>
+  <string name="diaper_log_title_baby">تسجيل تغيير حفاض · %1$s</string>
+  <string name="export_baby">الطفل</string>
+  <string name="export_baby_all">كل الأطفال</string>
+</resources>

@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Little Bloom";
+"NSAlarmKitUsageDescription" = "Little Bloom utilise les alarmes pour que vos rappels de tétée puissent sonner en mode Silence ou Concentration.";
+"NSCameraUsageDescription" = "Little Bloom utilise l’appareil photo quand vous prenez une photo pour une observation. Les photos restent chiffrées sur cet iPhone.";
+"NSMicrophoneUsageDescription" = "Little Bloom utilise le microphone quand vous enregistrez un son pour une observation. Les enregistrements restent chiffrés sur cet iPhone.";
+"NSPhotoLibraryUsageDescription" = "Little Bloom ouvre votre photothèque quand vous choisissez une photo pour une observation. Une copie chiffrée est conservée sur cet iPhone.";

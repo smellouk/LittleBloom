@@ -5,10 +5,18 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 class FormatsTest {
+    @Test
+    fun localizedKeyboards() {
+        assertEquals(4210, parseScaled("٤٫٢١", 3))
+        assertEquals(4210, parseScaled("۴٫۲۱", 3))
+        assertEquals(4210, parseScaled("4,21", 3))
+    }
+
     private val f = LbFormats.English
 
     @Test

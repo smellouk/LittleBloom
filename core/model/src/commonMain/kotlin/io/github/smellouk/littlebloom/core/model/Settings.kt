@@ -46,6 +46,13 @@ public enum class OnboardingStep {
     DONE,
 }
 
+/** Country chosen by the parent for local healthcare contacts. EU keeps just the common emergency number. */
+public enum class CareCountry(public val medicalService: String?) {
+    EU(null),
+    GERMANY("116117"),
+    FRANCE("15"),
+}
+
 public data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val onboardingStep: OnboardingStep = OnboardingStep.WELCOME,
@@ -72,6 +79,7 @@ public data class AppSettings(
     /** Include the baby name in lock-screen alerts (on by default to distinguish twins). */
     val showBabyNameOnLockScreen: Boolean = true,
     val keepScreenOnWhileFeeding: Boolean = false,
+    val careCountry: CareCountry = CareCountry.EU,
 ) {
     public fun themeFor(id: RecordId?): BabyTheme = babyThemes[id] ?: BabyTheme(visualDesign, themeMode)
 

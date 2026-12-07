@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.feature.emergency
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,9 +9,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -18,18 +24,26 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.LbEmergencyCallButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNotMedicalDeviceLink
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
@@ -37,6 +51,7 @@ import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.core.model.CareCountry
 import io.github.smellouk.littlebloom.feature.legal.EmergencyGuidance
 import io.github.smellouk.littlebloom.feature.legal.LbMarkdown
 import io.github.smellouk.littlebloom.feature.legal.LegalMarkdown
@@ -46,9 +61,17 @@ import io.github.smellouk.littlebloom.resources.common_close
 import io.github.smellouk.littlebloom.resources.emergency_baby_line
 import io.github.smellouk.littlebloom.resources.emergency_call
 import io.github.smellouk.littlebloom.resources.emergency_call_description
+import io.github.smellouk.littlebloom.resources.emergency_change_country
+import io.github.smellouk.littlebloom.resources.emergency_de
+import io.github.smellouk.littlebloom.resources.emergency_eu
+import io.github.smellouk.littlebloom.resources.emergency_for_call
+import io.github.smellouk.littlebloom.resources.emergency_fr
 import io.github.smellouk.littlebloom.resources.emergency_lead_in
+import io.github.smellouk.littlebloom.resources.emergency_local_contacts
 import io.github.smellouk.littlebloom.resources.emergency_not_medical_device
 import io.github.smellouk.littlebloom.resources.emergency_read_disclaimer
+import io.github.smellouk.littlebloom.resources.emergency_service_de
+import io.github.smellouk.littlebloom.resources.emergency_service_fr
 import io.github.smellouk.littlebloom.resources.emergency_title
 import org.jetbrains.compose.resources.stringResource
 
@@ -106,30 +129,25 @@ fun EmergencyScreen(
             ) {
                 Column(
                     Modifier
-                        .statusBarsPadding()
                         .padding(start = LbSpacing.s1, end = LbSpacing.s4, bottom = LbSpacing.s6),
                 ) {
-                    IconButton(
-                        onClick = onClose,
-                        modifier = Modifier.size(LbSizes.minTouchTarget).testTag("emergency_close"),
-                    ) {
-                        Icon(LbIcons.Close, contentDescription = stringResource(Res.string.common_close))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = onClose,
+                            modifier = Modifier.size(LbSizes.minTouchTarget).testTag("emergency_close"),
+                        ) {
+                            Icon(LbIcons.Close, contentDescription = stringResource(Res.string.common_close))
+                        }
+                        Text(
+                            stringResource(Res.string.emergency_title),
+                            style = MaterialTheme.typography.headlineSmall,
+                            modifier = Modifier.semantics { heading() },
+                        )
                     }
                     Column(
-                        Modifier.padding(start = LbSpacing.s3),
+                        Modifier.padding(start = LbSpacing.s3, top = LbSpacing.s2),
                         verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
-                        ) {
-                            Icon(LbIcons.Emergency, contentDescription = null, modifier = Modifier.size(32.dp))
-                            Text(
-                                stringResource(Res.string.emergency_title),
-                                style = MaterialTheme.typography.headlineSmall,
-                                modifier = Modifier.semantics { heading() },
-                            )
-                        }
                         val signs = state.signs
                         when {
                             signs != null -> WarningSigns(signs)
@@ -152,18 +170,12 @@ fun EmergencyScreen(
                     },
                 verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),
             ) {
-                Text(
-                    stringResource(Res.string.emergency_not_medical_device),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                LbNotMedicalDeviceLink(
-                    label = stringResource(Res.string.emergency_read_disclaimer),
-                    onClick = onReadDisclaimer,
-                    modifier = Modifier.testTag("emergency_read_disclaimer"),
-                )
                 if (state.babyName != null && state.babyBirthDate != null) {
-                    // Context for the call (who the baby is); never shown before onboarding.
+                    Text(
+                        stringResource(Res.string.emergency_for_call),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.semantics { heading() },
+                    )
                     Text(
                         stringResource(
                             Res.string.emergency_baby_line,
@@ -174,6 +186,17 @@ fun EmergencyScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                LocalEmergencyServices(state.country, onAction)
+                Text(
+                    stringResource(Res.string.emergency_not_medical_device),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                LbNotMedicalDeviceLink(
+                    label = stringResource(Res.string.emergency_read_disclaimer),
+                    onClick = onReadDisclaimer,
+                    modifier = Modifier.testTag("emergency_read_disclaimer"),
+                )
             }
         }
     }
@@ -205,3 +228,106 @@ private fun WarningSigns(guidance: EmergencyGuidance) {
     }
     guidance.note?.let { LbMarkdown(it, textColor = LocalContentColor.current) }
 }
+
+@Composable
+private fun LocalEmergencyServices(country: CareCountry, onAction: (EmergencyAction) -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    var menuOpen by remember { mutableStateOf(false) }
+    val countryName = stringResource(country.label())
+    val service =
+        when (country) {
+            CareCountry.EU -> null
+            CareCountry.GERMANY -> Res.string.emergency_service_de
+            CareCountry.FRANCE -> Res.string.emergency_service_fr
+        }
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(vertical = LbSpacing.s2),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .testTag("emergency_local_contacts")
+                    .semantics {
+                        if (expanded) {
+                            collapse {
+                                expanded = false
+                                true
+                            }
+                        } else {
+                            expand {
+                                expanded = true
+                                true
+                            }
+                        }
+                    }.clickable(role = Role.Button) { expanded = !expanded }
+                    .padding(LbSpacing.s4),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        stringResource(Res.string.emergency_local_contacts),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        countryName,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Icon(
+                    if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                    contentDescription = null,
+                )
+            }
+            if (expanded) {
+                HorizontalDivider(Modifier.padding(horizontal = LbSpacing.s4))
+                val number = country.medicalService
+                if (service != null && number != null) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .testTag("emergency_local_call")
+                            .clickable(role = Role.Button) { onAction(EmergencyAction.CallLocalService(country)) }
+                            .padding(LbSpacing.s4),
+                        horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(LbIcons.Call, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Column {
+                            Text(stringResource(service), style = MaterialTheme.typography.bodyLarge)
+                            Text(
+                                number,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                }
+                Box(Modifier.padding(horizontal = LbSpacing.s2)) {
+                    TextButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("emergency_country")) {
+                        Text(stringResource(Res.string.emergency_change_country))
+                    }
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        CareCountry.entries.forEach { option ->
+                            DropdownMenuItem(text = { Text(stringResource(option.label())) }, onClick = {
+                                menuOpen = false
+                                onAction(EmergencyAction.SetCountry(option))
+                            })
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun CareCountry.label() =
+    when (this) {
+        CareCountry.EU -> Res.string.emergency_eu
+        CareCountry.GERMANY -> Res.string.emergency_de
+        CareCountry.FRANCE -> Res.string.emergency_fr
+    }

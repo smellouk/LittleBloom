@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="lb_reminder_channel_name">تذكيرات الرضعات</string>
+  <string name="lb_reminder_channel_description">تنبيهات لتذكيرات الرضعات التي أعددتها.</string>
+  <string name="lb_reminder_title">تذكير بالرضعة</string>
+  <string name="lb_reminder_title_baby">تذكير بالرضعة · %1$s</string>
+  <string name="lb_reminder_text">اضغط لفتح Little Bloom</string>
+  <string name="lb_reminder_action_start_suggested_left">بدء الرضعة · اليسار</string>
+  <string name="lb_reminder_action_start_suggested_right">بدء الرضعة · اليمين</string>
+  <string name="lb_reminder_action_start_left">البدء من اليسار</string>
+  <string name="lb_reminder_action_start_right">البدء من اليمين</string>
+  <string name="lb_reminder_action_snooze">تأجيل لمدة %1$d دقيقة</string>
+  <string name="lb_running_channel_name">رضعة جارية</string>
+  <string name="lb_running_channel_description">يعرض مؤقّت الرضعة الجارية بصمت.</string>
+  <string name="lb_running_title">رضعة</string>
+  <string name="lb_running_title_side">رضعة · %1$s</string>
+  <string name="lb_running_title_baby">رضعة · %1$s</string>
+  <string name="lb_running_title_baby_side">رضعة · %1$s · %2$s</string>
+  <string name="lb_running_paused">متوقفة مؤقتًا · %1$s</string>
+  <string name="lb_running_text">بدأت في %1$s</string>
+  <string name="lb_side_left">اليسار</string>
+  <string name="lb_side_right">اليمين</string>
+</resources>

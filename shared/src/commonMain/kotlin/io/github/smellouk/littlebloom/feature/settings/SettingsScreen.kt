@@ -42,12 +42,17 @@ import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
 import io.github.smellouk.littlebloom.core.designsystem.component.DesignMasthead
 import io.github.smellouk.littlebloom.core.designsystem.component.IllustrationChoices
 import io.github.smellouk.littlebloom.core.designsystem.component.LbConfirmDialog
+import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
+import io.github.smellouk.littlebloom.core.designsystem.component.RevealTarget
+import io.github.smellouk.littlebloom.core.designsystem.component.SelectionReveal
 import io.github.smellouk.littlebloom.core.designsystem.component.keepMastheadAttached
 import io.github.smellouk.littlebloom.core.designsystem.component.label
+import io.github.smellouk.littlebloom.core.designsystem.component.rememberRevealSource
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.designsystem.theme.LocalVisualDesign
 import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.core.model.ThemeMode
@@ -192,7 +197,11 @@ fun SettingsScreen(
             )
 
             SettingsGroupHeader(stringResource(Res.string.settings_group_appearance))
-            ThemePreferenceRow(state.themeMode, onClick = { onAction(SettingsAction.OpenTheme) })
+            ThemePreferenceRow(
+                state.themeMode,
+                onClick = { onAction(SettingsAction.OpenTheme) },
+                modifier = Modifier.padding(horizontal = LbSpacing.s4, vertical = LbSpacing.s1),
+            )
             SettingsNavRow(
                 title = stringResource(Res.string.settings_start_page),
                 supporting =
@@ -362,14 +371,14 @@ private fun ReminderSummary.label(): StringResource =
     }
 
 @Composable
-internal fun ThemePreferenceRow(mode: ThemeMode, onClick: () -> Unit) {
+internal fun ThemePreferenceRow(mode: ThemeMode, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val design = stringResource(LocalVisualDesign.current.label())
-    SettingsNavRow(
-        title = stringResource(Res.string.settings_theme),
-        supporting = "$design · ${stringResource(mode.label())}",
+    LbNavigationRow(
+        label = stringResource(Res.string.settings_theme),
+        supportingText = "$design · ${stringResource(mode.label())}",
         icon = Icons.Rounded.Palette,
         onClick = onClick,
-        modifier = Modifier.testTag(SettingsTags.THEME),
+        modifier = modifier.testTag(SettingsTags.THEME),
     )
 }
 
@@ -383,7 +392,12 @@ internal fun ThemeDialog(
 ) {
     ChoiceDialog(
         onDismiss,
-    ) { ThemeDialogContent(selected, onSelect, onDismiss, onDesign = onDesign, babyName = babyName) }
+    ) {
+        // The modal has its own window, so capture both it and the screen underneath.
+        SelectionReveal(setOf(RevealTarget.Mode(selected), RevealTarget.Design(LocalVisualDesign.current))) {
+            ThemeDialogContent(selected, onSelect, onDismiss, onDesign = onDesign, babyName = babyName)
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -409,6 +423,7 @@ fun ThemeDialogContent(
         modifier.testTagsAsResourceIds().widthIn(min = 280.dp, max = 560.dp),
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shadowElevation = LittleBloomTheme.cardElevation,
     ) {
         Column(Modifier.padding(20.dp)) {
             Text(
@@ -426,12 +441,15 @@ fun ThemeDialogContent(
                 )
                 Column(Modifier.selectableGroup()) {
                     ThemeMode.entries.forEach { mode ->
+                        val source = rememberRevealSource()
                         Row(
                             Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
-                                .selectable(selected == mode, role = Role.RadioButton) { onSelect(mode) }
-                                .testTag("${SettingsTags.THEME}_${mode.name.lowercase()}"),
+                                .then(source.modifier)
+                                .selectable(selected == mode, role = Role.RadioButton) {
+                                    source.switchTo(RevealTarget.Mode(mode)) { onSelect(mode) }
+                                }.testTag("${SettingsTags.THEME}_${mode.name.lowercase()}"),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {

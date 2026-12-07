@@ -105,12 +105,7 @@ public fun <K> LbNavigationBar(
                             Icon(
                                 if (selected) item.selectedIcon else item.icon,
                                 contentDescription = null,
-                                tint =
-                                    if (selected) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
+                                tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(24.dp),
                             )
                         }

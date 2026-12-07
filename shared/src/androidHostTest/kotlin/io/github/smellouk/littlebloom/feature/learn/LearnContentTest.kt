@@ -10,7 +10,7 @@ class LearnContentTest {
     @Test
     fun bundledCatalogues_parseAndMatch() {
         val contents =
-            listOf("en", "de").map {
+            listOf("en", "de", "fr", "ar").map {
                 LearnContent.parse(ScreenshotFixtures.sharedResource("files/resources/laryngomalacia/$it.json"))
             }
         assertEquals(
@@ -29,8 +29,14 @@ class LearnContentTest {
             assertEquals(LearnSectionType.entries, content.sections.map { it.type })
             val items = content.sections.flatMap { it.items }
             assertEquals(items.size, items.map { it.url }.distinct().size)
-            assertTrue(items.all { it.url.startsWith("https://") && it.language in listOf("en", "de") })
+            assertTrue(items.all { it.url.startsWith("https://") && it.language in listOf("en", "de", "fr", "ar") })
             assertTrue(items.all { it.title.isNotBlank() && it.summary.isNotBlank() && it.publisher.isNotBlank() })
+        }
+        val sourceLanguages = setOf("en", "de", "fr", "ar")
+        for (type in listOf(LearnSectionType.ARTICLE, LearnSectionType.PARENT_STORY)) {
+            val sections = contents.map { it.sections.single { section -> section.type == type } }
+            sections.forEach { assertEquals(sourceLanguages, it.items.map { item -> item.language }.toSet()) }
+            assertEquals(listOf("en", "de", "fr", "ar"), sections.map { it.items.first().language })
         }
         val catalogues =
             contents.map { content ->
@@ -39,7 +45,7 @@ class LearnContentTest {
                     .map { it.url }
                     .toSet()
             }
-        assertEquals(catalogues.first(), catalogues.last())
+        assertTrue(catalogues.all { it == catalogues.first() })
     }
 
     @Test

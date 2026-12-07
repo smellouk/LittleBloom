@@ -1,0 +1,8 @@
+"reminder.title" = "تذكير بالرضعة";
+"reminder.title.baby %@" = "تذكير بالرضعة · %@";
+"reminder.action.startFeeding" = "بدء الرضعة";
+"reminder.action.snooze" = "تأجيل";
+"reminder.action.stop" = "إيقاف";
+"reminder.intent.startFeeding.description" = "يفتح Little Bloom ويبدأ رضعة.";
+"reminder.intent.snooze.description" = "يؤجّل تذكير الرضعة الحالي مرة واحدة.";
+"reminder.intent.stop.description" = "يوقف تذكير الرضعة الحالي.";

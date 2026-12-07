@@ -122,6 +122,9 @@ public fun LbNightModeToggle(
  * @param titleContent replaces the plain [title] text (e.g. the title plus the active baby's
  *   [LbBabyChip]); [title] is then unused.
  */
+public val LocalHeaderProfile: androidx.compose.runtime.ProvidableCompositionLocal<(@Composable () -> Unit)?> =
+    androidx.compose.runtime.compositionLocalOf { null }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun LbTopAppBar(
@@ -163,42 +166,47 @@ public fun LbTopAppBar(
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 navigationIcon()
-                Row(
-                    Modifier.weight(1f).clearAndSetSemantics {},
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
-                ) {
-                    val ink =
-                        if (LittleBloomTheme.resolvedTheme == LbResolvedTheme.Light) {
-                            Color(0xFF251E34)
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
+                val profile = LocalHeaderProfile.current
+                if (profile != null) {
+                    Box(Modifier.weight(1f)) { profile() }
+                } else {
+                    Row(
+                        Modifier.weight(1f).clearAndSetSemantics {},
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
+                    ) {
+                        val ink =
+                            if (LittleBloomTheme.resolvedTheme == LbResolvedTheme.Light) {
+                                Color(0xFF251E34)
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            }
+                        val petal = MaterialTheme.colorScheme.primary
+                        Canvas(Modifier.size(21.dp)) {
+                            val radius = size.minDimension * 0.21f
+                            repeat(5) { index ->
+                                rotate(
+                                    index * 72f,
+                                ) { drawCircle(petal, radius, center.copy(y = center.y - radius * 1.35f)) }
+                            }
+                            drawCircle(petal, radius * 1.05f)
+                            drawCircle(ground, radius * 0.56f)
                         }
-                    val petal = MaterialTheme.colorScheme.primary
-                    Canvas(Modifier.size(21.dp)) {
-                        val radius = size.minDimension * 0.21f
-                        repeat(5) { index ->
-                            rotate(
-                                index * 72f,
-                            ) { drawCircle(petal, radius, center.copy(y = center.y - radius * 1.35f)) }
+                        if (!lbIsLargeFontScale()) {
+                            Text(
+                                stringResource(Res.string.lb_brand_name),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                color = ink,
+                                style =
+                                    MaterialTheme.typography.titleLarge.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 22.sp,
+                                        letterSpacing = (-1).sp,
+                                    ),
+                                modifier = Modifier.weight(1f),
+                            )
                         }
-                        drawCircle(petal, radius * 1.05f)
-                        drawCircle(ground, radius * 0.56f)
-                    }
-                    if (!lbIsLargeFontScale()) {
-                        Text(
-                            stringResource(Res.string.lb_brand_name).lowercase(),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            color = ink,
-                            style =
-                                MaterialTheme.typography.bodyLarge.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 18.sp,
-                                    letterSpacing = (-1).sp,
-                                ),
-                            modifier = Modifier.weight(1f),
-                        )
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) { actions() }

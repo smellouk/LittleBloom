@@ -5,6 +5,7 @@ import io.github.smellouk.littlebloom.core.domain.validation.BabyProfileValidato
 import io.github.smellouk.littlebloom.core.model.Baby
 import io.github.smellouk.littlebloom.core.model.BabyColor
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.feature.growth.common.normalizedDecimal
 import kotlinx.datetime.LocalDate
 import kotlin.math.roundToInt
 
@@ -144,7 +145,6 @@ data class BabyProfileFormState(
 
 /** Accepts both `,` and `.` as decimal separator (DESIGN_SYSTEM.md §8.14). */
 private fun String.toDecimalOrNull(): Double? =
-    trim()
-        .replace(',', '.')
+    normalizedDecimal()
         .takeIf { it.isNotEmpty() && it.count { c -> c == '.' } <= 1 && it.all { c -> c.isDigit() || c == '.' } }
         ?.toDoubleOrNull()

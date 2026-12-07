@@ -1,10 +1,7 @@
 package io.github.smellouk.littlebloom.feature.babies
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -14,21 +11,19 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,15 +39,18 @@ import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.LbBabyAvatar
 import io.github.smellouk.littlebloom.core.designsystem.component.LbBabyChip
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSheetHeader
+import io.github.smellouk.littlebloom.core.designsystem.component.LocalHeaderProfile
+import io.github.smellouk.littlebloom.core.designsystem.component.RevealTarget
 import io.github.smellouk.littlebloom.core.designsystem.component.formatTimer
+import io.github.smellouk.littlebloom.core.designsystem.component.rememberRevealSource
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.feature.home.ageText
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.babies_add
-import io.github.smellouk.littlebloom.resources.babies_swap_to
 import io.github.smellouk.littlebloom.resources.babies_switch_action
+import io.github.smellouk.littlebloom.resources.babies_switch_leaves_screen
 import io.github.smellouk.littlebloom.resources.babies_switcher_feeding
 import io.github.smellouk.littlebloom.resources.babies_switcher_showing
 import io.github.smellouk.littlebloom.resources.babies_switcher_sleeping
@@ -64,7 +62,6 @@ import org.jetbrains.compose.resources.stringResource
 /** Test tags of the baby switcher (Maestro). Items are numbered from 1 in display order. */
 object BabySwitcherTags {
     const val CHIP = "baby_switcher"
-    const val SWAP = "baby_switcher_swap"
     const val ADD = "baby_add"
 
     fun item(position: Int): String = "baby_switcher_item_$position"
@@ -82,9 +79,6 @@ val LocalBabySwitcher = compositionLocalOf<BabySwitcherHandle?> { null }
 /** How a header shows the active baby. */
 enum class BabyHeaderMode {
     NONE,
-
-    /** Main tabs: the baby chip opens the switcher. */
-    SWITCH,
 
     /** Sub-screens: whose data this is, not tappable (switching happens on the main tabs). */
     LABEL,
@@ -111,20 +105,21 @@ fun babyAwareTitle(
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(title)
-            BabyChip(active, if (mode == BabyHeaderMode.SWITCH) handle else null)
+            BabyChip(active, null)
         }
     }
 }
 
-/**
- * Home's title with two or more babies: the chip carries name and age ("Mila · 3 weeks ▾").
- * Null with a single baby (Home then keeps its plain "Mila · 3 weeks" title).
- */
 @Composable
-fun homeBabyTitle(): (@Composable () -> Unit)? {
-    val handle = LocalBabySwitcher.current ?: return null
-    val active = handle.state.active?.takeIf { handle.state.isMulti } ?: return null
-    return { BabyChip(active, handle, detail = active.age?.let { ageText(it) }) }
+internal fun ProvideBabySwitcher(handle: BabySwitcherHandle, content: @Composable () -> Unit) {
+    val active = handle.state.active
+    val profile: (@Composable () -> Unit)? =
+        if (handle.state.isMulti && active != null) {
+            { BabyChip(active, handle) }
+        } else {
+            null
+        }
+    CompositionLocalProvider(LocalBabySwitcher provides handle, LocalHeaderProfile provides profile, content = content)
 }
 
 @Composable
@@ -150,47 +145,13 @@ private fun BabyChip(
     )
 }
 
-/** With exactly two babies: one tap shows the other one (avatar of the baby it switches to). */
-@Composable
-fun BabySwapButton(modifier: Modifier = Modifier) {
-    val handle = LocalBabySwitcher.current ?: return
-    val target = handle.state.swapTarget ?: return
-    val label = stringResource(Res.string.babies_swap_to, target.name)
-    IconButton(
-        onClick = { handle.onAction(BabySwitcherAction.Swap) },
-        modifier =
-            modifier
-                .size(LbSizes.minTouchTarget)
-                .testTag(BabySwitcherTags.SWAP)
-                .semantics { contentDescription = label },
-    ) {
-        // Outlined with a swap glyph so it reads as a button, not a second profile picture.
-        Box(contentAlignment = Alignment.BottomEnd) {
-            LbBabyAvatar(
-                target.initial,
-                target.color,
-                size = 30.dp,
-                modifier = Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
-            )
-            Icon(
-                Icons.Rounded.SwapHoriz,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-                modifier =
-                    Modifier
-                        .size(14.dp)
-                        .background(MaterialTheme.colorScheme.surface, CircleShape),
-            )
-        }
-    }
-}
-
 /** The switcher sheet: every baby with colour, name, age and running timer, plus "Add baby". */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BabySwitcherSheet(
     state: BabySwitcherUiState,
     onAction: (BabySwitcherAction) -> Unit,
+    leavesScreen: Boolean,
 ) {
     ModalBottomSheet(
         onDismissRequest = { onAction(BabySwitcherAction.Dismiss) },
@@ -198,7 +159,7 @@ fun BabySwitcherSheet(
         // Sheets render in their own window; expose test tags there too (Maestro).
         modifier = Modifier.testTagsAsResourceIds(),
     ) {
-        BabySwitcherContent(state, onAction)
+        BabySwitcherContent(state, onAction, leavesScreen = leavesScreen)
     }
 }
 
@@ -208,6 +169,7 @@ fun BabySwitcherContent(
     state: BabySwitcherUiState,
     onAction: (BabySwitcherAction) -> Unit,
     modifier: Modifier = Modifier,
+    leavesScreen: Boolean = false,
 ) {
     Column(
         modifier
@@ -220,12 +182,20 @@ fun BabySwitcherContent(
             closeContentDescription = stringResource(Res.string.feeding_common_close),
             onClose = { onAction(BabySwitcherAction.Dismiss) },
         )
+        if (leavesScreen) {
+            Text(stringResource(Res.string.babies_switch_leaves_screen), modifier = Modifier.padding(LbSpacing.s4))
+        }
         state.babies.forEachIndexed { index, baby ->
+            val source = rememberRevealSource()
             BabyRow(
                 baby = baby,
                 active = baby.id == state.active?.id,
-                onClick = { onAction(BabySwitcherAction.Select(baby.id)) },
-                modifier = Modifier.testTag(BabySwitcherTags.item(index + 1)),
+                onClick = {
+                    source.switchTo(
+                        RevealTarget.Baby(baby.id),
+                    ) { onAction(BabySwitcherAction.Select(baby.id)) }
+                },
+                modifier = source.modifier.testTag(BabySwitcherTags.item(index + 1)),
             )
         }
         HorizontalDivider(Modifier.padding(vertical = LbSpacing.s2), color = MaterialTheme.colorScheme.outlineVariant)

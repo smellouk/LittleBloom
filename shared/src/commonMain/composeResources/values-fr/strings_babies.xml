@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="babies_swap_to">Afficher %1$s</string>
+  <string name="babies_switched">Profil affiché : %1$s</string>
+  <string name="babies_title">Bébés</string>
+  <string name="babies_intro">Chaque bébé a ses propres données et rappels de repas. Touchez un bébé pour modifier son profil.</string>
+  <string name="babies_archived_header">Archivés</string>
+  <string name="babies_archived_hint">Les bébés archivés sont masqués dans le sélecteur et ne reçoivent plus de rappels. Leurs données sont conservées et incluses dans les sauvegardes et les exports.</string>
+  <string name="babies_more">Plus d’options pour %1$s</string>
+  <string name="babies_edit">Modifier le profil</string>
+  <string name="babies_move_up">Monter</string>
+  <string name="babies_move_down">Descendre</string>
+  <string name="babies_archive">Archiver</string>
+  <string name="babies_unarchive">Afficher à nouveau</string>
+  <string name="babies_delete">Supprimer le bébé…</string>
+  <string name="babies_last_active">Au moins un bébé doit rester visible. Ajoutez ou affichez d’abord un autre bébé.</string>
+  <string name="babies_archived_done">Profil de %1$s archivé</string>
+  <string name="babies_delete_title">Supprimer le profil de %1$s et toutes ses données ?</string>
+  <string name="babies_delete_body">Le profil de %1$s, ses tétées, changes, périodes de sommeil, mesures de croissance, entrées du journal avec photos, sons et vidéos, et ses rappels seront définitivement supprimés de ce téléphone. Les autres profils seront préservés. Cette action est irréversible. Pour masquer le profil de %1$s, choisissez Archiver.</string>
+  <string name="babies_delete_type_name">Saisissez %1$s pour confirmer</string>
+  <string name="babies_delete_confirm">Supprimer définitivement</string>
+  <string name="babies_cancel">Annuler</string>
+  <string name="babies_deleted">Profil de %1$s supprimé</string>
+  <string name="profile_add_title">Ajouter un bébé</string>
+  <string name="profile_color_lavender">Lavande</string>
+  <string name="profile_color_peach">Pêche</string>
+  <string name="profile_color_mint">Menthe</string>
+  <string name="profile_color_sky">Bleu ciel</string>
+  <string name="profile_color_rose">Rose</string>
+  <string name="profile_color_sun">Jaune soleil</string>
+  <string name="home_running_strip_baby">Tétée · %1$s · %2$s %3$s</string>
+  <string name="home_running_strip_baby_no_side">Tétée · %1$s · %2$s</string>
+  <string name="home_running_strip_baby_paused">Tétée en pause · %1$s · %2$s</string>
+  <string name="reminders_for_baby">Rappels pour %1$s</string>
+  <string name="reminders_alarm_title_baby">Rappel de repas · %1$s</string>
+  <string name="diaper_log_title_baby">Noter un change · %1$s</string>
+  <string name="export_baby">Bébé</string>
+  <string name="export_baby_all">Tous les bébés</string>
+</resources>

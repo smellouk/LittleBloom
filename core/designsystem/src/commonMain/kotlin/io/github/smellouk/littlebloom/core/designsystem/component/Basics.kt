@@ -1,6 +1,5 @@
 package io.github.smellouk.littlebloom.core.designsystem.component
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,9 +16,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -62,7 +61,7 @@ public fun LbIconBubble(
     size: Dp = 40.dp,
 ) {
     val role = LittleBloomTheme.colors.forType(type)
-    LbIconBubble(icon, role.container, role.onContainer, modifier, size)
+    LbIconBubble(icon, role.container, role.accent, modifier, size)
 }
 
 /** Icon bubble with explicit colours (e.g. `primaryContainer` on onboarding). Decorative. */
@@ -77,7 +76,7 @@ public fun LbIconBubble(
     Box(
         modifier
             .size(size)
-            .background(containerColor, CircleShape)
+            .background(containerColor, MaterialTheme.shapes.extraSmall)
             .clearAndSetSemantics {},
         contentAlignment = Alignment.Center,
     ) {
@@ -146,7 +145,7 @@ public fun LbPrimaryButton(
     }
 }
 
-/** Secondary action: outlined (1 dp `outline`), full width, min 56 dp tall; the label wraps. */
+/** Secondary action: tonal fill, full width, min 56 dp tall; the label wraps. */
 @Composable
 public fun LbSecondaryButton(
     text: String,
@@ -155,12 +154,19 @@ public fun LbSecondaryButton(
     icon: ImageVector? = null,
     enabled: Boolean = true,
 ) {
-    OutlinedButton(
+    FilledTonalButton(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().heightIn(min = LbSizes.primaryButtonHeight),
         enabled = enabled,
         shape = MaterialTheme.shapes.medium,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        border = null,
+        colors =
+            ButtonDefaults.filledTonalButtonColors(
+                containerColor =
+                    MaterialTheme.colorScheme.secondaryContainer,
+                contentColor =
+                    MaterialTheme.colorScheme.onSecondaryContainer,
+            ),
         contentPadding = PaddingValues(horizontal = LbSpacing.s6, vertical = LbSpacing.s3),
     ) {
         ButtonContent(text, icon)

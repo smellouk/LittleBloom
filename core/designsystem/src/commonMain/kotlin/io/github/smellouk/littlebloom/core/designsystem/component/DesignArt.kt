@@ -174,7 +174,15 @@ public fun DesignImage(
             ),
         contentDescription = null,
         modifier = modifier.clip(RoundedCornerShape(16.dp)),
-        alignment = if (design == VisualDesign.OTTER_TIDE) Alignment.CenterEnd else Alignment.Center,
+        alignment =
+            if (design == VisualDesign.OTTER_TIDE &&
+                art != DesignArt.Family &&
+                art != DesignArt.Night
+            ) {
+                Alignment.CenterEnd
+            } else {
+                Alignment.Center
+            },
         contentScale = ContentScale.Crop,
         alpha =
             when (theme) {

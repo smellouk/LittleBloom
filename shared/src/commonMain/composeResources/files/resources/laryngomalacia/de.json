@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checked": "2026-12-02",
+  "checked": "2026-12-06",
   "sections": [
     {
       "type": "Article",
@@ -24,6 +24,13 @@
           "summary": "Die Münchner Kinderklinik beschreibt, wie sie Kinder mit auffälligen Atemgeräuschen untersucht und nach einer Laryngomalazie betreut.",
           "url": "https://www.lmu-klinikum.de/hauner/kinder-und-kinderpoliklinik/abteilungen/intensiv-und-notfallmedizin/bronchoskopie-trachealkanulen-sprechstunde/8a67670271313586",
           "publisher": "LMU Klinikum München",
+          "language": "de"
+        },
+        {
+          "title": "Wie die HNO die Atemwege untersucht",
+          "summary": "Die Kinder-HNO erklärt im Abschnitt zu Atemwegserkrankungen, wie sie auffällige Atemgeräusche mit einer Kamera abklärt.",
+          "url": "https://www.uniklinik-duesseldorf.de/patienten-besucher/klinikeninstitutezentren/klinik-fuer-hals-nasen-ohrenheilkunde-hno/leistungsspektrum/kinder",
+          "publisher": "Universitätsklinikum Düsseldorf",
           "language": "de"
         },
         {
@@ -74,6 +81,34 @@
           "url": "https://www.chop.edu/conditions-diseases/stridor-noisy-breathing",
           "publisher": "Children’s Hospital of Philadelphia",
           "language": "en"
+        },
+        {
+          "url": "https://www.orpha.net/fr/disease/detail/2373",
+          "publisher": "Orphanet",
+          "language": "fr",
+          "title": "Angeborene Laryngomalazie",
+          "summary": "Der französische Orphanet-Eintrag beschreibt das Krankheitsbild."
+        },
+        {
+          "title": "Wie die HNO Atemgeräusche abklärt",
+          "summary": "Das Team in Marseille erklärt Stridor, die Verlaufskontrolle von Wachstum und Atmung und wann es einen Eingriff erwägt.",
+          "url": "https://fr.ap-hm.fr/site/orl-pediatrique/soins/larynx-laryngomalacie",
+          "publisher": "Hôpitaux universitaires de Marseille (AP-HM)",
+          "language": "fr"
+        },
+        {
+          "title": "Eine Schluckuntersuchung verstehen (PDF)",
+          "summary": "Das bebilderte Heft erläutert Schluckprobleme und mögliche Untersuchungen. Laryngomalazie wird als eine mögliche Ursache genannt.",
+          "url": "https://www.rc2.med.sa/ar/HealthEducation/ChildHealth/Documents/HEM1.25.0001758%20Swallowing%20in%20children%20AR.pdf",
+          "publisher": "تجمع الرياض الصحي الثاني",
+          "language": "ar"
+        },
+        {
+          "title": "Ein sicherer Schlafplatz für Babys",
+          "summary": "Das Pflegeteam von Sidra beschreibt eine sichere Schlafumgebung. Die Informationen richten sich an Familien mit Säuglingen allgemein.",
+          "url": "https://www.sidra.org/ar/media/news/2021/sidra-medicine-launches-safe-sleep-week/",
+          "publisher": "سدرة للطب",
+          "language": "ar"
         }
       ]
     },
@@ -81,11 +116,39 @@
       "type": "Parent story",
       "items": [
         {
+          "title": "Familien erzählen vom Leben mit CHARGE-Syndrom",
+          "summary": "In einem öffentlichen Austausch berichtet eine Mutter vom Luftröhrenschnitt ihrer Tochter wegen Laryngomalazie und vom Leben nach der Entfernung der Kanüle.",
+          "url": "https://www.rehakids.de/ftopic1607-10.html",
+          "publisher": "REHAkids",
+          "language": "de"
+        },
+        {
           "title": "Unser Leben mit Laryngomalazie",
           "summary": "Eine Mutter erzählt von den Erfahrungen ihrer Familie mit Laryngomalazie.",
           "url": "https://www.youtube.com/watch?v=q-cDT9Urr7A",
           "publisher": "Laura Barnes",
           "language": "en"
+        },
+        {
+          "url": "https://www.sidra.org/ar/media/news/2023/otolaryngologic-procedures-sidra-medicine-saves-lives/",
+          "publisher": "Sidra Medicine",
+          "language": "ar",
+          "title": "Eine Familie berichtet bei Sidra Medicine",
+          "summary": "Der arabische Klinikbericht begleitet einen Säugling mit schwerer Laryngomalazie und weiteren Atemwegsproblemen."
+        },
+        {
+          "title": "Jacks Familie sucht Hilfe bei Trinkproblemen",
+          "summary": "Jacks Mutter erzählt von den Gesprächen mit mehreren Fachleuten, als das Trinken nach der Diagnose weiter schwierig war.",
+          "url": "https://answers.childrenshospital.org/finally-getting-answers-about-jacks-reflux/",
+          "publisher": "Boston Children’s Hospital",
+          "language": "en"
+        },
+        {
+          "title": "Wie Sophie bei Théo bleiben konnte",
+          "summary": "Théos Mutter erzählt von den ersten Trinkproblemen und wie gespendete freie Tage der Familie während des Klinikaufenthalts halfen.",
+          "url": "https://www.magicmaman.com/%2Cdon-de-rtt-maladie-enfant-loi-mathis%2C3369511.asp",
+          "publisher": "magicmaman",
+          "language": "fr"
         }
       ]
     },
@@ -105,12 +168,26 @@
           "url": "https://www.youtube.com/watch?v=DIA2YCn_CSI",
           "publisher": "Children’s Hospital of Philadelphia",
           "language": "en"
+        },
+        {
+          "title": "Atemwegsoperationen als Animation",
+          "summary": "Das Team der Pariser Kinderklinik zeigt mehrere HNO-Eingriffe. Der Abschnitt zur Laryngomalazie erklärt die Anatomie und den Eingriff in 3D.",
+          "url": "https://www.tete-cou.fr/actualites/malformations-orl-des-videos-3d-pour-expliquer-la-chirurgie",
+          "publisher": "Filière TETECOU · Hôpital Necker-Enfants malades",
+          "language": "fr"
         }
       ]
     },
     {
       "type": "Community",
       "items": [
+        {
+          "title": "Anlaufstellen für Familien in Deutschland",
+          "summary": "Die ACHSE unterstützt Betroffene seltener Erkrankungen und Angehörige bei der Suche nach Informationen und Kontakten zur Selbsthilfe.",
+          "url": "https://www.achse-online.de/achse-bietet/beratung-fuer-betroffene-und-angehoerige",
+          "publisher": "ACHSE e. V.",
+          "language": "de"
+        },
         {
           "title": "Caregiver Connection",
           "summary": "Zugang einer Hilfsorganisation zu einer privaten Angehörigengruppe; eine Anmeldung ist erforderlich.",

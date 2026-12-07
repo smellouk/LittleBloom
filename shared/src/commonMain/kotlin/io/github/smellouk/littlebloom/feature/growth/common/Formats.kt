@@ -160,7 +160,7 @@ internal fun parseScaled(
     input: String,
     scaleDigits: Int,
 ): Int? {
-    val text = input.trim().replace(',', '.')
+    val text = input.normalizedDecimal()
     if (text.isEmpty() || !DECIMAL.matches(text)) return null
     val parts = text.split('.')
     val whole = parts[0].ifEmpty { "0" }
@@ -172,3 +172,10 @@ internal fun parseScaled(
 
 private val DECIMAL = Regex("""\d*\.?\d*""")
 private const val MAX_WHOLE_DIGITS = 6
+
+internal fun String.normalizedDecimal(): String =
+    buildString {
+        for (c in this@normalizedDecimal.trim()) {
+            append(if (c == ',' || c == '٫') '.' else c.digitToIntOrNull()?.digitToChar() ?: c)
+        }
+    }

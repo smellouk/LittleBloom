@@ -13,12 +13,17 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import io.github.smellouk.littlebloom.feature.diaper.DiaperHistoryRoute
 import io.github.smellouk.littlebloom.feature.emergency.EmergencyRoute
 import io.github.smellouk.littlebloom.feature.reminders.ReminderCardAction
 import io.github.smellouk.littlebloom.feature.reminders.ReminderSettingsDestination
 import io.github.smellouk.littlebloom.navigation.FeedingEditRoute
 import io.github.smellouk.littlebloom.navigation.FeedingHistoryRoute
+import io.github.smellouk.littlebloom.navigation.LearnRoute
+import io.github.smellouk.littlebloom.navigation.MeasurementEditRoute
+import io.github.smellouk.littlebloom.navigation.ObservationEditRoute
 import io.github.smellouk.littlebloom.navigation.ReminderSettingsRoute
+import io.github.smellouk.littlebloom.navigation.SleepHistoryRoute
 import kotlinx.serialization.Serializable
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -67,6 +72,11 @@ private fun FeedingDestination(navController: NavController) {
         snackbarHostState = snackbarHostState,
         onAction = { action ->
             when (action) {
+                FeedingAction.OpenLearn -> navController.navigate(LearnRoute)
+                FeedingAction.SleepLog -> navController.navigate(SleepHistoryRoute)
+                FeedingAction.DiaperLog -> navController.navigate(DiaperHistoryRoute)
+                FeedingAction.AddWeight -> navController.navigate(MeasurementEditRoute())
+                FeedingAction.AddObservation -> navController.navigate(ObservationEditRoute())
                 FeedingAction.OpenHistory -> navController.navigate(FeedingHistoryRoute)
                 FeedingAction.AddPastFeeding -> navController.navigate(FeedingEditRoute())
                 FeedingAction.OpenReminderSettings -> navController.navigate(ReminderSettingsRoute)

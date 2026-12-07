@@ -6,6 +6,7 @@ import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import io.github.smellouk.littlebloom.core.model.AppSettings
+import io.github.smellouk.littlebloom.core.model.CareCountry
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
 import io.github.smellouk.littlebloom.core.testing.FakeBabyRepository
 import io.github.smellouk.littlebloom.core.testing.FakeExternalActions
@@ -53,6 +54,20 @@ class EmergencyViewModelTest {
 
         assertThat(actions.dialed).containsExactly("112")
     }
+
+    @Test
+    fun onlyConfirmedCountryProvidesNationalNumber() =
+        runTest {
+            val vm = viewModel()
+            vm.onAction(EmergencyAction.CallLocalService(CareCountry.GERMANY))
+            for (country in listOf(CareCountry.GERMANY, CareCountry.FRANCE)) {
+                vm.onAction(EmergencyAction.SetCountry(country))
+                assertThat(settings.currentSettings.careCountry).isEqualTo(country)
+                vm.onAction(EmergencyAction.CallLocalService(country))
+            }
+            vm.onAction(EmergencyAction.Call)
+            assertThat(actions.dialed).containsExactly("116117", "15", "112")
+        }
 
     @Test
     fun guidance_comesFromDisclaimerEmergencySection() =

@@ -50,7 +50,7 @@ class LearnScreenshotTest : LbScreenshotTest() {
                     .first()
                     .items[1],
                 1,
-                {},
+                onClick = {},
             )
         }
 

@@ -68,4 +68,5 @@
     <!-- Export: which baby. -->
     <string name="export_baby">Baby</string>
     <string name="export_baby_all">All babies</string>
+    <string name="babies_switch_leaves_screen">Choosing another baby opens their Home. Save any changes on this screen first.</string>
 </resources>

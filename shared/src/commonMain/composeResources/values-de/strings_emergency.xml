@@ -7,4 +7,12 @@
     <string name="emergency_not_medical_device">Little Bloom ist kein Medizinprodukt. Die App kann keine Notfälle erkennen und ersetzt keine medizinische Versorgung.</string>
     <string name="emergency_read_disclaimer">Ganzen Haftungsausschluss lesen</string>
     <string name="emergency_baby_line">Baby: %1$s, geboren am %2$s</string>
+    <string name="emergency_eu">Europäische Union · 112</string>
+    <string name="emergency_de">Deutschland</string>
+    <string name="emergency_fr">Frankreich</string>
+    <string name="emergency_service_de">Ärztlicher Bereitschaftsdienst (kein Notruf)</string>
+    <string name="emergency_service_fr">Medizinischer Dienst SAMU</string>
+    <string name="emergency_local_contacts">Weitere medizinische Dienste</string>
+    <string name="emergency_change_country">Land ändern</string>
+    <string name="emergency_for_call">Angaben für den Anruf</string>
 </resources>

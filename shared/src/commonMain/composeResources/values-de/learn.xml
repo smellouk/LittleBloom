@@ -4,7 +4,7 @@
     <string name="learn_intro">Hier findest du Informationen und Erfahrungen anderer Familien und Organisationen. Jedes Baby und jeder Verlauf ist anders. Besprich Fragen zu deinem Baby mit deiner Kinderarztpraxis.</string>
     <string name="safety_learn_note">Diese Links stammen von anderen Familien und Organisationen. Sie sind keine medizinische Beratung, und Little Bloom übernimmt keine Gewähr dafür. Wenn du dir Sorgen um dein Baby machst, wende dich an deine Kinderarztpraxis. Im Notfall: 112.</string>
     <string name="learn_articles">Artikel</string>
-    <string name="learn_parents">Videos von Eltern</string>
+    <string name="learn_parents">Erfahrungen von Familien</string>
     <string name="learn_clinicians">Von Fachleuten erklärt</string>
     <string name="learn_communities">Austausch &amp; Unterstützung</string>
     <string name="learn_confirm">Dadurch öffnest du %1$s in deinem Browser</string>
@@ -17,4 +17,7 @@
     <string name="learn_failed">Die gespeicherten Informationen konnten nicht geladen werden. Versuch es bitte erneut.</string>
     <string name="learn_retry">Erneut versuchen</string>
     <string name="learn_german_only">Nur deutschsprachige Quellen</string>
+    <string name="learn_all">Alle</string>
+    <string name="learn_french">Französisch</string>
+    <string name="learn_arabic">Arabisch</string>
 </resources>

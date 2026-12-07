@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
@@ -17,7 +16,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,7 +27,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -38,7 +35,10 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
 import io.github.smellouk.littlebloom.core.designsystem.component.LbAdaptivePair
+import io.github.smellouk.littlebloom.core.designsystem.component.LbPickerField
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTopAppBar
+import io.github.smellouk.littlebloom.core.designsystem.component.lbDatePickerColors
+import io.github.smellouk.littlebloom.core.designsystem.component.lbTimePickerColors
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
@@ -109,30 +109,6 @@ internal fun InfoNote(
     }
 }
 
-/** A labelled value button (date or time) that opens a picker. */
-@Composable
-internal fun PickerButton(
-    label: String,
-    value: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = LbSizes.primaryButtonHeight),
-        shape = MaterialTheme.shapes.extraSmall,
-    ) {
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
-            Text(
-                label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(value, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-        }
-    }
-}
-
 /** Date + time picker buttons side by side; each opens the M3 picker (24 h). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -149,7 +125,7 @@ internal fun DateTimeFields(
     var showDate by rememberSaveable { mutableStateOf(false) }
     var showTime by rememberSaveable { mutableStateOf(false) }
     if (time == null) {
-        PickerButton(
+        LbPickerField(
             dateLabel,
             formats.dateLong(date),
             onClick = { showDate = true },
@@ -160,8 +136,8 @@ internal fun DateTimeFields(
             texts = listOf(formats.dateLong(date), formats.time(time)).map { it to MaterialTheme.typography.bodyLarge },
             chrome = LbSpacing.s4 * 2,
             modifier = modifier,
-            first = { PickerButton(dateLabel, formats.dateLong(date), onClick = { showDate = true }, modifier = it) },
-            second = { PickerButton(timeLabel, formats.time(time), onClick = { showTime = true }, modifier = it) },
+            first = { LbPickerField(dateLabel, formats.dateLong(date), onClick = { showDate = true }, modifier = it) },
+            second = { LbPickerField(timeLabel, formats.time(time), onClick = { showTime = true }, modifier = it) },
         )
     }
     if (showDate) {
@@ -185,7 +161,7 @@ internal fun DateTimeFields(
                     onClick = { showTime = false },
                 ) { Text(stringResource(Res.string.c_cancel)) }
             },
-            text = { TimePicker(state = state) },
+            text = { TimePicker(state = state, colors = lbTimePickerColors()) },
         )
     }
 }
@@ -209,7 +185,7 @@ internal fun DatePickerDialogFor(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.c_cancel)) } },
     ) {
-        DatePicker(state = state, showModeToggle = false)
+        DatePicker(state = state, colors = lbDatePickerColors(), showModeToggle = false)
     }
 }
 

@@ -1,9 +1,19 @@
 {
-  "checked": "2026-12-02",
+  "checked": "2026-12-06",
   "results": [
+    {
+      "url": "https://answers.childrenshospital.org/finally-getting-answers-about-jacks-reflux/",
+      "checkedVia": "https://answers.childrenshospital.org/finally-getting-answers-about-jacks-reflux/",
+      "status": "200"
+    },
     {
       "url": "https://contact.org.uk/help-for-families/information-advice-services/our-helpline/",
       "checkedVia": "https://contact.org.uk/help-for-families/information-advice-services/our-helpline/",
+      "status": "200"
+    },
+    {
+      "url": "https://fr.ap-hm.fr/site/orl-pediatrique/soins/larynx-laryngomalacie",
+      "checkedVia": "https://fr.ap-hm.fr/site/orl-pediatrique/soins/larynx-laryngomalacie",
       "status": "200"
     },
     {
@@ -19,6 +29,11 @@
     {
       "url": "https://ukhealthcare.uky.edu/wellness-community/health-information/laryngomalacia",
       "checkedVia": "https://ukhealthcare.uky.edu/wellness-community/health-information/laryngomalacia",
+      "status": "200"
+    },
+    {
+      "url": "https://www.achse-online.de/achse-bietet/beratung-fuer-betroffene-und-angehoerige",
+      "checkedVia": "https://www.achse-online.de/achse-bietet/beratung-fuer-betroffene-und-angehoerige",
       "status": "200"
     },
     {
@@ -52,6 +67,11 @@
       "status": "200"
     },
     {
+      "url": "https://www.magicmaman.com/%2Cdon-de-rtt-maladie-enfant-loi-mathis%2C3369511.asp",
+      "checkedVia": "https://www.magicmaman.com/%2Cdon-de-rtt-maladie-enfant-loi-mathis%2C3369511.asp",
+      "status": "200"
+    },
+    {
       "url": "https://www.nationwidechildrens.org/conditions/laryngomalacia",
       "checkedVia": "https://www.nationwidechildrens.org/conditions/laryngomalacia",
       "status": "200"
@@ -59,6 +79,41 @@
     {
       "url": "https://www.nationwidechildrens.org/family-resources-education/700childrens/2025/10/laryngomalacia",
       "checkedVia": "https://www.nationwidechildrens.org/family-resources-education/700childrens/2025/10/laryngomalacia",
+      "status": "200"
+    },
+    {
+      "url": "https://www.orpha.net/fr/disease/detail/2373",
+      "checkedVia": "https://www.orpha.net/fr/disease/detail/2373",
+      "status": "200"
+    },
+    {
+      "url": "https://www.rc2.med.sa/ar/HealthEducation/ChildHealth/Documents/HEM1.25.0001758%20Swallowing%20in%20children%20AR.pdf",
+      "checkedVia": "https://www.rc2.med.sa/ar/HealthEducation/ChildHealth/Documents/HEM1.25.0001758%20Swallowing%20in%20children%20AR.pdf",
+      "status": "200"
+    },
+    {
+      "url": "https://www.rehakids.de/ftopic1607-10.html",
+      "checkedVia": "https://www.rehakids.de/ftopic1607-10.html",
+      "status": "200"
+    },
+    {
+      "url": "https://www.sidra.org/ar/media/news/2021/sidra-medicine-launches-safe-sleep-week/",
+      "checkedVia": "https://www.sidra.org/ar/media/news/2021/sidra-medicine-launches-safe-sleep-week/",
+      "status": "200"
+    },
+    {
+      "url": "https://www.sidra.org/ar/media/news/2023/otolaryngologic-procedures-sidra-medicine-saves-lives/",
+      "checkedVia": "https://www.sidra.org/ar/media/news/2023/otolaryngologic-procedures-sidra-medicine-saves-lives/",
+      "status": "200"
+    },
+    {
+      "url": "https://www.tete-cou.fr/actualites/malformations-orl-des-videos-3d-pour-expliquer-la-chirurgie",
+      "checkedVia": "https://www.tete-cou.fr/actualites/malformations-orl-des-videos-3d-pour-expliquer-la-chirurgie",
+      "status": "200"
+    },
+    {
+      "url": "https://www.uniklinik-duesseldorf.de/patienten-besucher/klinikeninstitutezentren/klinik-fuer-hals-nasen-ohrenheilkunde-hno/leistungsspektrum/kinder",
+      "checkedVia": "https://www.uniklinik-duesseldorf.de/patienten-besucher/klinikeninstitutezentren/klinik-fuer-hals-nasen-ohrenheilkunde-hno/leistungsspektrum/kinder",
       "status": "200"
     },
     {

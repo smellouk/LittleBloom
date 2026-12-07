@@ -36,7 +36,7 @@ name: multi_baby
     id: "onboarding_done"
 - assertVisible:
     id: "nav_home"
-# Home shows baby 1 in the switcher chip.
+# Home shows baby 1 in the illustrated heading.
 - assertVisible:
     id: "baby_switcher"
 - assertVisible: ".*Mila.*"
@@ -77,7 +77,7 @@ name: multi_baby
     id: "baby_switcher_item_2"
 - tapOn:
     id: "baby_switcher_item_2"
-- assertVisible: "Leo · .*"
+- assertVisible: "Leo’s\\s+day"
 # Baby 1's feed keeps running (tandem), shown with her name; baby 2 can start their own.
 - assertVisible: "Feeding · Mila · Left.*"
 - assertVisible:
@@ -105,14 +105,16 @@ name: multi_baby
     element:
       text: "1 wet · 0 dirty"
 - takeScreenshot: multi_baby_leo
-# Back to baby 1 with the one-tap swap: her Home has no diaper and her feed is running.
+# Back to baby 1 with the shared profile picker: her Home has no diaper and her feed is running.
 - tapOn:
-    id: "baby_switcher_swap"
+    id: "baby_switcher"
+- tapOn:
+    id: "baby_switcher_item_1"
 - scrollUntilVisible:
     element:
       id: "baby_switcher"
     direction: UP
-- assertVisible: "Mila · .*"
+- assertVisible: "Mila’s\\s+day"
 - assertNotVisible: "1 wet · 0 dirty"
 - assertNotVisible:
     id: "home_start_feeding"

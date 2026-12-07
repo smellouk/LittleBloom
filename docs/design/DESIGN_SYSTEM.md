@@ -84,11 +84,17 @@ Welcome and Settings → Appearance → Theme open the same chooser. Each baby h
 Birch Bay and Pearl Pool each include a family portrait, night and library scenes, three quick-log illustrations, Settings sliders and a stacking toy for Growth. Light and Dark use the chosen palette. Night uses muted plum for Otter Tide, rose for Felt Cove, amber for Birch Bay and sea glass for Pearl Pool. The night scene replaces the daytime family portrait. Each image is bundled for offline use.
 The main tab and library covers extend behind the status bar. Forms use a compact header in the same collection colours. Its wordmark and the coral Emergency button sit below the clock and system icons. The baby’s name and age sit beside the illustration.
 
+Every illustration collection uses paper cards with a 2 dp daylight shadow, rounded icon tiles, and
+two-line record rows across Home, history, Learn, and Settings. Care and navigation icons use the active collection’s accent. Secondary actions use its tinted fill. In Dark and Night, raised cards use the active collection’s dim surface palette. Quick-record tiles use an accent fill with at least 3:1 contrast against the page and 4.5:1 for their labels.
+Illustrated headers show the artwork edge to edge behind the title and status bar. The toolbar fades to a solid surface as the page scrolls.
+Keep warning icons, explanatory text, and settings actions together inside the reminder card.
+At large text sizes, decorative timeline icons give way to the record text.
+
 Night rules beyond colour:
 - Optional "Dim screen while Night is active" (Android: `WindowManager.LayoutParams.screenBrightness`
   for the activity only; iOS: not available for app windows → omit). Default off.
-- Never animate from a light surface to a dark one; theme switch is an instant swap (no crossfade
-  through bright frames).
+- Choosing a collection or display mode reveals the new palette in a circle from the selected control.
+  Reduced motion applies the selection immediately.
 - Alarm/full-screen alert inherits Night if active (no bright full-screen flash).
 - Photo/video thumbnails in Night get a 40 % scrim until tapped.
 
@@ -111,8 +117,7 @@ ours, which would leak into Night. Additional roles:
 `LittleBloomTheme`): we use explicit `surfaceContainer*` colours instead, so no tint overlay ever
 lightens Night surfaces. Verify rendered component colours with screenshot tests.
 
-`outlineVariant` is decorative (dividers) and is **never** the only boundary of an interactive
-control; interactive boundaries use `outline` (≥ 3:1).
+Use tonal fills for cards, fields, segments and chips in every theme. Text-entry fields have a visible baseline before focus. Standard fields show a decorative pencil, and password fields show the visibility control. Focus strengthens the baseline and tints the fill. Selected segments show a check mark.
 
 M3 `error` is used for **form validation only** (text + icon, never a filled red block).
 
@@ -151,7 +156,7 @@ and label carry the distinction; colour is a secondary hint.
 ### 2.4 Contrast verification
 
 `core/designsystem/src/commonTest/.../ContrastTest.kt` checks rendered colour roles in Light,
-Dark and Night: text ≥ 4.5:1, control outlines and activity icons ≥ 3:1 across all surface roles.
+Dark and Night: text ≥ 4.5:1, selection marks and activity icons ≥ 3:1 across all surface roles.
 It also checks primary/secondary containers, activity containers, warning and emergency colours,
 and inverse snackbar text/actions. Disabled controls are excluded; colour never carries meaning
 on its own. The palette tables are an inventory; automated tests validate the current values.
@@ -353,7 +358,7 @@ Home is for seeing the day and recording; the Feeding tab owns side choice and t
 (2026-11-25 Home review, PRD FR-02).
 
 1. **Home "Quick record"** — `Start feeding` (primary: `feedingContainer` fill, no border) ·
-   `Log diaper` · `Start sleep` · `Add observation` (quiet: `surfaceContainerLow`, 1 dp `outline`,
+   `Log diaper` · `Start sleep` · `Add observation` (quiet: `surfaceContainerLow`, raised fill,
    24 dp icon in `onSurfaceVariant`, no icon bubble). `medium` shape, min 56 high for the
    primary and 48 for the others. The primary always occupies a full row above the secondary actions; two equal columns with an 8 dp gap only when every label fits
    on one line at half width, otherwise one column (always at font scale ≥ 1.5). A lone last tile takes the full width (never a blank cell).
@@ -397,11 +402,11 @@ Full spec in `SCREENS.md §3`. Component rules:
   the hero number; per-side times below (`titleLarge tnum`).
 - **Side switch**: two side buttons sharing the remaining width equally (8 dp gap), min 120 high
   (content-driven), `extraLarge` shape; stacked vertically if labels would exceed 2 lines.
-  Active side = `feedingContainer` fill, 3 dp `feeding` border, `onFeedingContainer` text and an
+  Active side = `feedingContainer` fill,  `onFeedingContainer` text and an
   explicit "Aktiv / Active" label (not colour alone). Inactive side = `surfaceContainerHigh` fill,
-  1 dp `outline` border, label "Tippen zum Wechseln / Tap to switch". Tapping the inactive side
+  tonal fill, label "Tippen zum Wechseln / Tap to switch". Tapping the inactive side
   switches immediately (no confirm) with `SegmentTick` haptic.
-- **Pause** (secondary, outlined, 56) and **Stop & save** (primary filled, 56, full width) are in a
+- **Pause** (secondary, tonal, 56) and **Stop & save** (primary filled, 56, full width) are in a
   **pinned bottom bar** (above the nav bar); the timer content scrolls behind it at large font
   scale, so Stop is always reachable. Stop saves **every** session (no minimum duration) and shows a
   snackbar with *Undo*; notes are added from the saved record (row → edit), not the snackbar.
@@ -524,7 +529,7 @@ exists; shown only when reminders are on or paused):
 
 ### 8.14 Forms & pickers
 
-- Text fields: warm filled paper with a clear outlined boundary, 16 dp corner, always-visible
+- Text fields: warm filled paper with a tinted focus state, 16 dp corner, always-visible
   label (no placeholder-only). Date/time controls stack when their values do not fit.
 - Settings and About use the same padded preference rows, decorative icon tiles, supporting
   text and trailing chevron/switch. At large text switches move below the text.
@@ -540,7 +545,7 @@ exists; shown only when reminders are on or paused):
   app bars there): row 1 = Back (48) · flexible space · Night toggle (onboarding only) · Emergency
   pill (label always visible); row 2 = step text "Schritt 2 von 4" or the document title, wrapping
   freely; row 3 = segmented progress indicator (one segment per step; done `primaryContainer`,
-  current `primary`, todo 1 dp `outline`; semantics: "Schritt 2 von 4").
+  current `primary`, todo `surfaceContainerHighest`; semantics: "Schritt 2 von 4").
 - Pinned bottom area with the primary button: **min** height 56, label wraps without limit, the
   pinned area is content-sized and the scrolling body is inset by its measured height. Same rule for
   every pinned button and for 48 dp text links ("min 48", never fixed).
@@ -585,7 +590,7 @@ exists; shown only when reminders are on or paused):
 
 - Custom Compose `Canvas` (no chart library needed; avoids licence/size concerns). Line 2 dp in
   `growth` accent, points 6 dp, grid lines `outlineVariant`, axis labels `labelSmall` onSurfaceVariant.
-- Optional WHO reference curves (when licence verified): dashed 1 dp `outline`, labelled with text
+- Optional WHO reference curves (when licence verified): dashed raised fill, labelled with text
   ("WHO-Referenz 50."), **no** shaded zones, no colour-coded "normal"/"abnormal".
 - Every chart has a "Show as table" toggle (accessible alternative; screen readers get the table).
 
@@ -602,7 +607,7 @@ exists; shown only when reminders are on or paused):
 - `LbTopAppBar(titleContent = …)` carries the chip; at large font scale the title and chip wrap
   (FlowRow) inside the medium top bar.
 - Colour picker: six 48 dp swatches previewing the avatar, a radio group with spoken colour names,
-  selected = 2 dp outline in `onSurface`.
+  selected = an accent check badge.
 
 ## 9. Writing & localisation
 

@@ -22,6 +22,7 @@ import io.github.smellouk.littlebloom.core.model.Feeding
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.ReminderIssue
+import io.github.smellouk.littlebloom.feature.feeding.FeedingAction
 import io.github.smellouk.littlebloom.feature.feeding.RunningFeedingNotificationSync
 import io.github.smellouk.littlebloom.feature.feeding.RunningFeedingUi
 import io.github.smellouk.littlebloom.feature.feeding.SnackbarMessage
@@ -127,6 +128,8 @@ data class HomeUiState(
 )
 
 sealed interface HomeAction {
+    data class Timer(val action: FeedingAction) : HomeAction
+
     data object StartSleep : HomeAction
 
     data object StopSleep : HomeAction

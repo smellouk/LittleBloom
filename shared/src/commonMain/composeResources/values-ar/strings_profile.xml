@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="babies_switch_action">تبديل الطفل</string>
+  <string name="babies_switcher_title">اختيار الطفل</string>
+  <string name="babies_switcher_showing">الملف المعروض</string>
+  <string name="babies_switcher_feeding">رضعة · %1$s</string>
+  <string name="babies_switcher_sleeping">نائم</string>
+  <string name="babies_add">إضافة طفل</string>
+  <string name="babies_switch_leaves_screen">يفتح اختيار طفل آخر صفحته الرئيسية. احفظ تغييراتك على هذه الشاشة أولًا.</string>
+  <string name="feeding_common_close">إغلاق</string>
+  <string name="studio_baby_day">يوم\n%1$s</string>
+  <string name="studio_age_old">العمر: %1$s</string>
+  <string name="profile_title">ملف الطفل</string>
+  <string name="profile_name">الاسم</string>
+  <string name="profile_birth_date">تاريخ الميلاد</string>
+  <string name="profile_birth_date_choose">اختيار تاريخ الميلاد</string>
+  <string name="profile_birth_weight_kg">الوزن عند الولادة (كغ)</string>
+  <string name="profile_birth_weight_g">الوزن عند الولادة (غ)</string>
+  <string name="profile_birth_length">الطول عند الولادة (سم)</string>
+  <string name="profile_optional">اختياري</string>
+  <string name="profile_measurements_add">إضافة قياسات الولادة (اختياري)</string>
+  <string name="profile_measurements_title">قياسات الولادة (اختياري)</string>
+  <string name="profile_unit_kg">كغ</string>
+  <string name="profile_unit_g">غ</string>
+  <string name="profile_unit_cm">سم</string>
+  <string name="profile_error_name">أدخل اسمًا.</string>
+  <string name="profile_error_birth_date_missing">اختر تاريخ الميلاد.</string>
+  <string name="profile_error_birth_date_future">لا يمكن أن يكون تاريخ الميلاد في المستقبل.</string>
+  <string name="settings_title">الإعدادات</string>
+  <string name="settings_group_appearance">المظهر</string>
+  <string name="settings_theme">السمة</string>
+  <string name="settings_theme_system">حسب النظام</string>
+  <string name="settings_theme_light">فاتح</string>
+  <string name="settings_theme_dark">داكن</string>
+  <string name="settings_theme_night">ليلي</string>
+  <string name="studio_mode">وضع العرض</string>
+  <string name="studio_profile_theme">مظهر %1$s</string>
+  <string name="settings_group_safety">السلامة</string>
+  <string name="settings_emergency_info">معلومات الطوارئ</string>
+  <string name="settings_group_babies">الأطفال</string>
+  <string name="settings_babies">الأطفال</string>
+  <string name="settings_babies_add_another">إضافة طفل آخر</string>
+  <string name="onboarding_add_another_baby">توأم أو أكثر؟ أضف طفلًا آخر</string>
+  <string name="onboarding_babies_added">تمت إضافة %1$s</string>
+  <string name="onboarding_next_baby_title">الطفل التالي</string>
+  <string name="profile_color">اللون</string>
+  <string name="profile_color_hint">يظهر هذا اللون بجوار الاسم ليسهل التمييز بين أطفالك.</string>
+  <string name="legal_language_label">لغة النص</string>
+  <string name="legal_only_english">هذه الصفحة متاحة باللغة الإنجليزية فقط.</string>
+  <string name="legal_comfortable_reading">قراءة مريحة</string>
+  <plurals name="home_age_days">
+    <item quantity="zero">%1$d أيام</item>
+    <item quantity="one">يوم واحد</item>
+    <item quantity="two">يومان</item>
+    <item quantity="few">%1$d أيام</item>
+    <item quantity="many">%1$d يومًا</item>
+    <item quantity="other">%1$d يومًا</item>
+  </plurals>
+  <plurals name="home_age_weeks">
+    <item quantity="zero">%1$d أسابيع</item>
+    <item quantity="one">أسبوع واحد</item>
+    <item quantity="two">أسبوعان</item>
+    <item quantity="few">%1$d أسابيع</item>
+    <item quantity="many">%1$d أسبوعًا</item>
+    <item quantity="other">%1$d أسبوعًا</item>
+  </plurals>
+  <plurals name="home_age_months">
+    <item quantity="zero">%1$d أشهر</item>
+    <item quantity="one">شهر واحد</item>
+    <item quantity="two">شهران</item>
+    <item quantity="few">%1$d أشهر</item>
+    <item quantity="many">%1$d شهرًا</item>
+    <item quantity="other">%1$d شهرًا</item>
+  </plurals>
+</resources>

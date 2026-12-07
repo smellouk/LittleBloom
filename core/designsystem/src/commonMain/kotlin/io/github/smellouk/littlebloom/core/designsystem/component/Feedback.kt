@@ -35,6 +35,7 @@ import io.github.smellouk.littlebloom.core.designsystem.resources.Res
 import io.github.smellouk.littlebloom.core.designsystem.resources.lb_loading
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -55,6 +56,7 @@ public fun LbEmptyState(
         modifier = modifier.fillMaxWidth().padding(vertical = LbSpacing.s3),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shadowElevation = LittleBloomTheme.cardElevation,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Box(Modifier.fillMaxWidth().padding(horizontal = LbSpacing.s4), contentAlignment = Alignment.Center) {
@@ -110,7 +112,8 @@ public fun LbDialogContent(
     Surface(
         modifier = modifier.widthIn(min = 280.dp, max = 560.dp),
         shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color =
+            MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(

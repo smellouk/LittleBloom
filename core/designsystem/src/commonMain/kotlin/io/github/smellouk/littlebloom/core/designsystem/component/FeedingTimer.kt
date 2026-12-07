@@ -1,6 +1,5 @@
 package io.github.smellouk.littlebloom.core.designsystem.component
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -16,9 +15,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -143,8 +142,8 @@ private fun TimerRows(elapsed: Duration) {
 
 /**
  * One side button of the feeding timer (DESIGN_SYSTEM.md §8.6): min 120 dp, `extraLarge` shape.
- * Active = `feedingContainer` fill + 3 dp `feeding` border + explicit [stateLabel] ("Active");
- * inactive = `surfaceContainerHigh` + 1 dp `outline` + "Tap to switch". Radio-button semantics.
+ * Active = `feedingContainer` fill + explicit [stateLabel] ("Active");
+ * inactive = `surfaceContainerHigh` + "Tap to switch". Radio-button semantics.
  *
  * @param sideLabel "Left" / "Links".
  * @param time this side's accumulated time, shown with tabular figures.
@@ -182,7 +181,6 @@ public fun LbFeedingSideButton(
         shape = MaterialTheme.shapes.extraLarge,
         color = container,
         contentColor = content,
-        border = if (active) BorderStroke(3.dp, role.accent) else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         Column(
             Modifier.padding(LbSpacing.s4),
@@ -305,7 +303,7 @@ public fun LbRunningChip(
 }
 
 /**
- * Pinned timer controls: Pause / Resume (outlined, 56) and Stop & save (filled, 56, full width).
+ * Pinned timer controls: Pause / Resume (tonal, 56) and Stop & save (filled, 56, full width).
  * Put it in the `Scaffold` `bottomBar` so Stop is always reachable.
  *
  * @param paused shows [resumeLabel] with a play icon instead of [pauseLabel].
@@ -416,11 +414,10 @@ public fun LbCompactFeedingCard(
                 }
             }
             val switchButton: @Composable (Modifier) -> Unit = { m ->
-                OutlinedButton(
+                FilledTonalButton(
                     onClick = onSwitch,
                     modifier = m.heightIn(min = LbSizes.minTouchTarget),
-                    border = BorderStroke(1.dp, role.onContainer),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = role.onContainer),
+                    colors = ButtonDefaults.filledTonalButtonColors(contentColor = role.onContainer),
                     contentPadding = PaddingValues(horizontal = LbSpacing.s4, vertical = LbSpacing.s2),
                 ) {
                     Icon(LbIcons.SwitchSide, contentDescription = null, modifier = Modifier.size(20.dp))

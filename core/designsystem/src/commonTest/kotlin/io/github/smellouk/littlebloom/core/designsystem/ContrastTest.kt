@@ -41,6 +41,7 @@ class ContrastTest {
                 checkContrast(scheme.outline, surface, 3f)
                 LbRecordType.entries.forEach { checkContrast(extended.forType(it).accent, surface, 3f) }
             }
+            checkContrast(scheme.primary, scheme.primaryContainer, 3f)
             listOf(
                 scheme.onPrimary to scheme.primary,
                 scheme.onPrimaryContainer to scheme.primaryContainer,
@@ -54,6 +55,20 @@ class ContrastTest {
             LbRecordType.entries.forEach {
                 val role = extended.forType(it)
                 checkContrast(role.onContainer, role.container, 4.5f)
+            }
+        }
+    }
+
+    @Test
+    fun darkAndNightActionFillsStandOutFromThePage() {
+        for (design in VisualDesign.entries) {
+            for ((base, mode) in listOf(
+                DarkColorScheme to LbResolvedTheme.Dark,
+                NightColorScheme to LbResolvedTheme.Night,
+            )) {
+                val scheme = design.scheme(base, mode)
+                checkContrast(scheme.primaryContainer, scheme.surface, 3f)
+                checkContrast(scheme.onPrimaryContainer, scheme.primaryContainer, 4.5f)
             }
         }
     }

@@ -97,8 +97,10 @@ fun LegalDocumentScreen(
                     listOf(
                         LbChipOption(AppLanguage.DE, stringResource(Res.string.legal_language_name_de)),
                         LbChipOption(AppLanguage.EN, stringResource(Res.string.legal_language_name_en)),
+                        LbChipOption(AppLanguage.FR, "Français"),
+                        LbChipOption(AppLanguage.AR, "العربية"),
                     ),
-                selected = setOf(state.language),
+                selected = setOf(state.text?.language ?: state.language),
                 onToggle = { onAction(LegalDocumentAction.SwitchLanguage(it)) },
             )
         }
