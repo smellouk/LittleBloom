@@ -3,6 +3,30 @@
   Little Bloom
 </h1>
 <p align="center"><strong>An offline journal for parents of newborns with laryngomalacia.</strong></p>
+<p align="center">
+  <a href="https://github.com/smellouk/LittleBloom/releases"><img src="https://img.shields.io/badge/release-pre--release-784978" alt="Release status"></a>
+  <a href="https://github.com/smellouk/LittleBloom/releases"><img src="https://img.shields.io/github/downloads/smellouk/LittleBloom/total" alt="Release downloads"></a>
+  <a href="https://github.com/smellouk/LittleBloom/stargazers"><img src="https://img.shields.io/github/stars/smellouk/LittleBloom" alt="GitHub stars"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-784978" alt="Apache 2.0 license"></a>
+  <a href="https://github.com/smellouk/LittleBloom/actions/workflows/ci.yml"><img src="https://github.com/smellouk/LittleBloom/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/smellouk/LittleBloom/releases"><img src="docs/badges/get_github.png" width="40%" alt="Little Bloom on GitHub Releases"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%257B%2522id%2522%253A%2522io.github.smellouk.littlebloom%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fgithub.com%252Fsmellouk%252FLittleBloom%2522%252C%2522author%2522%253A%2522smellouk%2522%252C%2522name%2522%253A%2522Little%2520Bloom%2522%257D"><img src="docs/badges/get_obtainium.png" width="40%" alt="Add Little Bloom to Obtainium"></a>
+</p>
+<p align="center">Android downloads through GitHub and Obtainium begin with the first signed APK.</p>
+
+<h3 align="center">Signing certificate fingerprints</h3>
+
+The SHA-256 and SHA-1 fingerprints for Little Bloom’s Android signing certificate will appear here with the first signed release. To inspect the certificate on a downloaded APK, use the Android SDK Build Tools:
+
+```sh
+apksigner verify --print-certs LittleBloom.apk
+```
+
+Replace `LittleBloom.apk` with the downloaded filename. Compare the signer’s SHA-256 certificate digest with the published fingerprint.
+
 <p align="center">Android &amp; iOS · Offline baby journal · English, Deutsch, Français, العربية</p>
 <p align="center"><a href="https://smellouk.github.io/LittleBloom/">Website</a> · <a href="#get-little-bloom">Get Little Bloom</a> · <a href="#inside-the-app">Screenshots</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="LICENSE">Apache 2.0</a></p>
 
