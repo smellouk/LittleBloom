@@ -2,11 +2,11 @@
   <img src="website/assets/icon.webp" alt="" width="128" height="128"><br>
   Little Bloom
 </h1>
-<p align="center"><strong>Remember the last feed, follow your baby's growth, and bring your questions to the next appointment.</strong></p>
+<p align="center"><strong>An offline journal for parents of newborns with laryngomalacia.</strong></p>
 <p align="center">Android &amp; iOS · Offline baby journal · English, Deutsch, Français, العربية</p>
 <p align="center"><a href="https://smellouk.github.io/LittleBloom/">Website</a> · <a href="#get-little-bloom">Get Little Bloom</a> · <a href="#inside-the-app">Screenshots</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="LICENSE">Apache 2.0</a></p>
 
-Little Bloom is a free, open-source companion for newborn care. It was designed with families navigating **laryngomalacia** in mind. You can use the everyday trackers for any baby, without creating an account.
+When your baby has **laryngomalacia**, it can be hard to recall the details of a feed or a sound you heard days before an appointment. Little Bloom helps you save observations as they happen, find resources from children’s hospitals, and bring your notes to your care team. It’s free, open source, and works without an account.
 
 ## Inside the app
 
