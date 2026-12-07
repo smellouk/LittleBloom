@@ -41,7 +41,9 @@ jobs:
   ios:
     name: iOS tests & build
     if: github.event_name == 'push'
-    runs-on: macos-15
+    runs-on: macos-26
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
