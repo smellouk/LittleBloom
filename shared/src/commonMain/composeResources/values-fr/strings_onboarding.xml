@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="onboarding_step">Étape %1$d sur %2$d</string>
+  <string name="onboarding_welcome_title">Bienvenue dans Little Bloom</string>
+  <string name="onboarding_welcome_body">Notez les repas, les changes, le sommeil, la croissance et vos observations.</string>
+  <string name="onboarding_welcome_offline">Fonctionne hors connexion. Vos données restent sur ce téléphone.</string>
+  <string name="onboarding_get_started">Commencer</string>
+  <string name="onboarding_disclaimer_title">Un soutien au quotidien, sans vocation médicale</string>
+  <string name="onboarding_disclaimer_understand">J’ai compris</string>
+  <string name="onboarding_terms_title">Conditions d’utilisation et confidentialité</string>
+  <string name="onboarding_terms_intro">Vous acceptez les conditions d’utilisation et prenez connaissance de la notice de confidentialité.</string>
+  <string name="onboarding_terms_later">Vous pouvez les relire dans Réglages → À propos et mentions légales.</string>
+  <string name="onboarding_terms_title_short">Conditions d’utilisation</string>
+  <string-array name="onboarding_terms_bullets">
+    <item>Gratuit, open source et fourni en l’état</item>
+    <item>Sans vocation médicale</item>
+    <item>Conservez une sauvegarde de vos données</item>
+    <item>Les réglages du téléphone peuvent empêcher les rappels</item>
+  </string-array>
+  <string name="onboarding_read_terms">Lire les conditions</string>
+  <string name="onboarding_privacy_title">Notice de confidentialité</string>
+  <string-array name="onboarding_privacy_bullets">
+    <item>Aucun compte ni serveur</item>
+    <item>Vos données restent sur ce téléphone, sauf si vous les exportez ou les sauvegardez</item>
+    <item>Les rapports de plantage sont facultatifs</item>
+  </string-array>
+  <string name="onboarding_read_privacy">Lire la notice de confidentialité</string>
+  <string name="onboarding_terms_accept">Accepter et continuer</string>
+  <string name="onboarding_profile_title">Votre bébé</string>
+  <string name="onboarding_profile_body">Indiquez son prénom et sa date de naissance. Vous pourrez les modifier dans les réglages.</string>
+  <string name="onboarding_finish">Enregistrer et commencer</string>
+</resources>

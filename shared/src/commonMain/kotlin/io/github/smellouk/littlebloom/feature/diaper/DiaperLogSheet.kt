@@ -34,8 +34,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.smellouk.littlebloom.core.designsystem.component.LbSelectionCheck
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSheetHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
+import io.github.smellouk.littlebloom.core.designsystem.component.lbChipColors
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbColorRole
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
@@ -138,12 +140,14 @@ fun DiaperLogContent(
                 style = LittleBloomTheme.typography.timeLabel,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            // The buttons save on tap (with Undo); say so, so they don't read as category choices.
-            Text(
-                stringResource(Res.string.diaper_tap_type_to_save),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            DiaperTypeButtons(onLog = { onAction(DiaperLogAction.Log(it)) })
+            val saveActions: @Composable () -> Unit = {
+                Text(
+                    stringResource(Res.string.diaper_tap_type_to_save),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                DiaperTypeButtons(onLog = { onAction(DiaperLogAction.Log(it)) })
+            }
+            if (!state.expanded) saveActions()
             TextButton(
                 onClick = { onAction(DiaperLogAction.ToggleExpanded) },
                 modifier = Modifier.heightIn(min = LbSizes.minTouchTarget).testTag(DiaperTestTags.EXPAND),
@@ -177,12 +181,7 @@ fun DiaperLogContent(
                     singleLine = false,
                     modifier = Modifier.testTag(DiaperTestTags.NOTE),
                 )
-                Text(
-                    stringResource(Res.string.diaper_tap_type_to_save),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                DiaperTypeButtons(onLog = { onAction(DiaperLogAction.Log(it)) }, tagged = false)
+                saveActions()
             }
         }
     }
@@ -209,6 +208,14 @@ private fun TimeChip(
     onClick: () -> Unit,
 ) {
     FilterChip(
+        border = null,
+        colors = lbChipColors(),
+        leadingIcon =
+            if (selected) {
+                { LbSelectionCheck() }
+            } else {
+                null
+            },
         selected = selected,
         onClick = onClick,
         label = { Text(stringResource(label), style = MaterialTheme.typography.labelLarge) },
@@ -277,16 +284,19 @@ private fun DiaperTypeButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 88.dp),
         shape = MaterialTheme.shapes.large,
-        color = role.container,
-        contentColor = role.onContainer,
-        border = if (selected) androidx.compose.foundation.BorderStroke(3.dp, role.accent) else null,
+        color = if (selected) MaterialTheme.colorScheme.primary else role.container,
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else role.onContainer,
     ) {
         Column(
             Modifier.padding(LbSpacing.s3),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(LbSpacing.s2, Alignment.CenterVertically),
         ) {
-            Icon(icon, contentDescription = null, tint = role.accent)
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = if (selected) MaterialTheme.colorScheme.onPrimary else role.accent,
+            )
             Text(label, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         }
     }

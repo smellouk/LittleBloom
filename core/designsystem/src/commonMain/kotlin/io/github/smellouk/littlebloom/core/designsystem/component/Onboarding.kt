@@ -1,7 +1,6 @@
 package io.github.smellouk.littlebloom.core.designsystem.component
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,7 +36,7 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 
 /**
  * Segmented step progress (DESIGN_SYSTEM.md §8.15): one segment per step; done
- * `primaryContainer`, current `primary`, to-do 1 dp `outline`. One accessibility node.
+ * `primaryContainer`, current `primary`, to-do `surfaceContainerHighest`. One accessibility node.
  *
  * @param currentStep 1-based.
  * @param contentDescription "Step 2 of 7" / "Schritt 2 von 7".
@@ -60,7 +59,7 @@ public fun LbStepProgressIndicator(
             when {
                 step < currentStep -> Box(segment.background(MaterialTheme.colorScheme.primaryContainer, CircleShape))
                 step == currentStep -> Box(segment.background(MaterialTheme.colorScheme.primary, CircleShape))
-                else -> Box(segment.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape))
+                else -> Box(segment.background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape))
             }
         }
     }
@@ -97,7 +96,12 @@ public fun LbFlowHeader(
                     Icon(LbIcons.Back, contentDescription = backContentDescription)
                 }
             }
-            Spacer(Modifier.weight(1f).height(LbSizes.minTouchTarget))
+            val profile = LocalHeaderProfile.current
+            if (profile == null) {
+                Spacer(Modifier.weight(1f).height(LbSizes.minTouchTarget))
+            } else {
+                Box(Modifier.weight(1f)) { profile() }
+            }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
                 verticalAlignment = Alignment.CenterVertically,

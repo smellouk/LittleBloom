@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="diaper_log_title">Noter un change</string>
+  <string name="diaper_now_time">Maintenant · %1$s</string>
+  <string name="diaper_wet">Mouillée</string>
+  <string name="diaper_dirty">Sale</string>
+  <string name="diaper_both">Les deux</string>
+  <string name="diaper_change_time_or_note">Changer l’heure ou ajouter une note</string>
+  <string name="diaper_time_now">Maintenant</string>
+  <string name="diaper_time_minus_15">−15 min</string>
+  <string name="diaper_time_minus_30">−30 min</string>
+  <string name="diaper_time_pick">Choisir l’heure…</string>
+  <string name="diaper_tap_type_to_save">Touchez une option pour enregistrer. Vous pourrez annuler.</string>
+  <string name="diaper_saved">Change enregistré · %1$s · %2$s</string>
+  <string name="diaper_kind_wet">mouillée</string>
+  <string name="diaper_kind_dirty">sale</string>
+  <string name="diaper_kind_both">mouillée et sale</string>
+  <string name="diaper_history_title">Couches</string>
+  <string name="diaper_history_day">%1$s · Mouillées : %2$s · Sales : %3$s</string>
+  <string name="diaper_history_empty">Aucun change enregistré.</string>
+  <string name="diaper_history_empty_body">Notez un change depuis l’accueil en deux gestes.</string>
+  <string name="diaper_add_past">Ajouter un change</string>
+  <string name="diaper_deleted">Change supprimé</string>
+  <string name="diaper_row_wet">Mouillée</string>
+  <string name="diaper_row_dirty">Sale</string>
+  <string name="diaper_row_both">Mouillée et sale</string>
+  <string name="diaper_edit_title">Modifier le change</string>
+  <string name="diaper_add_title">Ajouter un change</string>
+  <string name="diaper_edit_type">Type</string>
+  <string name="diaper_edit_error_future">L’heure ne peut pas être dans le futur.</string>
+  <string name="diaper_edited">Change mis à jour</string>
+</resources>

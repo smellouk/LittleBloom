@@ -1,6 +1,5 @@
 package io.github.smellouk.littlebloom.core.designsystem.component
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,28 +28,20 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 
-/**
- * Border every tappable card gets in every theme (`outline`, 1 dp). In Night the card fill is
- * almost the background colour (about 1.04:1), so the outline (about 3.9:1) is what tells a
- * tired parent "this opens something"; information-only cards have no outline.
- */
-@Composable
-public fun lbInteractiveBorder(): BorderStroke = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-
 /** Small trailing chevron for cards and rows that open another screen. Decorative. */
 @Composable
 public fun LbChevron(modifier: Modifier = Modifier) {
     Icon(
         LbIcons.Chevron,
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        tint = MaterialTheme.colorScheme.primary,
         modifier = modifier.size(24.dp),
     )
 }
 
 /**
  * Secondary quick-action tile on Home (DESIGN_SYSTEM.md §8.3): icon bubble + `titleMedium` label,
- * `surfaceContainerLow`, `large` shape, min 72 dp, [lbInteractiveBorder] in every theme.
+ * `surfaceContainerLow`, `large` shape, min 72 dp, tonal fill in every theme.
  *
  * With an [action] (e.g. "Stop & save" while sleep runs) the tile itself is not one button: the
  * top row opens details via [onClick] and the action sits below it as its own control, so the two
@@ -103,17 +94,17 @@ public fun LbQuickActionTile(
             onClick = onClick,
             modifier = tileModifier,
             shape = shape,
+            shadowElevation = LittleBloomTheme.cardElevation,
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            border = lbInteractiveBorder(),
         ) { content(Modifier) }
     } else {
         Surface(
             modifier = tileModifier,
             shape = shape,
+            shadowElevation = LittleBloomTheme.cardElevation,
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            border = lbInteractiveBorder(),
         ) {
             Column {
                 content(
@@ -132,7 +123,7 @@ public fun LbQuickActionTile(
 /**
  * Stat card (DESIGN_SYSTEM.md §8.4): icon bubble (32) + label + chevron on top, value
  * (`statValue`, tabular) below, optional meta line. `large` shape, `surfaceContainerLow`,
- * [lbInteractiveBorder], min 88 dp. Whole card is tappable and read as one sentence.
+ * tonal fill, min 88 dp. Whole card is tappable and read as one sentence.
  *
  * @param label "Feedings today".
  * @param value "6", "4 wet · 2 dirty", "9 h 20 min", or a sentence such as "No sleep recorded".
@@ -154,9 +145,9 @@ public fun LbStatCard(
         onClick = onClick,
         modifier = modifier.heightIn(min = LbSizes.statCardMinHeight).semantics(mergeDescendants = true) {},
         shape = MaterialTheme.shapes.large,
+        shadowElevation = LittleBloomTheme.cardElevation,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        border = lbInteractiveBorder(),
     ) {
         Column(Modifier.padding(LbSpacing.cardPadding), verticalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
             Row(
@@ -194,7 +185,7 @@ public fun LbStatCard(
 
 /**
  * A quiet full-width link row (icon + label + chevron), e.g. Home's "Emergency information" or
- * "Feeding history" on the Feeding tab. Neutral colours, [lbInteractiveBorder], min 56 dp.
+ * "Feeding history" on the Feeding tab. Neutral colours, tonal fill, min 56 dp.
  */
 @Composable
 public fun LbNavigationRow(
@@ -208,16 +199,20 @@ public fun LbNavigationRow(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().heightIn(min = LbSizes.primaryButtonHeight),
         shape = MaterialTheme.shapes.large,
+        shadowElevation = LittleBloomTheme.cardElevation,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        border = lbInteractiveBorder(),
     ) {
         Row(
             Modifier.padding(horizontal = LbSpacing.s4, vertical = LbSpacing.s3),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
         ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            LbIconBubble(
+                icon,
+                MaterialTheme.colorScheme.primaryContainer,
+                MaterialTheme.colorScheme.primary,
+            )
             Column(Modifier.weight(1f)) {
                 Text(label, style = MaterialTheme.typography.titleMedium)
                 if (supportingText != null) {
@@ -259,6 +254,7 @@ public fun LbTimelineRow(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().heightIn(min = LbSizes.timelineRowMinHeight),
         shape = MaterialTheme.shapes.medium,
+        shadowElevation = LittleBloomTheme.cardElevation,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {

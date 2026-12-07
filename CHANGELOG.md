@@ -10,6 +10,8 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 ## [Unreleased]
 
 ### Changed
+- All four baby themes now share the elevated layout and feeding controls. Care and navigation icons follow the active baby’s accent in Light, Dark and Night.
+- Group the active feeding timer, side selection and pause/save controls into one card on Otter Tide Home and Feeding. Add quick access to care records and language filters to Learn.
 - Otter Tide now uses sunrise and moonlit lake illustrations, with coordinated surfaces and feeding controls across the app.
 - Align Home’s feeding summary and reminder warning with the page margins. Learn now lists German articles first in German and offers a German-language source filter in either app language.
 - Home opens with the active baby’s illustrated family scene, last feeding and quick log. Each baby has a saved illustration collection and display mode, including a matching Night scene. Theme is available on Welcome and in Settings → Appearance. Reminders use the scheduled baby’s artwork. The launcher has a new otter icon.

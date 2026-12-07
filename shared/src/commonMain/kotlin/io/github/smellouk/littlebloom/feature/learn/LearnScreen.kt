@@ -16,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -30,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -37,11 +37,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
 import io.github.smellouk.littlebloom.core.designsystem.component.DesignMasthead
+import io.github.smellouk.littlebloom.core.designsystem.component.LbChipOption
+import io.github.smellouk.littlebloom.core.designsystem.component.LbChipSet
+import io.github.smellouk.littlebloom.core.designsystem.component.LbIconBubble
 import io.github.smellouk.littlebloom.core.designsystem.component.keepMastheadAttached
+import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
+import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.navigation.EmergencyTopBarAction
 import io.github.smellouk.littlebloom.navigation.MainScreenScaffold
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.common_cancel
+import io.github.smellouk.littlebloom.resources.learn_all
+import io.github.smellouk.littlebloom.resources.learn_arabic
 import io.github.smellouk.littlebloom.resources.learn_articles
 import io.github.smellouk.littlebloom.resources.learn_clinicians
 import io.github.smellouk.littlebloom.resources.learn_communities
@@ -49,8 +56,8 @@ import io.github.smellouk.littlebloom.resources.learn_confirm
 import io.github.smellouk.littlebloom.resources.learn_duration
 import io.github.smellouk.littlebloom.resources.learn_english
 import io.github.smellouk.littlebloom.resources.learn_failed
+import io.github.smellouk.littlebloom.resources.learn_french
 import io.github.smellouk.littlebloom.resources.learn_german
-import io.github.smellouk.littlebloom.resources.learn_german_only
 import io.github.smellouk.littlebloom.resources.learn_intro
 import io.github.smellouk.littlebloom.resources.learn_loading
 import io.github.smellouk.littlebloom.resources.learn_open
@@ -71,7 +78,7 @@ fun LearnScreen(
     onBack: () -> Unit,
     onEmergency: () -> Unit,
 ) {
-    var germanOnly by rememberSaveable { mutableStateOf(false) }
+    var sourceLanguage by rememberSaveable { mutableStateOf("all") }
     val scrollState = rememberLazyListState()
     MainScreenScaffold(
         title = null,
@@ -99,6 +106,19 @@ fun LearnScreen(
                     style = MaterialTheme.typography.headlineSmall,
                 )
             }
+            if (state.content != null) {
+                item {
+                    LbChipSet(
+                        options =
+                            listOf("all", "de", "en", "fr", "ar").map { tag ->
+                                LbChipOption(tag, stringResource(languageLabel(tag)))
+                            },
+                        selected = setOf(sourceLanguage),
+                        onToggle = { sourceLanguage = it },
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
+            }
             item { Text(stringResource(Res.string.learn_intro), Modifier.padding(horizontal = 16.dp)) }
             item {
                 Text(
@@ -120,19 +140,16 @@ fun LearnScreen(
             } else if (state.content == null) {
                 item { Text(stringResource(Res.string.learn_loading), Modifier.padding(16.dp)) }
             }
-            if (state.content != null) {
-                item {
-                    FilterChip(
-                        selected = germanOnly,
-                        onClick = { germanOnly = !germanOnly },
-                        label = { Text(stringResource(Res.string.learn_german_only)) },
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                    )
-                }
-            }
             var index = 0
             state.content?.sections?.forEach { section ->
-                val resources = if (germanOnly) section.items.filter { it.language == "de" } else section.items
+                val resources =
+                    if (sourceLanguage ==
+                        "all"
+                    ) {
+                        section.items
+                    } else {
+                        section.items.filter { it.language == sourceLanguage }
+                    }
                 if (resources.isEmpty()) return@forEach
                 item(key = section.type) {
                     Text(
@@ -145,7 +162,7 @@ fun LearnScreen(
                     val number = index++
                     item(
                         key = resource.url,
-                    ) { LearnResourceRow(resource, number) { onAction(LearnAction.Select(resource)) } }
+                    ) { LearnResourceRow(resource, number, section.type) { onAction(LearnAction.Select(resource)) } }
                 }
             }
             item {
@@ -190,13 +207,19 @@ fun LearnScreen(
 }
 
 @Composable
-internal fun LearnResourceRow(item: LearnItem, index: Int, onClick: () -> Unit) {
+internal fun LearnResourceRow(
+    item: LearnItem,
+    index: Int,
+    type: LearnSectionType = LearnSectionType.ARTICLE,
+    onClick: () -> Unit,
+) {
     val opens = stringResource(Res.string.learn_opens_browser)
-    val language = stringResource(if (item.language == "de") Res.string.learn_german else Res.string.learn_english)
+    val language = stringResource(languageLabel(item.language))
     Row(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
+            .shadow(LittleBloomTheme.cardElevation, MaterialTheme.shapes.medium)
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .heightIn(min = 48.dp)
@@ -206,6 +229,17 @@ internal fun LearnResourceRow(item: LearnItem, index: Int, onClick: () -> Unit) 
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        LbIconBubble(
+            when (type) {
+                LearnSectionType.ARTICLE -> LbIcons.Library
+                LearnSectionType.PARENT_STORY -> LbIcons.Photo
+                LearnSectionType.CLINICIAN_VIDEO -> LbIcons.Resume
+                LearnSectionType.COMMUNITY -> LbIcons.Info
+            },
+            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.primary,
+            size = 40.dp,
+        )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(item.title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
             Text(
@@ -232,4 +266,13 @@ private fun LearnSectionType.title() =
         LearnSectionType.PARENT_STORY -> Res.string.learn_parents
         LearnSectionType.CLINICIAN_VIDEO -> Res.string.learn_clinicians
         LearnSectionType.COMMUNITY -> Res.string.learn_communities
+    }
+
+private fun languageLabel(tag: String) =
+    when (tag) {
+        "de" -> Res.string.learn_german
+        "en" -> Res.string.learn_english
+        "fr" -> Res.string.learn_french
+        "ar" -> Res.string.learn_arabic
+        else -> Res.string.learn_all
     }

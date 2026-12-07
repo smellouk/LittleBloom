@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChipOption
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChipSet
 import io.github.smellouk.littlebloom.core.designsystem.component.LbConfirmDialog
+import io.github.smellouk.littlebloom.core.designsystem.component.LbPickerField
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
@@ -30,7 +31,6 @@ import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
 import io.github.smellouk.littlebloom.feature.growth.common.DatePickerDialogFor
 import io.github.smellouk.littlebloom.feature.growth.common.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.growth.common.LbFormats
-import io.github.smellouk.littlebloom.feature.growth.common.PickerButton
 import io.github.smellouk.littlebloom.feature.growth.common.exposeTestTags
 import io.github.smellouk.littlebloom.feature.growth.common.rememberLbFormats
 import io.github.smellouk.littlebloom.feature.symptoms.ErrorText
@@ -119,7 +119,11 @@ internal fun MeasurementEditScreen(
                 .padding(horizontal = LbSpacing.screenPaddingCompact, vertical = LbSpacing.s3),
             verticalArrangement = Arrangement.spacedBy(LbSpacing.s4),
         ) {
-            PickerButton(stringResource(Res.string.c_date), formats.dateLong(state.date), onClick = { showDate = true })
+            LbPickerField(
+                stringResource(Res.string.c_date),
+                formats.dateLong(state.date),
+                onClick = { showDate = true },
+            )
             if (state.dateInFuture) ErrorText(stringResource(Res.string.growth_error_future))
             ErrorOrHint(state)
             LbChipSet(

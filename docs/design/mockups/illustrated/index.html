@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Little Bloom · Illustrated concepts</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="preview.js"></script>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="wordmark"><i class="bloom" aria-hidden="true">✿</i> Little Bloom</div>
+    <nav class="scenes" aria-label="Preview a screen">
+      <button data-scene="home" aria-pressed="true">Home</button><button data-scene="night" aria-pressed="false">Night feed</button><button data-scene="learn" aria-pressed="false">Learn</button>
+    </nav>
+    <span class="proof">Interactive mockup</span>
+  </header>
+  <main>
+    <nav class="mobile-switch" aria-label="Visual direction"><button data-style="family" aria-pressed="true">Family journal</button><button data-style="paper" aria-pressed="false">Paper garden</button></nav>
+    <div class="board" data-mobile="family">
+      <section class="column family" aria-label="Family journal concept"><h1><span>A</span> Family journal</h1><article class="screen" id="family" aria-label="Family journal preview"></article></section>
+      <section class="column paper" aria-label="Paper garden concept"><h1><span>B</span> Paper garden</h1><article class="screen" id="paper" aria-label="Paper garden preview"></article></section>
+    </div>
+  </main>
+  <dialog aria-labelledby="dialog-title"><form method="dialog"><button class="close" value="close" aria-label="Close">×</button></form><div id="dialog-body"></div></dialog>
+  <div class="reader-only" aria-live="polite" id="announce"></div>
+</body>
+</html>

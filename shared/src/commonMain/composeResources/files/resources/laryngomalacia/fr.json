@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "checked": "2026-12-06",
+  "sections": [
+    {
+      "type": "Article",
+      "items": [
+        {
+          "url": "https://www.orpha.net/fr/disease/detail/2373",
+          "publisher": "Orphanet",
+          "language": "fr",
+          "title": "Laryngomalacie congénitale",
+          "summary": "La fiche Orphanet définit la maladie et décrit ses principales manifestations."
+        },
+        {
+          "title": "Comment l’ORL évalue le stridor",
+          "summary": "L’équipe de Marseille explique le bruit respiratoire, le suivi de la croissance et de la respiration et les situations où elle envisage une opération.",
+          "url": "https://fr.ap-hm.fr/site/orl-pediatrique/soins/larynx-laryngomalacie",
+          "publisher": "Hôpitaux universitaires de Marseille (AP-HM)",
+          "language": "fr"
+        },
+        {
+          "title": "Laryngomalacie",
+          "summary": "Présentation du bilan et des soins, notamment des situations où demander de l’aide.",
+          "url": "https://www.chop.edu/conditions-diseases/laryngomalacia",
+          "publisher": "Children’s Hospital of Philadelphia",
+          "language": "en"
+        },
+        {
+          "title": "Laryngomalacie du nourrisson",
+          "summary": "Les examens et les prises en charge dont les familles peuvent discuter avec leur équipe soignante.",
+          "url": "https://www.cincinnatichildrens.org/health/l/laryngomalacia-infantile",
+          "publisher": "Cincinnati Children’s",
+          "language": "en"
+        },
+        {
+          "title": "Symptômes et diagnostic",
+          "summary": "La respiration bruyante et l’évaluation de la laryngomalacie par l’équipe ORL.",
+          "url": "https://www.nationwidechildrens.org/conditions/laryngomalacia",
+          "publisher": "Nationwide Children’s Hospital",
+          "language": "en"
+        },
+        {
+          "title": "Un guide pour les familles",
+          "summary": "Un médecin ORL pédiatrique présente la laryngomalacie aux familles qui découvrent le diagnostic.",
+          "url": "https://www.nationwidechildrens.org/family-resources-education/700childrens/2025/10/laryngomalacia",
+          "publisher": "Nationwide Children’s Hospital",
+          "language": "en"
+        },
+        {
+          "title": "Comprendre la laryngomalacie",
+          "summary": "Présentation de la maladie et des traitements spécialisés.",
+          "url": "https://ukhealthcare.uky.edu/wellness-community/health-information/laryngomalacia",
+          "publisher": "UK HealthCare",
+          "language": "en"
+        },
+        {
+          "title": "La souplesse du larynx expliquée",
+          "summary": "Des illustrations des voies respiratoires aident à comprendre la laryngomalacie.",
+          "url": "https://library.sheffieldchildrens.nhs.uk/laryngomalacia-or-floppy-larynx/",
+          "publisher": "Sheffield Children’s NHS Foundation Trust",
+          "language": "en"
+        },
+        {
+          "title": "Laryngomalacie (en allemand)",
+          "summary": "Présentation spécialisée, avec des images médicales des voies respiratoires et des détails chirurgicaux.",
+          "url": "https://www.klinikum-stuttgart.de/medizin-pflege/hno-heikunde-plastische-operationen/klinische-schwerpunkte-kinder/atemwegsstenosen/atemwegschirurgie-bei-kindern/laryngomalazie",
+          "publisher": "Klinikum Stuttgart",
+          "language": "de"
+        },
+        {
+          "title": "Le stridor ou respiration bruyante",
+          "summary": "Les différentes causes du bruit respiratoire et l’intérêt d’une évaluation clinique.",
+          "url": "https://www.chop.edu/conditions-diseases/stridor-noisy-breathing",
+          "publisher": "Children’s Hospital of Philadelphia",
+          "language": "en"
+        },
+        {
+          "title": "Que signifie ce diagnostic ?",
+          "summary": "Le portail fédéral allemand de santé explique la souplesse du larynx et le code diagnostique Q31.5 en allemand courant.",
+          "url": "https://gesund.bund.de/icd-code-suche/q31-5",
+          "publisher": "gesund.bund.de",
+          "language": "de"
+        },
+        {
+          "title": "Que fait une consultation spécialisée ?",
+          "summary": "L’hôpital pédiatrique de Munich décrit le bilan d’une respiration bruyante et le suivi de la laryngomalacie.",
+          "url": "https://www.lmu-klinikum.de/hauner/kinder-und-kinderpoliklinik/abteilungen/intensiv-und-notfallmedizin/bronchoskopie-trachealkanulen-sprechstunde/8a67670271313586",
+          "publisher": "LMU Klinikum München",
+          "language": "de"
+        },
+        {
+          "title": "Comment se déroule un examen des voies respiratoires ?",
+          "summary": "Dans la partie sur les voies respiratoires, le service d’ORL pédiatrique explique comment il utilise une caméra pour rechercher l’origine d’une respiration bruyante.",
+          "url": "https://www.uniklinik-duesseldorf.de/patienten-besucher/klinikeninstitutezentren/klinik-fuer-hals-nasen-ohrenheilkunde-hno/leistungsspektrum/kinder",
+          "publisher": "Universitätsklinikum Düsseldorf",
+          "language": "de"
+        },
+        {
+          "title": "Comprendre le bilan de déglutition (PDF)",
+          "summary": "Ce livret illustré explique les difficultés à avaler et les examens que l’équipe peut proposer. La laryngomalacie figure parmi les causes possibles.",
+          "url": "https://www.rc2.med.sa/ar/HealthEducation/ChildHealth/Documents/HEM1.25.0001758%20Swallowing%20in%20children%20AR.pdf",
+          "publisher": "تجمع الرياض الصحي الثاني",
+          "language": "ar"
+        },
+        {
+          "title": "Préparer un espace de sommeil sûr",
+          "summary": "L’équipe soignante de Sidra décrit un environnement de sommeil sûr. Ces repères concernent tous les nourrissons.",
+          "url": "https://www.sidra.org/ar/media/news/2021/sidra-medicine-launches-safe-sleep-week/",
+          "publisher": "سدرة للطب",
+          "language": "ar"
+        }
+      ]
+    },
+    {
+      "type": "Parent story",
+      "items": [
+        {
+          "title": "Comment Sophie a pu rester auprès de Théo",
+          "summary": "Sa mère raconte les premières difficultés à téter et le don de jours de repos qui lui a permis d’être présente à l’hôpital.",
+          "url": "https://www.magicmaman.com/%2Cdon-de-rtt-maladie-enfant-loi-mathis%2C3369511.asp",
+          "publisher": "magicmaman",
+          "language": "fr"
+        },
+        {
+          "title": "Notre parcours avec la laryngomalacie",
+          "summary": "Une mère raconte l’expérience de sa famille.",
+          "url": "https://www.youtube.com/watch?v=q-cDT9Urr7A",
+          "publisher": "Laura Barnes",
+          "language": "en"
+        },
+        {
+          "url": "https://www.sidra.org/ar/media/news/2023/otolaryngologic-procedures-sidra-medicine-saves-lives/",
+          "publisher": "Sidra Medicine",
+          "language": "ar",
+          "title": "Le parcours d’une famille à Sidra Medicine",
+          "summary": "L’hôpital raconte en arabe le parcours d’un nourrisson présentant une laryngomalacie sévère et d’autres problèmes des voies respiratoires."
+        },
+        {
+          "title": "La famille de Jack cherche à comprendre ses difficultés à boire",
+          "summary": "Sa mère raconte les rencontres avec plusieurs spécialistes alors que les difficultés à boire persistaient après le diagnostic de laryngomalacie.",
+          "url": "https://answers.childrenshospital.org/finally-getting-answers-about-jacks-reflux/",
+          "publisher": "Boston Children’s Hospital",
+          "language": "en"
+        },
+        {
+          "title": "Des familles parlent du syndrome CHARGE",
+          "summary": "Dans un échange public, une mère évoque la trachéotomie de sa fille pour une laryngomalacie et la vie après le retrait de la canule.",
+          "url": "https://www.rehakids.de/ftopic1607-10.html",
+          "publisher": "REHAkids",
+          "language": "de"
+        }
+      ]
+    },
+    {
+      "type": "Clinician video",
+      "items": [
+        {
+          "title": "Comprendre la chirurgie grâce aux animations 3D",
+          "summary": "L’équipe de Necker présente plusieurs interventions ORL. La séquence sur la laryngomalacie illustre le larynx et le geste chirurgical.",
+          "url": "https://www.tete-cou.fr/actualites/malformations-orl-des-videos-3d-pour-expliquer-la-chirurgie",
+          "publisher": "Filière TETECOU · Hôpital Necker-Enfants malades",
+          "language": "fr"
+        },
+        {
+          "title": "Les explications d’un médecin ORL",
+          "summary": "Un médecin présente la laryngomalacie, ses symptômes et sa prise en charge.",
+          "url": "https://www.youtube.com/watch?v=doTjvDwwaUk",
+          "publisher": "Gene Liu, MD",
+          "language": "en"
+        },
+        {
+          "title": "Les voies respiratoires vues par une caméra",
+          "summary": "Court extrait proposé dans l’article du CHOP, avec des images médicales internes.",
+          "url": "https://www.youtube.com/watch?v=DIA2YCn_CSI",
+          "publisher": "Children’s Hospital of Philadelphia",
+          "language": "en"
+        }
+      ]
+    },
+    {
+      "type": "Community",
+      "items": [
+        {
+          "title": "Caregiver Connection",
+          "summary": "Une association donne accès à un groupe privé de proches aidants, sur inscription.",
+          "url": "https://www.copingwithlm.org/caregiverconnect",
+          "publisher": "Coping With Laryngomalacia, Inc.",
+          "language": "en"
+        },
+        {
+          "title": "Contact : aide aux familles au Royaume-Uni",
+          "summary": "Soutien pratique aux familles d’enfants ayant des besoins particuliers, au-delà de la laryngomalacie.",
+          "url": "https://contact.org.uk/help-for-families/information-advice-services/our-helpline/",
+          "publisher": "Contact",
+          "language": "en"
+        },
+        {
+          "title": "Trouver du soutien en Allemagne",
+          "summary": "L’ACHSE aide les personnes touchées par une maladie rare et leurs proches à trouver des informations et des contacts d’entraide.",
+          "url": "https://www.achse-online.de/achse-bietet/beratung-fuer-betroffene-und-angehoerige",
+          "publisher": "ACHSE e. V.",
+          "language": "de"
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,6 @@
 package io.github.smellouk.littlebloom.core.designsystem.catalog
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -122,7 +121,6 @@ private fun Swatch(name: String, background: Color, content: Color) {
         Modifier
             .widthIn(min = 120.dp)
             .background(background, MaterialTheme.shapes.small)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small)
             .padding(LbSpacing.s2),
     ) {
         Text(name, style = MaterialTheme.typography.labelMedium, color = content)

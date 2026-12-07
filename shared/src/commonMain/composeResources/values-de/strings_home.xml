@@ -73,4 +73,16 @@
     <string name="home_reminder_not_set_up">Erinnerungen nicht eingerichtet · Einrichten</string>
     <string name="home_reminder_off">Erinnerungen aus</string>
     <string name="home_reminder_paused">Erinnerungen pausiert bis %1$s</string>
+    <string name="lake_last_question">Wann war die letzte Mahlzeit?</string>
+    <string name="lake_last_time">%1$s · vor %2$s</string>
+    <string name="lake_running">Stillen läuft</string>
+    <string name="lake_paused">Stillpause</string>
+    <string name="lake_weight">Gewicht</string>
+    <string name="lake_sleep">Schlaf</string>
+    <string name="lake_diaper">Windel</string>
+    <string name="lake_note">Notiz</string>
+    <string name="lake_quick_access">Schnellzugriff</string>
+    <string name="lake_screen_on">Display bleibt an</string>
+    <string name="lake_history">Verlauf</string>
+    <string name="lake_learn">Wissen</string>
 </resources>

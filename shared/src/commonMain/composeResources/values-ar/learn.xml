@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="settings_group_learning">المساعدة والتعلّم</string>
+  <string name="learn_title">تعرّف على تليّن الحنجرة</string>
+  <string name="learn_intro">هنا معلومات وتجارب من عائلات ومؤسسات أخرى. تختلف تجربة كل طفل. ناقش مع طبيب الأطفال أي أسئلة تخص طفلك.</string>
+  <string name="safety_learn_note">هذه الروابط من عائلات ومؤسسات أخرى، ولا تشكل نصائح طبية ولا يزكّيها Little Bloom. إذا كنت قلقًا بشأن طفلك، فتواصل مع طبيب الأطفال. عند الطوارئ في الاتحاد الأوروبي اتصل بالرقم 112.</string>
+  <string name="learn_articles">مقالات</string>
+  <string name="learn_parents">تجارب الأسر</string>
+  <string name="learn_clinicians">شروح من مختصين صحيين</string>
+  <string name="learn_communities">مجموعات دعم</string>
+  <string name="learn_confirm">سيُفتح %1$s في متصفحك</string>
+  <string name="learn_opens_browser">يفتح في المتصفح</string>
+  <string name="learn_open">فتح المتصفح</string>
+  <string name="learn_english">الإنجليزية</string>
+  <string name="learn_german">الألمانية</string>
+  <string name="learn_duration">%1$d دقيقة</string>
+  <string name="learn_loading">جارٍ تحميل الموارد المرفقة…</string>
+  <string name="learn_failed">تعذّر تحميل الموارد المرفقة. حاول مجددًا.</string>
+  <string name="learn_retry">إعادة المحاولة</string>
+  <string name="learn_german_only">المصادر بالألمانية فقط</string>
+  <string name="learn_all">الكل</string>
+    <string name="learn_french">الفرنسية</string>
+    <string name="learn_arabic">العربية</string>
+</resources>

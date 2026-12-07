@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.platform.ExternalActions
 import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
+import io.github.smellouk.littlebloom.core.model.CareCountry
 import io.github.smellouk.littlebloom.core.model.LegalDocument
 import io.github.smellouk.littlebloom.feature.legal.AppLanguage
 import io.github.smellouk.littlebloom.feature.legal.AppLanguageProvider
@@ -26,6 +27,7 @@ data class EmergencyUiState(
     /** [guidance] as warning signs for the list layout; null → show [guidance] as written. */
     val signs: EmergencyGuidance? = null,
     val language: AppLanguage = AppLanguage.EN,
+    val country: CareCountry = CareCountry.EU,
     /** Only shown once onboarding is complete (SCREENS.md §12). */
     val babyName: String? = null,
     val babyBirthDate: LocalDate? = null,
@@ -33,12 +35,16 @@ data class EmergencyUiState(
 
 sealed interface EmergencyAction {
     data object Call : EmergencyAction
+
+    data class SetCountry(val country: CareCountry) : EmergencyAction
+
+    data class CallLocalService(val country: CareCountry) : EmergencyAction
 }
 
 /** Emergency screen (SCREENS.md §12). Static, bundled content; the call opens the dialer only. */
 class EmergencyViewModel(
     activeBaby: ActiveBabyProvider,
-    settingsRepository: SettingsRepository,
+    private val settingsRepository: SettingsRepository,
     private val loader: LegalTextLoader,
     languageProvider: AppLanguageProvider,
     private val externalActions: ExternalActions,
@@ -57,6 +63,7 @@ class EmergencyViewModel(
                 guidance = section,
                 signs = section?.let { LegalMarkdown.emergencyGuidance(it) },
                 language = language,
+                country = settings.careCountry,
                 babyName = baby?.name?.takeIf { showBaby },
                 babyBirthDate = baby?.birthDate?.takeIf { showBaby },
             )
@@ -76,6 +83,15 @@ class EmergencyViewModel(
     fun onAction(action: EmergencyAction) {
         when (action) {
             EmergencyAction.Call -> externalActions.dial(EMERGENCY_NUMBER)
+            is EmergencyAction.SetCountry ->
+                viewModelScope.launch {
+                    settingsRepository.update { it.copy(careCountry = action.country) }
+                }
+            is EmergencyAction.CallLocalService -> {
+                if (action.country == settingsRepository.currentSettings.careCountry) {
+                    action.country.medicalService?.let { externalActions.dial(it) }
+                }
+            }
         }
     }
 

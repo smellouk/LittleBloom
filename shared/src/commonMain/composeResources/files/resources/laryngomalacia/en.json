@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checked": "2026-12-02",
+  "checked": "2026-12-06",
   "sections": [
     {
       "type": "Article",
@@ -48,18 +48,18 @@
           "language": "en"
         },
         {
-          "title": "Laryngomalacia (German)",
-          "summary": "A specialist German overview; includes medical airway images and surgical detail.",
-          "url": "https://www.klinikum-stuttgart.de/medizin-pflege/hno-heikunde-plastische-operationen/klinische-schwerpunkte-kinder/atemwegsstenosen/atemwegschirurgie-bei-kindern/laryngomalazie",
-          "publisher": "Klinikum Stuttgart",
-          "language": "de"
-        },
-        {
           "title": "Stridor (noisy breathing)",
           "summary": "Explains why noisy breathing has different causes and needs clinical assessment.",
           "url": "https://www.chop.edu/conditions-diseases/stridor-noisy-breathing",
           "publisher": "Children’s Hospital of Philadelphia",
           "language": "en"
+        },
+        {
+          "title": "Laryngomalacia (German)",
+          "summary": "A specialist German overview; includes medical airway images and surgical detail.",
+          "url": "https://www.klinikum-stuttgart.de/medizin-pflege/hno-heikunde-plastische-operationen/klinische-schwerpunkte-kinder/atemwegsstenosen/atemwegschirurgie-bei-kindern/laryngomalazie",
+          "publisher": "Klinikum Stuttgart",
+          "language": "de"
         },
         {
           "title": "What does a diagnosis of laryngomalacia mean?",
@@ -74,6 +74,41 @@
           "url": "https://www.lmu-klinikum.de/hauner/kinder-und-kinderpoliklinik/abteilungen/intensiv-und-notfallmedizin/bronchoskopie-trachealkanulen-sprechstunde/8a67670271313586",
           "publisher": "LMU Klinikum München",
           "language": "de"
+        },
+        {
+          "url": "https://www.orpha.net/fr/disease/detail/2373",
+          "publisher": "Orphanet",
+          "language": "fr",
+          "title": "Congenital laryngomalacia",
+          "summary": "Orphanet’s French reference entry defines the condition and describes its main features."
+        },
+        {
+          "title": "How the ENT team assesses noisy breathing",
+          "summary": "The Marseille team describes stridor, how it follows a baby’s growth and breathing, and when it considers surgery.",
+          "url": "https://fr.ap-hm.fr/site/orl-pediatrique/soins/larynx-laryngomalacie",
+          "publisher": "Hôpitaux universitaires de Marseille (AP-HM)",
+          "language": "fr"
+        },
+        {
+          "title": "Inside a paediatric airway examination",
+          "summary": "The children’s ENT service describes how it investigates noisy breathing with a camera. See the section on airway conditions.",
+          "url": "https://www.uniklinik-duesseldorf.de/patienten-besucher/klinikeninstitutezentren/klinik-fuer-hals-nasen-ohrenheilkunde-hno/leistungsspektrum/kinder",
+          "publisher": "Universitätsklinikum Düsseldorf",
+          "language": "de"
+        },
+        {
+          "title": "Understanding a swallowing assessment (PDF)",
+          "summary": "An illustrated guide for caregivers on swallowing difficulties and the tests a feeding team may discuss. It includes laryngomalacia among the possible causes.",
+          "url": "https://www.rc2.med.sa/ar/HealthEducation/ChildHealth/Documents/HEM1.25.0001758%20Swallowing%20in%20children%20AR.pdf",
+          "publisher": "تجمع الرياض الصحي الثاني",
+          "language": "ar"
+        },
+        {
+          "title": "Preparing a safe sleep space",
+          "summary": "Sidra’s nursing team describes a safe sleeping environment for infants. This is general infant sleep information.",
+          "url": "https://www.sidra.org/ar/media/news/2021/sidra-medicine-launches-safe-sleep-week/",
+          "publisher": "سدرة للطب",
+          "language": "ar"
         }
       ]
     },
@@ -86,6 +121,34 @@
           "url": "https://www.youtube.com/watch?v=q-cDT9Urr7A",
           "publisher": "Laura Barnes",
           "language": "en"
+        },
+        {
+          "title": "Jack’s family looks for answers about feeding",
+          "summary": "Jack’s mother describes working with several specialists when feeding remained difficult after his laryngomalacia diagnosis.",
+          "url": "https://answers.childrenshospital.org/finally-getting-answers-about-jacks-reflux/",
+          "publisher": "Boston Children’s Hospital",
+          "language": "en"
+        },
+        {
+          "url": "https://www.sidra.org/ar/media/news/2023/otolaryngologic-procedures-sidra-medicine-saves-lives/",
+          "publisher": "Sidra Medicine",
+          "language": "ar",
+          "title": "A family’s experience at Sidra Medicine",
+          "summary": "An Arabic hospital article follows one infant with severe laryngomalacia and additional airway problems."
+        },
+        {
+          "title": "How Sophie found time to stay with Théo",
+          "summary": "Théo’s mother recalls the feeding difficulties she first noticed and how donated leave helped the family during his hospital stay.",
+          "url": "https://www.magicmaman.com/%2Cdon-de-rtt-maladie-enfant-loi-mathis%2C3369511.asp",
+          "publisher": "magicmaman",
+          "language": "fr"
+        },
+        {
+          "title": "Families share their experience with CHARGE syndrome",
+          "summary": "In a public parent discussion, one mother recalls her daughter’s tracheostomy for laryngomalacia and life after the tube was removed.",
+          "url": "https://www.rehakids.de/ftopic1607-10.html",
+          "publisher": "REHAkids",
+          "language": "de"
         }
       ]
     },
@@ -105,6 +168,13 @@
           "url": "https://www.youtube.com/watch?v=DIA2YCn_CSI",
           "publisher": "Children’s Hospital of Philadelphia",
           "language": "en"
+        },
+        {
+          "title": "Understanding airway surgery through animation",
+          "summary": "The Paris children’s hospital team illustrates several ENT procedures. The laryngomalacia segment shows airway anatomy and surgery in 3D.",
+          "url": "https://www.tete-cou.fr/actualites/malformations-orl-des-videos-3d-pour-expliquer-la-chirurgie",
+          "publisher": "Filière TETECOU · Hôpital Necker-Enfants malades",
+          "language": "fr"
         }
       ]
     },
@@ -124,6 +194,13 @@
           "url": "https://contact.org.uk/help-for-families/information-advice-services/our-helpline/",
           "publisher": "Contact",
           "language": "en"
+        },
+        {
+          "title": "Finding family support in Germany",
+          "summary": "ACHSE helps people affected by rare diseases and their relatives find information and contacts for peer support.",
+          "url": "https://www.achse-online.de/achse-bietet/beratung-fuer-betroffene-und-angehoerige",
+          "publisher": "ACHSE e. V.",
+          "language": "de"
         }
       ]
     }

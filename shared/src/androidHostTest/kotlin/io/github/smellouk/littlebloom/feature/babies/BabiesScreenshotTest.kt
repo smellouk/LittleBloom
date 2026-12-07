@@ -1,7 +1,6 @@
 package io.github.smellouk.littlebloom.feature.babies
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LB_SMALL_DEVICE_QUALIFIERS
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotLocale
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotTest
@@ -76,7 +75,7 @@ class BabiesScreenshotTest : LbScreenshotTest() {
         state: BabySwitcherUiState,
         content: @Composable () -> Unit,
     ) {
-        CompositionLocalProvider(LocalBabySwitcher provides BabySwitcherHandle(state) {}, content = content)
+        ProvideBabySwitcher(BabySwitcherHandle(state) {}, content = content)
     }
 
     private fun running(

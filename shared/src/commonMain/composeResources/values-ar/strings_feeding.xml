@@ -1,0 +1,144 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="feeding_fmt_duration_seconds">%1$s ث</string>
+  <string name="feeding_fmt_duration_minutes">%1$s د</string>
+  <string name="feeding_fmt_duration_hours">%1$s س</string>
+  <string name="feeding_fmt_duration_hours_minutes">%1$s س %2$s د</string>
+  <string name="feeding_fmt_date_short">%1$s %2$s %3$s</string>
+  <string name="feeding_fmt_date_time">%1$s, %2$s</string>
+  <string name="feeding_fmt_today">اليوم</string>
+  <string name="feeding_fmt_yesterday">أمس</string>
+  <string-array name="feeding_fmt_weekdays_short">
+    <item>الاثنين</item>
+    <item>الثلاثاء</item>
+    <item>الأربعاء</item>
+    <item>الخميس</item>
+    <item>الجمعة</item>
+    <item>السبت</item>
+    <item>الأحد</item>
+  </string-array>
+  <string-array name="feeding_fmt_months_short">
+    <item>يناير</item>
+    <item>فبراير</item>
+    <item>مارس</item>
+    <item>أبريل</item>
+    <item>مايو</item>
+    <item>يونيو</item>
+    <item>يوليو</item>
+    <item>أغسطس</item>
+    <item>سبتمبر</item>
+    <item>أكتوبر</item>
+    <item>نوفمبر</item>
+    <item>ديسمبر</item>
+  </string-array>
+  <string name="feeding_common_undo">تراجع</string>
+  <string name="feeding_common_back">رجوع</string>
+  <string name="feeding_common_save">حفظ</string>
+  <string name="feeding_common_cancel">إلغاء</string>
+  <string name="feeding_common_delete">حذف</string>
+  <string name="feeding_common_ok">موافق</string>
+  <string name="feeding_common_more_options">خيارات إضافية</string>
+  <string name="feeding_common_emergency">الطوارئ</string>
+  <string name="feeding_common_emergency_description">معلومات الطوارئ</string>
+  <string name="feeding_common_note">ملاحظة (اختياري)</string>
+  <string name="feeding_common_date">التاريخ</string>
+  <string name="feeding_common_time">الوقت</string>
+  <string name="feeding_title">الرضعات</string>
+  <string name="feeding_start_left">البدء من اليسار</string>
+  <string name="feeding_start_right">البدء من اليمين</string>
+  <string name="feeding_side_left">اليسار</string>
+  <string name="feeding_side_right">اليمين</string>
+  <string name="feeding_active">نشط</string>
+  <string name="feeding_tap_to_resume">اضغط للمتابعة</string>
+  <string name="feeding_tap_to_switch">اضغط لتغيير الجانب</string>
+  <string name="feeding_status_running">جارية · %1$s</string>
+  <string name="feeding_status_running_no_side">جارية · اختر الجانب</string>
+  <string name="feeding_status_paused">متوقفة مؤقتًا</string>
+  <string name="feeding_total_time">المدة الإجمالية</string>
+  <string name="feeding_started_at">بدأت في %1$s</string>
+  <string name="feeding_pause">إيقاف مؤقت</string>
+  <string name="feeding_resume">متابعة</string>
+  <string name="feeding_stop_and_save">إنهاء وحفظ</string>
+  <string name="feeding_long_running">لا يزال المؤقّت يعمل. يمكنك تعديل وقت البدء أو الانتهاء بعد الحفظ.</string>
+  <string name="feeding_timer_description">رضعة، %1$s، %2$s</string>
+  <string name="feeding_timer_description_no_side">رضعة جارية، %1$s</string>
+  <string name="feeding_timer_description_paused">رضعة متوقفة مؤقتًا، %1$s</string>
+  <string name="feeding_side_active_description">الجانب الحالي: %1$s</string>
+  <string name="feeding_saved">تم حفظ الرضعة · %1$s</string>
+  <string name="feeding_note_saved_hint">حُفظت مع هذه الرضعة.</string>
+  <string name="feeding_summary_today">اليوم</string>
+  <string name="feeding_summary_sessions">الرضعات</string>
+  <string name="feeding_summary_total">المجموع</string>
+  <string name="feeding_summary_average">المتوسط</string>
+  <string name="feeding_summary_last">الأخيرة</string>
+  <string name="feeding_summary_suggested">الجانب المقترح للرضعة التالية: %1$s</string>
+  <string name="feeding_summary_suggested_hint">آخر جانب: %1$s. هذا مجرد تذكير.</string>
+  <string name="feeding_open_history">سجل الرضعات</string>
+  <string name="feeding_none_today">لم تُسجّل رضعات اليوم.</string>
+  <string name="feeding_history_title">سجل الرضعات</string>
+  <string name="feeding_filter_today">اليوم</string>
+  <string name="feeding_filter_week">7 أيام</string>
+  <string name="feeding_filter_custom">تخصيص…</string>
+  <string name="feeding_filter_custom_range">%1$s – %2$s</string>
+  <string name="feeding_summary_title">الملخص · %1$s</string>
+  <string name="feeding_day_totals">%1$s · %2$s</string>
+  <string name="feeding_row_sides_both">اليسار %1$s · اليمين %2$s</string>
+  <string name="feeding_row_side_left">اليسار %1$s</string>
+  <string name="feeding_row_side_right">اليمين %1$s</string>
+  <string name="feeding_row_no_side">لم يُسجَّل الجانب</string>
+  <string name="feeding_row_in_progress">جارية</string>
+  <string name="feeding_row_since_previous">%1$s بين بدء الرضعتين</string>
+  <string name="feeding_history_empty">لا توجد رضعات في هذه الفترة.</string>
+  <string name="feeding_history_empty_body">ستظهر الرضعات المسجلة هنا.</string>
+  <string name="feeding_add_past">إضافة رضعة سابقة</string>
+  <string name="feeding_edit">تعديل</string>
+  <string name="feeding_deleted">حُذفت الرضعة</string>
+  <string name="feeding_pick_range">اختيار التواريخ</string>
+  <string name="feeding_edit_title">تعديل الرضعة</string>
+  <string name="feeding_add_title">إضافة رضعة سابقة</string>
+  <string name="feeding_edit_start">البدء</string>
+  <string name="feeding_edit_duration_left">اليسار (بالدقائق)</string>
+  <string name="feeding_edit_duration_right">اليمين (بالدقائق)</string>
+  <string name="feeding_edit_minus">إنقاص دقيقة</string>
+  <string name="feeding_edit_plus">إضافة دقيقة</string>
+  <string name="feeding_edit_finishing_side">الجانب الأخير</string>
+  <string name="feeding_edit_not_sure">غير متأكد</string>
+  <string name="feeding_edit_error_future">لا يمكن أن تنتهي الرضعة في المستقبل.</string>
+  <string name="feeding_edit_error_duration">أدخل عددًا صحيحًا من الدقائق (صفر أو أكثر).</string>
+  <string name="feeding_edit_error_running">هناك رضعة أخرى جارية. أنهِها أولًا.</string>
+  <string name="feeding_edit_error_not_found">هذه الرضعة لم تعد موجودة.</string>
+  <string name="feeding_edit_running_hint">هذه الرضعة جارية. أوقف المؤقّت قبل تعديل الأوقات.</string>
+  <string name="feeding_edited">حُدّثت الرضعة</string>
+  <string name="feeding_added">أُضيفت الرضعة السابقة</string>
+  <string name="feeding_last_finished">آخر جانب: %1$s</string>
+  <string name="feeding_switch_to_left">التبديل إلى اليسار</string>
+  <string name="feeding_switch_to_right">التبديل إلى اليمين</string>
+  <string name="feeding_add_note">إضافة ملاحظة</string>
+  <string name="feeding_row_options_today">خيارات رضعة اليوم في %1$s</string>
+  <string name="feeding_row_options_yesterday">خيارات رضعة أمس في %1$s</string>
+  <string name="feeding_row_options_date">خيارات رضعة %1$s في %2$s</string>
+  <plurals name="feeding_spoken_hours">
+    <item quantity="zero">%1$d ساعات</item>
+    <item quantity="one">ساعة واحدة</item>
+    <item quantity="two">ساعتان</item>
+    <item quantity="few">%1$d ساعات</item>
+    <item quantity="many">%1$d ساعة</item>
+    <item quantity="other">%1$d ساعة</item>
+  </plurals>
+  <plurals name="feeding_spoken_minutes">
+    <item quantity="zero">%1$d دقائق</item>
+    <item quantity="one">دقيقة واحدة</item>
+    <item quantity="two">دقيقتان</item>
+    <item quantity="few">%1$d دقائق</item>
+    <item quantity="many">%1$d دقيقة</item>
+    <item quantity="other">%1$d دقيقة</item>
+  </plurals>
+  <plurals name="feeding_spoken_seconds">
+    <item quantity="zero">%1$d ثوانٍ</item>
+    <item quantity="one">ثانية واحدة</item>
+    <item quantity="two">ثانيتان</item>
+    <item quantity="few">%1$d ثوانٍ</item>
+    <item quantity="many">%1$d ثانية</item>
+    <item quantity="other">%1$d ثانية</item>
+  </plurals>
+</resources>

@@ -1,6 +1,5 @@
 package io.github.smellouk.littlebloom.core.designsystem.component
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,11 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -92,11 +89,6 @@ public fun LbReminderRow(
             LbReminderState.Off, LbReminderState.NoneScheduled -> LbIcons.ReminderOff
             LbReminderState.Paused -> LbIcons.ReminderPaused
         }
-    val iconTint =
-        when (content.state) {
-            LbReminderState.Scheduled, LbReminderState.Paused -> MaterialTheme.colorScheme.primary
-            else -> MaterialTheme.colorScheme.onSurfaceVariant
-        }
     val warning = LittleBloomTheme.colors.warning
     Column(modifier.fillMaxWidth()) {
         Row(
@@ -109,7 +101,11 @@ public fun LbReminderRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
         ) {
-            Icon(icon, contentDescription = null, tint = iconTint)
+            LbIconBubble(
+                icon,
+                MaterialTheme.colorScheme.primaryContainer,
+                MaterialTheme.colorScheme.primary,
+            )
             Column(Modifier.weight(1f)) {
                 content.lines.forEachIndexed { index, line ->
                     Text(
@@ -177,7 +173,7 @@ public fun LbReminderRow(
 
 /**
  * Reminder card: what the app has scheduled, with the delivery caveat inside it. Tappable cards
- * ([onClick]) get [lbInteractiveBorder] and a chevron.
+ * ([onClick]) get tonal fill and a chevron.
  */
 @Composable
 public fun LbReminderCard(
@@ -189,7 +185,7 @@ public fun LbReminderCard(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = if (onClick != null) lbInteractiveBorder() else null,
+        shadowElevation = LittleBloomTheme.cardElevation,
     ) {
         LbReminderRow(content, onClick = onClick)
     }
@@ -301,14 +297,7 @@ public fun LbPermissionBannerCompact(
 
 @Composable
 private fun WarningActionButton(label: String, color: Color, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        modifier = Modifier.heightIn(min = LbSizes.minTouchTarget),
-        border = BorderStroke(1.dp, color),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = color),
-    ) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
-    }
+    LbTextButton(label, onClick, color = color)
 }
 
 @Preview

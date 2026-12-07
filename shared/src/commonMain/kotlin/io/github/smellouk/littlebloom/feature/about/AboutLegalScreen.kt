@@ -83,7 +83,7 @@ fun AboutLegalScreen(
                 LbIconBubble(
                     Icons.Rounded.Spa,
                     MaterialTheme.colorScheme.primaryContainer,
-                    MaterialTheme.colorScheme.onPrimaryContainer,
+                    MaterialTheme.colorScheme.primary,
                     size = 48.dp,
                 )
                 Column {

@@ -74,6 +74,7 @@ internal class SettingsRepositoryImpl(
                     KEEP_SCREEN_ON_WHILE_FEEDING,
                     defaults.keepScreenOnWhileFeeding,
                 ),
+            careCountry = enumOrDefault(settings.getStringOrNull(CARE_COUNTRY), defaults.careCountry),
             showBabyNameOnLockScreen = settings.getBoolean(SHOW_BABY_NAME, defaults.showBabyNameOnLockScreen),
         )
     }
@@ -115,6 +116,7 @@ internal class SettingsRepositoryImpl(
         settings.putBoolean(APP_LOCK, value.appLockEnabled)
         settings.putBoolean(SECURE_SCREEN, value.secureScreenEnabled)
         settings.putBoolean(KEEP_SCREEN_ON_WHILE_FEEDING, value.keepScreenOnWhileFeeding)
+        settings.putString(CARE_COUNTRY, value.careCountry.name)
         settings.putBoolean(SHOW_BABY_NAME, value.showBabyNameOnLockScreen)
         value.firstUseAt?.let { settings.putLong(FIRST_USE_AT, it.toEpochMilliseconds()) }
             ?: settings.remove(FIRST_USE_AT)
@@ -156,6 +158,7 @@ internal class SettingsRepositoryImpl(
         const val FIRST_USE_AT = "first_use_at"
         const val BACKUP_TIP_DISMISSED = "backup_tip_dismissed"
         const val START_PAGE = "start_page"
+        const val CARE_COUNTRY = "care_country"
         const val ACTIVE_BABY_ID = "active_baby_id"
     }
 }

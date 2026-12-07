@@ -1,0 +1,8 @@
+"reminder.title" = "Rappel de repas";
+"reminder.title.baby %@" = "Rappel de repas · %@";
+"reminder.action.startFeeding" = "Commencer la tétée";
+"reminder.action.snooze" = "Reporter";
+"reminder.action.stop" = "Arrêter";
+"reminder.intent.startFeeding.description" = "Ouvre Little Bloom et démarre une tétée.";
+"reminder.intent.snooze.description" = "Reporte une fois le rappel de repas en cours.";
+"reminder.intent.stop.description" = "Arrête le rappel de repas en cours.";

@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="common_save">Enregistrer</string>
+  <string name="common_cancel">Annuler</string>
+  <string name="common_delete">Supprimer</string>
+  <string name="common_undo">Annuler l’action</string>
+  <string name="common_back">Retour</string>
+  <string name="common_close">Fermer</string>
+  <string name="common_continue">Continuer</string>
+  <string name="common_ok">OK</string>
+  <string name="common_done">Terminé</string>
+  <string name="common_edit">Modifier</string>
+  <string name="common_on">Activé</string>
+  <string name="common_off">Désactivé</string>
+  <string name="common_night_mode">Mode nuit</string>
+  <string name="common_night_theme_turn_on">Activer le thème nuit</string>
+  <string name="common_night_theme_turn_off">Désactiver le thème nuit</string>
+  <string name="common_emergency">Urgence</string>
+  <string name="common_emergency_description">Informations d’urgence</string>
+</resources>

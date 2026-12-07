@@ -14,7 +14,7 @@ Global rules for every main tab (Home, Feeding, Symptoms, Growth, Settings):
 - Top app bar right-most action = **Emergency** (`LbEmergencyAction`) → Emergency screen in 1 tap.
 - Bottom `NavigationBar` with 5 tabs; tab state preserved (each tab its own back stack).
 - If a reminder delivery problem exists, exactly one warning per screen: on Home a compact
-  qualifier inside the last-feed card's reminder row; on Feeding / Reminder settings the full
+  qualifier inside the Home reminder card; on Feeding / Reminder settings the full
   `LbPermissionBanner` (the reminder card then shows no second qualifier); never on
   Symptoms/Growth.
 - Every save → haptic `Confirm` + snackbar with Undo (where reversible). Corrections (edit/delete)
@@ -56,7 +56,7 @@ later Home card.
   segmented progress indicator.
 - Bottom: pinned, content-sized area with one primary button (min 56 dp, full width, label wraps).
   Body scrolls, inset by the pinned area's measured height. At font scale ≥ 1.5 illustrations
-  are dropped.
+  and decorative heading icons are dropped so the text has the full width.
 - **Resume after kill:** the step is kept in preferences; relaunch resumes at the same step.
   Acceptance is only recorded when the step's button is pressed. A stored step from the old
   7-step flow (notifications, crash reports, backup tip) resolves to done: those steps came after
@@ -73,7 +73,7 @@ later Home card.
 | 3 | Terms & privacy summary | **Yes, not skippable** | `[Akzeptieren und weiter / Accept and continue]` |
 | 4 | Baby profile | **required** (name + DOB); measurements optional | `[Speichern und loslegen / Save and start]` → Home |
 
-**1 · Welcome** — app name, family illustration, optional Theme chooser, "Track feeds, diapers, sleep, growth and
+**1 · Welcome** — app name, full-width family illustration from the selected collection, optional Theme chooser, "Track feeds, diapers, sleep, growth and
 observations." Second line with `lock` icon: "Works offline; your records stay on this phone."
 (Exceptions such as exports are explained in the privacy notice, not here.) Language follows the
 system.
@@ -120,7 +120,7 @@ reinstall." and block.
 live on the Feeding tab; Home has one labelled shortcut into them and never repeats them.
 
 Content hierarchy (top → bottom):
-1. **Illustrated cover.** The active baby's collection fills the width of Home and extends behind the system status bar. The clock and system icons stay visible. The wordmark and labelled Emergency button stay above the scrolling content. With two babies the swap shortcut sits beside Emergency. The heading shows the baby's name and age, with the baby switcher in multi-baby families.
+1. **Illustrated cover.** The active baby's collection fills the width of Home and extends behind the system status bar. The clock and system icons stay visible. The toolbar keeps Emergency visible. Families with multiple babies see the shared profile picker in the wordmark position. The illustrated heading shows the baby’s name above “day” (German “heute”), with age on a separate line.
 2. **Latest feeding.** The record shows when the last feeding started, time on each side and the finishing side. Tapping it opens the record. The full-width feeding button opens the start controls or returns to a running timer.
 3. **Quick record and reminders.** Three illustrated tiles open diaper logging, sleep and observation entry. At large text sizes they stack. An active sleep session shows its elapsed time and stop action. The reminder row opens Reminder settings and shows the scheduling state and any delivery warning.
 4. **Today:** one surface with divider rows Feedings `6` · Diapers `4 wet · 2 dirty` · Sleep
@@ -264,19 +264,13 @@ Settings → Start page (§10) picks the tab a **fresh launch** opens on: Home (
 
 Only with **two or more** non-archived babies; with one baby nothing here appears.
 
-- **Chip** (`baby_switcher`): colour avatar with the initial + name (Home: "Mila · 5 weeks") + ▾,
-  48 dp, tonal pill. It is the title on Home; on Feeding, Journal and Growth it sits next to the
-  tab title (wraps below at large font). Spoken: "Mila, 5 weeks, Switch baby".
+- **Profile picker** (`baby_switcher`) shows the active baby’s avatar and name in the shared toolbar. All five tabs use the same control and selection sheet.
 - **Sheet** (one tap on the chip): "Switch baby" header with ✕; one 64 dp row per baby in display
   order (`baby_switcher_item_1`, `_2`, …): 40 dp avatar, name, age · "Showing now", a running
   feed's timer ("Feeding · 7:42", feeding colour) or "Sleeping"; ✓ on the active baby. One tap
   switches and closes. Divider, then `+ Add baby` (`baby_add`) → new-baby form, which becomes the
   shown baby once saved.
-- **Swap** (`baby_switcher_swap`, exactly two babies, Home only): a 48 dp button with the other
-  baby's avatar, spoken "Switch to Leo"; one tap swaps.
-- **Whose data it is:** sub-screens with per-baby data (feeding history/edit, diaper history/edit,
-  sleep, measurement and observation edit/detail, reminder settings) show the same chip without ▾
-  next to their title (not tappable — switching happens on the main tabs).
+- On a detail screen, the sheet explains that choosing another baby opens their Home and asks parents to save pending edits first.
 - **Running strips:** Home shows one strip per running feed, the shown baby first, each naming
   the baby: "Feeding · Mila · Left 7:42", "Feeding paused · Leo · 3:10". Tapping another baby's
   strip switches to that baby and opens its timer. Tags: `home_running_strip`, then
@@ -328,6 +322,8 @@ Feeding tab layout when **idle** — the place to choose a side:
 │ nav bar                            │
 └────────────────────────────────────┘
 ```
+
+In every illustration collection, Home shows the last feeding in a card overlapping the lake illustration. An active session adds the live elapsed time, side selectors, pause or resume and stop with Undo. Home keeps its quick-record shortcuts available during a feed. The Feeding screen opens directly on the timer, with large side buttons, a padded start time, Switch and Pause or Resume, and a full-width Stop & save button. The optional feeding note follows the controls. The shortcut strip also opens the full timer, including another baby’s timer during tandem feeds.
 
 An explicit start request (Home's Start feeding, the running strip, the alarm's Start feeding)
 always opens this root — never a history or edit screen left open on the tab. When **running**,
@@ -890,7 +886,7 @@ Visual distinction: the only screen with an `emergencyContainer` header area and
 └────────────────────────────────────┘
 ```
 
-- Opens as a full-screen dialog/route with close (✕) top-left; Back closes. No bottom nav (focus).
+- Emergency opens with a single title and close button. The active baby appears as read-only call context. The collapsed “Other medical services” row shows the selected country. Expanding it reveals the national service, where available, and the country selector.
 - **Call 112 is pinned at the bottom** (always visible); the guidance text above it scrolls at large
   font scales. Order for screen readers: heading → guidance list → Call button → disclaimer.
 - Statement (required by FR-12): "Little Bloom is not a medical device. It can't detect
@@ -898,7 +894,8 @@ Visual distinction: the only screen with an `emergencyContainer` header area and
 - Call button → system dialer with 112 prefilled; the user presses call. On devices without
   telephony (tablet/iPod) → text "Call 112 from any phone" and the number large.
 - Content static, bundled, offline. **DE and EN** copy reviewed by a paediatrician/midwife before
-  release (FR-12). Number configurable later for other countries (not MVP; 112 works EU-wide).
+  release (FR-12).
+- The pinned 112 call uses the common EU emergency number. The country picker persists the parent’s choice on this device. The default EU entry offers 112 only. Germany additionally offers the non-emergency medical on-call service (116117); France additionally offers SAMU (15). Display language is independent of the country. Sources: [European Commission](https://digital-strategy.ec.europa.eu/en/policies/112), [German medical on-call service](https://www.116117.de/de/englisch.php), [French public service](https://www.service-public.gouv.fr/particuliers/vosdroits/F33954).
 - Screen reader: heading → list → button order; button label "Call 112, opens phone app".
 - In Night theme: same layout with Night emergency tokens (still clearly red-toned, 4.69:1).
 - "Read the full disclaimer" (48 dp text button) → Legal reader (Disclaimer), FR-12/FR-15.
@@ -1100,7 +1097,7 @@ or the Journal information area (`journal_learn`). MainScreenScaffold provides B
 Emergency action. The Journal link remains available after dismissing its observation notice.
 
 The scrollable page (`learn_screen`) starts with a calm introduction and compact neutral safety
-note, followed by Articles, Videos from parents, Explained by clinicians, and Support communities.
+note, followed by Articles, Family experiences, Explained by clinicians, and Support communities.
 Rows (`learn_item_<n>`, zero-based across sections) show title, publisher, source language,
 optional duration, short summary and an external-browser icon. All text wraps without truncation,
 including at 200 %. Rows are at least 48 dp tall; headings have heading semantics and links

@@ -1,0 +1,5 @@
+"CFBundleDisplayName" = "Little Bloom";
+"NSAlarmKitUsageDescription" = "يستخدم Little Bloom المنبّهات كي تتمكن تذكيرات الرضاعة التي تضبطها من الرنين في الوضع الصامت أو أثناء التركيز.";
+"NSCameraUsageDescription" = "يستخدم Little Bloom الكاميرا عندما تلتقط صورة لإضافتها إلى ملاحظة. تبقى الصور مشفّرة على هذا الجهاز.";
+"NSMicrophoneUsageDescription" = "يستخدم Little Bloom الميكروفون عندما تسجّل صوتًا لإضافته إلى ملاحظة. تبقى التسجيلات مشفّرة على هذا الجهاز.";
+"NSPhotoLibraryUsageDescription" = "يفتح Little Bloom مكتبة الصور عندما تختار صورة لإضافتها إلى ملاحظة. تُحفظ نسخة مشفّرة على هذا الجهاز.";

@@ -28,9 +28,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.LbIconBubble
+import io.github.smellouk.littlebloom.core.designsystem.component.LbSwitchIndicator
 import io.github.smellouk.littlebloom.core.designsystem.component.lbIsLargeFontScale
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.common_off
 import io.github.smellouk.littlebloom.resources.common_on
@@ -48,7 +50,7 @@ fun SettingsGroupHeader(
 ) {
     Text(
         text,
-        style = MaterialTheme.typography.titleSmall,
+        style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.primary,
         modifier =
             modifier
@@ -123,7 +125,7 @@ fun SettingsSwitchRow(
             .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
             .semantics { stateDescription = state },
         stackTrailing = lbIsLargeFontScale(),
-        trailing = { Switch(checked = checked, onCheckedChange = null) },
+        trailing = { LbSwitchIndicator(checked) },
     )
 }
 
@@ -140,7 +142,8 @@ private fun PreferenceRow(
     Surface(
         modifier = Modifier.padding(horizontal = LbSpacing.s4, vertical = LbSpacing.s1).fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shadowElevation = LittleBloomTheme.cardElevation,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(modifier.heightIn(min = LbSizes.primaryButtonHeight).padding(LbSpacing.s4)) {
@@ -152,7 +155,7 @@ private fun PreferenceRow(
                     LbIconBubble(
                         icon,
                         MaterialTheme.colorScheme.primaryContainer,
-                        MaterialTheme.colorScheme.onPrimaryContainer,
+                        MaterialTheme.colorScheme.primary,
                         size = 32.dp,
                     )
                 }

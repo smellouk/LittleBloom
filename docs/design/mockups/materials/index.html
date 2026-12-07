@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Little Bloom · Studio collection</title>
+  <link rel="stylesheet" href="../tide/style.css"><link rel="stylesheet" href="collection.css">
+  <script defer src="../tide/preview.js"></script><script defer src="collection.js"></script>
+</head>
+<body>
+  <header class="workbench">
+    <div class="identity"><span aria-hidden="true">✿</span> little bloom</div>
+    <nav class="scene-picker" aria-label="Compare a screen">
+      <button data-scene="home" aria-pressed="true">Home</button><button data-scene="night" aria-pressed="false">Night feed</button><button data-scene="learn" aria-pressed="false">Learn</button>
+    </nav>
+    <a href="../compare/index.html">Earlier studies ↗</a>
+  </header>
+  <div class="mobile-picker"><label for="style-picker">Direction</label><select id="style-picker"><option value="tide">Otter Tide · Original</option><option value="felt" selected>Felt Cove</option><option value="birch">Birch Bay</option><option value="pearl">Pearl Pool</option></select></div>
+  <main id="collection" data-visible="felt" aria-label="Compare illustrated directions">
+    <section class="sample" data-material="tide"><header><div><h2>Otter Tide</h2><p>Original · soft clay</p></div><button class="favorite" data-pick="tide" aria-label="Choose Otter Tide as favorite" aria-pressed="false">☆</button></header>
+      <article class="phone" id="tide" data-assets="../tide/assets" aria-label="Otter Tide prototype"></article></section>
+    <section class="sample" data-material="felt"><header><div><h2>Felt Cove</h2><p>Needle-felted otters</p></div><button class="favorite" data-pick="felt" aria-label="Choose Felt Cove as favorite" aria-pressed="false">☆</button></header>
+      <article class="phone" id="felt" data-assets="assets/felt" aria-label="Felt Cove prototype"></article></section>
+    <section class="sample" data-material="birch"><header><div><h2>Birch Bay</h2><p>Carved maple whales</p></div><button class="favorite" data-pick="birch" aria-label="Choose Birch Bay as favorite" aria-pressed="false">☆</button></header>
+      <article class="phone" id="birch" data-assets="assets/birch" aria-label="Birch Bay prototype"></article></section>
+    <section class="sample" data-material="pearl"><header><div><h2>Pearl Pool</h2><p>Porcelain seals &amp; sea glass</p></div><button class="favorite" data-pick="pearl" aria-label="Choose Pearl Pool as favorite" aria-pressed="false">☆</button></header>
+      <article class="phone" id="pearl" data-assets="assets/pearl" aria-label="Pearl Pool prototype"></article></section>
+  </main>
+  <div class="notes"><span id="selection" role="status">Star your favorite direction.</span><details><summary>Art references</summary><p>Small felt objects suggested matching the shortcut illustrations to the characters’ stitched fabric. Carved toys inspired the relationship between the maple grain and painted waves. The curved silhouettes of ceramic seals guided the porcelain pair. Each new scene and object was generated for this comparison. <a href="https://dribbble.com/shots/23819730-Felted-food-icons">Junqian Liang’s felt icons</a> · <a href="https://dribbble.com/shots/14154244-Wooden-Toys-Illustrations-App">Craftwork’s wooden toys</a> · <a href="https://www.sarahbrabbin.com/products/ceramic-seal-sculpture">Sarah Brabbin’s ceramic seal</a></p></details></div>
+  <dialog aria-labelledby="sheet-title"><button class="close" aria-label="Close dialog">×</button><div id="sheet"></div></dialog><div id="notice" class="sr" aria-live="polite"></div>
+</body></html>

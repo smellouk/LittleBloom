@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="sleep_start">بدء تسجيل النوم</string>
+  <string name="sleep_stop">إنهاء وحفظ</string>
+  <string name="sleep_sleeping_now">نائم الآن</string>
+  <string name="sleep_running_since">منذ %1$s</string>
+  <string name="sleep_timer_description">نائم منذ %1$s</string>
+  <string name="sleep_last_7_days">آخر 7 أيام</string>
+  <string name="sleep_week_bar_description">%1$s, %2$s: %3$s</string>
+  <string name="sleep_day_total">المجموع %1$s</string>
+  <string name="sleep_see_all">كل فترات النوم</string>
+  <string name="sleep_empty_day">لم يُسجَّل نوم في هذا اليوم.</string>
+  <string name="sleep_add">إضافة فترة نوم سابقة</string>
+  <string name="sleep_add_title">إضافة فترة نوم سابقة</string>
+  <string name="sleep_edit_title">تعديل فترة النوم</string>
+  <string name="sleep_start_date">تاريخ البدء</string>
+  <string name="sleep_start_time">وقت البدء</string>
+  <string name="sleep_end_date">تاريخ الانتهاء</string>
+  <string name="sleep_end_time">وقت الانتهاء</string>
+  <string name="sleep_note">ملاحظة (اختياري)</string>
+  <string name="sleep_running_note">فترة النوم جارية. أنهِها في شاشة النوم لتحديد وقت الانتهاء.</string>
+  <string name="sleep_error_future">لا يمكن أن يكون وقت البدء أو الانتهاء في المستقبل.</string>
+  <string name="sleep_error_end_before_start">يجب أن يكون الانتهاء بعد البدء.</string>
+  <string name="sleep_error_another_running">هناك فترة نوم أخرى جارية.</string>
+  <string name="sleep_error_not_found">فترة النوم هذه لم تعد موجودة.</string>
+  <string name="sleep_delete_title">حذف فترة النوم هذه؟</string>
+  <string name="sleep_delete_text">ستُحذف هذه الفترة من السجل والمجاميع.</string>
+  <string name="sleep_deleted">حُذفت فترة النوم</string>
+  <string name="sleep_history_title">سجل النوم</string>
+  <string name="sleep_history_empty">لم يُسجَّل نوم بعد.</string>
+  <string name="sleep_bars_caption">مدة النوم يوميًا (ساعة:دقيقة)</string>
+  <string name="sleep_title">النوم</string>
+  <string name="sleep_today">اليوم: %1$s</string>
+  <string name="sleep_today_running">اليوم، بما فيه فترة النوم الحالية: %1$s</string>
+  <string name="sleep_elapsed_hms">%1$s س %2$s د %3$s ث</string>
+  <string name="sleep_elapsed_ms">%1$s د %2$s ث</string>
+</resources>

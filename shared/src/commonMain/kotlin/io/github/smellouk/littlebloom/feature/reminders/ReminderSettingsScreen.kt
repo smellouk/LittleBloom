@@ -13,15 +13,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -38,6 +35,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
+import io.github.smellouk.littlebloom.core.designsystem.component.LbSegment
+import io.github.smellouk.littlebloom.core.designsystem.component.LbSegmentGroup
+import io.github.smellouk.littlebloom.core.designsystem.component.LbSwitchIndicator
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
@@ -261,7 +261,7 @@ private fun EnableRow(
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.weight(1f),
             )
-            Switch(checked = state.enabled, onCheckedChange = null)
+            LbSwitchIndicator(state.enabled)
         }
         val configured = state.interval != null || state.fixedTimes.isNotEmpty()
         when {
@@ -287,14 +287,13 @@ private fun <K> Segmented(
     selected: K,
     onSelect: (K) -> Unit,
 ) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, (key, label, tag) ->
-            SegmentedButton(
+    LbSegmentGroup { choiceModifier ->
+        options.forEach { (key, label, tag) ->
+            LbSegment(
                 selected = key == selected,
                 onClick = { onSelect(key) },
-                shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                modifier = Modifier.heightIn(min = LbSizes.minTouchTarget).testTag(tag),
-                label = { Text(stringResource(label), style = MaterialTheme.typography.labelLarge) },
+                modifier = choiceModifier.testTag(tag),
+                label = stringResource(label),
             )
         }
     }
@@ -448,7 +447,7 @@ private fun PauseButton(
     tag: String,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(onClick = onClick, modifier = Modifier.heightIn(min = LbSizes.minTouchTarget).testTag(tag)) {
+    FilledTonalButton(onClick = onClick, modifier = Modifier.heightIn(min = LbSizes.minTouchTarget).testTag(tag)) {
         Text(label, style = MaterialTheme.typography.labelLarge)
     }
 }

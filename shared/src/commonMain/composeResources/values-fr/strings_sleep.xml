@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="sleep_start">Démarrer le sommeil</string>
+  <string name="sleep_stop">Terminer et enregistrer</string>
+  <string name="sleep_sleeping_now">Dort actuellement</string>
+  <string name="sleep_running_since">depuis %1$s</string>
+  <string name="sleep_timer_description">Dort depuis %1$s</string>
+  <string name="sleep_last_7_days">7 derniers jours</string>
+  <string name="sleep_week_bar_description">%1$s, %2$s: %3$s</string>
+  <string name="sleep_day_total">Total : %1$s</string>
+  <string name="sleep_see_all">Tout le sommeil</string>
+  <string name="sleep_empty_day">Aucun sommeil enregistré ce jour-là.</string>
+  <string name="sleep_add">Ajouter une période de sommeil passée</string>
+  <string name="sleep_add_title">Ajouter une période de sommeil passée</string>
+  <string name="sleep_edit_title">Modifier le sommeil</string>
+  <string name="sleep_start_date">Date de début</string>
+  <string name="sleep_start_time">Heure de début</string>
+  <string name="sleep_end_date">Date de fin</string>
+  <string name="sleep_end_time">Heure de fin</string>
+  <string name="sleep_note">Note (facultatif)</string>
+  <string name="sleep_running_note">Cette période de sommeil est en cours. Terminez-la sur l’écran Sommeil pour saisir l’heure de fin.</string>
+  <string name="sleep_error_future">Le début et la fin ne peuvent pas être dans le futur.</string>
+  <string name="sleep_error_end_before_start">La fin doit être postérieure au début.</string>
+  <string name="sleep_error_another_running">Une autre période de sommeil est en cours.</string>
+  <string name="sleep_error_not_found">Cette période de sommeil n’existe plus.</string>
+  <string name="sleep_delete_title">Supprimer cette période de sommeil ?</string>
+  <string name="sleep_delete_text">Cette période sera retirée de l’historique et des totaux.</string>
+  <string name="sleep_deleted">Période de sommeil supprimée</string>
+  <string name="sleep_history_title">Historique du sommeil</string>
+  <string name="sleep_history_empty">Aucun sommeil enregistré.</string>
+  <string name="sleep_bars_caption">Durée de sommeil par jour (h:mm)</string>
+  <string name="sleep_title">Sommeil</string>
+  <string name="sleep_today">Aujourd’hui : %1$s</string>
+  <string name="sleep_today_running">Aujourd’hui, période en cours comprise : %1$s</string>
+  <string name="sleep_elapsed_hms">%1$s h %2$s min %3$s s</string>
+  <string name="sleep_elapsed_ms">%1$s min %2$s s</string>
+</resources>

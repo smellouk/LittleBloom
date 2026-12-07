@@ -21,6 +21,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottom
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.model.LegalDocument
 import io.github.smellouk.littlebloom.navigation.EmergencyTopBarAction
 import io.github.smellouk.littlebloom.resources.Res
@@ -139,6 +140,7 @@ private fun ChangedDocumentCard(
         Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shadowElevation = LittleBloomTheme.cardElevation,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(

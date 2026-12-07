@@ -47,5 +47,10 @@ data class LearnItem(
 
 class LearnContentLoader(private val bundledContent: BundledContent) {
     suspend fun load(language: AppLanguage): LearnContent =
-        LearnContent.parse(requireNotNull(bundledContent.read("files/resources/laryngomalacia/${language.tag}.json")))
+        LearnContent.parse(
+            requireNotNull(
+                bundledContent.read("files/resources/laryngomalacia/${language.tag}.json")
+                    ?: bundledContent.read("files/resources/laryngomalacia/en.json"),
+            ),
+        )
 }

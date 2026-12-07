@@ -5,14 +5,14 @@
 > wording also need clinical review (paediatrician or midwife).
 
 These files are the **single source of truth** for the texts shown in the app. A Gradle task
-copies them into `shared/src/commonMain/composeResources/files/legal/{en,de}/` at build time and
+copies them into `shared/src/commonMain/composeResources/files/legal/{en,de,fr,ar}/` at build time and
 the app renders them as Markdown, offline.
 
-| File | EN | DE |
-|---|---|---|
-| Disclaimer | [en/disclaimer.md](en/disclaimer.md) | [de/disclaimer.md](de/disclaimer.md) |
-| Terms of use | [en/terms.md](en/terms.md) | [de/terms.md](de/terms.md) |
-| Privacy notice | [en/privacy.md](en/privacy.md) | [de/privacy.md](de/privacy.md) |
+| File | EN | DE | FR | AR |
+|---|---|---|---|---|
+| Disclaimer | [en/disclaimer.md](en/disclaimer.md) | [de/disclaimer.md](de/disclaimer.md) | [fr/disclaimer.md](fr/disclaimer.md) | [ar/disclaimer.md](ar/disclaimer.md) |
+| Terms of use | [en/terms.md](en/terms.md) | [de/terms.md](de/terms.md) | [fr/terms.md](fr/terms.md) | [ar/terms.md](ar/terms.md) |
+| Privacy notice | [en/privacy.md](en/privacy.md) | [de/privacy.md](de/privacy.md) | [fr/privacy.md](fr/privacy.md) | [ar/privacy.md](ar/privacy.md) |
 
 ## Versioning
 
@@ -27,5 +27,5 @@ updated: 2026-11-25
 
 - Fix typos or wording without changing meaning → keep `version`, update `updated`.
 - **Material change** (new data use, changed rights or obligations) → increment `version` in
-  **both languages**. The app then asks the user to review and accept again (PRD FR-14).
-- EN and DE must always have the same `version`. A unit test enforces this.
+  **all four languages**. The app then asks the user to review and accept again (PRD FR-14).
+- All four translations must always have the same `version`. A unit test enforces this.

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.text.intl.Locale
+import io.github.smellouk.littlebloom.feature.legal.AppLanguage
 import io.github.smellouk.littlebloom.resources.Res
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -37,10 +38,10 @@ internal fun whatsNewCard(
     return WhatsNewCardUi(shown.first().versionName, shown.flatMap { it.items })
 }
 
-/** Loads the bundled entries for the UI language (German or English) once. */
+/** Loads the bundled entries for the UI language once. */
 @Composable
 internal fun rememberWhatsNewEntries(): List<WhatsNewEntry> {
-    val language = if (Locale.current.language == "de") "de" else "en"
+    val language = AppLanguage.fromTag(Locale.current.language).tag
     val entries by produceState(emptyList<WhatsNewEntry>(), language) {
         value =
             runCatching {

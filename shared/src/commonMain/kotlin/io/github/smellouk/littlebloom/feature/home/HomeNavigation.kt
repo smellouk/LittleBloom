@@ -20,6 +20,7 @@ import io.github.smellouk.littlebloom.feature.diaper.DiaperLogSheet
 import io.github.smellouk.littlebloom.feature.diaper.DiaperLogViewModel
 import io.github.smellouk.littlebloom.feature.diaper.diaperDestinations
 import io.github.smellouk.littlebloom.feature.emergency.EmergencyRoute
+import io.github.smellouk.littlebloom.feature.feeding.FeedingViewModel
 import io.github.smellouk.littlebloom.feature.feeding.SnackbarEvents
 import io.github.smellouk.littlebloom.feature.feeding.navigateToFeedingStart
 import io.github.smellouk.littlebloom.feature.growth.GrowthRoute
@@ -51,11 +52,13 @@ fun NavGraphBuilder.homeGraph(navController: NavController) {
 @Composable
 private fun HomeDestination(navController: NavController) {
     val viewModel = koinViewModel<HomeViewModel>()
+    val timer = koinViewModel<FeedingViewModel>()
     val diaperViewModel = koinViewModel<DiaperLogViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val diaperState by diaperViewModel.state.collectAsStateWithLifecycle()
     var showDiaperSheet by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
+    SnackbarEvents(timer.events, snackbarHostState, onUndo = timer::undo)
     SnackbarEvents(viewModel.events, snackbarHostState, onUndo = {})
     SnackbarEvents(diaperViewModel.events, snackbarHostState, onUndo = diaperViewModel::undo)
     LifecycleResumeEffect(viewModel) {
@@ -69,6 +72,7 @@ private fun HomeDestination(navController: NavController) {
         snackbarHostState = snackbarHostState,
         onAction = { action ->
             when (action) {
+                is HomeAction.Timer -> timer.onAction(action.action)
                 HomeAction.OpenDiaperSheet -> {
                     diaperViewModel.onAction(DiaperLogAction.Reset)
                     showDiaperSheet = true

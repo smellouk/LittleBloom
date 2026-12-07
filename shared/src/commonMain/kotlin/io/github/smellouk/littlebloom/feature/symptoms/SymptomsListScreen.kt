@@ -14,9 +14,9 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -54,8 +54,6 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.RecordId
-import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
-import io.github.smellouk.littlebloom.feature.babies.babyAwareTitle
 import io.github.smellouk.littlebloom.feature.growth.common.FAB_CLEARANCE
 import io.github.smellouk.littlebloom.feature.growth.common.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.growth.common.InsetListContent
@@ -185,7 +183,7 @@ internal fun SymptomsListScreen(
         ) {
             item(key = "masthead") {
                 val title = stringResource(Res.string.symptoms_title)
-                DesignMasthead(title, DesignArt.Note, titleContent = babyAwareTitle(title, BabyHeaderMode.SWITCH))
+                DesignMasthead(title, DesignArt.Note)
             }
             if (state.infoVisible) {
                 insetItem(key = "info") {
@@ -258,7 +256,7 @@ private fun CategoryFilter(
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val current = stringResource(selected?.label ?: Res.string.symptoms_filter_all)
-    OutlinedButton(
+    FilledTonalButton(
         onClick = { open = true },
         modifier = Modifier.heightIn(min = LbSizes.minTouchTarget).testTag("symptoms_filter"),
     ) {

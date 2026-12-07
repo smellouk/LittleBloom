@@ -4,6 +4,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import io.github.smellouk.littlebloom.core.model.VisualDesign
 
@@ -18,6 +19,28 @@ private val birch = Inks(Color(0xFF234E46), Color(0xFFB1D8C3), Color(0xFFE1EBD9)
 private val pearl = Inks(Color(0xFF22535E), Color(0xFFB1DBD7), Color(0xFFDDF0EC), Color(0xFFFAFDFB))
 
 internal fun VisualDesign.scheme(base: ColorScheme, mode: LbResolvedTheme): ColorScheme {
+    val palette = baseScheme(base, mode)
+    if (mode == LbResolvedTheme.Light) return palette
+
+    // In dim rooms use filled silhouettes for actions and quieter, distinct surfaces for cards.
+    fun tone(amount: Float): Color = palette.primary.copy(alpha = amount).compositeOver(palette.surface)
+    val action = tone(if (mode == LbResolvedTheme.Night) 0.48f else 0.46f)
+    val label = palette.primary.copy(alpha = 0.10f).compositeOver(Color(0xFFFFF5ED))
+    return palette.copy(
+        primaryContainer = action,
+        onPrimaryContainer = label,
+        secondaryContainer = action,
+        onSecondaryContainer = label,
+        surfaceContainerLow = tone(0.13f),
+        surfaceContainer = tone(0.16f),
+        surfaceContainerHigh = tone(0.19f),
+        surfaceContainerHighest = tone(0.22f),
+        onSurfaceVariant = lerp(palette.onSurfaceVariant, label, 0.22f),
+        outline = lerp(palette.outline, label, 0.18f),
+    )
+}
+
+private fun VisualDesign.baseScheme(base: ColorScheme, mode: LbResolvedTheme): ColorScheme {
     if (this == VisualDesign.OTTER_TIDE) return lakeScheme(base, mode)
     if (mode == LbResolvedTheme.Night) return nightScheme(base)
     val inks =
@@ -36,6 +59,10 @@ internal fun VisualDesign.scheme(base: ColorScheme, mode: LbResolvedTheme): Colo
         onPrimary = if (light) Color.White else Color(0xFF201A20),
         primaryContainer = container,
         onPrimaryContainer = if (light) inks.ink else inks.pastel,
+        secondary = primary,
+        onSecondary = if (light) Color.White else Color(0xFF201A20),
+        secondaryContainer = lerp(surface, container, 0.8f),
+        onSecondaryContainer = if (light) inks.ink else inks.pastel,
         primaryFixed = inks.pastel,
         primaryFixedDim = inks.tint,
         onPrimaryFixed = inks.ink,
@@ -75,6 +102,8 @@ private fun VisualDesign.nightScheme(base: ColorScheme): ColorScheme {
         surfaceContainer = lerp(surface, accent, 0.06f),
         surfaceContainerHigh = lerp(surface, accent, 0.09f),
         surfaceContainerHighest = container,
+        secondary = accent,
+        onSecondary = surface,
         secondaryContainer = container,
         onSecondaryContainer = text,
     )

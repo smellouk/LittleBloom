@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="redesign_feeding_intro">اختر الجانب الذي تسجّل منه الرضعة. يمكنك إضافة ملاحظة أثناء تشغيل المؤقّت.</string>
+  <string name="redesign_show_summary">عرض ملخص اليوم</string>
+  <string name="redesign_hide_summary">إخفاء الملخص</string>
+</resources>

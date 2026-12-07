@@ -38,17 +38,18 @@ public fun IllustrationChoices(onSelect: (VisualDesign) -> Unit) {
     )
     Column(Modifier.selectableGroup()) {
         VisualDesign.entries.forEach { design ->
+            val source = rememberRevealSource()
             Row(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 64.dp)
                     .selectable(selected == design, role = Role.RadioButton) {
-                        onSelect(design)
+                        source.switchTo(RevealTarget.Design(design)) { onSelect(design) }
                     }.testTag("design_${design.name.lowercase()}"),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                DesignImage(DesignArt.Family, Modifier.size(48.dp), design)
+                DesignImage(DesignArt.Family, source.modifier.size(48.dp), design)
                 Text(stringResource(design.label()), Modifier.weight(1f))
                 RadioButton(selected == design, onClick = null)
             }

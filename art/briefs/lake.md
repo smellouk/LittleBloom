@@ -6,11 +6,11 @@ The built-in image generator produced two family images and two sheets of six ch
 
 ## Family prompt
 
-Create a full-bleed wide landscape illustration, 3:2, a finely sculpted tactile storybook diorama of a calm lake. Adult cinnamon clay otter cradles a tiny sleeping cream pup, floating on its back. Both clustered in the RIGHT third, all faces in lower right center. Left half and top quarter quiet uninterrupted [lighting]. Restrained subtle lily leaves low on right, beautiful soft directional photographic light, elegant miniature felt and clay craftsmanship. Flat rectangular scene for an app illustration. No graphics, frames, letters, text, interface, or typography.
+Use the provided Little Bloom phone showcase as style and character reference. Generate only the landscape illustration used inside the phone. Wide horizontal cinematic landscape; camera pulled back to show a small centered parent and infant otter pair floating on a peaceful lake, together occupying the middle 37 percent of the frame width and middle 42 percent of height, with visible space above and below. Tiny rounded ears, oversized round cheeks, black button noses and gently smiling closed eyes on both faces, smooth velvety matte clay miniatures with subtly tactile surfaces; strongly stylized like the showcase, absolutely no realistic animal fur texture or realistic anatomy. Infant nestled upright in its parent's arms, both faces visible facing viewer. Circular concentric rings of water radiate outward. [Lighting.] A polished storybook scene for a baby-care app. No phone, UI, type, logo, or human beings.
 
-Sunrise lighting: pale peach-lilac dawn sky and light blush water, apricot sun on distant lavender hills, luminous amber ripples.
+Sunrise lighting: golden sunrise gleaming through distant willow leaves and soft lavender hills, honey apricot sky, teal-blue water, a few lily pads at the edges.
 
-Moonlight: deep midnight indigo sky and dark indigo water, violet-blue moonlit ripples, slim golden crescent and a few tiny stars.
+Moonlight: crescent moon, violet-blue ink sky, glowing flecks of starlight, luminous deep blue water rings and cool lavender otters.
 
 ## Chapter sheet prompt
 

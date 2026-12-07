@@ -31,31 +31,21 @@ import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.LbFeedingSideButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbFeedingStartRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
-import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
-import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.formatTimer
-import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
-import io.github.smellouk.littlebloom.core.designsystem.theme.LocalVisualDesign
 import io.github.smellouk.littlebloom.core.model.BreastSide
-import io.github.smellouk.littlebloom.core.model.VisualDesign
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.feeding_active
-import io.github.smellouk.littlebloom.resources.feeding_pause
-import io.github.smellouk.littlebloom.resources.feeding_resume
 import io.github.smellouk.littlebloom.resources.feeding_side_active_description
 import io.github.smellouk.littlebloom.resources.feeding_start_left
 import io.github.smellouk.littlebloom.resources.feeding_start_right
-import io.github.smellouk.littlebloom.resources.feeding_stop_and_save
 import io.github.smellouk.littlebloom.resources.feeding_summary_average
 import io.github.smellouk.littlebloom.resources.feeding_summary_last
 import io.github.smellouk.littlebloom.resources.feeding_summary_sessions
 import io.github.smellouk.littlebloom.resources.feeding_summary_suggested
 import io.github.smellouk.littlebloom.resources.feeding_summary_suggested_hint
 import io.github.smellouk.littlebloom.resources.feeding_summary_total
-import io.github.smellouk.littlebloom.resources.feeding_switch_to_left
-import io.github.smellouk.littlebloom.resources.feeding_switch_to_right
 import io.github.smellouk.littlebloom.resources.feeding_tap_to_resume
 import io.github.smellouk.littlebloom.resources.feeding_tap_to_switch
 import kotlinx.datetime.LocalTime
@@ -154,14 +144,70 @@ internal fun FeedingStartRow(
     )
 }
 
-/** "Switch to right" / "Switch to left": the side the button switches *to*. */
+/**
+ * Summary numbers (sessions, total, average, last) plus the optional suggested-side hint. The hint
+ * names the side it is based on ("Last finished: Left") so it reads as bookkeeping, not advice.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun switchToText(current: BreastSide): String =
-    stringResource(
-        if (current == BreastSide.LEFT) Res.string.feeding_switch_to_right else Res.string.feeding_switch_to_left,
-    )
+internal fun FeedingSummaryCard(
+    title: String,
+    count: Int,
+    total: Duration,
+    average: Duration?,
+    lastAt: LocalTime?,
+    suggestedSide: BreastSide?,
+    modifier: Modifier = Modifier,
+    lastAtText: String? = lastAt?.let(::timeText),
+) {
+    Surface(
+        modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shadowElevation = LittleBloomTheme.cardElevation,
+    ) {
+        Column(Modifier.padding(LbSpacing.cardPadding), verticalArrangement = Arrangement.spacedBy(LbSpacing.s3)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(LbSpacing.s6),
+                verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+            ) {
+                SummaryValue(stringResource(Res.string.feeding_summary_sessions), count.toString())
+                SummaryValue(stringResource(Res.string.feeding_summary_total), durationText(total))
+                SummaryValue(
+                    stringResource(Res.string.feeding_summary_average),
+                    average?.let { durationText(it) } ?: "—",
+                )
+                SummaryValue(stringResource(Res.string.feeding_summary_last), lastAtText ?: "—")
+            }
+            if (suggestedSide != null) {
+                Column(Modifier.semantics(mergeDescendants = true) {}) {
+                    Text(
+                        stringResource(Res.string.feeding_summary_suggested, sideText(suggestedSide)),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Text(
+                        stringResource(Res.string.feeding_summary_suggested_hint, sideText(suggestedSide.opposite)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
 
-/** The two side buttons of the running timer; tapping the inactive one switches immediately. */
+@Composable
+private fun SummaryValue(
+    label: String,
+    value: String,
+) {
+    Column(Modifier.widthIn(min = 120.dp).semantics(mergeDescendants = true) {}) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = LittleBloomTheme.typography.statValue)
+    }
+}
+
 @Composable
 internal fun FeedingSideButtons(
     running: RunningFeedingUi,
@@ -215,120 +261,4 @@ internal fun FeedingSideButtons(
         first = { button(BreastSide.LEFT, it) },
         second = { button(BreastSide.RIGHT, it) },
     )
-}
-
-/**
- * Pinned timer controls within thumb reach: "Switch to …" and Pause/Resume side by side (stacked
- * when they don't fit), then Stop & save as the primary action.
- *
- * @param side the side currently recorded; `null` hides Switch and Pause (no side chosen yet).
- */
-@Composable
-internal fun FeedingControlsBar(
-    side: BreastSide?,
-    paused: Boolean,
-    onSwitch: () -> Unit,
-    onPauseResume: () -> Unit,
-    onStop: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    LbPinnedBottomBar(modifier) {
-        if (side != null) {
-            val switchLabel = switchToText(side)
-            val pauseLabel = stringResource(if (paused) Res.string.feeding_resume else Res.string.feeding_pause)
-            AdaptivePair(
-                texts = listOf(switchLabel, pauseLabel).map { it to MaterialTheme.typography.labelLarge },
-                chrome = LbSpacing.s6 * 2 + 28.dp,
-                first = { m ->
-                    LbSecondaryButton(
-                        text = switchLabel,
-                        onClick = onSwitch,
-                        icon = LbIcons.SwitchSide,
-                        modifier = m.testTag(FeedingTestTags.SWITCH_SIDE),
-                    )
-                },
-                second = { m ->
-                    LbSecondaryButton(
-                        text = pauseLabel,
-                        onClick = onPauseResume,
-                        icon = if (paused) LbIcons.Resume else LbIcons.Pause,
-                        modifier = m.testTag(FeedingTestTags.PAUSE_RESUME),
-                    )
-                },
-            )
-        }
-        val feeding = LittleBloomTheme.colors.feeding
-        val dim = LittleBloomTheme.colors.isNight && LocalVisualDesign.current == VisualDesign.OTTER_TIDE
-        LbPrimaryButton(
-            text = stringResource(Res.string.feeding_stop_and_save),
-            onClick = onStop,
-            icon = LbIcons.Stop,
-            modifier = Modifier.testTag(FeedingTestTags.STOP),
-            containerColor = if (dim) feeding.container else feeding.onContainer,
-            contentColor = if (dim) feeding.onContainer else feeding.container,
-        )
-    }
-}
-
-/**
- * Summary numbers (sessions, total, average, last) plus the optional suggested-side hint. The hint
- * names the side it is based on ("Last finished: Left") so it reads as bookkeeping, not advice.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun FeedingSummaryCard(
-    title: String,
-    count: Int,
-    total: Duration,
-    average: Duration?,
-    lastAt: LocalTime?,
-    suggestedSide: BreastSide?,
-    modifier: Modifier = Modifier,
-    lastAtText: String? = lastAt?.let(::timeText),
-) {
-    Surface(
-        modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
-        Column(Modifier.padding(LbSpacing.cardPadding), verticalArrangement = Arrangement.spacedBy(LbSpacing.s3)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(LbSpacing.s6),
-                verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
-            ) {
-                SummaryValue(stringResource(Res.string.feeding_summary_sessions), count.toString())
-                SummaryValue(stringResource(Res.string.feeding_summary_total), durationText(total))
-                SummaryValue(
-                    stringResource(Res.string.feeding_summary_average),
-                    average?.let { durationText(it) } ?: "—",
-                )
-                SummaryValue(stringResource(Res.string.feeding_summary_last), lastAtText ?: "—")
-            }
-            if (suggestedSide != null) {
-                Column(Modifier.semantics(mergeDescendants = true) {}) {
-                    Text(
-                        stringResource(Res.string.feeding_summary_suggested, sideText(suggestedSide)),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    Text(
-                        stringResource(Res.string.feeding_summary_suggested_hint, sideText(suggestedSide.opposite)),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SummaryValue(
-    label: String,
-    value: String,
-) {
-    Column(Modifier.widthIn(min = 120.dp).semantics(mergeDescendants = true) {}) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = LittleBloomTheme.typography.statValue)
-    }
 }

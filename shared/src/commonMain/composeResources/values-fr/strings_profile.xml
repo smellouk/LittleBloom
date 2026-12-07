@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="babies_switch_action">Changer de bébé</string>
+  <string name="babies_switcher_title">Choisir un bébé</string>
+  <string name="babies_switcher_showing">Profil affiché</string>
+  <string name="babies_switcher_feeding">Repas · %1$s</string>
+  <string name="babies_switcher_sleeping">Dort</string>
+  <string name="babies_add">Ajouter un bébé</string>
+  <string name="babies_switch_leaves_screen">Choisir un autre bébé ouvre son accueil. Enregistrez d’abord vos modifications.</string>
+  <string name="feeding_common_close">Fermer</string>
+  <string name="studio_baby_day">La journée de\n%1$s</string>
+  <string name="studio_age_old">Âge : %1$s</string>
+  <string name="profile_title">Profil du bébé</string>
+  <string name="profile_name">Prénom</string>
+  <string name="profile_birth_date">Date de naissance</string>
+  <string name="profile_birth_date_choose">Choisir la date de naissance</string>
+  <string name="profile_birth_weight_kg">Poids de naissance (kg)</string>
+  <string name="profile_birth_weight_g">Poids de naissance (g)</string>
+  <string name="profile_birth_length">Taille à la naissance (cm)</string>
+  <string name="profile_optional">Facultatif</string>
+  <string name="profile_measurements_add">Ajouter les mensurations de naissance (facultatif)</string>
+  <string name="profile_measurements_title">Mensurations de naissance (facultatif)</string>
+  <string name="profile_unit_kg">kg</string>
+  <string name="profile_unit_g">g</string>
+  <string name="profile_unit_cm">cm</string>
+  <string name="profile_error_name">Saisissez un prénom.</string>
+  <string name="profile_error_birth_date_missing">Choisissez la date de naissance.</string>
+  <string name="profile_error_birth_date_future">La date de naissance ne peut pas être dans le futur.</string>
+  <string name="settings_title">Réglages</string>
+  <string name="settings_group_appearance">Apparence</string>
+  <string name="settings_theme">Thème</string>
+  <string name="settings_theme_system">Système</string>
+  <string name="settings_theme_light">Clair</string>
+  <string name="settings_theme_dark">Sombre</string>
+  <string name="settings_theme_night">Nuit</string>
+  <string name="studio_mode">Mode d’affichage</string>
+  <string name="studio_profile_theme">Thème de %1$s</string>
+  <string name="settings_group_safety">Sécurité</string>
+  <string name="settings_emergency_info">Informations d’urgence</string>
+  <string name="settings_group_babies">Bébés</string>
+  <string name="settings_babies">Bébés</string>
+  <string name="settings_babies_add_another">Ajouter un autre bébé</string>
+  <string name="onboarding_add_another_baby">Des jumeaux ou plus ? Ajouter un autre bébé</string>
+  <string name="onboarding_babies_added">Ajouté : %1$s</string>
+  <string name="onboarding_next_baby_title">Bébé suivant</string>
+  <string name="profile_color">Couleur</string>
+  <string name="profile_color_hint">Cette couleur accompagne le prénom pour vous aider à reconnaître chaque bébé.</string>
+  <string name="legal_language_label">Langue du texte</string>
+  <string name="legal_only_english">Cette page est disponible uniquement en anglais.</string>
+  <string name="legal_comfortable_reading">Lecture confortable</string>
+  <plurals name="home_age_days">
+    <item quantity="one">%1$d jour</item>
+    <item quantity="other">%1$d jours</item>
+  </plurals>
+  <plurals name="home_age_weeks">
+    <item quantity="one">%1$d semaine</item>
+    <item quantity="other">%1$d semaines</item>
+  </plurals>
+  <plurals name="home_age_months">
+    <item quantity="one">%1$d mois</item>
+    <item quantity="other">%1$d mois</item>
+  </plurals>
+</resources>

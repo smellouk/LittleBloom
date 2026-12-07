@@ -68,7 +68,7 @@ compose.resources {
 // Compose resources before resources are processed. The copies are git-ignored.
 val syncLegalTexts by tasks.registering(Sync::class) {
     from(rootProject.layout.projectDirectory.dir("docs/legal")) {
-        include("en/*.md", "de/*.md")
+        include("en/*.md", "de/*.md", "fr/*.md", "ar/*.md")
     }
     into(layout.projectDirectory.dir("src/commonMain/composeResources/files/legal"))
 }
@@ -93,7 +93,7 @@ val generateBundledContentInfo by tasks.registering {
         val legal =
             docs.map { (file, enumName) ->
                 val versions =
-                    listOf("en", "de").map { lang ->
+                    listOf("en", "de", "fr", "ar").map { lang ->
                         val text = legalDir.file("$lang/$file.md").asFile.readText()
                         versionRegex
                             .find(text)
@@ -102,19 +102,19 @@ val generateBundledContentInfo by tasks.registering {
                             ?.toInt()
                             ?: error("docs/legal/$lang/$file.md has no 'version:' front matter")
                     }
-                check(versions.distinct().size == 1) { "docs/legal/*/$file.md: EN and DE versions differ: $versions" }
+                check(versions.distinct().size == 1) { "docs/legal/*/$file.md: localized versions differ: $versions" }
                 enumName to versions.first()
             }
         val codeRegex = Regex(""""versionCode"\s*:\s*(\d+)""")
         val codes =
-            listOf("en", "de").map { lang ->
+            listOf("en", "de", "fr", "ar").map { lang ->
                 codeRegex
                     .findAll(
                         whatsNewDir.file("$lang.json").asFile.readText(),
                     ).map { it.groupValues[1].toInt() }
                     .toSortedSet()
             }
-        check(codes[0] == codes[1]) { "whatsnew/en.json and de.json have different versionCodes: $codes" }
+        check(codes.distinct().size == 1) { "Localized release notes have different versionCodes: $codes" }
         val out = outDir.get().file("io/github/smellouk/littlebloom/generated/BundledContentInfo.kt").asFile
         out.parentFile.mkdirs()
         out.writeText(

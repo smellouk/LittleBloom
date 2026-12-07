@@ -1,0 +1,132 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="feeding_fmt_duration_seconds">%1$s s</string>
+  <string name="feeding_fmt_duration_minutes">%1$s min</string>
+  <string name="feeding_fmt_duration_hours">%1$s h</string>
+  <string name="feeding_fmt_duration_hours_minutes">%1$s h %2$s min</string>
+  <string name="feeding_fmt_date_short">%1$s %2$s %3$s</string>
+  <string name="feeding_fmt_date_time">%1$s, %2$s</string>
+  <string name="feeding_fmt_today">Aujourd’hui</string>
+  <string name="feeding_fmt_yesterday">Hier</string>
+  <string-array name="feeding_fmt_weekdays_short">
+    <item>lun.</item>
+    <item>mar.</item>
+    <item>mer.</item>
+    <item>jeu.</item>
+    <item>ven.</item>
+    <item>sam.</item>
+    <item>dim.</item>
+  </string-array>
+  <string-array name="feeding_fmt_months_short">
+    <item>janv.</item>
+    <item>févr.</item>
+    <item>mars</item>
+    <item>avr.</item>
+    <item>mai</item>
+    <item>juin</item>
+    <item>juil.</item>
+    <item>août</item>
+    <item>sept.</item>
+    <item>oct.</item>
+    <item>nov.</item>
+    <item>déc.</item>
+  </string-array>
+  <string name="feeding_common_undo">Annuler l’action</string>
+  <string name="feeding_common_back">Retour</string>
+  <string name="feeding_common_save">Enregistrer</string>
+  <string name="feeding_common_cancel">Annuler</string>
+  <string name="feeding_common_delete">Supprimer</string>
+  <string name="feeding_common_ok">OK</string>
+  <string name="feeding_common_more_options">Plus d’options</string>
+  <string name="feeding_common_emergency">Urgence</string>
+  <string name="feeding_common_emergency_description">Informations d’urgence</string>
+  <string name="feeding_common_note">Note (facultatif)</string>
+  <string name="feeding_common_date">Date</string>
+  <string name="feeding_common_time">Heure</string>
+  <string name="feeding_title">Repas</string>
+  <string name="feeding_start_left">Commencer à gauche</string>
+  <string name="feeding_start_right">Commencer à droite</string>
+  <string name="feeding_side_left">Gauche</string>
+  <string name="feeding_side_right">Droite</string>
+  <string name="feeding_active">En cours</string>
+  <string name="feeding_tap_to_resume">Toucher pour reprendre</string>
+  <string name="feeding_tap_to_switch">Toucher pour changer de côté</string>
+  <string name="feeding_status_running">En cours · %1$s</string>
+  <string name="feeding_status_running_no_side">En cours · Choisir un côté</string>
+  <string name="feeding_status_paused">En pause</string>
+  <string name="feeding_total_time">durée totale</string>
+  <string name="feeding_started_at">Début à %1$s</string>
+  <string name="feeding_pause">Mettre en pause</string>
+  <string name="feeding_resume">Reprendre</string>
+  <string name="feeding_stop_and_save">Terminer et enregistrer</string>
+  <string name="feeding_long_running">Le minuteur tourne encore. Vous pourrez corriger l’heure de début ou de fin après l’enregistrement.</string>
+  <string name="feeding_timer_description">Tétée, %1$s, %2$s</string>
+  <string name="feeding_timer_description_no_side">Tétée en cours, %1$s</string>
+  <string name="feeding_timer_description_paused">Tétée en pause, %1$s</string>
+  <string name="feeding_side_active_description">Côté en cours : %1$s</string>
+  <string name="feeding_saved">Tétée enregistrée · %1$s</string>
+  <string name="feeding_note_saved_hint">Enregistrée avec cette tétée.</string>
+  <string name="feeding_summary_today">Aujourd’hui</string>
+  <string name="feeding_summary_sessions">Séances</string>
+  <string name="feeding_summary_total">Total</string>
+  <string name="feeding_summary_average">Moyenne</string>
+  <string name="feeding_summary_last">Dernière</string>
+  <string name="feeding_summary_suggested">Côté suggéré pour la prochaine tétée : %1$s</string>
+  <string name="feeding_summary_suggested_hint">Dernier côté : %1$s. À titre indicatif.</string>
+  <string name="feeding_open_history">Historique des tétées</string>
+  <string name="feeding_none_today">Aucune tétée enregistrée aujourd’hui.</string>
+  <string name="feeding_history_title">Historique des tétées</string>
+  <string name="feeding_filter_today">Aujourd’hui</string>
+  <string name="feeding_filter_week">7 jours</string>
+  <string name="feeding_filter_custom">Personnaliser…</string>
+  <string name="feeding_filter_custom_range">%1$s – %2$s</string>
+  <string name="feeding_summary_title">Résumé · %1$s</string>
+  <string name="feeding_day_totals">%1$s · %2$s</string>
+  <string name="feeding_row_sides_both">Gauche %1$s · Droite %2$s</string>
+  <string name="feeding_row_side_left">Gauche %1$s</string>
+  <string name="feeding_row_side_right">Droite %1$s</string>
+  <string name="feeding_row_no_side">Côté non renseigné</string>
+  <string name="feeding_row_in_progress">En cours</string>
+  <string name="feeding_row_since_previous">%1$s entre les débuts des tétées</string>
+  <string name="feeding_history_empty">Aucune tétée pendant cette période.</string>
+  <string name="feeding_history_empty_body">Les tétées enregistrées apparaîtront ici.</string>
+  <string name="feeding_add_past">Ajouter une tétée passée</string>
+  <string name="feeding_edit">Modifier</string>
+  <string name="feeding_deleted">Tétée supprimée</string>
+  <string name="feeding_pick_range">Choisir les dates</string>
+  <string name="feeding_edit_title">Modifier la tétée</string>
+  <string name="feeding_add_title">Ajouter une tétée passée</string>
+  <string name="feeding_edit_start">Début</string>
+  <string name="feeding_edit_duration_left">Gauche (minutes)</string>
+  <string name="feeding_edit_duration_right">Droite (minutes)</string>
+  <string name="feeding_edit_minus">Retirer une minute</string>
+  <string name="feeding_edit_plus">Ajouter une minute</string>
+  <string name="feeding_edit_finishing_side">Dernier côté</string>
+  <string name="feeding_edit_not_sure">Je ne sais pas</string>
+  <string name="feeding_edit_error_future">La tétée ne peut pas se terminer dans le futur.</string>
+  <string name="feeding_edit_error_duration">Saisissez un nombre entier de minutes supérieur ou égal à zéro.</string>
+  <string name="feeding_edit_error_running">Une autre tétée est en cours. Terminez-la d’abord.</string>
+  <string name="feeding_edit_error_not_found">Cette tétée n’existe plus.</string>
+  <string name="feeding_edit_running_hint">Cette tétée est en cours. Arrêtez le minuteur avant de modifier les horaires.</string>
+  <string name="feeding_edited">Tétée mise à jour</string>
+  <string name="feeding_added">Tétée passée ajoutée</string>
+  <string name="feeding_last_finished">Dernier côté : %1$s</string>
+  <string name="feeding_switch_to_left">Passer à gauche</string>
+  <string name="feeding_switch_to_right">Passer à droite</string>
+  <string name="feeding_add_note">Ajouter une note</string>
+  <string name="feeding_row_options_today">Options pour la tétée d’aujourd’hui à %1$s</string>
+  <string name="feeding_row_options_yesterday">Options pour la tétée d’hier à %1$s</string>
+  <string name="feeding_row_options_date">Options pour la tétée du %1$s à %2$s</string>
+  <plurals name="feeding_spoken_hours">
+    <item quantity="one">%1$d heure</item>
+    <item quantity="other">%1$d heures</item>
+  </plurals>
+  <plurals name="feeding_spoken_minutes">
+    <item quantity="one">%1$d minute</item>
+    <item quantity="other">%1$d minutes</item>
+  </plurals>
+  <plurals name="feeding_spoken_seconds">
+    <item quantity="one">%1$d seconde</item>
+    <item quantity="other">%1$d secondes</item>
+  </plurals>
+</resources>

@@ -10,6 +10,7 @@ fun formatDate(
 ): String =
     when (language) {
         AppLanguage.DE -> "${date.day.pad()}.${date.month.number.pad()}.${date.year}"
+        AppLanguage.FR, AppLanguage.AR -> "${date.day.pad()}/${date.month.number.pad()}/${date.year}"
         AppLanguage.EN -> "${date.day} ${EnglishMonths[date.month.number - 1]} ${date.year}"
     }
 

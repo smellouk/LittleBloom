@@ -22,12 +22,13 @@ def check(url):
         ['curl', '--location', '--proto', '=https', '--proto-redir', '=https',
          '--silent', '--show-error', '--connect-timeout', '10', '--max-time', '35',
          '--retry', '2', '--user-agent', 'LittleBloom-resource-link-check/1.0',
-         '--write-out', '\n%{http_code}', target], capture_output=True, text=True, check=False,
+         '--write-out', '\n%{http_code}', target], capture_output=True, check=False,
     )
-    body, _, status = result.stdout.rpartition('\n')
+    body, _, raw_status = result.stdout.rpartition(b'\n')
+    status = raw_status.decode('ascii')
     record = {'url': url, 'checkedVia': target, 'status': status}
     if result.returncode or status != '200':
-        record['error'] = result.stderr.strip() or 'HTTP ' + status
+        record['error'] = result.stderr.decode(errors='replace').strip() or 'HTTP ' + status
     elif youtube:
         try:
             metadata = json.loads(body)
@@ -44,7 +45,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--report', type=pathlib.Path)
     args = parser.parse_args()
-    catalogues = [json.loads((CATALOGUES / (lang + '.json')).read_text()) for lang in ('en', 'de')]
+    catalogues = [json.loads((CATALOGUES / (lang + '.json')).read_text()) for lang in ('en', 'de', 'fr', 'ar')]
     urls = sorted({item['url'] for data in catalogues for section in data['sections'] for item in section['items']})
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
         results = list(pool.map(check, urls))

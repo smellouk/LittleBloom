@@ -1,13 +1,13 @@
 package io.github.smellouk.littlebloom.feature.onboarding
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -21,7 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -33,8 +33,10 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbIconBubble
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNightModeToggle
 import io.github.smellouk.littlebloom.core.designsystem.component.LbOnboardingScaffold
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
+import io.github.smellouk.littlebloom.core.designsystem.component.lbIsLargeFontScale
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.model.LegalDocument
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
 import io.github.smellouk.littlebloom.core.model.ThemeMode
@@ -151,7 +153,7 @@ private fun primaryButton(step: OnboardingStep): Pair<StringResource, String> =
 
 @Composable
 private fun WelcomeStep(mode: ThemeMode, onAction: (OnboardingAction) -> Unit) {
-    Illustration()
+    if (!lbIsLargeFontScale()) DesignImage(DesignArt.Family, Modifier.fillMaxWidth().aspectRatio(2.6f))
     StepTitle(stringResource(Res.string.onboarding_welcome_title))
     BodyText(stringResource(Res.string.onboarding_welcome_body))
     Row(horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3)) {
@@ -186,18 +188,7 @@ private fun DisclaimerStep(
     state: OnboardingUiState,
     onLink: (String) -> Unit,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
-    ) {
-        LbIconBubble(
-            Icons.Rounded.Favorite,
-            MaterialTheme.colorScheme.primaryContainer,
-            MaterialTheme.colorScheme.onPrimaryContainer,
-            size = 48.dp,
-        )
-        StepTitle(stringResource(Res.string.onboarding_disclaimer_title), Modifier.weight(1f))
-    }
+    StepHeading(stringResource(Res.string.onboarding_disclaimer_title), Icons.Rounded.Favorite)
     val text = state.disclaimer
     when {
         text != null -> LegalMarkdownBody(text, onLink = onLink, showMeta = false)
@@ -207,7 +198,7 @@ private fun DisclaimerStep(
 
 @Composable
 private fun TermsStep(onReadDocument: (LegalDocument) -> Unit) {
-    StepTitle(stringResource(Res.string.onboarding_terms_title))
+    StepHeading(stringResource(Res.string.onboarding_terms_title), LbIcons.Privacy)
     BodyText(stringResource(Res.string.onboarding_terms_intro))
     SummaryCard(
         title = stringResource(Res.string.onboarding_terms_title_short),
@@ -238,6 +229,7 @@ private fun SummaryCard(
         Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shadowElevation = LittleBloomTheme.cardElevation,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(
@@ -249,7 +241,7 @@ private fun SummaryCard(
             LbTextButton(
                 linkLabel,
                 onClick = onReadFull,
-                icon = LbIcons.Info,
+                icon = LbIcons.Chevron,
                 modifier = Modifier.testTag(tag),
             )
         }
@@ -262,8 +254,9 @@ private fun ProfileStep(
     onAction: (OnboardingAction) -> Unit,
 ) {
     val adding = state.addedBabies.isNotEmpty()
-    StepTitle(
+    StepHeading(
         stringResource(if (adding) Res.string.onboarding_next_baby_title else Res.string.onboarding_profile_title),
+        Icons.Rounded.ChildCare,
     )
     if (adding) {
         BodyText(stringResource(Res.string.onboarding_babies_added, state.addedBabies.joinToString(", ")))
@@ -287,12 +280,18 @@ private fun ProfileStep(
     )
 }
 
-/** Decorative; dropped at font scale ≥ 1.5 (SCREENS.md §1). Night uses the dim, warm Night variant. */
 @Composable
-private fun Illustration() {
-    if (LocalDensity.current.fontScale >= ILLUSTRATION_MAX_FONT_SCALE) return
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        DesignImage(DesignArt.Family, Modifier.size(120.dp))
+private fun StepHeading(text: String, icon: ImageVector) {
+    if (lbIsLargeFontScale()) {
+        StepTitle(text)
+        return
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+    ) {
+        LbIconBubble(icon, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.primary)
+        StepTitle(text, Modifier.weight(1f))
     }
 }
 
@@ -335,5 +334,3 @@ private fun Bullets(items: List<String>) {
         }
     }
 }
-
-private const val ILLUSTRATION_MAX_FONT_SCALE = 1.5f

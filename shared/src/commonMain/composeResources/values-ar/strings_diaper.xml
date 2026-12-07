@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="diaper_log_title">تسجيل تغيير حفاض</string>
+  <string name="diaper_now_time">الآن · %1$s</string>
+  <string name="diaper_wet">مبلّل</string>
+  <string name="diaper_dirty">متّسخ</string>
+  <string name="diaper_both">كلاهما</string>
+  <string name="diaper_change_time_or_note">تعديل الوقت أو إضافة ملاحظة</string>
+  <string name="diaper_time_now">الآن</string>
+  <string name="diaper_time_minus_15">قبل 15 دقيقة</string>
+  <string name="diaper_time_minus_30">قبل 30 دقيقة</string>
+  <string name="diaper_time_pick">اختيار الوقت…</string>
+  <string name="diaper_tap_type_to_save">اضغط على خيار للحفظ. يمكنك التراجع.</string>
+  <string name="diaper_saved">حُفظ تغيير الحفاض · %1$s · %2$s</string>
+  <string name="diaper_kind_wet">مبلّل</string>
+  <string name="diaper_kind_dirty">متّسخ</string>
+  <string name="diaper_kind_both">مبلّل ومتّسخ</string>
+  <string name="diaper_history_title">الحفاضات</string>
+  <string name="diaper_history_day">%1$s · مبلّلة: %2$s · متّسخة: %3$s</string>
+  <string name="diaper_history_empty">لم يُسجَّل أي تغيير حفاض بعد.</string>
+  <string name="diaper_history_empty_body">سجّل تغيير الحفاض من الرئيسية بخطوتين.</string>
+  <string name="diaper_add_past">إضافة تغيير حفاض</string>
+  <string name="diaper_deleted">حُذف تغيير الحفاض</string>
+  <string name="diaper_row_wet">مبلّل</string>
+  <string name="diaper_row_dirty">متّسخ</string>
+  <string name="diaper_row_both">مبلّل ومتّسخ</string>
+  <string name="diaper_edit_title">تعديل تغيير الحفاض</string>
+  <string name="diaper_add_title">إضافة تغيير حفاض</string>
+  <string name="diaper_edit_type">النوع</string>
+  <string name="diaper_edit_error_future">لا يمكن أن يكون الوقت في المستقبل.</string>
+  <string name="diaper_edited">حُدّث تغيير الحفاض</string>
+</resources>

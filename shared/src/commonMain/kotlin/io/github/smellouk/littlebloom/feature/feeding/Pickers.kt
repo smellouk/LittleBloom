@@ -3,14 +3,11 @@ package io.github.smellouk.littlebloom.feature.feeding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
@@ -24,8 +21,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.github.smellouk.littlebloom.core.designsystem.component.LbAdaptivePair
+import io.github.smellouk.littlebloom.core.designsystem.component.LbPickerField
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
-import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
+import io.github.smellouk.littlebloom.core.designsystem.component.lbDatePickerColors
+import io.github.smellouk.littlebloom.core.designsystem.component.lbTimePickerColors
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.feeding_common_cancel
@@ -51,7 +52,7 @@ internal fun TimePickerDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title, modifier = Modifier.semantics { heading() }) },
-        text = { TimePicker(state = pickerState) },
+        text = { TimePicker(state = pickerState, colors = lbTimePickerColors()) },
         confirmButton = {
             LbTextButton(
                 stringResource(Res.string.feeding_common_ok),
@@ -90,7 +91,7 @@ internal fun DatePickerDialogFor(
         },
         dismissButton = { LbTextButton(stringResource(Res.string.feeding_common_cancel), onClick = onDismiss) },
     ) {
-        DatePicker(state = pickerState)
+        DatePicker(state = pickerState, colors = lbDatePickerColors())
     }
 }
 
@@ -111,31 +112,16 @@ internal fun DateTimeFields(
     var pickTime by rememberSaveable { mutableStateOf(false) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
         Text(label, style = MaterialTheme.typography.titleMedium)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
-            verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),
-        ) {
-            OutlinedButton(
-                onClick = { pickDate = true },
-                enabled = enabled,
-                modifier = Modifier.heightIn(min = LbSizes.minTouchTarget),
-            ) {
-                Text(
-                    "${stringResource(Res.string.feeding_common_date)}: ${dayText(date, today)}",
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
-            OutlinedButton(
-                onClick = { pickTime = true },
-                enabled = enabled,
-                modifier = Modifier.heightIn(min = LbSizes.minTouchTarget),
-            ) {
-                Text(
-                    "${stringResource(Res.string.feeding_common_time)}: ${timeText(time)}",
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
-        }
+        val dateLabel = stringResource(Res.string.feeding_common_date)
+        val timeLabel = stringResource(Res.string.feeding_common_time)
+        val dateValue = dayText(date, today)
+        val timeValue = timeText(time)
+        LbAdaptivePair(
+            texts = listOf(dateLabel, timeLabel, dateValue, timeValue).map { it to MaterialTheme.typography.bodyLarge },
+            chrome = 76.dp,
+            first = { LbPickerField(dateLabel, dateValue, { pickDate = true }, it, enabled = enabled) },
+            second = { LbPickerField(timeLabel, timeValue, { pickTime = true }, it, enabled = enabled) },
+        )
     }
     if (pickDate) {
         DatePickerDialogFor(

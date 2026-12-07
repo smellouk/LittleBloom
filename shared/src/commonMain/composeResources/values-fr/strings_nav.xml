@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="nav_home">Accueil</string>
+  <string name="nav_feeding">Repas</string>
+  <string name="nav_symptoms">Journal</string>
+  <string name="nav_growth">Croissance</string>
+  <string name="nav_settings">Réglages</string>
+  <string name="nav_timer_running">Minuteur en cours</string>
+</resources>

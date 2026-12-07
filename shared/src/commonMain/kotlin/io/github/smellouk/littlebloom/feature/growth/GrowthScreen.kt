@@ -22,9 +22,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -60,6 +57,8 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbLoadingState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSectionHeader
+import io.github.smellouk.littlebloom.core.designsystem.component.LbSegment
+import io.github.smellouk.littlebloom.core.designsystem.component.LbSegmentGroup
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimelineRow
@@ -70,8 +69,6 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.model.RecordId
-import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
-import io.github.smellouk.littlebloom.feature.babies.babyAwareTitle
 import io.github.smellouk.littlebloom.feature.growth.common.FAB_CLEARANCE
 import io.github.smellouk.littlebloom.feature.growth.common.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.growth.common.InsetListContent
@@ -273,7 +270,6 @@ internal fun GrowthTabScreen(
                     } else {
                         DesignArt.Growth
                     },
-                    titleContent = babyAwareTitle(title, BabyHeaderMode.SWITCH),
                 )
             }
             insetItem(key = "segments") { TabSegments(tab, onTab) }
@@ -296,14 +292,14 @@ private fun TabSegments(
             GrowthTab.GROWTH to stringResource(Res.string.growth_segment_growth),
             GrowthTab.SLEEP to stringResource(Res.string.growth_segment_sleep),
         )
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(vertical = LbSpacing.s2)) {
-        GrowthTab.entries.forEachIndexed { index, entry ->
-            SegmentedButton(
+    LbSegmentGroup(Modifier.padding(vertical = LbSpacing.s2)) { choiceModifier ->
+        GrowthTab.entries.forEach { entry ->
+            LbSegment(
                 selected = tab == entry,
                 onClick = { onTab(entry) },
-                shape = SegmentedButtonDefaults.itemShape(index, GrowthTab.entries.size),
-                modifier = Modifier.testTag("growth_segment_${entry.name.lowercase()}"),
-            ) { Text(labels.getValue(entry)) }
+                label = labels.getValue(entry),
+                modifier = choiceModifier.testTag("growth_segment_${entry.name.lowercase()}"),
+            )
         }
     }
 }
@@ -324,8 +320,6 @@ private fun LazyListScope.growthContent(
                 title = stringResource(Res.string.growth_empty_title),
                 body = stringResource(Res.string.growth_empty_body),
                 illustration = LbIllustration.EmptyGrowth,
-                actionLabel = stringResource(Res.string.growth_add),
-                onAction = navigation.onAddMeasurement,
             )
         }
         return
@@ -364,6 +358,7 @@ private fun GrowthChartCard(
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shadowElevation = LittleBloomTheme.cardElevation,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(LbSpacing.s4), verticalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {

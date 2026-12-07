@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.smellouk.littlebloom.core.designsystem.component.LbBabyAvatar
+import io.github.smellouk.littlebloom.core.designsystem.component.LbPickerField
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
@@ -54,7 +55,6 @@ import io.github.smellouk.littlebloom.feature.growth.common.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.growth.common.FileCopy
 import io.github.smellouk.littlebloom.feature.growth.common.InfoNote
 import io.github.smellouk.littlebloom.feature.growth.common.LbFormats
-import io.github.smellouk.littlebloom.feature.growth.common.PickerButton
 import io.github.smellouk.littlebloom.feature.growth.common.exposeTestTags
 import io.github.smellouk.littlebloom.feature.growth.common.fill
 import io.github.smellouk.littlebloom.feature.growth.common.rememberLbFormats
@@ -220,13 +220,13 @@ internal fun ExportScreen(
                 verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
                 maxItemsInEachRow = if (largeText) 1 else 2,
             ) {
-                PickerButton(
+                LbPickerField(
                     stringResource(Res.string.export_from),
                     formats.dateLong(state.from),
                     onClick = { picking = "from" },
                     modifier = Modifier.weight(1f),
                 )
-                PickerButton(
+                LbPickerField(
                     stringResource(Res.string.export_to),
                     formats.dateLong(state.to),
                     onClick = { picking = "to" },

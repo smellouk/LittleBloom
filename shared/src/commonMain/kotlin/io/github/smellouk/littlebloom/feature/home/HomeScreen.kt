@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.feature.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -29,24 +31,29 @@ import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
 import io.github.smellouk.littlebloom.core.designsystem.component.DesignMasthead
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChevron
+import io.github.smellouk.littlebloom.core.designsystem.component.LbIconBubble
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNotMedicalDeviceLink
-import io.github.smellouk.littlebloom.core.designsystem.component.LbReminderRow
+import io.github.smellouk.littlebloom.core.designsystem.component.LbReminderCard
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
+import io.github.smellouk.littlebloom.core.designsystem.component.RevealTarget
 import io.github.smellouk.littlebloom.core.designsystem.component.formatTimer
 import io.github.smellouk.littlebloom.core.designsystem.component.keepMastheadAttached
 import io.github.smellouk.littlebloom.core.designsystem.component.lbIsLargeFontScale
+import io.github.smellouk.littlebloom.core.designsystem.component.rememberRevealSource
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
+import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
+import io.github.smellouk.littlebloom.core.designsystem.theme.LbResolvedTheme
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
-import io.github.smellouk.littlebloom.feature.babies.BabySwapButton
-import io.github.smellouk.littlebloom.feature.babies.homeBabyTitle
 import io.github.smellouk.littlebloom.feature.feeding.FeatureTopBar
+import io.github.smellouk.littlebloom.feature.feeding.FeedingTimerCard
 import io.github.smellouk.littlebloom.feature.feeding.dateTimeText
 import io.github.smellouk.littlebloom.feature.feeding.durationText
 import io.github.smellouk.littlebloom.feature.feeding.lastFinishedText
 import io.github.smellouk.littlebloom.feature.feeding.sideText
 import io.github.smellouk.littlebloom.feature.feeding.sidesText
+import io.github.smellouk.littlebloom.feature.feeding.timeText
 import io.github.smellouk.littlebloom.feature.reminders.ReminderLine
 import io.github.smellouk.littlebloom.feature.reminders.reminderContent
 import io.github.smellouk.littlebloom.feature.reminders.whenText
@@ -72,6 +79,8 @@ import io.github.smellouk.littlebloom.resources.home_running_strip_no_side
 import io.github.smellouk.littlebloom.resources.home_running_strip_paused
 import io.github.smellouk.littlebloom.resources.home_title
 import io.github.smellouk.littlebloom.resources.home_view_timer
+import io.github.smellouk.littlebloom.resources.lake_last_question
+import io.github.smellouk.littlebloom.resources.lake_last_time
 import io.github.smellouk.littlebloom.resources.studio_age_old
 import io.github.smellouk.littlebloom.resources.studio_baby_day
 import org.jetbrains.compose.resources.pluralStringResource
@@ -119,7 +128,6 @@ fun HomeScreen(
                 artwork = DesignArt.Family,
                 artworkScrollState = scrollState,
                 onEmergency = { onAction(HomeAction.OpenEmergency) },
-                actions = { BabySwapButton() },
             )
         },
         bottomBar = {
@@ -157,29 +165,49 @@ fun HomeScreen(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .keepMastheadAttached()
+                .then(
+                    if (LittleBloomTheme.resolvedTheme == LbResolvedTheme.Light) {
+                        Modifier.background(
+                            Brush.verticalGradient(
+                                listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.surface),
+                            ),
+                        )
+                    } else {
+                        Modifier.background(MaterialTheme.colorScheme.surface)
+                    },
+                ).keepMastheadAttached()
                 .verticalScroll(scrollState),
         ) {
             val baby = state.babyName
-            DesignMasthead(
-                art = DesignArt.Family,
-                title =
-                    if (baby ==
-                        null
-                    ) {
-                        stringResource(Res.string.home_title)
-                    } else {
-                        stringResource(Res.string.studio_baby_day, baby)
-                    },
-                subtitle = state.babyAge?.let { stringResource(Res.string.studio_age_old, ageText(it)) },
-                detail = homeBabyTitle(),
-            )
+            val age = state.babyAge?.let { stringResource(Res.string.studio_age_old, ageText(it)) }
+            Column(verticalArrangement = Arrangement.spacedBy(if (!lbIsLargeFontScale()) (-18).dp else 0.dp)) {
+                DesignMasthead(
+                    art = DesignArt.Family,
+                    title =
+                        baby?.let { stringResource(Res.string.studio_baby_day, it) }
+                            ?: stringResource(Res.string.home_title),
+                    subtitle = age,
+                )
+                Surface(
+                    Modifier.fillMaxWidth().padding(horizontal = LbSpacing.s4),
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    shadowElevation = LittleBloomTheme.cardElevation,
+                ) {
+                    Column(Modifier.padding(horizontal = LbSpacing.s4, vertical = LbSpacing.s2)) {
+                        LastFeed(state, onAction)
+                    }
+                }
+            }
             Column(
-                Modifier.padding(horizontal = LbSpacing.screenPaddingCompact, vertical = LbSpacing.s2),
+                Modifier.padding(horizontal = LbSpacing.screenPaddingCompact, vertical = LbSpacing.s3),
                 verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
             ) {
-                LastFeed(state, onAction)
-                FeedingShortcut(state.running != null, onAction)
+                if (state.running != null) {
+                    FeedingTimerCard(state.running, onAction = { onAction(HomeAction.Timer(it)) })
+                } else {
+                    FeedingShortcut(onAction)
+                }
                 RecordSomething(state, onAction)
                 HomeReminderRow(state, onAction)
                 TodaySummary(state, onAction)
@@ -236,9 +264,10 @@ private fun RunningStrip(
             else -> stringResource(Res.string.home_running_strip, sideText(side), elapsed)
         }
     val large = lbIsLargeFontScale()
+    val source = rememberRevealSource()
     Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().testTag(tag),
+        onClick = { source.switchTo(RevealTarget.Baby(strip.babyId), onClick) },
+        modifier = source.modifier.fillMaxWidth().testTag(tag),
         color = feeding.container,
         contentColor = feeding.onContainer,
     ) {
@@ -304,6 +333,7 @@ private fun LastFeed(
             .padding(vertical = LbSpacing.s3),
         verticalArrangement = Arrangement.spacedBy(LbSpacing.s1),
     ) {
+        Text(stringResource(Res.string.lake_last_question), style = MaterialTheme.typography.titleLarge)
         if (last == null) {
             Text(
                 stringResource(if (running) Res.string.home_feeding_no_previous else Res.string.home_feeding_none),
@@ -315,6 +345,12 @@ private fun LastFeed(
         // While a feed runs the strip describes the present; this card stays the factual past.
         val headline =
             when {
+                last.sinceStart >= 1.minutes ->
+                    stringResource(
+                        Res.string.lake_last_time,
+                        timeText(last.startedAt.time),
+                        durationText(last.sinceStart),
+                    )
                 running -> stringResource(Res.string.home_previous_feed, dateTimeText(last.startedAt, state.today))
                 last.sinceStart < 1.minutes -> stringResource(Res.string.home_last_feed_started_just_now)
                 else -> stringResource(Res.string.home_last_feed_started_ago, durationText(last.sinceStart))
@@ -323,6 +359,7 @@ private fun LastFeed(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
         ) {
+            LbIconBubble(LbRecordType.Feeding, size = 32.dp)
             Text(
                 headline,
                 // titleMedium keeps "Last feed started 2 h 10 min ago" on one line at 360 dp.
@@ -380,10 +417,9 @@ private fun HomeReminderRow(
                 listOf(stringResource(Res.string.home_reminder_paused, whenText(line.until, state.today)))
             else -> content.lines
         }
-    LbReminderRow(
+    LbReminderCard(
         content.copy(lines = lines, actionLabel = null, onAction = null),
         onClick = { onAction(HomeAction.OpenReminderSettings) },
         modifier = Modifier.testTag(HomeTestTags.REMINDER_ROW),
-        horizontalInset = 0.dp,
     )
 }

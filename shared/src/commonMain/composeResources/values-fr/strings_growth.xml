@@ -1,0 +1,88 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="c_emergency">Urgence</string>
+  <string name="c_emergency_description">Informations d’urgence</string>
+  <string name="c_back">Retour</string>
+  <string name="c_ok">OK</string>
+  <string name="c_cancel">Annuler</string>
+  <string name="c_save">Enregistrer</string>
+  <string name="c_delete">Supprimer</string>
+  <string name="c_edit">Modifier</string>
+  <string name="c_undo">Annuler l’action</string>
+  <string name="c_more_options">Plus d’options</string>
+  <string name="c_more_options_for">Plus d’options pour %1$s</string>
+  <string name="c_date">Date</string>
+  <string name="c_time">Heure</string>
+  <string name="c_today">Aujourd’hui</string>
+  <string name="c_yesterday">Hier</string>
+  <string name="c_decimal_separator">,</string>
+  <string name="c_date_short">%1$s %2$s</string>
+  <string name="c_date_long">%1$s %2$s %3$s</string>
+  <string name="c_date_weekday">%1$s, %2$s</string>
+  <string name="c_duration_hm">%1$s h %2$s min</string>
+  <string name="c_duration_m">%1$s min</string>
+  <string-array name="c_months_short">
+    <item>janv.</item>
+    <item>févr.</item>
+    <item>mars</item>
+    <item>avr.</item>
+    <item>mai</item>
+    <item>juin</item>
+    <item>juil.</item>
+    <item>août</item>
+    <item>sept.</item>
+    <item>oct.</item>
+    <item>nov.</item>
+    <item>déc.</item>
+  </string-array>
+  <string-array name="c_weekdays_short">
+    <item>lun.</item>
+    <item>mar.</item>
+    <item>mer.</item>
+    <item>jeu.</item>
+    <item>ven.</item>
+    <item>sam.</item>
+    <item>dim.</item>
+  </string-array>
+  <string name="growth_title">Croissance</string>
+  <string name="growth_segment_growth">Croissance</string>
+  <string name="growth_segment_sleep">Sommeil</string>
+  <string name="growth_add">Ajouter une mesure</string>
+  <string name="growth_add_title">Nouvelle mesure</string>
+  <string name="growth_edit_title">Modifier la mesure</string>
+  <string name="growth_metric_weight">Poids</string>
+  <string name="growth_metric_length">Taille</string>
+  <string name="growth_metric_head">Périmètre crânien</string>
+  <string name="growth_measurements">Mesures</string>
+  <string name="growth_empty_title">Aucune mesure enregistrée.</string>
+  <string name="growth_empty_body">Ajoutez une première mesure pour afficher le graphique.</string>
+  <string name="growth_no_metric_values">Aucune valeur enregistrée pour cette mesure.</string>
+  <string name="growth_chart_single">Une seule valeur pour le moment. La courbe apparaîtra à la prochaine mesure.</string>
+  <string name="growth_birth">Naissance</string>
+  <string name="growth_change_since">%1$s depuis le %2$s</string>
+  <string name="growth_deleted">Mesure supprimée</string>
+  <string name="growth_unit_kg">kg</string>
+  <string name="growth_unit_g">g</string>
+  <string name="growth_unit_cm">cm</string>
+  <string name="growth_field_weight">Poids</string>
+  <string name="growth_field_length">Taille</string>
+  <string name="growth_field_head">Périmètre crânien</string>
+  <string name="growth_field_note">Note (facultatif)</string>
+  <string name="growth_hint_one_value">Renseignez au moins une valeur.</string>
+  <string name="growth_error_no_value">Saisissez au moins une valeur.</string>
+  <string name="growth_error_number">Saisissez un nombre, par exemple 4,21</string>
+  <string name="growth_error_range_weight">Vérifiez la valeur : l’application accepte de 0,3 à 30 kg.</string>
+  <string name="growth_error_range_length">Vérifiez la valeur : l’application accepte de 20 à 130 cm.</string>
+  <string name="growth_error_range_head">Vérifiez la valeur : l’application accepte de 20 à 70 cm.</string>
+  <string name="growth_error_future">Cette date est dans le futur.</string>
+  <string name="growth_delete_title">Supprimer cette mesure ?</string>
+  <string name="growth_delete_text">La mesure sera retirée de la liste et du graphique.</string>
+  <string name="growth_row_weight">Poids : %1$s</string>
+  <string name="growth_row_length">Taille : %1$s</string>
+  <string name="growth_row_head">Périmètre crânien : %1$s</string>
+  <string name="growth_chart_hint">Touchez un point pour afficher sa date et sa valeur.</string>
+  <string name="growth_chart_point">%1$s: %2$s</string>
+  <string name="growth_table_show">Afficher les mesures sous forme de tableau</string>
+  <string name="growth_table_hide">Masquer le tableau</string>
+  <string name="growth_table_date">Date</string>
+</resources>

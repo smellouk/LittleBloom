@@ -73,4 +73,16 @@
     <string name="home_reminder_not_set_up">Reminders not set up · Set up</string>
     <string name="home_reminder_off">Reminders off</string>
     <string name="home_reminder_paused">Reminders paused until %1$s</string>
+    <string name="lake_last_question">When was the last feed?</string>
+    <string name="lake_last_time">%1$s · %2$s ago</string>
+    <string name="lake_running">Feeding in progress</string>
+    <string name="lake_paused">Feeding paused</string>
+    <string name="lake_weight">Weight</string>
+    <string name="lake_sleep">Sleep</string>
+    <string name="lake_diaper">Diaper</string>
+    <string name="lake_note">Note</string>
+    <string name="lake_quick_access">Quick access</string>
+    <string name="lake_screen_on">Screen stays on</string>
+    <string name="lake_history">History</string>
+    <string name="lake_learn">Learn</string>
 </resources>

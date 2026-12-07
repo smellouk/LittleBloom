@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="onboarding_step">الخطوة %1$d من %2$d</string>
+  <string name="onboarding_welcome_title">مرحبًا بك في Little Bloom</string>
+  <string name="onboarding_welcome_body">سجّل الرضعات وتغيير الحفاض والنوم والنمو وملاحظاتك.</string>
+  <string name="onboarding_welcome_offline">يعمل دون اتصال بالإنترنت وتبقى سجلاتك على هذا الهاتف.</string>
+  <string name="onboarding_get_started">البدء</string>
+  <string name="onboarding_disclaimer_title">دعم إضافي للرعاية اليومية، وليس تطبيقًا طبيًا</string>
+  <string name="onboarding_disclaimer_understand">فهمت</string>
+  <string name="onboarding_terms_title">شروط الاستخدام وإشعار الخصوصية</string>
+  <string name="onboarding_terms_intro">بالمتابعة توافق على شروط الاستخدام وتقرّ بالاطلاع على إشعار الخصوصية.</string>
+  <string name="onboarding_terms_later">يمكنك قراءتهما في أي وقت ضمن الإعدادات ثم معلومات التطبيق والمعلومات القانونية.</string>
+  <string name="onboarding_terms_title_short">شروط الاستخدام</string>
+  <string-array name="onboarding_terms_bullets">
+    <item>مجاني ومفتوح المصدر ويُقدَّم كما هو</item>
+    <item>غير مخصّص للاستخدام الطبي</item>
+    <item>احتفظ بنسخة احتياطية من سجلاتك</item>
+    <item>قد تمنع إعدادات الهاتف وصول التذكيرات</item>
+  </string-array>
+  <string name="onboarding_read_terms">قراءة الشروط</string>
+  <string name="onboarding_privacy_title">إشعار الخصوصية</string>
+  <string-array name="onboarding_privacy_bullets">
+    <item>لا حسابات ولا خوادم</item>
+    <item>تبقى سجلاتك على هذا الهاتف إلا إذا صدّرتها أو نسختها احتياطيًا</item>
+    <item>تُرسَل تقارير الأعطال فقط إذا فعّلت هذا الخيار</item>
+  </string-array>
+  <string name="onboarding_read_privacy">قراءة إشعار الخصوصية</string>
+  <string name="onboarding_terms_accept">الموافقة والمتابعة</string>
+  <string name="onboarding_profile_title">عن طفلك</string>
+  <string name="onboarding_profile_body">أدخل الاسم وتاريخ الميلاد. يمكنك تعديلهما لاحقًا في الإعدادات.</string>
+  <string name="onboarding_finish">الحفظ والبدء</string>
+</resources>

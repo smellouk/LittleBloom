@@ -3,7 +3,9 @@ package io.github.smellouk.littlebloom.feature.emergency
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LB_SMALL_DEVICE_QUALIFIERS
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotLocale
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotTest
+import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotTheme
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.captureThemed
+import io.github.smellouk.littlebloom.core.model.CareCountry
 import io.github.smellouk.littlebloom.core.model.LegalDocument
 import io.github.smellouk.littlebloom.feature.legal.AppLanguage
 import io.github.smellouk.littlebloom.feature.legal.LegalMarkdown
@@ -33,6 +35,18 @@ class EmergencyScreenshotTest : LbScreenshotTest() {
             mapOf(
                 AppLanguage.EN to
                     listOf("serious difficulty breathing", "pauses in breathing", "blue or grey lips or skin"),
+                AppLanguage.FR to
+                    listOf(
+                        "de grandes difficultés à respirer",
+                        "des pauses respiratoires",
+                        "une coloration bleue ou grise des lèvres ou de la peau",
+                    ),
+                AppLanguage.AR to
+                    listOf(
+                        "صعوبة شديدة في التنفّس",
+                        "توقّف التنفّس لفترات",
+                        "ازرقاق الشفتين أو الجلد أو تحوّل لونهما إلى الرمادي",
+                    ),
                 AppLanguage.DE to listOf("starke Atemnot", "Atempausen", "blaue oder graue Lippen bzw. Haut"),
             )
         expected.forEach { (language, signs) ->
@@ -57,6 +71,18 @@ class EmergencyScreenshotTest : LbScreenshotTest() {
         }
 
     /** Worst case (DESIGN_SYSTEM.md §10): DE at 200 % on 360 × 640 dp — Call 112 stays pinned. */
+    @Test
+    fun internationalCountryPicker() =
+        captureThemed(
+            "emergency/local_service",
+            themes = listOf(LbScreenshotTheme.Light),
+            locales = listOf(LbScreenshotLocale.FR, LbScreenshotLocale.AR),
+            fontScales = listOf(1f),
+            padding = 0,
+        ) {
+            EmergencyScreen(state(true).copy(country = CareCountry.FRANCE), {}, {}, {})
+        }
+
     @Test
     fun smallDevice() =
         captureThemed(

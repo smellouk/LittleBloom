@@ -16,7 +16,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -179,12 +178,12 @@ private fun AlarmButtons(
             texts = listOf(snooze to labelStyle, dismiss to labelStyle),
             chrome = LbSpacing.s6 * 2,
             first = { m ->
-                OutlinedAlarmButton(snooze, enabled, m.testTag(ReminderTestTags.ALARM_SNOOZE)) {
+                SecondaryAlarmButton(snooze, enabled, m.testTag(ReminderTestTags.ALARM_SNOOZE)) {
                     onAction(ReminderAlarmAction.Snooze)
                 }
             },
             second = { m ->
-                OutlinedAlarmButton(dismiss, enabled, m.testTag(ReminderTestTags.ALARM_DISMISS)) {
+                SecondaryAlarmButton(dismiss, enabled, m.testTag(ReminderTestTags.ALARM_DISMISS)) {
                     onAction(ReminderAlarmAction.Dismiss)
                 }
             },
@@ -229,13 +228,13 @@ private fun TonalAlarmButton(
 }
 
 @Composable
-private fun OutlinedAlarmButton(
+private fun SecondaryAlarmButton(
     text: String,
     enabled: Boolean,
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    OutlinedButton(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = AlarmButtonHeight)) {
+    FilledTonalButton(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = AlarmButtonHeight)) {
         ButtonLabel(text)
     }
 }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,14 +24,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import io.github.smellouk.littlebloom.LocalScreenKeptOn
 import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
 import io.github.smellouk.littlebloom.core.designsystem.component.DesignMasthead
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationRow
-import io.github.smellouk.littlebloom.core.designsystem.component.LbRunningChip
+import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
+import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
@@ -37,8 +39,8 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbTimerDisplay
 import io.github.smellouk.littlebloom.core.designsystem.component.keepMastheadAttached
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
-import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
-import io.github.smellouk.littlebloom.feature.babies.babyAwareTitle
+import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.feature.reminders.ReminderDeliveryBanner
 import io.github.smellouk.littlebloom.feature.reminders.ReminderStatusCard
 import io.github.smellouk.littlebloom.resources.Res
@@ -48,16 +50,17 @@ import io.github.smellouk.littlebloom.resources.feeding_common_note
 import io.github.smellouk.littlebloom.resources.feeding_long_running
 import io.github.smellouk.littlebloom.resources.feeding_note_saved_hint
 import io.github.smellouk.littlebloom.resources.feeding_open_history
+import io.github.smellouk.littlebloom.resources.feeding_pause
+import io.github.smellouk.littlebloom.resources.feeding_resume
 import io.github.smellouk.littlebloom.resources.feeding_started_at
-import io.github.smellouk.littlebloom.resources.feeding_status_paused
-import io.github.smellouk.littlebloom.resources.feeding_status_running
-import io.github.smellouk.littlebloom.resources.feeding_status_running_no_side
+import io.github.smellouk.littlebloom.resources.feeding_stop_and_save
 import io.github.smellouk.littlebloom.resources.feeding_summary_today
-import io.github.smellouk.littlebloom.resources.feeding_timer_description
-import io.github.smellouk.littlebloom.resources.feeding_timer_description_no_side
-import io.github.smellouk.littlebloom.resources.feeding_timer_description_paused
+import io.github.smellouk.littlebloom.resources.feeding_switch_to_left
+import io.github.smellouk.littlebloom.resources.feeding_switch_to_right
 import io.github.smellouk.littlebloom.resources.feeding_title
-import io.github.smellouk.littlebloom.resources.feeding_total_time
+import io.github.smellouk.littlebloom.resources.lake_paused
+import io.github.smellouk.littlebloom.resources.lake_running
+import io.github.smellouk.littlebloom.resources.lake_screen_on
 import io.github.smellouk.littlebloom.resources.redesign_feeding_intro
 import io.github.smellouk.littlebloom.resources.redesign_hide_summary
 import io.github.smellouk.littlebloom.resources.redesign_show_summary
@@ -77,22 +80,14 @@ fun FeedingScreen(
         modifier = modifier,
         topBar = {
             FeatureTopBar(
-                title = null,
-                artwork = DesignArt.Night,
+                title = if (running != null) stringResource(Res.string.feeding_title) else null,
+                artwork = if (running != null) null else DesignArt.Night,
                 artworkScrollState = scrollState,
                 onEmergency = { onAction(FeedingAction.OpenEmergency) },
             )
         },
         bottomBar = {
-            if (running != null) {
-                FeedingControlsBar(
-                    side = running.side,
-                    paused = running.paused,
-                    onSwitch = { onAction(FeedingAction.SwitchSide) },
-                    onPauseResume = { onAction(FeedingAction.PauseResume) },
-                    onStop = { onAction(FeedingAction.Stop) },
-                )
-            } else {
+            if (running == null) {
                 FeedingStartBar(state.suggestedSide?.opposite, onStart = { onAction(FeedingAction.Start(it)) })
             }
         },
@@ -106,16 +101,18 @@ fun FeedingScreen(
                 .verticalScroll(scrollState),
         ) {
             val title = stringResource(Res.string.feeding_title)
-            DesignMasthead(
-                title = title,
-                art = DesignArt.Night,
-                titleContent = babyAwareTitle(title, BabyHeaderMode.SWITCH),
-            )
+            if (running == null) {
+                DesignMasthead(
+                    title = title,
+                    art = DesignArt.Night,
+                )
+            }
             Column(
                 Modifier.padding(horizontal = LbSpacing.screenPaddingCompact, vertical = LbSpacing.s4),
                 verticalArrangement = Arrangement.spacedBy(LbSpacing.cardGap),
             ) {
                 if (running != null) {
+                    FeedingTimerCard(running, onAction)
                     RunningTimerContent(running, state.note, onAction)
                 } else {
                     Text(stringResource(Res.string.redesign_feeding_intro), style = MaterialTheme.typography.bodyLarge)
@@ -142,36 +139,6 @@ private fun RunningTimerContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(LbSpacing.s4),
     ) {
-        val side = running.side
-        val status =
-            when {
-                running.paused -> stringResource(Res.string.feeding_status_paused)
-                side == null -> stringResource(Res.string.feeding_status_running_no_side)
-                else -> stringResource(Res.string.feeding_status_running, sideText(side))
-            }
-        LbRunningChip(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-        val totalText = spokenDurationText(running.total)
-        LbTimerDisplay(
-            elapsed = running.total,
-            contentDescription =
-                when {
-                    running.paused ->
-                        stringResource(Res.string.feeding_timer_description_paused, totalText)
-                    side == null -> stringResource(Res.string.feeding_timer_description_no_side, totalText)
-                    else -> stringResource(Res.string.feeding_timer_description, sideText(side), totalText)
-                },
-        )
-        Text(
-            stringResource(Res.string.feeding_total_time),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        FeedingSideButtons(running, onSelectSide = { onAction(FeedingAction.SelectSide(it)) })
-        Text(
-            stringResource(Res.string.feeding_started_at, timeText(running.startedAt)),
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.fillMaxWidth(),
-        )
         if (running.longRunning && !running.paused) {
             Text(
                 stringResource(Res.string.feeding_long_running),
@@ -201,6 +168,94 @@ private fun RunningTimerContent(
                     modifier = Modifier.testTag(FeedingTestTags.ADD_NOTE),
                 )
             }
+        }
+    }
+}
+
+@Composable
+internal fun FeedingTimerCard(
+    running: RunningFeedingUi,
+    onAction: (FeedingAction) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val pause = stringResource(if (running.paused) Res.string.feeding_resume else Res.string.feeding_pause)
+    val stop = stringResource(Res.string.feeding_stop_and_save)
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = colors.surfaceContainerLow,
+        shadowElevation = LittleBloomTheme.cardElevation,
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(LbSpacing.s4),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    stringResource(if (running.paused) Res.string.lake_paused else Res.string.lake_running),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (LocalScreenKeptOn.current) {
+                    Surface(shape = MaterialTheme.shapes.large, color = colors.secondaryContainer) {
+                        Text(
+                            stringResource(Res.string.lake_screen_on),
+                            Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.onSecondaryContainer,
+                        )
+                    }
+                }
+            }
+            LbTimerDisplay(running.total, spokenDurationText(running.total))
+            FeedingSideButtons(running, onSelectSide = { onAction(FeedingAction.SelectSide(it)) })
+            Text(
+                stringResource(Res.string.feeding_started_at, timeText(running.startedAt)),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (running.side != null) {
+                val switch =
+                    stringResource(
+                        if (running.side ==
+                            BreastSide.LEFT
+                        ) {
+                            Res.string.feeding_switch_to_right
+                        } else {
+                            Res.string.feeding_switch_to_left
+                        },
+                    )
+                AdaptivePair(
+                    texts = listOf(switch, pause).map { it to MaterialTheme.typography.labelLarge },
+                    chrome = LbSpacing.s6 * 2 + 28.dp,
+                    first = { m ->
+                        LbSecondaryButton(
+                            text = switch,
+                            onClick = { onAction(FeedingAction.SwitchSide) },
+                            icon = LbIcons.SwitchSide,
+                            modifier = m.testTag(FeedingTestTags.SWITCH_SIDE),
+                        )
+                    },
+                    second = { m ->
+                        LbSecondaryButton(
+                            text = pause,
+                            onClick = { onAction(FeedingAction.PauseResume) },
+                            icon = if (running.paused) LbIcons.Resume else LbIcons.Pause,
+                            modifier = m.testTag(FeedingTestTags.PAUSE_RESUME),
+                        )
+                    },
+                )
+            }
+            LbPrimaryButton(
+                text = stop,
+                onClick = { onAction(FeedingAction.Stop) },
+                icon = LbIcons.Stop,
+                modifier = Modifier.testTag(FeedingTestTags.STOP),
+            )
         }
     }
 }

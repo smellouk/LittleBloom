@@ -5,17 +5,22 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
+import io.github.smellouk.littlebloom.core.designsystem.component.RevealTarget
+import io.github.smellouk.littlebloom.core.designsystem.component.SelectionReveal
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.platform.PendingAppIntent
 import io.github.smellouk.littlebloom.feature.legal.ReacceptanceFlow
 import io.github.smellouk.littlebloom.feature.onboarding.AppAction
@@ -25,6 +30,8 @@ import io.github.smellouk.littlebloom.feature.onboarding.OnboardingFlow
 import io.github.smellouk.littlebloom.feature.reminders.ReminderAlarmGate
 import io.github.smellouk.littlebloom.navigation.LittleBloomNavHost
 import org.koin.compose.viewmodel.koinViewModel
+
+internal val LocalScreenKeptOn = staticCompositionLocalOf { false }
 
 /**
  * App root: applies the theme from settings and gates the content — onboarding until it is done,
@@ -43,47 +50,53 @@ fun App(onSystemBarAppearance: (Boolean?) -> Unit = {}) {
     val openLiveTimer by PendingAppIntent.openFeedingTimer.collectAsStateWithLifecycle()
     var openFeedingRequest by remember { mutableIntStateOf(0) }
     LittleBloomTheme(themeMode = state.themeMode, visualDesign = state.visualDesign) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .then(if (keepAwake) Modifier.keepScreenOn() else Modifier)
-                .background(MaterialTheme.colorScheme.surface)
-                .testTagsAsResourceIds(),
-        ) {
-            when (state.gate) {
-                // Settings load from local storage within a frame; show only the surface meanwhile.
-                AppGate.LOADING -> Unit
-                AppGate.ONBOARDING -> OnboardingFlow()
-                AppGate.REACCEPTANCE ->
-                    ReacceptanceFlow(
-                        onRecordFeeding = { viewModel.onAction(AppAction.RecordFeedingFirst) },
-                    )
-                AppGate.MAIN ->
-                    LittleBloomNavHost(
-                        startPage = state.startPage,
-                        feedingRunning = state.feedingRunning,
-                        sleepRunning = state.sleepRunning,
-                        openFeedingRequest = if (openLiveTimer) 1 else openFeedingRequest,
-                        onFeedingRequestHandled = {
-                            openFeedingRequest = 0
-                            PendingAppIntent.feedingTimerOpened()
-                        },
-                    )
+        CompositionLocalProvider(LocalScreenKeptOn provides keepAwake) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .then(if (keepAwake) Modifier.keepScreenOn() else Modifier)
+                    .background(MaterialTheme.colorScheme.surface)
+                    .testTagsAsResourceIds(),
+            ) {
+                when (state.gate) {
+                    // Settings load from local storage within a frame; show only the surface meanwhile.
+                    AppGate.LOADING -> Unit
+                    AppGate.ONBOARDING ->
+                        SelectionReveal(
+                            setOf(RevealTarget.Mode(state.themeMode), RevealTarget.Design(state.visualDesign)),
+                        ) { OnboardingFlow() }
+                    AppGate.REACCEPTANCE ->
+                        ReacceptanceFlow(
+                            onRecordFeeding = { viewModel.onAction(AppAction.RecordFeedingFirst) },
+                        )
+                    AppGate.MAIN ->
+                        LittleBloomNavHost(
+                            theme = BabyTheme(state.visualDesign, state.themeMode),
+                            startPage = state.startPage,
+                            feedingRunning = state.feedingRunning,
+                            sleepRunning = state.sleepRunning,
+                            openFeedingRequest = if (openLiveTimer) 1 else openFeedingRequest,
+                            onFeedingRequestHandled = {
+                                openFeedingRequest = 0
+                                PendingAppIntent.feedingTimerOpened()
+                            },
+                        )
+                }
+                ReminderAlarmGate(
+                    appMode = state.themeMode,
+                    onSystemBarAppearance = onSystemBarAppearance,
+                    onFeedingStarted = {
+                        // Outside main (re-acceptance) the running feeding opens main on the Feeding tab.
+                        if (state.gate ==
+                            AppGate.MAIN
+                        ) {
+                            openFeedingRequest++
+                        } else {
+                            viewModel.onAction(AppAction.RecordFeedingFirst)
+                        }
+                    },
+                )
             }
-            ReminderAlarmGate(
-                appMode = state.themeMode,
-                onSystemBarAppearance = onSystemBarAppearance,
-                onFeedingStarted = {
-                    // Outside main (re-acceptance) the running feeding opens main on the Feeding tab.
-                    if (state.gate ==
-                        AppGate.MAIN
-                    ) {
-                        openFeedingRequest++
-                    } else {
-                        viewModel.onAction(AppAction.RecordFeedingFirst)
-                    }
-                },
-            )
         }
     }
 }

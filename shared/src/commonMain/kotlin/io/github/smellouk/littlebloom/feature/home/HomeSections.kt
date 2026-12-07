@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,13 +28,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
-import io.github.smellouk.littlebloom.core.designsystem.component.DesignImage
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChevron
+import io.github.smellouk.littlebloom.core.designsystem.component.LbIconBubble
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
-import io.github.smellouk.littlebloom.core.designsystem.component.lbInteractiveBorder
 import io.github.smellouk.littlebloom.core.designsystem.component.lbIsLargeFontScale
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
+import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
+import io.github.smellouk.littlebloom.core.designsystem.theme.LbResolvedTheme
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
@@ -69,18 +69,18 @@ import io.github.smellouk.littlebloom.resources.home_stat_diapers
 import io.github.smellouk.littlebloom.resources.home_stat_diapers_value
 import io.github.smellouk.littlebloom.resources.home_stat_weight
 import io.github.smellouk.littlebloom.resources.home_stat_weight_value
-import io.github.smellouk.littlebloom.resources.home_tile_diaper
-import io.github.smellouk.littlebloom.resources.home_tile_observation
 import io.github.smellouk.littlebloom.resources.home_tile_sleep_running
-import io.github.smellouk.littlebloom.resources.home_tile_sleep_start
 import io.github.smellouk.littlebloom.resources.home_tile_sleep_stop
 import io.github.smellouk.littlebloom.resources.home_today
-import io.github.smellouk.littlebloom.resources.home_view_timer
 import io.github.smellouk.littlebloom.resources.home_weight_none_add
 import io.github.smellouk.littlebloom.resources.home_weight_with_day
 import io.github.smellouk.littlebloom.resources.home_whats_new_all
 import io.github.smellouk.littlebloom.resources.home_whats_new_got_it
 import io.github.smellouk.littlebloom.resources.home_whats_new_title
+import io.github.smellouk.littlebloom.resources.lake_diaper
+import io.github.smellouk.littlebloom.resources.lake_note
+import io.github.smellouk.littlebloom.resources.lake_sleep
+import io.github.smellouk.littlebloom.resources.lake_weight
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
@@ -111,23 +111,21 @@ internal fun SectionLabel(
     }
 }
 
-/** One outlined surface whose rows are separated by dividers (instead of a card per value). */
+/** Show each record in its own card. */
 @Composable
 internal fun RowGroup(
     modifier: Modifier = Modifier,
     rows: List<@Composable () -> Unit>,
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = lbInteractiveBorder(),
-    ) {
-        Column {
-            rows.forEachIndexed { index, row ->
-                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                row()
-            }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
+        rows.forEach { row ->
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                shadowElevation = LittleBloomTheme.cardElevation,
+                content = row,
+            )
         }
     }
 }
@@ -143,6 +141,7 @@ internal fun ValueRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     valueIsPlaceholder: Boolean = false,
+    recordType: LbRecordType? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val valueStyle =
@@ -159,7 +158,8 @@ internal fun ValueRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
     ) {
-        if (lbIsLargeFontScale() || value == null) {
+        if (recordType != null && !lbIsLargeFontScale()) LbIconBubble(recordType, size = 38.dp)
+        if (lbIsLargeFontScale() || value == null || recordType != null) {
             Column(Modifier.weight(1f)) {
                 Text(label, style = MaterialTheme.typography.bodyLarge)
                 if (value != null) Text(value, style = valueStyle, color = valueColor)
@@ -176,14 +176,11 @@ internal fun ValueRow(
 // --- Record something ---------------------------------------------------------------------------
 
 @Composable
-internal fun FeedingShortcut(running: Boolean, onAction: (HomeAction) -> Unit) {
+internal fun FeedingShortcut(onAction: (HomeAction) -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        onClick = { onAction(if (running) HomeAction.OpenFeeding else HomeAction.StartFeeding) },
-        modifier =
-            Modifier.fillMaxWidth().testTag(
-                if (running) "home_return_to_feeding" else HomeTestTags.START_FEEDING,
-            ),
+        onClick = { onAction(HomeAction.StartFeeding) },
+        modifier = Modifier.fillMaxWidth().testTag(HomeTestTags.START_FEEDING),
         shape = MaterialTheme.shapes.medium,
         color = colors.primary,
         contentColor = colors.onPrimary,
@@ -198,7 +195,7 @@ internal fun FeedingShortcut(running: Boolean, onAction: (HomeAction) -> Unit) {
         ) {
             Icon(LbIcons.Feeding, contentDescription = null)
             Text(
-                stringResource(if (running) Res.string.home_view_timer else Res.string.home_start_feeding),
+                stringResource(Res.string.home_start_feeding),
                 Modifier.weight(1f),
                 style = MaterialTheme.typography.titleMedium,
             )
@@ -215,7 +212,7 @@ internal fun RecordSomething(state: HomeUiState, onAction: (HomeAction) -> Unit)
         buildList {
             add(
                 QuickLog(
-                    Res.string.home_tile_diaper,
+                    Res.string.lake_diaper,
                     DesignArt.Diaper,
                     HomeTestTags.DIAPER,
                     HomeAction.OpenDiaperSheet,
@@ -224,22 +221,28 @@ internal fun RecordSomething(state: HomeUiState, onAction: (HomeAction) -> Unit)
             if (state.sleepRunning == null) {
                 add(
                     QuickLog(
-                        Res.string.home_tile_sleep_start,
+                        Res.string.lake_sleep,
                         DesignArt.Sleep,
                         HomeTestTags.SLEEP,
                         HomeAction.StartSleep,
                     ),
                 )
             }
+            add(QuickLog(Res.string.lake_weight, DesignArt.Growth, "home_quick_weight", HomeAction.AddWeight))
             add(
                 QuickLog(
-                    Res.string.home_tile_observation,
+                    Res.string.lake_note,
                     DesignArt.Note,
                     HomeTestTags.OBSERVATION,
                     HomeAction.AddObservation,
                 ),
             )
         }
+    QuickLogGrid(cells, onAction)
+}
+
+@Composable
+internal fun <A> QuickLogGrid(cells: List<QuickLog<A>>, onAction: (A) -> Unit, columns: Int = cells.size) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val stacked = lbIsLargeFontScale() || maxWidth < 300.dp
         if (stacked) {
@@ -247,27 +250,52 @@ internal fun RecordSomething(state: HomeUiState, onAction: (HomeAction) -> Unit)
                 cells.forEach { cell -> QuickLogTile(cell, true, { onAction(cell.action) }, Modifier.fillMaxWidth()) }
             }
         } else {
-            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
-                cells.forEach { cell ->
-                    QuickLogTile(cell, false, { onAction(cell.action) }, Modifier.weight(1f).fillMaxHeight())
+            Column(verticalArrangement = Arrangement.spacedBy(LbSpacing.s2)) {
+                cells.chunked(columns).forEach { group ->
+                    Row(
+                        Modifier.height(IntrinsicSize.Min),
+                        horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
+                    ) {
+                        group.forEach { cell ->
+                            QuickLogTile(cell, false, { onAction(cell.action) }, Modifier.weight(1f).fillMaxHeight())
+                        }
+                    }
                 }
             }
         }
     }
 }
 
-private data class QuickLog(val label: StringResource, val art: DesignArt, val tag: String, val action: HomeAction)
+internal data class QuickLog<out A>(val label: StringResource, val art: DesignArt, val tag: String, val action: A)
 
 @Composable
-private fun QuickLogTile(cell: QuickLog, stacked: Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun QuickLogTile(cell: QuickLog<*>, stacked: Boolean, onClick: () -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
+    val dim = LittleBloomTheme.resolvedTheme != LbResolvedTheme.Light
+    val glyph: @Composable () -> Unit = {
+        val icon =
+            when (cell.art) {
+                DesignArt.Sleep -> LbIcons.Sleep
+                DesignArt.Diaper -> LbIcons.Diaper
+                DesignArt.Family -> LbIcons.Feeding
+                DesignArt.Library -> LbIcons.Library
+                DesignArt.Growth -> LbIcons.Weight
+                else -> LbIcons.Observation
+            }
+        Icon(
+            icon,
+            contentDescription = null,
+            modifier = Modifier.size(30.dp),
+            tint = if (dim) colors.onPrimaryContainer else colors.primary,
+        )
+    }
     Surface(
         onClick = onClick,
         modifier = modifier.heightIn(min = LbSizes.minTouchTarget).testTag(cell.tag),
-        color = colors.surfaceContainerHigh,
-        contentColor = colors.onSurface,
+        color = if (dim) colors.primaryContainer else colors.surfaceContainerLow,
+        contentColor = if (dim) colors.onPrimaryContainer else colors.onSurface,
         shape = MaterialTheme.shapes.medium,
-        border = lbInteractiveBorder(),
+        shadowElevation = LittleBloomTheme.cardElevation,
     ) {
         if (stacked) {
             Row(
@@ -275,7 +303,7 @@ private fun QuickLogTile(cell: QuickLog, stacked: Boolean, onClick: () -> Unit, 
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                DesignImage(cell.art, Modifier.size(36.dp))
+                glyph()
                 Text(stringResource(cell.label), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 LbChevron()
             }
@@ -285,7 +313,7 @@ private fun QuickLogTile(cell: QuickLog, stacked: Boolean, onClick: () -> Unit, 
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                DesignImage(cell.art, Modifier.size(58.dp))
+                glyph()
                 Text(
                     stringResource(cell.label),
                     style = MaterialTheme.typography.labelLarge,
@@ -306,7 +334,7 @@ private fun SleepRunningBlock(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = lbInteractiveBorder(),
+        shadowElevation = LittleBloomTheme.cardElevation,
     ) {
         Column(Modifier.padding(bottom = LbSpacing.s3)) {
             Row(
@@ -358,6 +386,7 @@ internal fun TodaySummary(
                         stats.feedings.toString(),
                         onClick = { onAction(HomeAction.OpenFeedingHistory) },
                         modifier = Modifier.testTag(HomeTestTags.FEEDINGS_TODAY),
+                        recordType = LbRecordType.Feeding,
                     )
                 },
                 {
@@ -370,6 +399,7 @@ internal fun TodaySummary(
                         ),
                         onClick = { onAction(HomeAction.OpenDiaperHistory) },
                         modifier = Modifier.testTag(HomeTestTags.DIAPERS_TODAY),
+                        recordType = LbRecordType.DiaperWet,
                     )
                 },
                 {
@@ -378,6 +408,7 @@ internal fun TodaySummary(
                         if (hasSleep) durationText(stats.sleep) else stringResource(Res.string.home_nothing_recorded),
                         onClick = { onAction(HomeAction.OpenSleepHistory) },
                         modifier = Modifier.testTag(HomeTestTags.SLEEP_TODAY),
+                        recordType = LbRecordType.Sleep,
                         valueIsPlaceholder = !hasSleep,
                     )
                 },
@@ -403,6 +434,7 @@ internal fun LatestWeight(
                         value = null,
                         onClick = { onAction(HomeAction.AddWeight) },
                         modifier = Modifier.testTag(HomeTestTags.WEIGHT),
+                        recordType = LbRecordType.Growth,
                     )
                 } else {
                     val weight = weightText(grams)
@@ -415,6 +447,7 @@ internal fun LatestWeight(
                         },
                         onClick = { onAction(HomeAction.OpenGrowth) },
                         modifier = Modifier.testTag(HomeTestTags.WEIGHT),
+                        recordType = LbRecordType.Growth,
                     )
                 }
             },
@@ -459,6 +492,7 @@ internal fun RecentObservations(
                         stringResource(observation.category.label()),
                         dateTimeText(observation.at, state.today),
                         onClick = { onAction(HomeAction.OpenObservation(observation.id)) },
+                        recordType = LbRecordType.Symptom,
                         valueIsPlaceholder = true,
                         trailing =
                             if (observation.hasAttachments) {
@@ -536,6 +570,7 @@ private fun HousekeepingNotice(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shadowElevation = LittleBloomTheme.cardElevation,
     ) {
         Column(Modifier.padding(start = LbSpacing.s4, end = LbSpacing.s2, top = LbSpacing.s3, bottom = LbSpacing.s1)) {
             NoticeText(title, body)

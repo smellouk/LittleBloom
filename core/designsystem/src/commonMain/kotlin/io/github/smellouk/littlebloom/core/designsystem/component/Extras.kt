@@ -71,6 +71,7 @@ public fun LbWhatsNewCard(
         modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shadowElevation = LittleBloomTheme.cardElevation,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(Modifier.padding(start = LbSpacing.s4, end = LbSpacing.s1, top = LbSpacing.s1, bottom = LbSpacing.s3)) {
@@ -93,7 +94,7 @@ public fun LbWhatsNewCard(
                         LbIconBubble(
                             item.icon,
                             MaterialTheme.colorScheme.primaryContainer,
-                            MaterialTheme.colorScheme.onPrimaryContainer,
+                            MaterialTheme.colorScheme.primary,
                             size = 32.dp,
                         )
                         Column {

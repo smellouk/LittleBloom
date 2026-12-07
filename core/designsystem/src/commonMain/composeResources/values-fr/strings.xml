@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="lb_timer_unit_hours">h</string>
+  <string name="lb_timer_unit_minutes">min</string>
+  <string name="lb_timer_unit_seconds">s</string>
+  <string name="lb_side_glyph_left">G</string>
+  <string name="lb_side_glyph_right">D</string>
+  <string name="lb_brand_name">Little Bloom</string>
+  <string name="lb_loading">Chargement…</string>
+</resources>

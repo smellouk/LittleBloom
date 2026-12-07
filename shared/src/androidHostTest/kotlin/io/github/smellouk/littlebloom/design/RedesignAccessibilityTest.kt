@@ -34,9 +34,19 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationBa
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTopAppBar
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotTest
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.core.model.BabyColor
+import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.feature.babies.BabyItemUi
+import io.github.smellouk.littlebloom.feature.babies.BabySwitcherAction
+import io.github.smellouk.littlebloom.feature.babies.BabySwitcherHandle
+import io.github.smellouk.littlebloom.feature.babies.BabySwitcherTags
+import io.github.smellouk.littlebloom.feature.babies.BabySwitcherUiState
+import io.github.smellouk.littlebloom.feature.babies.ProvideBabySwitcher
+import io.github.smellouk.littlebloom.feature.feeding.FeedingAction
 import io.github.smellouk.littlebloom.feature.feeding.FeedingScreen
 import io.github.smellouk.littlebloom.feature.feeding.FeedingUiState
+import io.github.smellouk.littlebloom.feature.home.HomeAction
 import io.github.smellouk.littlebloom.feature.home.HomeFixtures
 import io.github.smellouk.littlebloom.feature.home.HomeScreen
 import io.github.smellouk.littlebloom.feature.settings.SettingsNavigation
@@ -136,6 +146,55 @@ class RedesignAccessibilityTest : LbScreenshotTest() {
         compose.onNodeWithTag("emergency_button").assertIsDisplayed()
         scrollBy(-212)
         assertEquals(atTop, toolbarContrast(), 0.002)
+    }
+
+    @Test
+    fun home_headerOpensSingleBabyPicker() {
+        val actions = mutableListOf<BabySwitcherAction>()
+        val twins =
+            BabySwitcherUiState(
+                babies =
+                    listOf(
+                        BabyItemUi("mila", "Mila", "M", BabyColor.LAVENDER, null),
+                        BabyItemUi("leo", "Leo", "L", BabyColor.PEACH, null),
+                    ),
+                activeId = "mila",
+            )
+        compose.setContent {
+            LittleBloomTheme(ThemeMode.LIGHT) {
+                ProvideBabySwitcher(BabySwitcherHandle(twins) { actions.add(it) }) {
+                    HomeScreen(HomeFixtures.typical.copy(babyName = "Mila"), {})
+                }
+            }
+        }
+        compose.onNodeWithText("Mila’s\nday").assertIsDisplayed()
+        compose.onNodeWithTag(BabySwitcherTags.CHIP).assertIsDisplayed().performClick()
+        compose.runOnIdle { assertEquals(listOf<BabySwitcherAction>(BabySwitcherAction.Open), actions) }
+    }
+
+    @Test
+    fun home_activeTimer_exposesSidePauseAndFinish() {
+        val actions = mutableListOf<HomeAction>()
+        compose.setContent {
+            LittleBloomTheme(ThemeMode.LIGHT) {
+                HomeScreen(HomeFixtures.feedingRunning, onAction = { actions.add(it) })
+            }
+        }
+        compose.onNodeWithTag("feeding_side_inactive").performScrollTo().performClick()
+        compose.onNodeWithTag("feeding_pause_resume").performScrollTo().performClick()
+        compose.onNodeWithTag("feeding_stop").performScrollTo().performClick()
+        compose.onNodeWithTag("home_quick_weight").performScrollTo().performClick()
+        compose.runOnIdle {
+            assertEquals(
+                listOf<HomeAction>(
+                    HomeAction.Timer(FeedingAction.SelectSide(BreastSide.RIGHT)),
+                    HomeAction.Timer(FeedingAction.PauseResume),
+                    HomeAction.Timer(FeedingAction.Stop),
+                    HomeAction.AddWeight,
+                ),
+                actions,
+            )
+        }
     }
 
     @Test

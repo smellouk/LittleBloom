@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="emergency_title">الطوارئ</string>
+  <string name="emergency_lead_in">اتصل بالرقم 112 فورًا إذا لاحظت على طفلك أيًا مما يلي:</string>
+  <string name="emergency_call">الاتصال بالرقم 112</string>
+  <string name="emergency_call_description">الاتصال بالرقم 112، يفتح تطبيق الهاتف</string>
+  <string name="emergency_not_medical_device">Little Bloom ليس جهازًا طبيًا. لا يستطيع اكتشاف حالات الطوارئ ولا يغني عن الرعاية الطبية.</string>
+  <string name="emergency_read_disclaimer">قراءة إخلاء المسؤولية كاملًا</string>
+  <string name="emergency_baby_line">الطفل: %1$s · تاريخ الميلاد: %2$s</string>
+  <string name="emergency_eu">الاتحاد الأوروبي · 112</string>
+  <string name="emergency_de">ألمانيا</string>
+  <string name="emergency_fr">فرنسا</string>
+  <string name="emergency_service_de">خدمة الأطباء المناوبين للحالات غير الطارئة</string>
+  <string name="emergency_service_fr">خدمة المساعدة الطبية العاجلة (SAMU)</string>
+    <string name="emergency_local_contacts">خدمات طبية أخرى</string>
+    <string name="emergency_change_country">تغيير البلد</string>
+    <string name="emergency_for_call">معلومات للمكالمة</string>
+</resources>
