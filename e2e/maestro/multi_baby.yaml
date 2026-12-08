@@ -118,9 +118,8 @@ name: multi_baby
     id: "baby_switcher_item_1"
 - scrollUntilVisible:
     element:
-      id: "baby_switcher"
+      text: 'Mila’s\s+day'
     direction: UP
-- assertVisible: "Mila’s\\s+day"
 - assertNotVisible: "1 wet · 0 dirty"
 - assertNotVisible:
     id: "home_start_feeding"
