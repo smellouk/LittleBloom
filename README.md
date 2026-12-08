@@ -19,7 +19,14 @@
 
 <h3 align="center">Signing certificate fingerprints</h3>
 
-The SHA-256 and SHA-1 fingerprints for Little Bloom’s Android signing certificate will appear here with the first signed release. To inspect the certificate on a downloaded APK, use the Android SDK Build Tools:
+Little Bloom’s Android release signing certificate has these public fingerprints.
+
+```text
+SHA-256  AA:C1:74:D1:CC:3C:AE:E5:00:7E:BA:52:F2:C3:EE:61:14:CB:B3:1B:58:86:09:BD:64:49:C5:C9:B8:C9:BE:AD
+SHA-1    F8:F5:86:4D:0C:02:8F:DE:B6:83:EA:13:22:2D:B0:05:5D:C4:C1:13
+```
+
+To verify a downloaded APK, run this command from the Android SDK Build Tools.
 
 ```sh
 apksigner verify --print-certs LittleBloom.apk

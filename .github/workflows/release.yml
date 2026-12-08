@@ -1,40 +1,96 @@
-name: Release
+name: Android release
 
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   android:
+    if: github.ref_type == 'tag' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate release version
+        shell: bash
+        run: |
+          version=$(sed -n 's/^littlebloom.versionName=//p' gradle.properties)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" == "v$version" ]]
+          fi
+          echo "APK_NAME=LittleBloom-$version.apk" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      - name: Write signing and Firebase config from secrets
+      - name: Run release checks
+        if: github.ref_type == 'tag'
+        run: ./gradlew check --continue
+      - name: Build and verify the offline Android variant
+        run: ./gradlew :androidApp:assembleFossRelease :androidApp:verifyFossNoInternet :androidApp:verifyFossNoGoogle
+      - name: Sign APK and verify release certificate
+        shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PROPERTIES: ${{ secrets.KEYSTORE_PROPERTIES }}
-          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 -d > release.jks
-          echo "$KEYSTORE_PROPERTIES" > keystore.properties
-          echo "$GOOGLE_SERVICES_JSON" > androidApp/src/play/google-services.json
-      - name: Build release artifacts
-        run: ./gradlew check :androidApp:bundlePlayRelease :androidApp:assembleFossRelease
-      - name: Checksums
-        run: |
-          cd androidApp/build/outputs
-          sha256sum apk/foss/release/*.apk bundle/playRelease/*.aab > SHA256SUMS
-      - uses: softprops/action-gh-release@v2
+          set -euo pipefail
+          : "${KEYSTORE_BASE64:?Missing release keystore}" "${KEYSTORE_PASSWORD:?Missing keystore password}"
+          umask 077
+          key=$(mktemp "$RUNNER_TEMP/littlebloom-key.XXXXXX")
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$key"
+          signer=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          mkdir -p dist
+          "$signer" sign --ks "$key" --ks-key-alias littlebloom-release \
+            --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD \
+            --out "dist/$APK_NAME" androidApp/build/outputs/apk/foss/release/*-unsigned.apk
+          certificate=$("$signer" verify --verbose --print-certs "dist/$APK_NAME")
+          actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' <<< "$certificate")
+          expected=$(awk '$1 == "SHA-256" {print tolower($2)}' README.md | tr -d :)
+          [[ "$expected" =~ ^[a-f0-9]{64}$ && "$actual" == "$expected" ]]
+          cd dist
+          sha256sum "$APK_NAME" > SHA256SUMS
+      - uses: actions/upload-artifact@v4
         with:
-          files: |
-            androidApp/build/outputs/apk/foss/release/*.apk
-            androidApp/build/outputs/SHA256SUMS
+          name: signed-android
+          path: |
+            dist/*.apk
+            dist/SHA256SUMS
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed-android
+          path: dist
+      - name: Publish APK, checksum and changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum --check SHA256SUMS
+          awk -v heading="[${GITHUB_REF_NAME#v}]" '
+            /^## / { if (found) exit; found = ($2 == heading) }
+            found { print }
+          ' ../CHANGELOG.md > notes.md
+          test -s notes.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
+            --notes-file notes.md ./*.apk SHA256SUMS
