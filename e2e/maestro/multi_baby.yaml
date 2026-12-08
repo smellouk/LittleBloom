@@ -91,8 +91,7 @@ name: multi_baby
     id: "nav_settings"
 - scrollUntilVisible:
     element:
-      id: "settings_theme"
-- assertVisible: ".*Otter Tide.*"
+      text: ".*Otter Tide.*"
 - tapOn:
     id: "settings_theme"
 - tapOn: "Pearl Pool"
@@ -142,5 +141,4 @@ name: multi_baby
     id: "nav_settings"
 - scrollUntilVisible:
     element:
-      id: "settings_theme"
-- assertVisible: ".*Birch Bay.*Night.*"
+      text: ".*Birch Bay.*Night.*"
