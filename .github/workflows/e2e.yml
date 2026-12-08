@@ -22,7 +22,8 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
       - name: Build foss debug
-        run: ./gradlew :androidApp:assembleFossDebug
+        # Release compiler memory before the emulator and Maestro start on this runner.
+        run: ./gradlew --no-daemon -Pkotlin.compiler.execution.strategy=in-process :androidApp:assembleFossDebug
       - name: Install Maestro
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
