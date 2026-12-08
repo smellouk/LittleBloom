@@ -99,6 +99,9 @@ name: onboarding
 - tapOn:
     id: "settings_about"
 - takeScreenshot: m09_about
+- scrollUntilVisible:
+    element:
+      id: "about_licenses"
 - tapOn:
     id: "about_licenses"
 - takeScreenshot: m10_licenses

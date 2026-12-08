@@ -7,6 +7,9 @@ name: feeding_timer
     id: "home_start_feeding"
 - tapOn:
     id: "home_start_left"
+- scrollUntilVisible:
+    element:
+      id: "feeding_stop"
 - assertVisible:
     id: "feeding_stop"
 # Home offers the active timer and a shortcut to its details.
@@ -18,20 +21,30 @@ name: feeding_timer
     id: "home_start_feeding"
 - tapOn:
     id: "home_running_strip"
-- assertVisible:
-    id: "feeding_stop"
+- scrollUntilVisible:
+    element:
+      id: "feeding_side_inactive"
 - tapOn:
     id: "feeding_side_inactive"
 - tapOn:
     id: "feeding_switch_side"
+- scrollUntilVisible:
+    element:
+      id: "feeding_pause_resume"
 - tapOn:
     id: "feeding_pause_resume"
 - assertVisible: "Resume"
+- scrollUntilVisible:
+    element:
+      id: "feeding_pause_resume"
 - tapOn:
     id: "feeding_pause_resume"
 - assertVisible: "Pause"
 - assertNotVisible: "Quick access"
 - takeScreenshot: feeding_running
+- scrollUntilVisible:
+    element:
+      id: "feeding_stop"
 - tapOn:
     id: "feeding_stop"
 - scrollUntilVisible:

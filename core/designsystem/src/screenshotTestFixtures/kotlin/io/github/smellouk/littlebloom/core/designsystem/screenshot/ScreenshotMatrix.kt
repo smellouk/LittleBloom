@@ -89,6 +89,7 @@ fun captureThemed(
     padding: Int = 16,
     device: String = LB_SCREENSHOT_QUALIFIERS,
     visualDesign: VisualDesign = VisualDesign.OTTER_TIDE,
+    options: RoborazziOptions = RoborazziOptions(),
     content: @Composable () -> Unit,
 ) {
     val originalLocale = Locale.getDefault()
@@ -102,7 +103,7 @@ fun captureThemed(
                 for (theme in themes) {
                     val scaleSuffix = if (fontScale == 1f) "" else "_fs$fontScale"
                     val file = File(screenshotDir, "${name}_${theme.suffix}_${locale.tag}$scaleSuffix.png")
-                    captureRoboImage(file.path, RoborazziOptions()) {
+                    captureRoboImage(file.path, options) {
                         ThemedFrame(theme, fontScale, padding, visualDesign, content)
                     }
                 }

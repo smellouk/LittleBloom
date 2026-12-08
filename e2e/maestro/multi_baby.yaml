@@ -65,6 +65,9 @@ name: multi_baby
     id: "home_start_feeding"
 - tapOn:
     id: "home_start_left"
+- scrollUntilVisible:
+    element:
+      id: "feeding_stop"
 - assertVisible:
     id: "feeding_stop"
 - tapOn:
@@ -80,8 +83,9 @@ name: multi_baby
 - assertVisible: "Leo’s\\s+day"
 # Baby 1's feed keeps running (tandem), shown with her name; baby 2 can start their own.
 - assertVisible: "Feeding · Mila · Left.*"
-- assertVisible:
-    id: "home_start_feeding"
+- scrollUntilVisible:
+    element:
+      id: "home_start_feeding"
 # Leo has his own collection and display mode.
 - tapOn:
     id: "nav_settings"
@@ -97,6 +101,9 @@ name: multi_baby
 - tapOn:
     id: "nav_home"
 # Log a diaper for baby 2.
+- scrollUntilVisible:
+    element:
+      id: "home_diaper"
 - tapOn:
     id: "home_diaper"
 - tapOn:
@@ -123,6 +130,9 @@ name: multi_baby
 # Clean up the running feed.
 - tapOn:
     id: "home_running_strip"
+- scrollUntilVisible:
+    element:
+      id: "feeding_stop"
 - tapOn:
     id: "feeding_stop"
 # Mila's saved night collection returns after switching profiles and reopening the app.

@@ -1,5 +1,7 @@
 package io.github.smellouk.littlebloom.feature.learn
 
+import com.dropbox.differ.SimpleImageComparator
+import com.github.takahirom.roborazzi.RoborazziOptions
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LB_SMALL_DEVICE_QUALIFIERS
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotLocale
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotTest
@@ -56,7 +58,19 @@ class LearnScreenshotTest : LbScreenshotTest() {
 
     @Test
     fun learn_confirm() =
-        captureThemed("learn/confirm", padding = 0, fontScales = listOf(1f, 2f)) {
+        captureThemed(
+            "learn/confirm",
+            padding = 0,
+            fontScales = listOf(1f, 2f),
+            // The sheet scrim blends with different rounding on Linux and macOS.
+            options =
+                RoborazziOptions(
+                    compareOptions =
+                        RoborazziOptions.CompareOptions(
+                            imageComparator = SimpleImageComparator(maxDistance = 0.01f),
+                        ),
+                ),
+        ) {
             val state = state()
             LearnScreen(
                 state.copy(
