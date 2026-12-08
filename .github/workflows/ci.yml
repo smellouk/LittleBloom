@@ -58,4 +58,4 @@ jobs:
         run: |
           xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
             -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO build
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build
