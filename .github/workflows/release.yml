@@ -54,7 +54,7 @@ jobs:
             --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD \
             --out "dist/$APK_NAME" androidApp/build/outputs/apk/foss/release/*-unsigned.apk
           certificate=$("$signer" verify --verbose --print-certs "dist/$APK_NAME")
-          actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' <<< "$certificate")
+          actual=$(awk '/ certificate SHA-256 digest:/ {print tolower($NF)}' <<< "$certificate" | sort -u)
           expected=$(awk '$1 == "SHA-256" {print tolower($2)}' README.md | tr -d :)
           [[ "$expected" =~ ^[a-f0-9]{64}$ && "$actual" == "$expected" ]]
           cd dist
