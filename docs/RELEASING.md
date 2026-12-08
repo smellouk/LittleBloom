@@ -5,7 +5,7 @@
 - Semantic versioning `MAJOR.MINOR.PATCH`, git tag `vX.Y.Z`.
 - Android `versionCode = MAJOR * 10000 + MINOR * 100 + PATCH`.
 - iOS `CFBundleShortVersionString` = version, `CFBundleVersion` = same integer as `versionCode`.
-- Single source of truth: `gradle.properties` (`littlebloom.version`), read by Gradle and by an
+- Single source of truth: `gradle.properties` (`littlebloom.versionName` and `littlebloom.versionCode`), read by Gradle and by an
   Xcode build phase.
 
 ## Pre-release checklist
@@ -46,11 +46,14 @@
   optional.
 - AlarmKit usage description and Time Sensitive Notifications capability must be present.
 
-## Release
+## GitHub Android releases
 
-```bash
-git tag v1.0.0 && git push origin v1.0.0   # triggers release.yml
-```
+The Android release workflow builds the offline APK. Configure `KEYSTORE_BASE64` and
+`KEYSTORE_PASSWORD` as Actions secrets. The release key uses alias `littlebloom-release` and
+the same password for the key and keystore. Keep an encrypted backup of the original keystore.
 
-`release.yml` builds and signs `playRelease` (AAB) and `fossRelease` (APK), creates a GitHub
-Release with the APK and checksums, and uploads the AAB to the Play internal track.
+Use **Actions → Android release → Run workflow** on `main` to build a signed test artifact.
+For a public release, complete the checklist above, set the version in Gradle, add a
+`## [X.Y.Z]` section to CHANGELOG.md, and push the matching `vX.Y.Z` tag.
+CI verifies the APK against the README certificate fingerprint and attaches the APK and
+`SHA256SUMS` to the GitHub Release with that version’s changelog.
