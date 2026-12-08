@@ -1,3 +1,4 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import java.util.Properties
 
 plugins {
@@ -29,6 +30,7 @@ android {
         create("foss") {
             dimension = "distribution"
             buildConfigField("boolean", "HAS_CRASH_REPORTING", "false")
+            configure<CrashlyticsExtension> { mappingFileUploadEnabled = false }
         }
         create("play") {
             dimension = "distribution"
