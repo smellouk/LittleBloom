@@ -57,7 +57,7 @@ name: multi_baby
 - tapOn: "Night"
 - assertVisible:
     id: "settings_theme_night"
-    selected: true
+    checked: true
 - tapOn:
     id: "theme_done"
 - tapOn:
