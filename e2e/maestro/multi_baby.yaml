@@ -52,9 +52,12 @@ name: multi_baby
 - tapOn: "Birch Bay"
 - scrollUntilVisible:
     element:
-      id: "settings_theme_night"
-- tapOn:
+      text: "Night"
+    centerElement: true
+- tapOn: "Night"
+- assertVisible:
     id: "settings_theme_night"
+    selected: true
 - tapOn:
     id: "theme_done"
 - tapOn:
