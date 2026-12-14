@@ -5,9 +5,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) ·
 Versioning: [Semantic Versioning](https://semver.org/).
 
 This is the **developer** changelog. User-facing "What's new" texts shown in the app live in
-`shared/src/commonMain/composeResources/files/whatsnew/{en,de}.json` (see `docs/ARCHITECTURE.md`).
+`shared/src/commonMain/composeResources/files/whatsnew/{en,de,fr,ar}.json` (see `docs/ARCHITECTURE.md`).
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-12-14
+
+First public Android release for parents of newborns with laryngomalacia. Download
+`LittleBloom-1.0.0.apk` for Android 8 or later. This edition works offline.
+
+- Record feeds, sleep, diapers and growth for each baby.
+- Save observations and prepare a PDF or CSV for appointments.
+- Browse clinic resources and family experiences in the learning library.
+- Use the app in English, German, French or Arabic.
+
+## Pre-release development history
 
 ### Changed
 - All four baby themes now share the elevated layout and feeding controls. Care and navigation icons follow the active baby’s accent in Light, Dark and Night.
