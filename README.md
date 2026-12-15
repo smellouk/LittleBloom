@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://github.com/smellouk/LittleBloom/releases"><img src="docs/badges/get_github.png" width="31%" alt="Little Bloom on GitHub Releases"></a>
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%257B%2522id%2522%253A%2522io.github.smellouk.littlebloom%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fgithub.com%252Fsmellouk%252FLittleBloom%2522%252C%2522author%2522%253A%2522smellouk%2522%252C%2522name%2522%253A%2522Little%2520Bloom%2522%257D"><img src="docs/badges/get_obtainium.png" width="31%" alt="Add Little Bloom to Obtainium"></a>
-  <a href="https://altstore.io/source/smellouk.github.io/LittleBloom/altstore.json?app=io.github.smellouk.littlebloom"><img src="website/assets/download-altstore.png" width="31%" alt="Download Little Bloom on AltStore Classic"></a>
+  <a href="https://altstore.io/source/smellouk.github.io/LittleBloom/altstore.json?app=io.github.smellouk.littlebloom"><img src="docs/badges/get_altstore.png" width="31%" alt="Download Little Bloom on AltStore Classic"></a>
 </p>
 <p align="center">Download the signed Android APK from GitHub Releases or follow updates in Obtainium. iPhone testers can add the Little Bloom source in AltStore Classic.</p>
 
