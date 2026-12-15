@@ -55,5 +55,7 @@ footer a { padding-block: .4rem }
   nav .button { margin-left: auto }
 }
 
-.altstore-badge { display: inline-block; max-width: 100% }
-.altstore-badge img { display: block; max-width: 100%; height: auto }
+.download-badge { display: inline-block; max-width: 100% }
+.download-badge img { display: block; max-width: 100%; height: auto }
+
+.android-downloads { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem }
