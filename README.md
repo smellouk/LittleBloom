@@ -15,7 +15,7 @@
   <a href="https://github.com/smellouk/LittleBloom/releases"><img src="docs/badges/get_github.png" width="40%" alt="Little Bloom on GitHub Releases"></a>
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%257B%2522id%2522%253A%2522io.github.smellouk.littlebloom%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fgithub.com%252Fsmellouk%252FLittleBloom%2522%252C%2522author%2522%253A%2522smellouk%2522%252C%2522name%2522%253A%2522Little%2520Bloom%2522%257D"><img src="docs/badges/get_obtainium.png" width="40%" alt="Add Little Bloom to Obtainium"></a>
 </p>
-<p align="center">Download the signed Android APK from GitHub Releases or follow updates in Obtainium.</p>
+<p align="center">Download the signed Android APK from GitHub Releases or follow updates in Obtainium. iPhone testers can add the Little Bloom source in AltStore Classic.</p>
 
 <h3 align="center">Signing certificate fingerprints</h3>
 
@@ -58,7 +58,7 @@ When your baby has **laryngomalacia**, it can be hard to recall the details of a
 ## Get Little Bloom
 
 - **Android 8 or later.** Download the signed APK from the [latest GitHub release](https://github.com/smellouk/LittleBloom/releases/latest).
-- **iPhone.** Build from source using Xcode on a Mac. [iOS setup](iosApp/README.md)
+- **iPhone.** Install AltStore Classic, then open the [iPhone download page](https://smellouk.github.io/LittleBloom/#get) or add the [source URL](https://smellouk.github.io/LittleBloom/altstore.json) in Browse → Sources. Requires iOS 17 or later. The first IPA is awaiting a physical-device test. Free Apple Accounts need a refresh with AltServer every seven days. [Build from source](iosApp/README.md)
 
 ## Privacy and backups
 

@@ -38,7 +38,7 @@
   health data not collected) and the **Health apps** declaration. Exact-alarm permission
   declaration: core feature is user-configured reminders.
 
-## iOS
+## TestFlight and App Store
 
 - Apple Developer Program required (99 €/year). TestFlight → App Store.
 - `GoogleService-Info.plist` injected by CI; Crashlytics dSYM upload in a build phase.
@@ -48,12 +48,22 @@
 
 ## GitHub Android releases
 
-The Android release workflow builds the offline APK. Configure `KEYSTORE_BASE64` and
+The Android job in the mobile release workflow builds the offline APK. Configure `KEYSTORE_BASE64` and
 `KEYSTORE_PASSWORD` as Actions secrets. The release key uses alias `littlebloom-release` and
 the same password for the key and keystore. Keep an encrypted backup of the original keystore.
 
-Use **Actions → Android release → Run workflow** on `main` to build a signed test artifact.
+Use **Actions → Mobile release → Run workflow** on `main` to build a signed test artifact.
 For a public release, complete the checklist above, set the version in Gradle, add a
 `## [X.Y.Z]` section to CHANGELOG.md, and push the matching `vX.Y.Z` tag.
 CI verifies the APK against the README certificate fingerprint and attaches the APK and
 `SHA256SUMS` to the GitHub Release with that version’s changelog.
+
+## AltStore Classic
+
+The tag workflow also packages the arm64 iPhone Release build with the feeding Live Activity extension.
+It publishes the IPA, its SHA-256 checksum and the matching AltStore catalogue on the GitHub release.
+Pages copies the catalogue from the latest public release to `/LittleBloom/altstore.json`.
+AltStore re-signs the package with each tester’s Apple Account.
+
+Test installation with extensions enabled, saving a feeding, the Lock Screen Live Activity,
+reminders and an AltStore refresh on a physical iPhone before marking the build device-tested.

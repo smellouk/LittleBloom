@@ -1,4 +1,4 @@
-name: Android release
+name: Mobile release
 
 on:
   push:
@@ -67,9 +67,36 @@ jobs:
             dist/SHA256SUMS
           if-no-files-found: error
 
+  ios:
+    if: github.ref_type == 'tag' || github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build device IPA for AltStore Classic
+        run: |
+          xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ios" CODE_SIGNING_ALLOWED=NO \
+            'GRADLE_OPTS=-Dorg.gradle.jvmargs=-Xmx10g -Dorg.gradle.workers.max=2' build
+          scripts/package-altstore.sh "$RUNNER_TEMP/ios/Build/Products/Release-iphoneos/LittleBloom.app" dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: altstore-ios
+          path: dist/
+          if-no-files-found: error
+
   publish:
     if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: android
+    needs: [android, ios]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -81,11 +108,16 @@ jobs:
         with:
           name: signed-android
           path: dist
-      - name: Publish APK, checksum and changelog
+      - uses: actions/download-artifact@v4
+        with:
+          name: altstore-ios
+          path: dist
+      - name: Publish mobile packages, checksums, AltStore source and changelog
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd dist
+          sha256sum --check ./*.ipa.sha256
           sha256sum --check SHA256SUMS
           awk -v heading="[${GITHUB_REF_NAME#v}]" '
             /^## / { if (found) exit; found = ($2 == heading) }
@@ -93,4 +125,4 @@ jobs:
           ' ../CHANGELOG.md > notes.md
           test -s notes.md
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
-            --notes-file notes.md ./*.apk SHA256SUMS
+            --notes-file notes.md ./*.apk SHA256SUMS ./*.ipa ./*.ipa.sha256 altstore.json
