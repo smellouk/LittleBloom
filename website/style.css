@@ -58,4 +58,12 @@ footer a { padding-block: .4rem }
 .download-badge { display: inline-block; max-width: 100% }
 .download-badge img { display: block; max-width: 100%; height: auto }
 
-.android-downloads { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem }
+@media (min-width: 48.001rem) {
+  .platforms { row-gap: 0 }
+  .platforms > div {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    justify-items: start;
+  }
+}
