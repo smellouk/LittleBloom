@@ -54,3 +54,6 @@ footer a { padding-block: .4rem }
   .brand { width: 100% }
   nav .button { margin-left: auto }
 }
+
+.altstore-badge { display: inline-block; max-width: 100% }
+.altstore-badge img { display: block; max-width: 100%; height: auto }
