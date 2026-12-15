@@ -116,6 +116,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          python3 scripts/verify-release-legal.py dist/*.apk dist/*.ipa
           cd dist
           sha256sum --check ./*.ipa.sha256
           sha256sum --check SHA256SUMS
