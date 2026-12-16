@@ -5,6 +5,7 @@ name: learn
 - tapOn:
     id: "nav_settings"
 - scrollUntilVisible:
+    centerElement: true
     element:
       id: "settings_learn"
     direction: DOWN
@@ -13,6 +14,7 @@ name: learn
 - assertVisible:
     id: "learn_screen"
 - scrollUntilVisible:
+    centerElement: true
     element:
       id: "learn_item_0"
     direction: DOWN

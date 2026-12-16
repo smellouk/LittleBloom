@@ -5,10 +5,12 @@ name: backup
 - runFlow: subflows/fresh_onboarded.yaml
 - tapOn: { id: "nav_settings" }
 - scrollUntilVisible:
+    centerElement: true
     element: { id: "settings_backup" }
 - tapOn: { id: "settings_backup" }
 # One export entry: create the report first, then Save or Share are offered.
 - scrollUntilVisible:
+    centerElement: true
     element: { id: "export_open" }
 - tapOn: { id: "export_open" }
 - tapOn: { id: "export_create" }
@@ -16,6 +18,7 @@ name: backup
 - assertVisible: { id: "export_save" }
 - back
 - scrollUntilVisible:
+    centerElement: true
     element: { id: "backup_create" }
     direction: UP
 - tapOn: { id: "backup_create" }
