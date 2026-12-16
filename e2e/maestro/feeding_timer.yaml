@@ -33,12 +33,15 @@ name: feeding_timer
       id: "feeding_pause_resume"
 - tapOn:
     id: "feeding_pause_resume"
-- assertVisible: "Resume"
 - scrollUntilVisible:
     element:
       id: "feeding_pause_resume"
+- assertVisible: "Resume"
 - tapOn:
     id: "feeding_pause_resume"
+- scrollUntilVisible:
+    element:
+      id: "feeding_pause_resume"
 - assertVisible: "Pause"
 - assertNotVisible: "Quick access"
 - takeScreenshot: feeding_running
