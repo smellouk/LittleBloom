@@ -1,6 +1,6 @@
 ---
 version: 1
-updated: 2026-11-25
+updated: 2026-12-17
 ---
 
 # Nutzungsbedingungen
@@ -25,7 +25,8 @@ oder deinen Kinderarzt, deine Hebamme oder andere medizinische Fachkräfte. Bitt
 - Du entscheidest, welche Informationen du einträgst, und bist für deren Richtigkeit
   verantwortlich.
 - Erinnerungen hängen von den Einstellungen deines Telefons ab (Benachrichtigungen, Wecker,
-  Energiesparen, Stummschaltung, Nicht stören). Die App kann nicht garantieren, dass eine
+  Energiesparen, Stummschaltung, Nicht stören). Während der Ruhezeiten, die du festlegst, kommen
+  keine Erinnerungen. Die App kann nicht garantieren, dass eine
   Erinnerung zugestellt wird. Verlasse dich nie ausschließlich darauf, um an eine Mahlzeit zu
   denken.
 - Deine Daten werden nur auf deinem Telefon gespeichert. **Du bist selbst für Sicherungen

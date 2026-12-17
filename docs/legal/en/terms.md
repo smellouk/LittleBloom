@@ -1,6 +1,6 @@
 ---
 version: 1
-updated: 2026-11-25
+updated: 2026-12-17
 ---
 
 # Terms of Use
@@ -23,8 +23,8 @@ healthcare professionals. Please read the [Disclaimer](disclaimer.md). In an eme
 
 - You decide which information to record, and you are responsible for its accuracy.
 - Reminders depend on your phone's settings (notifications, alarms, battery saving, silent mode,
-  Do Not Disturb). The app can't guarantee that a reminder is delivered. Never rely on it as your
-  only way to remember a feed.
+  Do Not Disturb). Reminders are not delivered during the quiet hours you set. The app can't
+  guarantee that a reminder is delivered. Never rely on it as your only way to remember a feed.
 - Your data is stored only on your phone. **You are responsible for making backups.** If you lose
   or reset your phone without a backup, your data can't be recovered — we have no copy of it.
 - Keep your backup password safe. We can't recover it.

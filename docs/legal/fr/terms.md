@@ -1,6 +1,6 @@
 ---
 version: 1
-updated: 2026-12-06
+updated: 2026-12-17
 ---
 
 # Conditions d’utilisation
@@ -18,7 +18,7 @@ Little Bloom apporte uniquement un soutien complémentaire. Ce **n’est pas un 
 ## 3. Vos responsabilités
 
 - Vous choisissez les informations à consigner et êtes responsable de leur exactitude.
-- Les rappels dépendent des réglages de votre téléphone (notifications, alarmes, économie d’énergie, mode silencieux, mode Ne pas déranger). L’application ne peut garantir leur réception. Ne comptez jamais sur elle comme seul moyen de vous souvenir d’un repas.
+- Les rappels dépendent des réglages de votre téléphone (notifications, alarmes, économie d’énergie, mode silencieux, mode Ne pas déranger). Aucun rappel n’est envoyé pendant les plages de silence que vous définissez. L’application ne peut garantir leur réception. Ne comptez jamais sur elle comme seul moyen de vous souvenir d’un repas.
 - Vos données sont conservées uniquement sur votre téléphone. **Il vous appartient d’effectuer des sauvegardes.** Si vous perdez ou réinitialisez votre téléphone sans sauvegarde, vos données sont irrécupérables : nous n’en détenons aucune copie.
 - Conservez le mot de passe de sauvegarde en lieu sûr. Nous ne pouvons pas le récupérer.
 
