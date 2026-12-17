@@ -13,3 +13,4 @@ One file per decision, `NNNN-title.md`. To change a decision, add a new ADR that
 | [0007](0007-alarm-strategy.md) | Reminder alarm strategy |
 | [0008](0008-navigation.md) | Navigation library |
 | [0009](0009-home-screen-widget.md) | Home Screen widget data and actions |
+| [0010](0010-attachments-from-other-apps.md) | Observation attachments come from other apps |

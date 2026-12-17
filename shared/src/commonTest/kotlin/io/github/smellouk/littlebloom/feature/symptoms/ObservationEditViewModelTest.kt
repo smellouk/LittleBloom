@@ -6,7 +6,6 @@ import assertk.assertions.containsExactly
 import assertk.assertions.hasSize
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
-import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import io.github.smellouk.littlebloom.core.domain.repository.AttachmentStore
@@ -21,13 +20,10 @@ import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.TestTimeZoneProvider
 import io.github.smellouk.littlebloom.core.testing.activeBabyOf
 import io.github.smellouk.littlebloom.core.testing.anObservation
-import io.github.smellouk.littlebloom.feature.growth.common.FakeAudioRecorder
 import io.github.smellouk.littlebloom.feature.growth.common.FakeTempFiles
 import io.github.smellouk.littlebloom.feature.growth.common.ViewModelTest
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -39,7 +35,6 @@ class ObservationEditViewModelTest : ViewModelTest() {
     private val clock = TestClock()
     private val store = FakeAttachmentStore(clock)
     private val repository = FakeObservationRepository(attachmentStore = store)
-    private val recorder = FakeAudioRecorder()
     private val tempFiles = FakeTempFiles()
 
     private fun viewModel(
@@ -50,7 +45,6 @@ class ObservationEditViewModelTest : ViewModelTest() {
         activeBabyOf(),
         repository,
         attachments,
-        recorder,
         tempFiles,
         clock,
         TestTimeZoneProvider(),
@@ -66,7 +60,6 @@ class ObservationEditViewModelTest : ViewModelTest() {
                     activeBabyOf(),
                     repository,
                     store,
-                    recorder,
                     tempFiles,
                     clock,
                     TestTimeZoneProvider(),
@@ -83,7 +76,6 @@ class ObservationEditViewModelTest : ViewModelTest() {
                     activeBabyOf(),
                     repository,
                     store,
-                    recorder,
                     tempFiles,
                     clock,
                     TestTimeZoneProvider(),
@@ -206,7 +198,6 @@ class ObservationEditViewModelTest : ViewModelTest() {
                     activeBabyOf(),
                     repo,
                     store,
-                    recorder,
                     tempFiles,
                     clock,
                     TestTimeZoneProvider(),
@@ -223,87 +214,46 @@ class ObservationEditViewModelTest : ViewModelTest() {
         }
 
     @Test
-    fun saveWhileRecording_stopsAndAttachesTheRecording() =
+    fun pickedAudio_isEncryptedAsAudio_andSavedWithTheObservation() =
         runTest(dispatcher) {
             val vm = viewModel()
             advanceUntilIdle()
             vm.onAction(ObservationEditAction.SelectCategory(ObservationCategory.NOISY_BREATHING))
             vm.onAction(ObservationEditAction.SetDescription("Louder at night"))
-            vm.onAction(ObservationEditAction.StartRecording)
-            runCurrent()
+            vm.onAction(ObservationEditAction.AttachmentReady(AttachmentKind.AUDIO, "audio/mpeg", "cache/import/a.mp3"))
+            advanceUntilIdle()
             vm.events.test {
                 vm.onAction(ObservationEditAction.Save)
                 advanceUntilIdle()
                 assertThat(awaitItem()).isEqualTo(ObservationEditEvent.Close)
             }
-            assertThat(recorder.recordingTo).isNull()
-            assertThat(
-                store.attachments.value
-                    .single()
-                    .kind,
-            ).isEqualTo(AttachmentKind.AUDIO)
+            val saved = store.attachments.value.single()
+            assertThat(saved.kind).isEqualTo(AttachmentKind.AUDIO)
+            assertThat(saved.mimeType).isEqualTo("audio/mpeg")
         }
 
     @Test
-    fun saveWhileRecording_whenRecordingFails_staysOnFormAndExplains_thenSavesWithoutAudio() =
+    fun pickedAudioTooLarge_showsTooLarge_andKeepsForm() =
         runTest(dispatcher) {
-            recorder.stopResult = false
             val vm = viewModel()
             advanceUntilIdle()
-            vm.onAction(ObservationEditAction.SelectCategory(ObservationCategory.NOISY_BREATHING))
-            vm.onAction(ObservationEditAction.SetDescription("Louder at night"))
-            vm.onAction(ObservationEditAction.StartRecording)
-            runCurrent()
-            vm.events.test {
-                vm.onAction(ObservationEditAction.Save)
-                advanceUntilIdle()
-                expectNoEvents()
-                assertThat(vm.state.value.attachmentProblem).isEqualTo(AttachmentProblem.AUDIO_FAILED)
+            vm.onAction(ObservationEditAction.SetDescription("keep me"))
+            vm.onAction(ObservationEditAction.AttachmentFailed(AttachmentKind.AUDIO, tooLarge = true))
+            assertThat(vm.state.value.attachmentProblem).isEqualTo(AttachmentProblem.TOO_LARGE)
+            assertThat(vm.state.value.description).isEqualTo("keep me")
 
-                vm.onAction(ObservationEditAction.Save)
-                advanceUntilIdle()
-                assertThat(awaitItem()).isEqualTo(ObservationEditEvent.Close)
-            }
-            assertThat(store.attachments.value).isEmpty()
+            vm.onAction(ObservationEditAction.DismissAttachmentProblem)
+            assertThat(vm.state.value.attachmentProblem).isNull()
         }
 
     @Test
-    fun recording_tracksElapsed_andStopEncryptsTheFile() =
+    fun pickedAudioCopyFails_showsAudioProblem() =
         runTest(dispatcher) {
             val vm = viewModel()
             advanceUntilIdle()
-            vm.onAction(ObservationEditAction.StartRecording)
-            runCurrent()
-            assertThat(recorder.recordingTo).isNotNull()
-            clock.advanceBy(3.seconds)
-            advanceTimeBy(600)
-            runCurrent()
-            assertThat(vm.state.value.recording).isEqualTo(3.seconds)
-
-            vm.onAction(ObservationEditAction.StopRecording)
-            advanceUntilIdle()
-            assertThat(vm.state.value.recording).isNull()
-            assertThat(
-                store.attachments.value
-                    .single()
-                    .kind,
-            ).isEqualTo(AttachmentKind.AUDIO)
-            assertThat(
-                store.attachments.value
-                    .single()
-                    .mimeType,
-            ).isEqualTo("audio/mp4")
-        }
-
-    @Test
-    fun recorderFailsToStart_showsProblem_andDeletesTempFile() =
-        runTest(dispatcher) {
-            recorder.failOnStart = true
-            val vm = viewModel()
-            advanceUntilIdle()
-            vm.onAction(ObservationEditAction.StartRecording)
+            vm.onAction(ObservationEditAction.AttachmentFailed(AttachmentKind.AUDIO))
             assertThat(vm.state.value.attachmentProblem).isEqualTo(AttachmentProblem.AUDIO_FAILED)
-            assertThat(tempFiles.deleted).isEqualTo(tempFiles.created)
+            assertThat(store.attachments.value).isEmpty()
         }
 
     @Test
@@ -321,7 +271,6 @@ class ObservationEditViewModelTest : ViewModelTest() {
                     activeBabyOf(),
                     repo,
                     store,
-                    recorder,
                     tempFiles,
                     clock,
                     TestTimeZoneProvider(),
@@ -346,7 +295,6 @@ class ObservationEditViewModelTest : ViewModelTest() {
                     activeBabyOf(),
                     repo,
                     store,
-                    recorder,
                     tempFiles,
                     clock,
                     TestTimeZoneProvider(),

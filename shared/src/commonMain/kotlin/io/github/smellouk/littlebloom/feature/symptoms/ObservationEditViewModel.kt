@@ -14,10 +14,6 @@ import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.feature.growth.common.TempFiles
 import io.github.smellouk.littlebloom.feature.growth.common.keptOrEntered
-import io.github.smellouk.littlebloom.feature.growth.common.ticker
-import io.github.smellouk.littlebloom.feature.symptoms.media.AudioRecorder
-import io.github.smellouk.littlebloom.feature.symptoms.media.RECORDING_EXTENSION
-import io.github.smellouk.littlebloom.feature.symptoms.media.RECORDING_MIME
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -33,7 +29,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
-import kotlin.time.Duration
 import kotlin.time.Instant
 
 enum class ObservationFormError { CATEGORY_MISSING, DESCRIPTION_MISSING, TIME_IN_FUTURE }
@@ -44,7 +39,6 @@ enum class AttachmentProblem {
     VIDEO_FAILED,
     AUDIO_FAILED,
     TOO_LARGE,
-    MIC_PERMISSION_DENIED,
 }
 
 data class ObservationEditUiState(
@@ -57,8 +51,6 @@ data class ObservationEditUiState(
     val description: String = "",
     val note: String = "",
     val attachments: List<Attachment> = emptyList(),
-    /** Elapsed recording time while the recorder runs, else null. */
-    val recording: Duration? = null,
     /** An attachment is being encrypted. */
     val attachmentBusy: Boolean = false,
     val attachmentProblem: AttachmentProblem? = null,
@@ -80,7 +72,10 @@ sealed interface ObservationEditAction {
 
     data class SetNote(val text: String) : ObservationEditAction
 
-    /** A photo/video/recording was copied to the app-private [tempPath]; it gets encrypted now. */
+    /**
+     * A photo, video or audio file chosen in a system picker was copied to the app-private
+     * [tempPath]; it gets encrypted now.
+     */
     data class AttachmentReady(
         val kind: AttachmentKind,
         val mimeType: String,
@@ -93,13 +88,6 @@ sealed interface ObservationEditAction {
     ) : ObservationEditAction
 
     data class RemoveAttachment(val id: RecordId) : ObservationEditAction
-
-    /** Call after the microphone permission was granted. */
-    data object StartRecording : ObservationEditAction
-
-    data object StopRecording : ObservationEditAction
-
-    data object MicPermissionDenied : ObservationEditAction
 
     data object DismissAttachmentProblem : ObservationEditAction
 
@@ -129,7 +117,6 @@ class ObservationEditViewModel(
     private val activeBaby: ActiveBabyProvider,
     private val repository: ObservationRepository,
     private val attachmentStore: AttachmentStore,
-    private val recorder: AudioRecorder,
     private val tempFiles: TempFiles,
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
@@ -151,8 +138,6 @@ class ObservationEditViewModel(
     private var babyId: RecordId? = null
     private val addedThisSession = mutableListOf<RecordId>()
     private val removedExisting = mutableListOf<RecordId>()
-    private var recordingPath: String? = null
-    private var recordingJob: Job? = null
     private val pendingAdds = mutableListOf<Job>()
 
     init {
@@ -214,10 +199,6 @@ class ObservationEditViewModel(
             is ObservationEditAction.AttachmentFailed ->
                 _state.update { it.copy(attachmentProblem = problemFor(action.kind, action.tooLarge)) }
             is ObservationEditAction.RemoveAttachment -> removeAttachment(action.id)
-            ObservationEditAction.StartRecording -> startRecording()
-            ObservationEditAction.StopRecording -> stopRecording()
-            ObservationEditAction.MicPermissionDenied ->
-                _state.update { it.copy(attachmentProblem = AttachmentProblem.MIC_PERMISSION_DENIED) }
             ObservationEditAction.DismissAttachmentProblem -> _state.update { it.copy(attachmentProblem = null) }
             ObservationEditAction.Save -> save()
             ObservationEditAction.Back ->
@@ -234,8 +215,7 @@ class ObservationEditViewModel(
     private fun isDirty(): Boolean {
         val s = _state.value
         val i = initial ?: return false
-        return s.recording != null ||
-            addedThisSession.isNotEmpty() ||
+        return addedThisSession.isNotEmpty() ||
             removedExisting.isNotEmpty() ||
             s.category != i.category ||
             s.date != i.date ||
@@ -283,52 +263,6 @@ class ObservationEditViewModel(
         }
     }
 
-    private fun startRecording() {
-        if (recordingPath != null) return
-        val path = tempFiles.newTempPath(RECORDING_EXTENSION)
-        try {
-            recorder.start(path)
-        } catch (
-            @Suppress("TooGenericExceptionCaught") e: Exception,
-        ) {
-            Logger.w { "Recorder failed to start: ${e::class.simpleName}" }
-            tempFiles.delete(path)
-            _state.update { it.copy(attachmentProblem = AttachmentProblem.AUDIO_FAILED) }
-            return
-        }
-        recordingPath = path
-        val startedAt = clock.now()
-        _state.update { it.copy(recording = Duration.ZERO, attachmentProblem = null) }
-        recordingJob =
-            viewModelScope.launch {
-                ticker(RECORDING_TICK_MILLIS).collect {
-                    _state.update { it.copy(recording = clock.now() - startedAt) }
-                }
-            }
-    }
-
-    private fun stopRecording() {
-        val path = recordingPath ?: return
-        recordingPath = null
-        recordingJob?.cancel()
-        recordingJob = null
-        _state.update { it.copy(recording = null) }
-        if (recorder.stop()) {
-            addAttachment(AttachmentKind.AUDIO, RECORDING_MIME, path)
-        } else {
-            tempFiles.delete(path)
-            _state.update { it.copy(attachmentProblem = AttachmentProblem.AUDIO_FAILED) }
-        }
-    }
-
-    private fun cancelRecording() {
-        val path = recordingPath ?: return
-        recordingPath = null
-        recordingJob?.cancel()
-        recorder.cancel()
-        tempFiles.delete(path)
-    }
-
     private fun save() {
         val s = _state.value
         // Wait for a running encryption: closing now would cancel it and drop the attachment.
@@ -342,20 +276,8 @@ class ObservationEditViewModel(
             _state.update { it.copy(errors = errors) }
             return
         }
-        if (s.recording != null) {
-            stopRecording()
-            // The recording couldn't be kept: stay on the form and show why. Save again keeps the
-            // observation without audio.
-            if (_state.value.attachmentProblem == AttachmentProblem.AUDIO_FAILED) return
-        }
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
-            // Closing cancels this scope: finish encrypting the just-stopped recording first.
-            pendingAdds.toList().joinAll()
-            if (s.recording != null && _state.value.attachmentProblem == AttachmentProblem.AUDIO_FAILED) {
-                _state.update { it.copy(saving = false) }
-                return@launch
-            }
             val owner = babyId ?: activeBaby.activeBabyId()
             if (owner == null) {
                 _state.update { it.copy(saving = false) }
@@ -379,7 +301,6 @@ class ObservationEditViewModel(
     }
 
     private fun discard() {
-        cancelRecording()
         removedExisting.clear()
         _state.update { it.copy(showDiscardDialog = false) }
         viewModelScope.launch {
@@ -389,12 +310,6 @@ class ObservationEditViewModel(
             addedThisSession.clear()
             _events.send(ObservationEditEvent.Close)
         }
-    }
-
-    override fun onCleared() {
-        // Leaving without Save/Discard (e.g. system back after process restore): never keep a
-        // half-finished recording file around.
-        cancelRecording()
     }
 
     private fun problemFor(
@@ -407,8 +322,4 @@ class ObservationEditViewModel(
             kind == AttachmentKind.VIDEO -> AttachmentProblem.VIDEO_FAILED
             else -> AttachmentProblem.AUDIO_FAILED
         }
-
-    private companion object {
-        const val RECORDING_TICK_MILLIS = 500L
-    }
 }

@@ -3,7 +3,6 @@ package io.github.smellouk.littlebloom.feature.growth.common
 import io.github.smellouk.littlebloom.core.domain.backup.RestoreResult
 import io.github.smellouk.littlebloom.feature.backup.RestoreUndo
 import io.github.smellouk.littlebloom.feature.symptoms.media.AudioPlayer
-import io.github.smellouk.littlebloom.feature.symptoms.media.AudioRecorder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,31 +38,6 @@ class FakeTempFiles : TempFiles {
 
     override fun delete(path: String) {
         deleted += path
-    }
-}
-
-class FakeAudioRecorder(
-    var failOnStart: Boolean = false,
-    var stopResult: Boolean = true,
-) : AudioRecorder {
-    var recordingTo: String? = null
-        private set
-    var cancelled = 0
-        private set
-
-    override fun start(outputPath: String) {
-        if (failOnStart) error("mic busy")
-        recordingTo = outputPath
-    }
-
-    override fun stop(): Boolean {
-        recordingTo = null
-        return stopResult
-    }
-
-    override fun cancel() {
-        recordingTo = null
-        cancelled++
     }
 }
 

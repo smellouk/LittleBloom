@@ -140,7 +140,7 @@ public interface ObservationRepository {
 
 /**
  * Encrypted storage for observation media. Content is passed as a platform file path (a temporary,
- * app-private file produced by the camera/recorder/picker); the store encrypts it and deletes the
+ * app-private copy of a picked file); the store encrypts it and deletes the
  * temporary source.
  */
 public interface AttachmentStore {

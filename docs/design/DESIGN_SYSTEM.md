@@ -337,7 +337,7 @@ with a visual confirmation — never the only feedback.
 | Reminder | `alarm`; off: `alarm_off`; paused: `pause_circle` |
 | Permission problem | `warning` (in warning colour — not error red) |
 | Timer | `timer`; stop `stop_circle`; switch side `swap_horiz` |
-| Attachments | `photo_camera`, `mic`, `videocam`, `attach_file` |
+| Attachments | `photo_camera` (photo), `mic` (audio), `videocam` (video), `attach_file` |
 | Night mode toggle | `dark_mode` / `light_mode` |
 | Disclaimer link, info | `info` |
 | Legal / about | `gavel` (terms), `shield` (privacy), `code` (source), `new_releases` (What's new) |

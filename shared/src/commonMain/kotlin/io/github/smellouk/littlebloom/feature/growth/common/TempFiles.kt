@@ -15,7 +15,7 @@ import kotlin.time.Instant
  */
 
 /**
- * App-private scratch files (camera output, recordings, picked media, a picked backup) that live
+ * App-private scratch files (picked photos, videos and audio files, a picked backup) that live
  * only until they are encrypted or consumed. Implemented in DI on top of the app cache directory.
  */
 interface TempFiles {

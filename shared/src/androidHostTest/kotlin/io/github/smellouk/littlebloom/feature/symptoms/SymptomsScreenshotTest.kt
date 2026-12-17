@@ -10,7 +10,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import org.junit.Test
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 private val today = LocalDate(2026, 11, 25)
@@ -86,17 +85,6 @@ internal object SymptomsFixtures {
             errors = setOf(ObservationFormError.CATEGORY_MISSING, ObservationFormError.DESCRIPTION_MISSING),
         )
 
-    val formRecording =
-        ObservationEditUiState(
-            isNew = false,
-            loading = false,
-            category = ObservationCategory.NOISY_BREATHING,
-            date = today,
-            time = LocalTime(10, 5),
-            description = "Louder when lying on her back.",
-            recording = 42.seconds,
-        )
-
     val detail =
         ObservationDetailUiState(
             loading = false,
@@ -129,13 +117,7 @@ class SymptomsScreenshotTest : LbScreenshotTest() {
     @Test
     fun formErrors() =
         captureThemed("symptoms/form_errors", padding = 0, fontScales = listOf(1f, 2f)) {
-            ObservationEditScreen(SymptomsFixtures.formWithErrors, {}, {}, {}, {}, {}, {}, {})
-        }
-
-    @Test
-    fun formRecording() =
-        captureThemed("symptoms/form_recording", padding = 0, fontScales = listOf(1f, 2f)) {
-            ObservationEditScreen(SymptomsFixtures.formRecording, {}, {}, {}, {}, {}, {}, {})
+            ObservationEditScreen(SymptomsFixtures.formWithErrors, {}, {}, {}, {}, {})
         }
 
     @Test

@@ -76,7 +76,7 @@ internal val featureCModule: Module =
         single { ObservationInfoNotice() }
         viewModel { SymptomsListViewModel(get(), get(), get(), get(), get()) }
         viewModel { (id: RecordId?) ->
-            ObservationEditViewModel(id, get(), get(), get(), get(), get(), get(), get(), get())
+            ObservationEditViewModel(id, get(), get(), get(), get(), get(), get(), get())
         }
         viewModel { (id: RecordId) -> ObservationDetailViewModel(id, get(), get(), get(), get(), get(), get()) }
 
@@ -92,7 +92,7 @@ internal val featureCModule: Module =
     }
 
 /**
- * Scratch files under `cache/import/` (camera output, recordings, picked media and backups) until
+ * Scratch files under `cache/import/` (picked photos, videos, audio files and backups) until
  * they are encrypted or consumed. Deletes are limited to the app cache directory. "Delete all
  * data" also empties the directory.
  */
@@ -102,8 +102,8 @@ private class CacheTempFiles(
 ) : TempFiles {
     init {
         // Created eagerly and synchronously by AppStartup, before any screen can ask for a path:
-        // nothing can be in flight yet, so drop plaintext leftovers (e.g. camera output or a
-        // recording) of a process that died before encrypting them.
+        // nothing can be in flight yet, so drop plaintext leftovers (e.g. a picked photo) of a
+        // process that died before encrypting them.
         runCatching {
             if (SystemFileSystem.exists(dir)) {
                 SystemFileSystem.list(dir).forEach { SystemFileSystem.delete(it, mustExist = false) }

@@ -30,7 +30,7 @@ object AppStartup {
         val scope = koin.get<CoroutineScope>(AppScope)
         val crashReporter = koin.get<CrashReporter>()
         // Synchronously, before any UI: creating TempFiles deletes plaintext imports left by a
-        // previous process (see CacheTempFiles); doing it later could delete a new recording.
+        // previous process (see CacheTempFiles); doing it later could delete a file just picked.
         koin.get<TempFiles>()
 
         scope.launch {

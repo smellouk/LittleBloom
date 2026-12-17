@@ -27,12 +27,9 @@
     <string name="symptoms_note">Notiz (optional)</string>
     <string name="symptoms_attachments">Fotos, Videos und Audio</string>
     <string name="symptoms_attachments_hint">Wird verschlüsselt auf diesem Handy gespeichert.</string>
-    <string name="symptoms_take_photo">Foto aufnehmen</string>
     <string name="symptoms_choose_photo">Foto wählen</string>
     <string name="symptoms_choose_video">Video wählen</string>
-    <string name="symptoms_record_audio">Audio aufnehmen</string>
-    <string name="symptoms_recording">Audioaufnahme läuft</string>
-    <string name="symptoms_stop_recording">Beenden und anhängen</string>
+    <string name="symptoms_choose_audio">Audio wählen</string>
     <string name="symptoms_encrypting">Anhang wird sicher gespeichert…</string>
     <string name="symptoms_attachment_photo">Foto</string>
     <string name="symptoms_attachment_audio">Audioaufnahme</string>
@@ -43,11 +40,9 @@
     <string name="symptoms_error_future">Dieser Zeitpunkt liegt in der Zukunft.</string>
     <string name="symptoms_problem_photo">Das Foto konnte nicht gespeichert werden. Bitte versuch es noch einmal.</string>
     <string name="symptoms_problem_video">Das Video konnte nicht gespeichert werden. Versuch es mit einem kürzeren Clip.</string>
-    <string name="symptoms_problem_audio">Die Audioaufnahme konnte nicht gespeichert werden. Nimm sie noch einmal auf oder tippe auf Speichern, um die Beobachtung ohne sie zu speichern.</string>
+    <string name="symptoms_problem_audio">Die Audiodatei konnte nicht gespeichert werden. Bitte versuch es noch einmal.</string>
     <string name="symptoms_problem_too_large">Diese Datei ist zu groß. Versuch es mit einem kürzeren Clip.</string>
-    <string name="symptoms_problem_mic">Für die Aufnahme braucht die App Zugriff auf das Mikrofon. Du kannst ihn in den Systemeinstellungen erlauben.</string>
     <string name="symptoms_problem_dismiss">OK</string>
-    <string name="symptoms_open_settings">Einstellungen öffnen</string>
     <string name="symptoms_discard_title">Beobachtung verwerfen?</string>
     <string name="symptoms_discard_text">Deine Änderungen und neuen Anhänge werden nicht gespeichert.</string>
     <string name="symptoms_discard">Verwerfen</string>
@@ -67,8 +62,6 @@
     <string name="symptoms_filter_label">Kategorie: %1$s</string>
     <string name="symptoms_filter_title">Beobachtungen anzeigen</string>
     <string name="symptoms_add_note">Notiz hinzufügen</string>
-    <string name="symptoms_save_recording">Aufnahme beenden und speichern</string>
-    <string name="symptoms_save_recording_hint">Speichern beendet die Aufnahme und hängt sie an.</string>
 
     <plurals name="symptoms_attachments_photo">
         <item quantity="one">%1$d Foto</item>

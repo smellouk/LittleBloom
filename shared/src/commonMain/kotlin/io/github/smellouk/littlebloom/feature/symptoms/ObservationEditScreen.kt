@@ -17,7 +17,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,11 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,7 +47,6 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottom
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
-import io.github.smellouk.littlebloom.core.designsystem.component.formatTimer
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
@@ -73,8 +67,6 @@ import io.github.smellouk.littlebloom.feature.growth.common.LbFormats
 import io.github.smellouk.littlebloom.feature.growth.common.TempFiles
 import io.github.smellouk.littlebloom.feature.growth.common.exposeTestTags
 import io.github.smellouk.littlebloom.feature.growth.common.rememberLbFormats
-import io.github.smellouk.littlebloom.feature.symptoms.media.rememberMicPermissionRequest
-import io.github.smellouk.littlebloom.feature.symptoms.media.rememberOpenAppSettings
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.c_date
 import io.github.smellouk.littlebloom.resources.c_save
@@ -89,6 +81,7 @@ import io.github.smellouk.littlebloom.resources.symptoms_attachments
 import io.github.smellouk.littlebloom.resources.symptoms_attachments_hint
 import io.github.smellouk.littlebloom.resources.symptoms_category
 import io.github.smellouk.littlebloom.resources.symptoms_category_choose
+import io.github.smellouk.littlebloom.resources.symptoms_choose_audio
 import io.github.smellouk.littlebloom.resources.symptoms_choose_photo
 import io.github.smellouk.littlebloom.resources.symptoms_choose_video
 import io.github.smellouk.littlebloom.resources.symptoms_description
@@ -104,23 +97,13 @@ import io.github.smellouk.littlebloom.resources.symptoms_info
 import io.github.smellouk.littlebloom.resources.symptoms_info_dismiss
 import io.github.smellouk.littlebloom.resources.symptoms_keep_editing
 import io.github.smellouk.littlebloom.resources.symptoms_note
-import io.github.smellouk.littlebloom.resources.symptoms_open_settings
 import io.github.smellouk.littlebloom.resources.symptoms_problem_audio
 import io.github.smellouk.littlebloom.resources.symptoms_problem_dismiss
-import io.github.smellouk.littlebloom.resources.symptoms_problem_mic
 import io.github.smellouk.littlebloom.resources.symptoms_problem_photo
 import io.github.smellouk.littlebloom.resources.symptoms_problem_too_large
 import io.github.smellouk.littlebloom.resources.symptoms_problem_video
-import io.github.smellouk.littlebloom.resources.symptoms_record_audio
-import io.github.smellouk.littlebloom.resources.symptoms_recording
-import io.github.smellouk.littlebloom.resources.symptoms_save_recording
-import io.github.smellouk.littlebloom.resources.symptoms_save_recording_hint
-import io.github.smellouk.littlebloom.resources.symptoms_stop_recording
-import io.github.smellouk.littlebloom.resources.symptoms_take_photo
 import io.github.vinceglb.filekit.PlatformFile
-import io.github.vinceglb.filekit.dialogs.FileKitCameraType
 import io.github.vinceglb.filekit.dialogs.FileKitType
-import io.github.vinceglb.filekit.dialogs.compose.rememberCameraPickerLauncher
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.extension
 import kotlinx.coroutines.CancellationException
@@ -130,10 +113,16 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
-import kotlin.time.Duration
 
-/** Largest photo/video accepted from the picker (encrypted copies live on the phone). */
+/** Largest photo, video or audio file accepted from a picker (encrypted copies live on the phone). */
 private const val MAX_PICKED_BYTES = 500L * 1024 * 1024
+
+/**
+ * Audio files offered by the audio picker: formats both Android's and iOS's built-in players can
+ * play back. Recordings come from other apps (voice recorder, messenger exports); Little Bloom
+ * itself never records, so it needs no microphone permission.
+ */
+private val PICKABLE_AUDIO = setOf("m4a", "mp3", "aac", "wav", "flac")
 
 @Composable
 internal fun ObservationEditDestination(
@@ -151,27 +140,13 @@ internal fun ObservationEditDestination(
     InterceptBack { viewModel.onAction(ObservationEditAction.Back) }
 
     val scope = rememberCoroutineScope()
-    var cameraTarget by rememberSaveable { mutableStateOf<String?>(null) }
-    val camera =
-        rememberCameraPickerLauncher { file ->
-            val target = cameraTarget
-            cameraTarget = null
-            when {
-                target == null -> Unit
-                file == null -> tempFiles.delete(target)
-                else ->
-                    viewModel.onAction(
-                        ObservationEditAction.AttachmentReady(AttachmentKind.PHOTO, "image/jpeg", target),
-                    )
-            }
-        }
 
     fun importPicked(
         file: PlatformFile?,
         kind: AttachmentKind,
     ) {
         if (file == null) return
-        val extension = file.extension.lowercase().ifEmpty { if (kind == AttachmentKind.VIDEO) "mp4" else "jpg" }
+        val extension = file.extension.lowercase().ifEmpty { kind.defaultExtension }
         val target = tempFiles.newTempPath(extension)
         scope.launch {
             try {
@@ -191,26 +166,15 @@ internal fun ObservationEditDestination(
     }
     val photoPicker = rememberFilePickerLauncher(type = FileKitType.Image) { importPicked(it, AttachmentKind.PHOTO) }
     val videoPicker = rememberFilePickerLauncher(type = FileKitType.Video) { importPicked(it, AttachmentKind.VIDEO) }
-    val requestMic =
-        rememberMicPermissionRequest { granted ->
-            viewModel.onAction(
-                if (granted) ObservationEditAction.StartRecording else ObservationEditAction.MicPermissionDenied,
-            )
-        }
-    val openSettings = rememberOpenAppSettings()
+    val audioPicker =
+        rememberFilePickerLauncher(type = FileKitType.File(PICKABLE_AUDIO)) { importPicked(it, AttachmentKind.AUDIO) }
 
     ObservationEditScreen(
         state = state,
         onAction = viewModel::onAction,
-        onTakePhoto = {
-            val target = tempFiles.newTempPath("jpg")
-            cameraTarget = target
-            camera.launch(type = FileKitCameraType.Photo, destinationFile = PlatformFile(target))
-        },
         onChoosePhoto = { photoPicker.launch() },
         onChooseVideo = { videoPicker.launch() },
-        onRecordAudio = requestMic,
-        onOpenSettings = openSettings,
+        onChooseAudio = { audioPicker.launch() },
         onEmergency = onEmergency,
     )
 }
@@ -229,19 +193,35 @@ private fun mimeTypeFor(
         "mov" -> "video/quicktime"
         "3gp" -> "video/3gpp"
         "webm" -> "video/webm"
-        else -> if (kind == AttachmentKind.VIDEO) "video/mp4" else "image/jpeg"
+        "m4a" -> "audio/mp4"
+        "mp3" -> "audio/mpeg"
+        "aac" -> "audio/aac"
+        "wav" -> "audio/wav"
+        "flac" -> "audio/flac"
+        else ->
+            when (kind) {
+                AttachmentKind.PHOTO -> "image/jpeg"
+                AttachmentKind.VIDEO -> "video/mp4"
+                AttachmentKind.AUDIO -> "audio/mp4"
+            }
     }
+
+private val AttachmentKind.defaultExtension: String
+    get() =
+        when (this) {
+            AttachmentKind.PHOTO -> "jpg"
+            AttachmentKind.VIDEO -> "mp4"
+            AttachmentKind.AUDIO -> "m4a"
+        }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ObservationEditScreen(
     state: ObservationEditUiState,
     onAction: (ObservationEditAction) -> Unit,
-    onTakePhoto: () -> Unit,
     onChoosePhoto: () -> Unit,
     onChooseVideo: () -> Unit,
-    onRecordAudio: () -> Unit,
-    onOpenSettings: () -> Unit,
+    onChooseAudio: () -> Unit,
     onEmergency: () -> Unit,
     formats: LbFormats = rememberLbFormats(),
 ) {
@@ -257,7 +237,6 @@ internal fun ObservationEditScreen(
             ObservationFormError.CATEGORY_MISSING in state.errors -> categoryRequester.bringIntoView()
         }
     }
-    val recording = state.recording
     Scaffold(
         modifier = Modifier.exposeTestTags(),
         topBar = {
@@ -272,24 +251,11 @@ internal fun ObservationEditScreen(
             )
         },
         bottomBar = {
-            // Pinned above Save and lifted above the keyboard: recording status is never hidden.
+            // Lifted above the keyboard so Save stays reachable while typing.
             Column(Modifier.imePadding()) {
-                if (recording != null) {
-                    RecordingStrip(recording) { onAction(ObservationEditAction.StopRecording) }
-                }
                 LbPinnedBottomBar {
-                    if (recording != null) {
-                        Text(
-                            stringResource(Res.string.symptoms_save_recording_hint),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
                     LbPrimaryButton(
-                        text =
-                            stringResource(
-                                if (recording != null) Res.string.symptoms_save_recording else Res.string.c_save,
-                            ),
+                        text = stringResource(Res.string.c_save),
                         onClick = { onAction(ObservationEditAction.Save) },
                         enabled = !state.attachmentBusy && !state.saving,
                         modifier = Modifier.testTag("observation_save"),
@@ -373,35 +339,22 @@ internal fun ObservationEditScreen(
                 }
             }
             state.attachmentProblem?.let { problem ->
-                ProblemNote(problem, onOpenSettings) { onAction(ObservationEditAction.DismissAttachmentProblem) }
+                ProblemNote(problem) { onAction(ObservationEditAction.DismissAttachmentProblem) }
             }
-            if (recording == null) {
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
-                    verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),
-                ) {
-                    val enabled = !state.attachmentBusy
-                    AttachButton(stringResource(Res.string.symptoms_take_photo), LbIcons.Photo, enabled, onTakePhoto)
-                    AttachButton(
-                        stringResource(Res.string.symptoms_choose_photo),
-                        LbIcons.Attachment,
-                        enabled,
-                        onChoosePhoto,
-                    )
-                    AttachButton(
-                        stringResource(Res.string.symptoms_choose_video),
-                        LbIcons.Video,
-                        enabled,
-                        onChooseVideo,
-                    )
-                    AttachButton(
-                        stringResource(Res.string.symptoms_record_audio),
-                        LbIcons.Audio,
-                        enabled,
-                        onRecordAudio,
-                        Modifier.testTag("observation_record_audio"),
-                    )
-                }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
+                verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),
+            ) {
+                val enabled = !state.attachmentBusy
+                AttachButton(stringResource(Res.string.symptoms_choose_photo), LbIcons.Photo, enabled, onChoosePhoto)
+                AttachButton(stringResource(Res.string.symptoms_choose_video), LbIcons.Video, enabled, onChooseVideo)
+                AttachButton(
+                    stringResource(Res.string.symptoms_choose_audio),
+                    LbIcons.Audio,
+                    enabled,
+                    onChooseAudio,
+                    Modifier.testTag("observation_choose_audio"),
+                )
             }
             // The model keeps a separate optional note; it stays out of the way until asked for.
             if (noteOpen || state.note.isNotEmpty()) {
@@ -533,68 +486,9 @@ private fun AttachmentRow(
     }
 }
 
-/**
- * "Recording audio · 0:23" with Stop, pinned above Save while the recorder runs. Only the status
- * text is a live region, so screen readers hear the start once, not every second.
- */
-@Composable
-private fun RecordingStrip(
-    elapsed: Duration,
-    onStop: () -> Unit,
-) {
-    val role = LittleBloomTheme.colors.symptom
-    Surface(
-        color = role.container,
-        contentColor = role.onContainer,
-        modifier = Modifier.fillMaxWidth().testTag("observation_recording"),
-    ) {
-        // Status and Stop sit side by side; at large font sizes the button wraps below the status.
-        FlowRow(
-            Modifier.fillMaxWidth().padding(
-                start = LbSpacing.s4,
-                end = LbSpacing.s3,
-                top = LbSpacing.s2,
-                bottom = LbSpacing.s2,
-            ),
-            horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3, Alignment.End),
-            verticalArrangement = Arrangement.spacedBy(LbSpacing.s1),
-        ) {
-            val status = stringResource(Res.string.symptoms_recording)
-            Row(
-                Modifier.weight(1f).heightIn(min = LbSizes.minTouchTarget),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
-            ) {
-                Icon(LbIcons.Audio, contentDescription = null, modifier = Modifier.size(20.dp))
-                Text(
-                    "$status · ${formatTimer(elapsed)}",
-                    style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
-                    modifier =
-                        Modifier.clearAndSetSemantics {
-                            // Stable text in a live region: announced once when recording starts.
-                            contentDescription = status
-                            liveRegion = LiveRegionMode.Polite
-                        },
-                )
-            }
-            Button(
-                onClick = onStop,
-                modifier = Modifier.heightIn(min = LbSizes.minTouchTarget).testTag("observation_stop_recording"),
-            ) {
-                Icon(LbIcons.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(
-                    stringResource(Res.string.symptoms_stop_recording),
-                    modifier = Modifier.padding(start = LbSpacing.s2),
-                )
-            }
-        }
-    }
-}
-
 @Composable
 private fun ProblemNote(
     problem: AttachmentProblem,
-    onOpenSettings: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val text =
@@ -603,19 +497,11 @@ private fun ProblemNote(
             AttachmentProblem.VIDEO_FAILED -> Res.string.symptoms_problem_video
             AttachmentProblem.AUDIO_FAILED -> Res.string.symptoms_problem_audio
             AttachmentProblem.TOO_LARGE -> Res.string.symptoms_problem_too_large
-            AttachmentProblem.MIC_PERMISSION_DENIED -> Res.string.symptoms_problem_mic
         }
     InfoNote(
         text = stringResource(text),
         icon = LbIcons.Warning,
         warning = true,
-        action = {
-            Row {
-                if (problem == AttachmentProblem.MIC_PERMISSION_DENIED) {
-                    LbTextButton(stringResource(Res.string.symptoms_open_settings), onClick = onOpenSettings)
-                }
-                LbTextButton(stringResource(Res.string.symptoms_problem_dismiss), onClick = onDismiss)
-            }
-        },
+        action = { LbTextButton(stringResource(Res.string.symptoms_problem_dismiss), onClick = onDismiss) },
     )
 }

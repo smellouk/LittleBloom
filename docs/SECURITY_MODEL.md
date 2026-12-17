@@ -67,8 +67,12 @@ Protection remains an additional layer. No plaintext database is copied into cac
 | `RECEIVE_BOOT_COMPLETED` | Reschedule after reboot | all |
 | `VIBRATE` | Reminder vibration | all |
 | `WAKE_LOCK`, `FOREGROUND_SERVICE` | Added by WorkManager, which Glance uses to redraw the widget. The app starts no foreground service | all |
-| `CAMERA`, `RECORD_AUDIO` | Symptom attachments (requested in context only) | all |
 | `INTERNET`, `ACCESS_NETWORK_STATE` | Crashlytics upload | **`play` only** |
+
+Symptom attachments come from the system photo picker and file picker, which need no permission.
+The app asks for no camera, microphone or storage access (ADR-0010). On iOS the only media key is
+`NSPhotoLibraryAddUsageDescription`, for "Save Image/Video" in the share sheet; it allows adding
+to the library, not reading it.
 
 ## 6. Vulnerability reporting
 

@@ -185,7 +185,8 @@ Observation categories:
 - Other
 
 Each observation includes: date and time, category, description, optional photo / audio / video
-attachments (stored encrypted), optional additional notes.
+attachments chosen from the phone's photos or files (stored encrypted; the app doesn't use the
+camera or microphone, ADR-0010), optional additional notes.
 
 Observations are viewable chronologically and filterable by category. Edit and delete supported.
 

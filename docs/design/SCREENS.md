@@ -610,23 +610,21 @@ Add observation (full screen, not a sheet — longer form, attachments):
 2. Category — labelled field "Category ▾" opening a sheet with the 8 PRD categories (radio rows,
    56 dp), required. "Noisy breathing" shows "Also called stridor" as supporting text.
 3. Date & time — compact pair, defaults now.
-4. Photos, videos and audio — `[Take photo]` `[Choose photo]` `[Choose video]` `[Record audio]`;
-   rows with remove (×, 48 dp).
+4. Photos, videos and audio — `[Choose photo]` `[Choose video]` `[Choose audio]` open the system
+   pickers (no permission; the app doesn't use the camera or microphone, ADR-0010); rows with
+   remove (×, 48 dp).
 5. Note — optional, collapsed behind "+ Add note" (shown open when the observation has one).
 6. `[Save]` sticky at bottom.
 
-- While recording audio, a strip is pinned above Save (and above the keyboard):
-  "Recording audio · 0:23" + `[Stop and attach]`. Save reads "Stop recording and save" with the
-  hint "Save stops the recording and attaches it." If the recording can't be kept, the form stays
-  open with the problem message; Save again keeps the observation without audio. The status is a
-  polite live region announced once, not every second.
+- While a picked file is being encrypted, "Saving attachment securely…" with a progress bar shows
+  and Save is disabled.
 - Info line (compact, dismissible): "Your own notes for you and your doctor. The app doesn’t assess
   them." "Got it" hides it on list and form for the app session (no persisted setting yet).
 - No severity sliders, no scores, no colour-coded levels (FR-06).
 - States: empty ("No observations yet. You can note anything you'd like to show your doctor." +
   `[Add observation]`); filtered empty ("No observations in this category."); attachment too
-  large/failed ("Couldn't save the video. Try a shorter clip." — keep form data); permission
-  denied for camera/mic → inline explanation + "Open settings"; unsaved changes on back → dialog
+  large/failed ("Couldn't save the video. Try a shorter clip." — keep form data); unsaved changes
+  on back → dialog
   "Discard this observation?" `[Keep editing]` `[Discard]`.
 - Attachment viewer: full screen, Night scrim, delete with confirmation dialog (permanent).
 - Observation detail: tap a row → read view (all fields, attachments) with `Edit` (same form,

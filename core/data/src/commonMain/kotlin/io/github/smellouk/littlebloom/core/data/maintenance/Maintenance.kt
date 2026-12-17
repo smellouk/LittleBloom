@@ -73,10 +73,9 @@ internal class DataWiperImpl(
 
 /**
  * Deletes plaintext copies of health data in the app cache (CLAUDE.md rule 4): decrypted
- * attachments and PDF/CSV exports. [DataDirectories.importCache] (camera output, recordings,
- * picked files) is not included: on app start it is emptied synchronously by the `TempFiles`
- * adapter before it hands out any path, since this cleanup runs asynchronously and could
- * otherwise delete a recording that was just started.
+ * attachments and PDF/CSV exports. [DataDirectories.importCache] (picked files) is not included:
+ * on app start it is emptied synchronously by the `TempFiles` adapter before it hands out any
+ * path, since this cleanup runs asynchronously and could otherwise delete a file just picked.
  */
 internal fun DataDirectories.deletePlaintextCaches() {
     Files.deleteRecursively(decryptedCache)

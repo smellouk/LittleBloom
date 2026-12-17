@@ -27,12 +27,9 @@
     <string name="symptoms_note">Note (optional)</string>
     <string name="symptoms_attachments">Photos, videos and audio</string>
     <string name="symptoms_attachments_hint">Stored encrypted on this phone.</string>
-    <string name="symptoms_take_photo">Take photo</string>
     <string name="symptoms_choose_photo">Choose photo</string>
     <string name="symptoms_choose_video">Choose video</string>
-    <string name="symptoms_record_audio">Record audio</string>
-    <string name="symptoms_recording">Recording audio</string>
-    <string name="symptoms_stop_recording">Stop and attach</string>
+    <string name="symptoms_choose_audio">Choose audio</string>
     <string name="symptoms_encrypting">Saving attachment securely…</string>
     <string name="symptoms_attachment_photo">Photo</string>
     <string name="symptoms_attachment_audio">Audio recording</string>
@@ -43,11 +40,9 @@
     <string name="symptoms_error_future">This time is in the future.</string>
     <string name="symptoms_problem_photo">Couldn’t save the photo. Please try again.</string>
     <string name="symptoms_problem_video">Couldn’t save the video. Try a shorter clip.</string>
-    <string name="symptoms_problem_audio">Couldn’t save the audio recording. Record again, or tap Save to keep the observation without it.</string>
+    <string name="symptoms_problem_audio">Couldn’t save the audio file. Please try again.</string>
     <string name="symptoms_problem_too_large">This file is too large. Try a shorter clip.</string>
-    <string name="symptoms_problem_mic">Recording needs access to the microphone. You can allow it in the system settings.</string>
     <string name="symptoms_problem_dismiss">OK</string>
-    <string name="symptoms_open_settings">Open settings</string>
     <string name="symptoms_discard_title">Discard this observation?</string>
     <string name="symptoms_discard_text">Your changes and new attachments will not be saved.</string>
     <string name="symptoms_discard">Discard</string>
@@ -67,8 +62,6 @@
     <string name="symptoms_filter_label">Category: %1$s</string>
     <string name="symptoms_filter_title">Show observations</string>
     <string name="symptoms_add_note">Add note</string>
-    <string name="symptoms_save_recording">Stop recording and save</string>
-    <string name="symptoms_save_recording_hint">Save stops the recording and attaches it.</string>
 
     <plurals name="symptoms_attachments_photo">
         <item quantity="one">%1$d photo</item>

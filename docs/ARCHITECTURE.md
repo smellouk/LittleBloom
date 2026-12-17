@@ -183,7 +183,7 @@ backup, app lock, secure screen, active baby id) use `multiplatform-settings`
   index and a "last chunk" flag into the AAD detects reordering, truncation and appended data.
 - The temporary source file is deleted after encryption. Decrypted copies go to
   `cache/attachments-plain/` only for viewing/sharing; `clearCache()` (app start) wipes them
-  and `cache/export/`. `cache/import/` (unencrypted camera output, recordings and picked files not
+  and `cache/export/`. `cache/import/` (unencrypted picked photos, videos, audio files and backups not
   yet consumed) is emptied synchronously in `AppStartup.run()` before any UI can create a new
   one. `DataWiper.wipeAll()` wipes all three.
 - Deleting a symptom from the list soft-deletes it and its attachments at once but keeps the
@@ -263,7 +263,7 @@ Ports live in `core:domain`; implementations in `core:platform` (or in Swift for
 | `ReminderNotifier` | NotificationChannel `feeding_reminders` (alarm sound, full-screen intent) | Notification category with actions |
 | `ReminderHealthProvider` | notifications, `canScheduleExactAlarms`, `canUseFullScreenIntent`, battery optimisation | notification settings, AlarmKit authorization |
 | `SecureKeyStore` | Android Keystore | Keychain |
-| `MediaCapture` | Activity Result contracts (camera, `MediaRecorder`) | `UIImagePickerController` / AVFoundation |
+| `AudioPlayer` | `MediaPlayer` | `AVAudioPlayer` |
 | `FileGateway` | Storage Access Framework | `UIDocumentPickerViewController` |
 | `CrashReporter` | `foss`: no-op · `play`: Crashlytics | Crashlytics + CrashKiOS |
 

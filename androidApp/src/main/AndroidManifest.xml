@@ -9,17 +9,8 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Symptom attachments, requested in context only. -->
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-
-    <!-- The camera/microphone permissions would otherwise make these features required. -->
-    <uses-feature
-        android:name="android.hardware.camera"
-        android:required="false" />
-    <uses-feature
-        android:name="android.hardware.microphone"
-        android:required="false" />
+    <!-- Symptom attachments come from the system photo and file pickers: no camera, microphone
+         or storage permission (docs/SECURITY_MODEL.md §5). -->
 
     <application
         android:name=".LittleBloomApplication"

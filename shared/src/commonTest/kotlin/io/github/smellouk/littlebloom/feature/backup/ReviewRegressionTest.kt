@@ -26,7 +26,6 @@ import io.github.smellouk.littlebloom.core.testing.TestClock
 import io.github.smellouk.littlebloom.core.testing.TestTimeZoneProvider
 import io.github.smellouk.littlebloom.core.testing.aRunningFeeding
 import io.github.smellouk.littlebloom.core.testing.activeBabyOf
-import io.github.smellouk.littlebloom.feature.growth.common.FakeAudioRecorder
 import io.github.smellouk.littlebloom.feature.growth.common.FakeRestoreUndo
 import io.github.smellouk.littlebloom.feature.growth.common.FakeTempFiles
 import io.github.smellouk.littlebloom.feature.growth.common.ViewModelTest
@@ -73,7 +72,7 @@ class ReviewRegressionTest : ViewModelTest() {
         }
 
     @Test
-    fun saveWhileRecording_waitsForTheRecordingToBeEncrypted() =
+    fun saveWhileAttachmentEncrypts_neverDropsTheAttachment() =
         runTest(dispatcher) {
             val store = FakeAttachmentStore(clock)
             val gate = CompletableDeferred<Unit>()
@@ -96,7 +95,6 @@ class ReviewRegressionTest : ViewModelTest() {
                     activeBabyOf(),
                     repo,
                     slowStore,
-                    FakeAudioRecorder(),
                     FakeTempFiles(),
                     clock,
                     TestTimeZoneProvider(),
@@ -104,13 +102,17 @@ class ReviewRegressionTest : ViewModelTest() {
             advanceUntilIdle()
             vm.onAction(ObservationEditAction.SelectCategory(ObservationCategory.OTHER))
             vm.onAction(ObservationEditAction.SetDescription("x"))
-            vm.onAction(ObservationEditAction.StartRecording)
+            vm.onAction(ObservationEditAction.AttachmentReady(AttachmentKind.AUDIO, "audio/mp4", "cache/import/a.m4a"))
             runCurrent()
             vm.events.test {
+                // Closing now would cancel the encryption: Save waits until it is done.
                 vm.onAction(ObservationEditAction.Save)
                 runCurrent()
                 expectNoEvents()
                 gate.complete(Unit)
+                advanceUntilIdle()
+                vm.onAction(ObservationEditAction.Save)
+                advanceUntilIdle()
                 awaitItem()
             }
             assertThat(store.attachments.value).hasSize(1)

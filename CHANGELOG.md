@@ -16,7 +16,8 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 - Set daily quiet hours for each baby in Reminders.
 - See today’s feeds, diapers and sleep in the Home Screen widget, in the baby's theme. Start a feed or sleep there in one tap, follow the timer, switch sides, pause, or stop and save. Android notifications and iPhone Live Activities show the running timer the same way, with the same buttons.
 - Short animations when screens, lists, counts and timers change, in the app, the widget and the running-timer notification. Settings → Appearance → Animations turns them off; the phone's reduced-motion setting always wins.
-- Privacy notice version 2 describes what the widget, reminders and running timers show on the Home Screen and Lock Screen, photo library access, and links that open in the browser. People who accepted version 1 see the update screen, with a short summary of the change, on their next launch.
+- Observations take photos, videos and audio files chosen from the phone's pickers. The in-app camera and audio recorder are gone, and with them the `CAMERA` and `RECORD_AUDIO` permissions on Android and the camera, microphone and photo library read keys on iOS (ADR-0010). iOS keeps the add-only photo library key for "Save Image/Video" in the share sheet.
+- Privacy notice version 2 describes what the widget, reminders and running timers show on the Home Screen and Lock Screen, links that open in the browser, and that the app no longer uses the camera or microphone. People who accepted version 1 see the update screen, with a short summary of the change, on their next launch.
 - Terms of use: reminders are not delivered during quiet hours (wording, version unchanged).
 
 ## [1.0.0] - 2026-12-14
