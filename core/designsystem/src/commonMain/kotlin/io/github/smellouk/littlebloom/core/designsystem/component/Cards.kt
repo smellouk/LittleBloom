@@ -1,6 +1,7 @@
 package io.github.smellouk.littlebloom.core.designsystem.component
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -90,9 +92,11 @@ public fun LbQuickActionTile(
     val shape = MaterialTheme.shapes.large
     val tileModifier = modifier.heightIn(min = LbSizes.quickActionTileMinHeight)
     if (action == null) {
+        val interactions = remember { MutableInteractionSource() }
         Surface(
             onClick = onClick,
-            modifier = tileModifier,
+            modifier = tileModifier.lbPressScale(interactions),
+            interactionSource = interactions,
             shape = shape,
             shadowElevation = LittleBloomTheme.cardElevation,
             color = MaterialTheme.colorScheme.surfaceContainerLow,

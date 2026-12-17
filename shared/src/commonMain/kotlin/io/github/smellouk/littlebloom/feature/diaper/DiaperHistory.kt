@@ -17,6 +17,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.smellouk.littlebloom.core.designsystem.component.LbDayHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbEmptyState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbExtendedFab
+import io.github.smellouk.littlebloom.core.designsystem.component.LbListRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbLoadingState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSnackbarHost
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimelineRow
@@ -229,13 +230,15 @@ fun DiaperHistoryScreen(
                     )
                 }
                 items(day.rows, key = { it.id }) { row ->
-                    LbTimelineRow(
-                        headline = stringResource(row.kind.rowLabel()),
-                        time = timeText(row.time),
-                        type = if (row.kind == DiaperKind.WET) LbRecordType.DiaperWet else LbRecordType.DiaperDirty,
-                        onClick = { onAction(DiaperHistoryAction.Edit(row.id)) },
-                        supporting = row.note,
-                    )
+                    LbListRow {
+                        LbTimelineRow(
+                            headline = stringResource(row.kind.rowLabel()),
+                            time = timeText(row.time),
+                            type = if (row.kind == DiaperKind.WET) LbRecordType.DiaperWet else LbRecordType.DiaperDirty,
+                            onClick = { onAction(DiaperHistoryAction.Edit(row.id)) },
+                            supporting = row.note,
+                        )
+                    }
                 }
             }
         }

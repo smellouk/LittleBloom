@@ -68,7 +68,8 @@ fun ReminderAlarmGate(
                 isBackEnabled = true,
                 onBackCompleted = { viewModel.onAction(ReminderAlarmAction.Dismiss) },
             )
-            LittleBloomTheme(themeMode = state.theme.mode, visualDesign = state.theme.design) {
+            // The alarm never moves.
+            LittleBloomTheme(state.theme.mode, reducedMotion = true, visualDesign = state.theme.design) {
                 ReminderAlarmScreen(state, onAction = viewModel::onAction)
             }
         }

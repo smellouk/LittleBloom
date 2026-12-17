@@ -264,20 +264,35 @@ In Night, shadows are disabled entirely (invisible and add rendering cost).
 
 ## 5. Motion
 
+Motion shows what changed after a tap. It is short, plays once, and never delays an action.
+
 | Token | Duration | Easing | Use |
 |---|---|---|---|
-| short | 150 ms | Emphasized decelerate | Ripples, chip selection, check marks |
-| medium | 250 ms | Emphasized | Sheets, expanding cards |
-| long | 350 ms | Emphasized | Screen transitions (fade-through) |
+| short | 150 ms | Emphasized decelerate | Presses, icon and colour changes, things that leave |
+| medium | 250 ms | Emphasized | Bars and cards that appear, rolling counts |
+| long | 350 ms | Emphasized | Moving between screens |
 
-- **Reduced motion respected**: read the platform setting (Android
-  `Settings.Global.ANIMATOR_DURATION_SCALE == 0` or `TRANSITION_ANIMATION_SCALE == 0`; iOS
-  `UIAccessibility.isReduceMotionEnabled`) via an `expect/actual` and expose it as
-  `LocalReducedMotion`. When true: transitions become instant cross-fades ≤ 100 ms or none; no
-  pulsing, no scale effects, no chart draw-in animation.
+| Where | What moves |
+|---|---|
+| Tabs | Fade through. Tabs have no order, so nothing slides. |
+| Sub-screens | Fade and slide by a tenth of the width; Back goes the other way (`ScreenMotion.kt`) |
+| Running bar, running sleep on Home | Expands and shrinks (`LbExpandable`) |
+| Today's feed and diaper counts | The number rolls (`LbRollingValue`) |
+| Record tiles | Shrink to 96 % while pressed (`lbPressScale`) |
+| Side buttons, pause and play | Cross-fade |
+| History lists | New, removed and moved rows glide (`LbListRow`) |
+| Growth chart | Draws in once, not in Night |
+| Widget, running-timer notification, Live Activity | Android: the text slides in when the timer or a count changes (`CareCardMotion`). iOS: counts roll and pause turns into play. |
+
+- **Off switch**: Settings → Appearance → Animations (on by default) covers the app, the widget and
+  the notification.
+- **The phone decides first**: with Android's animator scale at 0 or iOS Reduce Motion on, nothing
+  moves, whatever the setting says. Read it through `LittleBloomTheme.reducedMotion`, which joins
+  both. Without motion the new state shows at once.
+- **Emergency and the reminder alarm never animate.**
 - Running timer: digits update once per second, **no pulsing ring, no blinking colon**. A small
   static "Running" chip with a dot is enough.
-- No auto-playing animation anywhere in Night.
+- No looping or auto-playing animation anywhere, no parallax, no spinning, no large zoom.
 
 ## 6. Haptics
 

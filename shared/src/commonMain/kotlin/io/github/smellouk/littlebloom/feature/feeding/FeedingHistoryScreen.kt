@@ -31,6 +31,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbChipSet
 import io.github.smellouk.littlebloom.core.designsystem.component.LbDayHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbEmptyState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbExtendedFab
+import io.github.smellouk.littlebloom.core.designsystem.component.LbListRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbLoadingState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
@@ -174,13 +175,15 @@ fun FeedingHistoryScreen(
                     )
                 }
                 items(day.entries, key = { it.id }) { entry ->
-                    FeedingHistoryRow(
-                        entry = entry,
-                        date = day.date,
-                        today = state.today,
-                        onEdit = { onAction(FeedingHistoryAction.Edit(entry.id)) },
-                        onDelete = { onAction(FeedingHistoryAction.Delete(entry.id)) },
-                    )
+                    LbListRow {
+                        FeedingHistoryRow(
+                            entry = entry,
+                            date = day.date,
+                            today = state.today,
+                            onEdit = { onAction(FeedingHistoryAction.Edit(entry.id)) },
+                            onDelete = { onAction(FeedingHistoryAction.Delete(entry.id)) },
+                        )
+                    }
                 }
             }
         }

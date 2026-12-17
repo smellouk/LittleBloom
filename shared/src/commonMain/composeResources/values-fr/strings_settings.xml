@@ -41,4 +41,6 @@
   <string name="settings_show_baby_name_supporting">Désactivez cette option pour masquer les prénoms dans les alertes.</string>
   <string name="settings_keep_screen_on">Garder l’écran allumé pendant les tétées</string>
   <string name="settings_keep_screen_on_supporting">Tant que Little Bloom est ouvert et qu’une tétée est chronométrée.</string>
+  <string name="settings_animations">Animations</string>
+  <string name="settings_animations_supporting">De courts mouvements quand quelque chose change, aussi dans le widget. Toujours désactivées si votre téléphone réduit les animations.</string>
 </resources>

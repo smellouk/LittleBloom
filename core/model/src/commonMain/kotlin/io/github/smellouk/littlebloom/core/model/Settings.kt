@@ -79,6 +79,8 @@ public data class AppSettings(
     /** Include the baby name in lock-screen alerts (on by default to distinguish twins). */
     val showBabyNameOnLockScreen: Boolean = true,
     val keepScreenOnWhileFeeding: Boolean = false,
+    /** Off removes all motion. The system's reduced-motion setting removes it too, whatever this says. */
+    val animationsEnabled: Boolean = true,
     val careCountry: CareCountry = CareCountry.EU,
 ) {
     public fun themeFor(id: RecordId?): BabyTheme = babyThemes[id] ?: BabyTheme(visualDesign, themeMode)

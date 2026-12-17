@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.core.designsystem.component
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -39,10 +40,12 @@ import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.resources.Res
 import io.github.smellouk.littlebloom.core.designsystem.resources.lb_side_glyph_left
 import io.github.smellouk.littlebloom.core.designsystem.resources.lb_side_glyph_right
+import io.github.smellouk.littlebloom.core.designsystem.theme.LbMotion
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.core.designsystem.theme.lbTween
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import org.jetbrains.compose.resources.stringResource
 
@@ -199,7 +202,10 @@ public fun LbTextButton(
 @Composable
 private fun RowScope.ButtonContent(text: String, icon: ImageVector?) {
     if (icon != null) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+        // Pause and Resume swap their icon in place.
+        Crossfade(icon, animationSpec = lbTween(LbMotion.SHORT_MILLIS), label = "icon") {
+            Icon(it, contentDescription = null, modifier = Modifier.size(20.dp))
+        }
         Box(Modifier.size(LbSpacing.s2))
     }
     Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)

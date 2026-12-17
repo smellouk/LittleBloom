@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.feature.onboarding
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
 import assertk.assertions.isTrue
 import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.legal.RequiredConsentsUseCase
@@ -67,6 +68,18 @@ class AppGateViewModelTest {
     private fun acceptAll(version: Int) {
         consents.consents.value = LegalDocument.entries.map { LegalConsent(it, version, FixtureNow) }
     }
+
+    @Test
+    fun animations_followSettings() =
+        runTest {
+            onboarded()
+            val vm = viewModel()
+            assertThat(vm.state.value.animationsEnabled).isTrue()
+
+            settings.update { it.copy(animationsEnabled = false) }
+
+            assertThat(vm.state.value.animationsEnabled).isFalse()
+        }
 
     @Test
     fun gate_onboardingNotDone_showsOnboarding() =

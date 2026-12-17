@@ -3,3 +3,4 @@ Tap Feeding on Home and choose left or right. Starting a feeding ends and saves 
 Set daily quiet hours for each baby in Reminders.
 The Home Screen widget shows today’s records and the running timer. Start, pause or stop it in one tap.
 Pause, stop or switch sides from the notification.
+Short animations, which you can turn off in Settings.

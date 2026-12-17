@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.smellouk.littlebloom.core.designsystem.component.LbConfirmDialog
 import io.github.smellouk.littlebloom.core.designsystem.component.LbDayHeader
+import io.github.smellouk.littlebloom.core.designsystem.component.LbListRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbLoadingState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
@@ -231,7 +232,9 @@ internal fun SleepHistoryScreen(
                     }
                 }
                 items(day.sessions, key = { it.id.value }) { row ->
-                    SleepSessionRow(row, formats, onClick = { onEdit(row.id) }, onDelete = null)
+                    LbListRow {
+                        SleepSessionRow(row, formats, onClick = { onEdit(row.id) }, onDelete = null)
+                    }
                 }
             }
         }

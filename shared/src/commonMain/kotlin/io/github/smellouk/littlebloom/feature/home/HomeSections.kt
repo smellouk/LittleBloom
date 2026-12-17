@@ -1,6 +1,7 @@
 package io.github.smellouk.littlebloom.feature.home
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -29,10 +31,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChevron
+import io.github.smellouk.littlebloom.core.designsystem.component.LbExpandable
 import io.github.smellouk.littlebloom.core.designsystem.component.LbIconBubble
+import io.github.smellouk.littlebloom.core.designsystem.component.LbRollingValue
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.lbIsLargeFontScale
+import io.github.smellouk.littlebloom.core.designsystem.component.lbPressScale
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbResolvedTheme
@@ -142,6 +147,7 @@ internal fun ValueRow(
     modifier: Modifier = Modifier,
     valueIsPlaceholder: Boolean = false,
     recordType: LbRecordType? = null,
+    rollingValue: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val valueStyle =
@@ -162,7 +168,11 @@ internal fun ValueRow(
         if (lbIsLargeFontScale() || value == null || recordType != null) {
             Column(Modifier.weight(1f)) {
                 Text(label, style = MaterialTheme.typography.bodyLarge)
-                if (value != null) Text(value, style = valueStyle, color = valueColor)
+                if (value != null && rollingValue) {
+                    LbRollingValue(value) { Text(it, style = valueStyle, color = valueColor) }
+                } else if (value != null) {
+                    Text(value, style = valueStyle, color = valueColor)
+                }
             }
         } else {
             Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
@@ -178,7 +188,7 @@ internal fun ValueRow(
 @Composable
 internal fun RecordSomething(state: HomeUiState, onAction: (HomeAction) -> Unit) {
     SectionLabel(stringResource(Res.string.home_record_something))
-    state.sleepRunning?.let { SleepRunningBlock(it, onAction) }
+    LbExpandable(state.sleepRunning) { SleepRunningBlock(it, onAction) }
     val cells =
         buildList {
             if (state.running == null) {
@@ -270,9 +280,11 @@ private fun QuickLogTile(cell: QuickLog<*>, stacked: Boolean, onClick: () -> Uni
             tint = if (dim) colors.onPrimaryContainer else colors.primary,
         )
     }
+    val interactions = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = LbSizes.minTouchTarget).testTag(cell.tag),
+        modifier = modifier.lbPressScale(interactions).heightIn(min = LbSizes.minTouchTarget).testTag(cell.tag),
+        interactionSource = interactions,
         color = if (dim) colors.primaryContainer else colors.surfaceContainerLow,
         contentColor = if (dim) colors.onPrimaryContainer else colors.onSurface,
         shape = MaterialTheme.shapes.medium,
@@ -368,6 +380,7 @@ internal fun TodaySummary(
                         onClick = { onAction(HomeAction.OpenFeedingHistory) },
                         modifier = Modifier.testTag(HomeTestTags.FEEDINGS_TODAY),
                         recordType = LbRecordType.Feeding,
+                        rollingValue = true,
                     )
                 },
                 {
@@ -381,6 +394,7 @@ internal fun TodaySummary(
                         onClick = { onAction(HomeAction.OpenDiaperHistory) },
                         modifier = Modifier.testTag(HomeTestTags.DIAPERS_TODAY),
                         recordType = LbRecordType.DiaperWet,
+                        rollingValue = true,
                     )
                 },
                 {

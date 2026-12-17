@@ -76,6 +76,18 @@ class SettingsViewModelTest {
         )
 
     @Test
+    fun setAnimations_off_persists() =
+        runTest {
+            val vm = viewModel()
+            vm.state.test {
+                assertThat(expectMostRecentItem().animationsEnabled).isTrue()
+                vm.onAction(SettingsAction.SetAnimations(false))
+                assertThat(expectMostRecentItem().animationsEnabled).isFalse()
+                assertThat(settings.currentSettings.animationsEnabled).isFalse()
+            }
+        }
+
+    @Test
     fun setShowBabyName_togglesAndPreservesOtherSettings() =
         runTest {
             val vm = viewModel()

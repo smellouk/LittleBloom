@@ -15,6 +15,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.ChildCare
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Download
@@ -69,6 +70,8 @@ import io.github.smellouk.littlebloom.resources.nav_feeding
 import io.github.smellouk.littlebloom.resources.nav_home
 import io.github.smellouk.littlebloom.resources.settings_about
 import io.github.smellouk.littlebloom.resources.settings_about_version
+import io.github.smellouk.littlebloom.resources.settings_animations
+import io.github.smellouk.littlebloom.resources.settings_animations_supporting
 import io.github.smellouk.littlebloom.resources.settings_babies
 import io.github.smellouk.littlebloom.resources.settings_babies_add_another
 import io.github.smellouk.littlebloom.resources.settings_baby_add
@@ -132,6 +135,7 @@ object SettingsTags {
     const val REMINDERS = "settings_reminders"
     const val THEME = "settings_theme"
     const val KEEP_SCREEN_ON = "settings_keep_screen_on"
+    const val ANIMATIONS = "settings_animations"
     const val START_PAGE = "settings_start_page"
     const val BACKUP = "settings_backup"
     const val EXPORT = "settings_export"
@@ -219,6 +223,14 @@ fun SettingsScreen(
                 checked = state.keepScreenOnWhileFeeding,
                 onCheckedChange = { onAction(SettingsAction.SetKeepScreenOnWhileFeeding(it)) },
                 modifier = Modifier.testTag(SettingsTags.KEEP_SCREEN_ON),
+            )
+            SettingsSwitchRow(
+                title = stringResource(Res.string.settings_animations),
+                supporting = stringResource(Res.string.settings_animations_supporting),
+                icon = Icons.Rounded.Animation,
+                checked = state.animationsEnabled,
+                onCheckedChange = { onAction(SettingsAction.SetAnimations(it)) },
+                modifier = Modifier.testTag(SettingsTags.ANIMATIONS),
             )
 
             SettingsGroupHeader(stringResource(Res.string.settings_group_data))

@@ -83,6 +83,20 @@ class FeedingBarPlacementTest : LbScreenshotTest() {
         )
     }
 
+    @Test
+    fun screenChange_tabsSubScreensAndEmergency_moveDifferently() {
+        val routes = appGraph().associateBy { it.shortName() }
+
+        fun change(from: String, to: String, reduced: Boolean = false) =
+            screenChange(routes.getValue(from), routes.getValue(to), reduced)
+
+        assertEquals(ScreenChange.FADE, change("HomeRoute", "GrowthRoute"))
+        assertEquals(ScreenChange.SLIDE, change("SettingsRoute", "BackupRoute"))
+        assertEquals(ScreenChange.INSTANT, change("HomeRoute", "EmergencyRoute"))
+        assertEquals(ScreenChange.INSTANT, change("EmergencyRoute", "HomeRoute"))
+        assertEquals(ScreenChange.INSTANT, change("SettingsRoute", "BackupRoute", reduced = true))
+    }
+
     private val running =
         RunningFeedingUi(
             id = "r",

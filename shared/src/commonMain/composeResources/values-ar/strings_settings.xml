@@ -41,4 +41,6 @@
   <string name="settings_show_baby_name_supporting">عطّل هذا الخيار لإخفاء الأسماء في التنبيهات.</string>
   <string name="settings_keep_screen_on">إبقاء الشاشة مضاءة أثناء الرضاعة</string>
   <string name="settings_keep_screen_on_supporting">عندما يكون Little Bloom مفتوحًا ومؤقّت الرضعة يعمل.</string>
+  <string name="settings_animations">الحركات</string>
+  <string name="settings_animations_supporting">حركات قصيرة عند تغيّر شيء ما، وفي الأداة أيضًا. تتوقف دائمًا عندما يكون تقليل الحركة مفعّلًا في هاتفك.</string>
 </resources>

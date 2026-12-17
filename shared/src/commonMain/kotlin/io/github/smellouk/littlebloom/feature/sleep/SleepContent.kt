@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.LbDayHeader
+import io.github.smellouk.littlebloom.core.designsystem.component.LbListRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbLoadingState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
@@ -136,13 +137,15 @@ internal fun LazyListScope.sleepContent(
         }
     } else {
         items(state.sessions, key = { "sleep-${it.id.value}" }) { row ->
-            InsetListContent {
-                SleepSessionRow(
-                    row,
-                    formats,
-                    onClick = { onEdit(row.id) },
-                    onDelete = { onAction(SleepAction.Delete(row.id)) },
-                )
+            LbListRow {
+                InsetListContent {
+                    SleepSessionRow(
+                        row,
+                        formats,
+                        onClick = { onEdit(row.id) },
+                        onDelete = { onAction(SleepAction.Delete(row.id)) },
+                    )
+                }
             }
         }
     }

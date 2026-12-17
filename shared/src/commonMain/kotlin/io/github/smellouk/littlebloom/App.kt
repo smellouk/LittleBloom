@@ -49,7 +49,11 @@ fun App(onSystemBarAppearance: (Boolean?) -> Unit = {}) {
     // doesn't replay an old request.
     val openLiveTimer by PendingAppIntent.openFeedingTimer.collectAsStateWithLifecycle()
     var openFeedingRequest by remember { mutableIntStateOf(0) }
-    LittleBloomTheme(themeMode = state.themeMode, visualDesign = state.visualDesign) {
+    LittleBloomTheme(
+        themeMode = state.themeMode,
+        visualDesign = state.visualDesign,
+        reducedMotion = !state.animationsEnabled,
+    ) {
         CompositionLocalProvider(LocalScreenKeptOn provides keepAwake) {
             Box(
                 Modifier

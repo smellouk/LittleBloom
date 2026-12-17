@@ -31,7 +31,8 @@ final class FeedingLiveActivities {
                 accumulatedSeconds: Int(session.accumulatedMillis / 1000),
                 artwork: session.artwork, accentRGB: Int(session.accentRgb),
                 light: DaySnapshot.Cover(art: session.light.art, rgb: Int(session.light.rgb)),
-                dark: DaySnapshot.Cover(art: session.dark.art, rgb: Int(session.dark.rgb))
+                dark: DaySnapshot.Cover(art: session.dark.art, rgb: Int(session.dark.rgb)),
+                animations: session.animations
             ))
         })
     }

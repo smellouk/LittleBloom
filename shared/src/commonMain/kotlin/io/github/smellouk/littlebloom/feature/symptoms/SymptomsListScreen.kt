@@ -40,6 +40,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbDayHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbEmptyState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbExtendedFab
 import io.github.smellouk.littlebloom.core.designsystem.component.LbIllustration
+import io.github.smellouk.littlebloom.core.designsystem.component.LbListRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbLoadingState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
@@ -232,14 +233,16 @@ internal fun SymptomsListScreen(
                             LbDayHeader(formats.dayHeader(day.date, state.today))
                         }
                         items(day.items, key = { it.id.value }) { item ->
-                            InsetListContent {
-                                ObservationRow(
-                                    item,
-                                    formats,
-                                    onOpen = { onOpen(item.id) },
-                                    onEdit = { onEdit(item.id) },
-                                ) {
-                                    onAction(SymptomsListAction.Delete(item.id))
+                            LbListRow {
+                                InsetListContent {
+                                    ObservationRow(
+                                        item,
+                                        formats,
+                                        onOpen = { onOpen(item.id) },
+                                        onEdit = { onEdit(item.id) },
+                                    ) {
+                                        onAction(SymptomsListAction.Delete(item.id))
+                                    }
                                 }
                             }
                         }

@@ -723,6 +723,7 @@ Growth tab with a segmented control at top: `( Growth )( Sleep )` (DE: Wachstum 
 │   Returning to the app keeps your  │
 │   place.                           │
 │  Keep screen on while feeding (○)  │
+│  Animations                   (●)  │  app, widget, timer notification; DESIGN_SYSTEM.md §5
 │  Haptic feedback              (●)  │
 │ Data                               │
 │  Backup & restore              >   │

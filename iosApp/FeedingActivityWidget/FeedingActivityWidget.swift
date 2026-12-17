@@ -7,6 +7,7 @@ struct FeedingActivityWidget: Widget {
         ActivityConfiguration(for: FeedingActivityAttributes.self) { context in
             CareCard(baby: context.state.babyID, name: context.state.babyName, timer: timer(context),
                      light: context.state.light, dark: context.state.dark)
+                .moves(context.state.animations, state: context.state)
                 .widgetURL(timerURL(context.attributes))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
@@ -24,6 +25,7 @@ struct FeedingActivityWidget: Widget {
                 DynamicIslandExpandedRegion(.bottom) {
                     if let baby = context.state.babyID {
                         Controls(baby: baby, timer: timer(context), light: context.state.light, dark: context.state.dark)
+                            .moves(context.state.animations, state: context.state)
                     }
                 }
             } compactLeading: {

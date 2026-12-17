@@ -29,8 +29,11 @@ import kotlinx.coroutines.runBlocking
  */
 internal class TimerCard(
     private val context: Context,
+    private val animations: () -> Boolean,
     private val theme: (RecordId) -> BabyTheme,
 ) : RunningTimerCard {
+    private val motions = mutableMapOf<RecordId, CareCardMotion>()
+
     override fun draw(
         timer: RunningFeedingTimer,
         babyName: String?,
@@ -39,8 +42,10 @@ internal class TimerCard(
         // A small file from the app itself.
         val cover = runBlocking { loadCover(context, theme(timer.babyId), timer.sleeping) }
         val title = timerTitle(context, timer, babyName)
+        val state = listOf(timer.sessionId, timer.side, timer.pausedDuration != null)
+        val moves = motions.getOrPut(timer.babyId) { CareCardMotion(context) }.movesTo(state, animations())
         val closed =
-            card(R.layout.timer_card_small, cover, title, clock(context, timer, CLOSED_CLOCK), CLOSED_SIZE).apply {
+            card(R.layout.timer_card_small, cover, title, clock(timer, CLOSED_CLOCK, moves), CLOSED_SIZE).apply {
                 // One low line, so the title can't grow as far as elsewhere.
                 val scale =
                     context.resources.configuration.fontScale
@@ -51,10 +56,19 @@ internal class TimerCard(
                 }
             }
         val opened =
-            card(R.layout.timer_card, cover, title, clock(context, timer, OPENED_CLOCK), OPENED_SIZE).apply {
+            card(R.layout.timer_card, cover, title, clock(timer, OPENED_CLOCK, moves), OPENED_SIZE).apply {
                 controls(timer, cover.color, control).forEach { addView(R.id.timer_controls, it) }
             }
         return RunningTimerCard.Views(closed, opened)
+    }
+
+    private fun clock(timer: RunningFeedingTimer, size: Float, moves: Boolean): RemoteViews {
+        val clock = clock(context, timer, size)
+        if (!moves) return clock
+        return RemoteViews(
+            context.packageName,
+            R.layout.care_card_moving,
+        ).apply { addView(R.id.care_card_moving, clock) }
     }
 
     private fun card(

@@ -1,6 +1,7 @@
 package io.github.smellouk.littlebloom.di
 
 import io.github.smellouk.littlebloom.core.designsystem.theme.widgetCover
+import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.domain.summary.DayWidget
 import io.github.smellouk.littlebloom.core.domain.summary.WidgetDay
 import io.github.smellouk.littlebloom.core.model.BabyTheme
@@ -8,6 +9,7 @@ import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.feature.feeding.RunningFeedingNotificationSync
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -28,6 +30,7 @@ data class IosFeedingActivityState(
     val accentRgb: Int,
     val light: IosWidgetCover,
     val dark: IosWidgetCover,
+    val animations: Boolean,
 )
 
 data class IosWidgetDay(
@@ -42,6 +45,7 @@ data class IosWidgetDay(
     val timer: IosWidgetTimer?,
     val light: IosWidgetCover,
     val dark: IosWidgetCover,
+    val animations: Boolean,
 )
 
 data class IosWidgetCover(val art: String, val rgb: Int)
@@ -98,6 +102,7 @@ object IosFeedingActivityBridge {
             // The widget redraws itself when the system turns dark, so it needs both.
             light = theme.cover(sleeping, systemDark = false),
             dark = theme.cover(sleeping, systemDark = true),
+            animations = animations,
         )
 
     private fun BabyTheme.cover(sleeping: Boolean, systemDark: Boolean) =
@@ -123,7 +128,13 @@ object IosFeedingActivityBridge {
             .getKoin()
             .get<RunningFeedingNotificationSync>()
             .observeSessions(forLockScreen = true)
-            .map { sessions ->
+            .combine(
+                KoinPlatform
+                    .getKoin()
+                    .get<SettingsRepository>()
+                    .observeSettings()
+                    .map { it.animationsEnabled },
+            ) { sessions, animations ->
                 sessions.map { (timer, name, theme) ->
                     val suffix = if (theme.mode == ThemeMode.NIGHT) "_night" else ""
                     IosFeedingActivityState(
@@ -139,6 +150,7 @@ object IosFeedingActivityBridge {
                         theme.design.nightAccentRgb,
                         light = theme.cover(timer.sleeping, systemDark = false),
                         dark = theme.cover(timer.sleeping, systemDark = true),
+                        animations = animations,
                     )
                 }
             }.distinctUntilChanged()

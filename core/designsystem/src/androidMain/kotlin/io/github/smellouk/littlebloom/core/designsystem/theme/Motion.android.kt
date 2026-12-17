@@ -16,12 +16,12 @@ import androidx.compose.ui.platform.LocalContext
 @Composable
 internal actual fun rememberReducedMotion(): Boolean {
     val resolver = LocalContext.current.contentResolver
-    var reduced by remember(resolver) { mutableStateOf(resolver.isReducedMotion()) }
+    var reduced by remember(resolver) { mutableStateOf(resolver.isMotionReduced()) }
     DisposableEffect(resolver) {
         val observer =
             object : ContentObserver(Handler(Looper.getMainLooper())) {
                 override fun onChange(selfChange: Boolean) {
-                    reduced = resolver.isReducedMotion()
+                    reduced = resolver.isMotionReduced()
                 }
             }
         listOf(Settings.Global.ANIMATOR_DURATION_SCALE, Settings.Global.TRANSITION_ANIMATION_SCALE).forEach {
@@ -32,6 +32,10 @@ internal actual fun rememberReducedMotion(): Boolean {
     return reduced
 }
 
-private fun ContentResolver.isReducedMotion(): Boolean =
+/**
+ * Whether the phone is set to remove animations. `ValueAnimator.areAnimatorsEnabled()` doesn't know
+ * before the process has opened a window, which a widget's process may never do.
+ */
+public fun ContentResolver.isMotionReduced(): Boolean =
     Settings.Global.getFloat(this, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f ||
         Settings.Global.getFloat(this, Settings.Global.TRANSITION_ANIMATION_SCALE, 1f) == 0f

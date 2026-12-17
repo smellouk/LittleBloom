@@ -33,6 +33,46 @@ struct CardTitle: View {
     }
 }
 
+extension View {
+    /// One short change when the timer or a count changes. The system draws it between two states.
+    /// `state` is what the card shows: without animations, each new state replaces the whole view.
+    func moves(_ animations: Bool?, state: some Hashable) -> some View {
+        modifier(Moves(allowed: animations ?? true, state: state))
+    }
+
+    /// A content transition that stops with the animations setting and with Reduce Motion.
+    func change(_ transition: ContentTransition) -> some View { modifier(Change(transition: transition)) }
+}
+
+private extension EnvironmentValues {
+    @Entry var still = false
+}
+
+/// WidgetKit ignores a disabled transaction, so a still card gets transitions that do nothing.
+private struct Moves<State: Hashable>: ViewModifier {
+    let allowed: Bool
+    let state: State
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        if allowed && !reduceMotion {
+            content
+        } else {
+            content
+                .environment(\.still, true)
+                .contentTransition(.identity)
+                .id(state)
+                .transition(.identity)
+        }
+    }
+}
+
+private struct Change: ViewModifier {
+    let transition: ContentTransition
+    @Environment(\.still) private var still
+    func body(content: Content) -> some View { content.contentTransition(still ? .identity : transition) }
+}
+
 struct TimerClock: View {
     let timer: DaySnapshot.Timer
     var size: CGFloat = 42
@@ -89,6 +129,7 @@ struct Controls: View {
                 button(timer.paused ? "resume" : "pause", hint: timer.paused ? "Resume" : "Pause",
                        style: ControlStyle(main: cover, round: round)) {
                     Image(systemName: timer.paused ? "play.fill" : "pause.fill")
+                        .change(.symbolEffect(.replace))
                     if !round { Text(timer.paused ? "Resume" : "Pause") }
                 }
                 button("stop", hint: "Stop and save", style: ControlStyle(round: round)) {

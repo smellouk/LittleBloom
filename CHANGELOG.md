@@ -15,6 +15,7 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 - Tap Feeding on Home and choose left or right. Finish the current feeding before starting sleep for that baby. Starting a feeding ends and saves that baby's running sleep.
 - Set daily quiet hours for each baby in Reminders.
 - See today’s feeds, diapers and sleep in the Home Screen widget, in the baby's theme. Start a feed or sleep there in one tap, follow the timer, switch sides, pause, or stop and save. Android notifications and iPhone Live Activities show the running timer the same way, with the same buttons.
+- Short animations when screens, lists, counts and timers change, in the app, the widget and the running-timer notification. Settings → Appearance → Animations turns them off; the phone's reduced-motion setting always wins.
 
 ## [1.0.0] - 2026-12-14
 

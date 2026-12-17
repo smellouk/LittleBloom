@@ -53,6 +53,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbEmptyState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbExtendedFab
 import io.github.smellouk.littlebloom.core.designsystem.component.LbIllustration
 import io.github.smellouk.littlebloom.core.designsystem.component.LbLineChart
+import io.github.smellouk.littlebloom.core.designsystem.component.LbListRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbLoadingState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottomBar
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
@@ -344,13 +345,15 @@ private fun LazyListScope.growthContent(
     insetItem(key = "chart") { GrowthChartCard(state, formats) }
     insetItem(key = "measurements-header") { LbSectionHeader(stringResource(Res.string.growth_measurements)) }
     items(state.rows, key = { it.id.value }) { row ->
-        InsetListContent {
-            MeasurementListRow(
-                row = row,
-                formats = formats,
-                onClick = { navigation.onEditMeasurement(row.id) },
-                onDelete = { onAction(GrowthAction.Delete(row.id)) },
-            )
+        LbListRow {
+            InsetListContent {
+                MeasurementListRow(
+                    row = row,
+                    formats = formats,
+                    onClick = { navigation.onEditMeasurement(row.id) },
+                    onDelete = { onAction(GrowthAction.Delete(row.id)) },
+                )
+            }
         }
     }
 }

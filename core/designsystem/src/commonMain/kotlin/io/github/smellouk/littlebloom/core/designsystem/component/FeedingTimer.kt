@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.core.designsystem.component
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -22,6 +23,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -47,6 +49,7 @@ import io.github.smellouk.littlebloom.core.designsystem.resources.lb_timer_unit_
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.core.designsystem.theme.lbTween
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
@@ -165,8 +168,16 @@ public fun LbFeedingSideButton(
     timeDescription: String? = null,
 ) {
     val role = LittleBloomTheme.colors.feeding
-    val container = if (active) role.container else MaterialTheme.colorScheme.surfaceContainerHigh
-    val content = if (active) role.onContainer else MaterialTheme.colorScheme.onSurface
+    val container by animateColorAsState(
+        if (active) role.container else MaterialTheme.colorScheme.surfaceContainerHigh,
+        lbTween(),
+        label = "side",
+    )
+    val content by animateColorAsState(
+        if (active) role.onContainer else MaterialTheme.colorScheme.onSurface,
+        lbTween(),
+        label = "side text",
+    )
     Surface(
         selected = active,
         onClick = onClick,

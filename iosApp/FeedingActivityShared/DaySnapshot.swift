@@ -16,6 +16,8 @@ struct DaySnapshot: Codable, Equatable {
     let timer: Timer?
     let light: Cover
     let dark: Cover
+    /// Missing in files from before the setting existed.
+    let animations: Bool?
 
     /// The running or paused feed or sleep. `start` excludes pauses.
     struct Timer: Codable, Equatable {

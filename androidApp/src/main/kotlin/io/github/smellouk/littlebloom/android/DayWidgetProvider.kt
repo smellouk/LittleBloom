@@ -2,8 +2,13 @@ package io.github.smellouk.littlebloom.android
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.GlanceAppWidget
@@ -15,9 +20,11 @@ import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
 import io.github.smellouk.littlebloom.core.domain.common.DispatcherProvider
 import io.github.smellouk.littlebloom.core.domain.summary.DayWidget
+import io.github.smellouk.littlebloom.core.domain.summary.WidgetDay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -49,8 +56,16 @@ internal class DayGlanceWidget : GlanceAppWidget() {
         val current = days.first()
         provideContent {
             val (day, cover) = days.collectAsState(current).value
+            var moves by remember(day) { mutableStateOf(DayWidgetUpdates.moves(context, id, day)) }
+            if (moves) {
+                LaunchedEffect(day) {
+                    // The system keeps the last drawing and would play its animation again with it.
+                    delay(MOTION_MILLIS)
+                    moves = false
+                }
+            }
             // A new cover also means a new dark mode, language or font size for everything in it.
-            key(cover) { DayWidgetContent(day, cover) }
+            key(cover) { DayWidgetContent(day, cover, moves) }
         }
     }
 }
@@ -86,6 +101,18 @@ internal object DayWidgetUpdates {
     /** Counts system changes the widget has to follow: dark mode, language, font size. */
     val configuration = MutableStateFlow(0)
 
+    private val motions = mutableMapOf<GlanceId, CareCardMotion>()
+
+    /** Not for the minutes of a sleep, which change all the time. */
+    fun moves(context: Context, id: GlanceId, day: WidgetDay?): Boolean {
+        val timer = day?.timer
+        val content =
+            listOf(day?.babyId, timer?.sessionId, timer?.side, timer?.pausedDuration != null, day?.feeds, day?.diapers)
+        return motions
+            .getOrPut(id) { CareCardMotion(context.applicationContext) }
+            .movesTo(content, allowed = day?.animations == true)
+    }
+
     fun observe(context: Context) {
         val app = context.applicationContext
         if (observer?.isActive == true) return
@@ -106,5 +133,8 @@ internal object DayWidgetUpdates {
         observer = null
     }
 }
+
+/** Longer than care_card_enter.xml, which starts only when the launcher has the drawing. */
+private const val MOTION_MILLIS = 600L
 
 private fun dayWidget(): DayWidget = KoinPlatform.getKoin().get()

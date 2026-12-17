@@ -53,7 +53,7 @@ public val LocalLbResolvedTheme: ProvidableCompositionLocal<LbResolvedTheme> =
 public fun LittleBloomTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     nightScheduleActive: Boolean = false,
-    reducedMotion: Boolean? = null,
+    reducedMotion: Boolean = false,
     visualDesign: VisualDesign = VisualDesign.OTTER_TIDE,
     content: @Composable () -> Unit,
 ) {
@@ -88,7 +88,7 @@ public fun LittleBloomTheme(
         LocalLittleBloomColors provides colors,
         LocalLittleBloomTypography provides extendedTypography,
         LocalLbResolvedTheme provides resolved,
-        LocalReducedMotion provides (reducedMotion ?: platformReducedMotion),
+        LocalReducedMotion provides (reducedMotion || platformReducedMotion),
         LocalTonalElevationEnabled provides false,
     ) {
         MaterialTheme(
@@ -121,7 +121,7 @@ public object LittleBloomTheme {
         @Composable @ReadOnlyComposable
         get() = LocalLbResolvedTheme.current
 
-    /** True when the user asked the platform for reduced motion. */
+    /** True when the user turned animations off, in the app or for the whole phone. */
     public val reducedMotion: Boolean
         @Composable @ReadOnlyComposable
         get() = LocalReducedMotion.current

@@ -38,6 +38,7 @@ data class SettingsUiState(
     val hasCrashReporting: Boolean = false,
     val crashReportingEnabled: Boolean = false,
     val keepScreenOnWhileFeeding: Boolean = false,
+    val animationsEnabled: Boolean = true,
     val secureScreenEnabled: Boolean = false,
     val showBabyNameOnLockScreen: Boolean = true,
     /** Android (FLAG_SECURE) also blocks screenshots; iOS can only cover the app-switcher preview. */
@@ -69,6 +70,8 @@ sealed interface SettingsAction {
     ) : SettingsAction
 
     data class SetKeepScreenOnWhileFeeding(val enabled: Boolean) : SettingsAction
+
+    data class SetAnimations(val enabled: Boolean) : SettingsAction
 
     data class SetShowBabyNameOnLockScreen(val enabled: Boolean) : SettingsAction
 
@@ -130,6 +133,7 @@ class SettingsViewModel(
                 reminderSummary = reminders,
                 crashReportingEnabled = settings.crashReportingEnabled,
                 keepScreenOnWhileFeeding = settings.keepScreenOnWhileFeeding,
+                animationsEnabled = settings.animationsEnabled,
                 secureScreenEnabled = settings.secureScreenEnabled,
                 showBabyNameOnLockScreen = settings.showBabyNameOnLockScreen,
                 dialog = ui.dialog,
@@ -150,6 +154,7 @@ class SettingsViewModel(
             }
             is SettingsAction.SetKeepScreenOnWhileFeeding ->
                 updateSettings { it.copy(keepScreenOnWhileFeeding = action.enabled) }
+            is SettingsAction.SetAnimations -> updateSettings { it.copy(animationsEnabled = action.enabled) }
             is SettingsAction.SetShowBabyNameOnLockScreen ->
                 updateSettings { it.copy(showBabyNameOnLockScreen = action.enabled) }
             is SettingsAction.SetSecureScreen -> {

@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.android
 
 import android.content.Context
 import android.text.format.DateFormat
+import android.widget.RemoteViews
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
@@ -51,9 +52,10 @@ import java.util.Date
 /**
  * Laid out like a music player: the baby's artwork as the cover, the day or the running timer as the
  * title, and the controls in one row at the bottom. [day] is null until there is a baby.
+ * With [moves] the text slides in.
  */
 @Composable
-internal fun DayWidgetContent(day: WidgetDay?, cover: DayWidgetCover) {
+internal fun DayWidgetContent(day: WidgetDay?, cover: DayWidgetCover, moves: Boolean = false) {
     val context = LocalContext.current
     val size = LocalSize.current
     val picture = remember(cover, size) { ImageProvider(cover.draw(context, size)) }
@@ -62,30 +64,42 @@ internal fun DayWidgetContent(day: WidgetDay?, cover: DayWidgetCover) {
         Image(picture, contentDescription = null, GlanceModifier.fillMaxSize(), ContentScale.FillBounds)
         Column(GlanceModifier.fillMaxSize().padding(12.dp)) {
             Column(GlanceModifier.fillMaxWidth().defaultWeight().padding(start = 4.dp, top = if (low) 0.dp else 4.dp)) {
-                val timer = day?.timer
-                val clock = if (low) 28.dp else 44.dp
-                val scale = context.resources.configuration.fontScale
-                val heading = if (timer == null) 32 * scale else 20 * scale + clock.value * CLOCK_LINE
-                val room = (size.height.value - AROUND_TEXT - heading) / (LINE * scale)
-                val lines = day?.let { summary(context, it) }.orEmpty()
-                if (timer == null) {
-                    // A low widget has room for one line only: then the counts are the title.
-                    val size = if (low) 16.sp else 22.sp
-                    if (day == null || room >= 1) {
-                        Label(title(context, day), size, FontWeight.Medium, maxLines = if (day == null) 2 else 1)
-                    } else {
-                        SummaryLine(lines.first(), size, FontWeight.Medium)
-                    }
+                if (moves) {
+                    val container = RemoteViews(context.packageName, R.layout.care_card_moving)
+                    AndroidRemoteViews(container, R.id.care_card_moving) { Column { Day(day, low) } }
                 } else {
-                    Label(title(context, day), 14.sp, FontWeight.Medium)
-                    AndroidRemoteViews(clock(context, timer, clock.value))
-                }
-                lines.take(room.toInt().coerceAtLeast(0)).forEach {
-                    SummaryLine(it, 14.sp, modifier = GlanceModifier.padding(top = 1.dp))
+                    Day(day, low)
                 }
             }
             if (day != null) Row(GlanceModifier.fillMaxWidth()) { Controls(day, Color(cover.color)) }
         }
+    }
+}
+
+/** The title or the running clock, and as many lines of the day as fit. */
+@Composable
+private fun Day(day: WidgetDay?, low: Boolean) {
+    val context = LocalContext.current
+    val timer = day?.timer
+    val clock = if (low) 28.dp else 44.dp
+    val scale = context.resources.configuration.fontScale
+    val heading = if (timer == null) 32 * scale else 20 * scale + clock.value * CLOCK_LINE
+    val room = (LocalSize.current.height.value - AROUND_TEXT - heading) / (LINE * scale)
+    val lines = day?.let { summary(context, it) }.orEmpty()
+    if (timer == null) {
+        // A low widget has room for one line only: then the counts are the title.
+        val size = if (low) 16.sp else 22.sp
+        if (day == null || room >= 1) {
+            Label(title(context, day), size, FontWeight.Medium, maxLines = if (day == null) 2 else 1)
+        } else {
+            SummaryLine(lines.first(), size, FontWeight.Medium)
+        }
+    } else {
+        Label(title(context, day), 14.sp, FontWeight.Medium)
+        AndroidRemoteViews(clock(context, timer, clock.value))
+    }
+    lines.take(room.toInt().coerceAtLeast(0)).forEach {
+        SummaryLine(it, 14.sp, modifier = GlanceModifier.padding(top = 1.dp))
     }
 }
 

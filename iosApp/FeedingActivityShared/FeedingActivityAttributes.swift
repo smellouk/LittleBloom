@@ -17,5 +17,6 @@ struct FeedingActivityAttributes: ActivityAttributes {
         /// The card behind the timer, as in the Home Screen widget.
         let light: DaySnapshot.Cover?
         let dark: DaySnapshot.Cover?
+        let animations: Bool?
     }
 }

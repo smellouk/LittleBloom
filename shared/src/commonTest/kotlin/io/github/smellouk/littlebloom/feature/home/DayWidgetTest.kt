@@ -71,6 +71,19 @@ class DayWidgetTest {
         }
 
     @Test
+    fun observe_animations_followSettings() =
+        runTest {
+            val env = TeamBEnv(backgroundScope)
+            val widget = env.newWidget()
+            env.settings.update { it.copy(onboardingStep = OnboardingStep.DONE) }
+            assertTrue(widget.observe().first()!!.animations)
+
+            env.settings.update { it.copy(animationsEnabled = false) }
+
+            assertFalse(widget.observe().first()!!.animations)
+        }
+
+    @Test
     fun observe_babyName_onlyWithSeveralBabies() =
         runTest {
             val env = TeamBEnv(backgroundScope)

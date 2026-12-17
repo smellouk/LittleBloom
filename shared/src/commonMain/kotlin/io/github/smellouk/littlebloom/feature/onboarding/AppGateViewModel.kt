@@ -38,6 +38,7 @@ data class AppUiState(
     val feedingRunning: Boolean = false,
     val sleepRunning: Boolean = false,
     val keepScreenOn: Boolean = false,
+    val animationsEnabled: Boolean = true,
 )
 
 sealed interface AppAction {
@@ -114,6 +115,7 @@ class AppGateViewModel(
                 feedingRunning = isRunning,
                 sleepRunning = isSleeping,
                 keepScreenOn = settings.keepScreenOnWhileFeeding && feeds.any { !it.isPaused },
+                animationsEnabled = settings.animationsEnabled,
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, AppUiState())
 

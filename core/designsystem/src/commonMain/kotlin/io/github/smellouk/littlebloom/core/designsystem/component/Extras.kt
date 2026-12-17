@@ -1,5 +1,8 @@
 package io.github.smellouk.littlebloom.core.designsystem.component
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,6 +23,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -28,6 +36,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -38,6 +47,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbElevation
+import io.github.smellouk.littlebloom.core.designsystem.theme.LbMotion
+import io.github.smellouk.littlebloom.core.designsystem.theme.LbResolvedTheme
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
@@ -171,6 +182,15 @@ public fun LbLineChart(
     val grid = MaterialTheme.colorScheme.outlineVariant
     val reference = MaterialTheme.colorScheme.outline
     val all = points + references.flatten()
+    // Draws the line once, when the chart first appears. At night nothing starts moving by itself.
+    val still = LittleBloomTheme.reducedMotion || LittleBloomTheme.resolvedTheme == LbResolvedTheme.Night
+    var drawn by rememberSaveable { mutableStateOf(still) }
+    val progress by animateFloatAsState(
+        if (drawn) 1f else 0f,
+        if (still) snap() else tween(LbMotion.LONG_MILLIS, easing = LbMotion.emphasized),
+        label = "chart",
+    )
+    LaunchedEffect(Unit) { drawn = true }
     Canvas(modifier.fillMaxWidth().height(height).clearAndSetSemantics {}) {
         if (all.isEmpty()) return@Canvas
         val minX = all.minOf { it.x }
@@ -199,12 +219,14 @@ public fun LbLineChart(
                     ),
             )
         }
-        drawPath(
-            points.toPath(::map),
-            line,
-            style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
-        )
-        points.forEach { drawCircle(line, radius = 3.dp.toPx(), center = map(it)) }
+        clipRect(right = size.width * progress) {
+            drawPath(
+                points.toPath(::map),
+                line,
+                style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+            points.forEach { drawCircle(line, radius = 3.dp.toPx(), center = map(it)) }
+        }
     }
 }
 

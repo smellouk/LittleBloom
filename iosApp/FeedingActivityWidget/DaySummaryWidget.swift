@@ -23,6 +23,7 @@ struct DaySummaryWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "LittleBloomDay", provider: DayProvider()) { entry in
             DaySummaryView(day: entry.snapshot)
+                .moves(entry.snapshot?.animations, state: entry.date)
                 .containerBackground(for: .widget) { CoverView(light: entry.snapshot?.light, dark: entry.snapshot?.dark) }
         }
         .configurationDisplayName("Little Bloom · Today")
@@ -48,6 +49,8 @@ private struct DaySummaryView: View {
                 }
             }
             .minimumScaleFactor(0.7).privacySensitive()
+            // The widget can't grow, so larger text would push the buttons out of it.
+            .dynamicTypeSize(...(family == .systemLarge ? DynamicTypeSize.accessibility2 : .xLarge))
             .padding(.leading, 4)
             Spacer(minLength: 0)
             if let day { Controls(baby: day.baby, timer: day.timer, light: day.light, dark: day.dark) }
@@ -76,8 +79,8 @@ private struct Summary: View {
         let minutes = day.minutes % 60
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 12) {
-                line(Icon(name: "widget_feeding", size: iconSize)) { Text("Feeds: \(day.feeds)") }
-                line(Icon(name: "widget_diaper", size: iconSize)) { Text("Diapers: \(day.diapers)") }
+                line(Icon(name: "widget_feeding", size: iconSize)) { Text("Feeds: \(day.feeds)").change(.numericText(value: Double(day.feeds))) }
+                line(Icon(name: "widget_diaper", size: iconSize)) { Text("Diapers: \(day.diapers)").change(.numericText(value: Double(day.diapers))) }
             }
             line(symbol("moon.fill")) {
                 if hours > 0 { Text("Sleep: \(hours) h \(minutes) min") } else { Text("Sleep: \(minutes) min") }

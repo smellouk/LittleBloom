@@ -23,10 +23,12 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import io.github.smellouk.littlebloom.core.designsystem.component.LbExpandable
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNavItem
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationBar
 import io.github.smellouk.littlebloom.core.designsystem.component.RevealTarget
 import io.github.smellouk.littlebloom.core.designsystem.component.SelectionReveal
+import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.core.platform.PendingAppIntent
@@ -170,13 +172,22 @@ private fun MainScaffold(
                 WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
             ),
         bottomBar = {
-            if (currentTab == null && !showFeedingBar) return@Scaffold
             Column {
-                if (showFeedingBar) {
-                    val bar = koinViewModel<FeedingBarViewModel>()
-                    val strips by bar.strips.collectAsStateWithLifecycle()
+                val bar = koinViewModel<FeedingBarViewModel>()
+                val strips =
+                    if (showFeedingBar) {
+                        val running by bar.strips.collectAsStateWithLifecycle()
+                        stripsHere(running).ifEmpty { null }
+                    } else {
+                        null
+                    }
+                // Emergency and other screens without tabs open at once, without a moving bar.
+                LbExpandable(
+                    strips,
+                    animate = currentTab != null,
+                ) { shown ->
                     Column(if (currentTab == null) Modifier.navigationBarsPadding() else Modifier) {
-                        RunningFeedingBars(stripsHere(strips)) { strip ->
+                        RunningFeedingBars(shown) { strip ->
                             bar.open(strip.babyId) { navController.navigateToFeedingStart() }
                         }
                     }
@@ -191,9 +202,14 @@ private fun MainScaffold(
             }
         },
     ) { padding ->
+        val motion = screenMotion(LittleBloomTheme.reducedMotion)
         NavHost(
             navController = navController,
             startDestination = startDestination,
+            enterTransition = motion.enter,
+            exitTransition = motion.exit,
+            popEnterTransition = motion.popEnter,
+            popExitTransition = motion.popExit,
             modifier = Modifier.padding(padding).consumeWindowInsets(padding),
         ) {
             homeGraph(navController)

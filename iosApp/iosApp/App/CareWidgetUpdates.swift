@@ -22,7 +22,7 @@ enum CareWidgetUpdates {
                 diapers: Int($0.diapers), minutes: Int($0.minutes),
                 lastFeed: $0.lastFeedMillis.map { Date(timeIntervalSince1970: $0.doubleValue / 1000) },
                 lastFeedSide: $0.lastFeedSide, timer: $0.timer.map(timer),
-                light: cover($0.light), dark: cover($0.dark)
+                light: cover($0.light), dark: cover($0.dark), animations: $0.animations
             )
         }
         guard snapshot != DaySnapshot.read() else { return }

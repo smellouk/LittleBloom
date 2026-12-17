@@ -34,6 +34,7 @@ public data class WidgetDay(
     val lastFeed: LastFeed?,
     val timer: RunningFeedingTimer?,
     val theme: BabyTheme,
+    val animations: Boolean,
 ) {
     public val feeding: Boolean get() = timer?.sleeping == false
     public val sleeping: Boolean get() = timer?.sleeping == true
@@ -83,6 +84,7 @@ public class DayWidget(
                                 ?.let { LastFeed(it.startedAt, it.activeSide) },
                             feed?.runningTimer() ?: sleep?.runningTimer(),
                             prefs.themeFor(id),
+                            prefs.animationsEnabled,
                         )
                     }
                 }

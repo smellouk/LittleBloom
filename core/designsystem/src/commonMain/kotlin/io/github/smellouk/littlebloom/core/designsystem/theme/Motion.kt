@@ -1,8 +1,8 @@
 package io.github.smellouk.littlebloom.core.designsystem.theme
 
-import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
@@ -21,19 +21,15 @@ public object LbMotion {
     /** Screen transitions (fade-through). */
     public const val LONG_MILLIS: Int = 350
 
-    /** Upper bound for the instant cross-fade used when reduced motion is on. */
-    public const val REDUCED_MILLIS: Int = 100
-
     public val emphasized: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
     public val emphasizedDecelerate: Easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 }
 
 /**
  * True when the platform asks for reduced motion (Android: animator or transition scale 0;
- * iOS: Reduce Motion). Provided by `LittleBloomTheme` and kept up to date while the app runs.
+ * iOS: Reduce Motion) or animations are off in Settings. Provided by `LittleBloomTheme` and kept up to date while the app runs.
  *
- * When true: transitions become instant cross-fades ≤ 100 ms or none; no pulsing, no scale
- * effects, no chart draw-in animation.
+ * When true nothing moves: changes are instant.
  */
 public val LocalReducedMotion: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
 
@@ -50,17 +46,4 @@ internal expect fun rememberReducedMotion(): Boolean
 public fun <T> lbTween(
     durationMillis: Int = LbMotion.MEDIUM_MILLIS,
     easing: Easing = LbMotion.emphasized,
-): AnimationSpec<T> = if (LocalReducedMotion.current) snap() else tween(durationMillis, easing = easing)
-
-/**
- * A cross-fade spec that honours reduced motion: ≤ 100 ms when reduced motion is on, otherwise
- * [durationMillis]. Use for content swaps where an instant change would be jarring.
- */
-@Composable
-@ReadOnlyComposable
-public fun <T> lbFadeSpec(durationMillis: Int = LbMotion.MEDIUM_MILLIS): AnimationSpec<T> =
-    if (LocalReducedMotion.current) {
-        tween(LbMotion.REDUCED_MILLIS)
-    } else {
-        tween(durationMillis, easing = LbMotion.emphasized)
-    }
+): FiniteAnimationSpec<T> = if (LocalReducedMotion.current) snap() else tween(durationMillis, easing = easing)

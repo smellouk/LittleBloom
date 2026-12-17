@@ -71,4 +71,6 @@
     <string name="settings_show_baby_name_supporting">Schalte dies aus, um Namen in Hinweisen auszublenden.</string>
     <string name="settings_keep_screen_on">Bildschirm beim Stillen eingeschaltet lassen</string>
     <string name="settings_keep_screen_on_supporting">Solange Little Bloom geöffnet ist und ein Still-Timer läuft.</string>
+    <string name="settings_animations">Animationen</string>
+    <string name="settings_animations_supporting">Kurze Bewegungen, wenn sich etwas ändert, auch im Widget. Immer aus, wenn dein Telefon Bewegungen reduziert.</string>
 </resources>

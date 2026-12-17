@@ -10,6 +10,10 @@ val timerCardModule: Module =
     module {
         single<RunningTimerCard> {
             val settings = get<SettingsRepository>()
-            TimerCard(androidContext()) { settings.currentSettings.themeFor(it) }
+            TimerCard(
+                androidContext(),
+                animations = { settings.currentSettings.animationsEnabled },
+                theme = { settings.currentSettings.themeFor(it) },
+            )
         }
     }
