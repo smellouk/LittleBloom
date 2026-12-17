@@ -65,7 +65,7 @@ internal val domainModule =
         single { FeedingSessionUseCases(get(), get(), get()) }
         single { SleepSessionUseCases(get(), get(), get()) }
         factory { ObserveDailySummary(get(), get(), get(), get(), get(), get()) }
-        single { DayWidget(get(), get(), get(), get(), get()) }
+        single { DayWidget(get(), get(), get(), get(), get(), get()) }
         factory { ObserveWeeklyOverview(get(), get(), get(), get(), get(), get()) }
         factory { ObserveFeedingHistory(get(), get(), get()) }
         single { RequiredConsentsUseCase(BundledContentInfo.legalVersions, get(), get()) }

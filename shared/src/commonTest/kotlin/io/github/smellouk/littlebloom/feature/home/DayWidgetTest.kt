@@ -1,8 +1,12 @@
 package io.github.smellouk.littlebloom.feature.home
 
 import io.github.smellouk.littlebloom.core.domain.summary.DayWidget
+import io.github.smellouk.littlebloom.core.domain.summary.LastFeed
+import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
+import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.core.model.VisualDesign
 import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.SecondBabyId
 import io.github.smellouk.littlebloom.core.testing.aBaby
@@ -14,6 +18,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 class DayWidgetTest {
@@ -21,7 +26,7 @@ class DayWidgetTest {
     fun directActionsRespectTheDisplayedBabyAndLiveSessions() =
         runTest {
             val env = TeamBEnv(backgroundScope)
-            val day = DayWidget(env.activeBaby, env.dailySummary, env.feedingSession, env.sleepSession, env.settings)
+            val day = env.newWidget()
             val id = FixtureBabyId.value
             day.start(id, "right")
             assertNull(day.observe().first())
@@ -52,7 +57,7 @@ class DayWidgetTest {
     fun start_feedWhileAsleep_endsTheSleep() =
         runTest {
             val env = TeamBEnv(backgroundScope)
-            val widget = DayWidget(env.activeBaby, env.dailySummary, env.feedingSession, env.sleepSession, env.settings)
+            val widget = env.newWidget()
             env.settings.update { it.copy(onboardingStep = OnboardingStep.DONE) }
             widget.start(FixtureBabyId.value, "sleep")
             env.clock.advanceBy(5.minutes)
@@ -69,7 +74,7 @@ class DayWidgetTest {
     fun observe_babyName_onlyWithSeveralBabies() =
         runTest {
             val env = TeamBEnv(backgroundScope)
-            val widget = DayWidget(env.activeBaby, env.dailySummary, env.feedingSession, env.sleepSession, env.settings)
+            val widget = env.newWidget()
             env.settings.update { it.copy(onboardingStep = OnboardingStep.DONE) }
             assertNull(widget.observe().first()!!.babyName)
 
@@ -77,4 +82,111 @@ class DayWidgetTest {
 
             assertEquals(env.activeBaby.activeBaby()!!.name, widget.observe().first()!!.babyName)
         }
+
+    @Test
+    fun control_feed_switchesSidePausesResumesAndStops() =
+        runTest {
+            val env = TeamBEnv(backgroundScope)
+            val widget = env.widget()
+            val id = FixtureBabyId.value
+            widget.start(id, "left")
+            val session =
+                widget
+                    .timer()!!
+                    .sessionId.value
+
+            env.clock.advanceBy(2.minutes)
+            widget.control(id, session, "right")
+            assertEquals(BreastSide.RIGHT, widget.timer()!!.side)
+            env.clock.advanceBy(3.minutes)
+            widget.control(id, session, "pause")
+            env.clock.advanceBy(10.minutes)
+            assertEquals(5.minutes, widget.timer()!!.pausedDuration)
+            widget.control(id, session, "resume")
+            assertNull(widget.timer()!!.pausedDuration)
+            assertEquals(env.clock.now() - 5.minutes, widget.timer()!!.timerStart)
+            widget.control(id, session, "stop")
+
+            assertNull(widget.timer())
+            val saved = env.feedings.current.single()
+            assertEquals(2.minutes, saved.leftDuration)
+            assertEquals(3.minutes, saved.rightDuration)
+        }
+
+    @Test
+    fun control_sleep_pausesResumesAndStops() =
+        runTest {
+            val env = TeamBEnv(backgroundScope)
+            val widget = env.widget()
+            val id = FixtureBabyId.value
+            widget.start(id, "sleep")
+            val session =
+                widget
+                    .timer()!!
+                    .sessionId.value
+
+            env.clock.advanceBy(4.minutes)
+            widget.control(id, session, "pause")
+            env.clock.advanceBy(10.minutes)
+            assertEquals(4.minutes, widget.timer()!!.pausedDuration)
+            widget.control(id, session, "resume")
+            env.clock.advanceBy(1.minutes)
+            widget.control(id, session, "stop")
+
+            val day = widget.observe().first()!!
+            assertNull(day.timer)
+            assertEquals(5L, day.sleepMinutes)
+        }
+
+    @Test
+    fun control_staleSession_changesNothing() =
+        runTest {
+            val env = TeamBEnv(backgroundScope)
+            val widget = env.widget()
+            widget.start(FixtureBabyId.value, "left")
+            val before = widget.timer()
+
+            listOf("right", "pause", "stop").forEach { widget.control(FixtureBabyId.value, "old-session", it) }
+
+            assertEquals(before, widget.timer())
+        }
+
+    @Test
+    fun observe_lastFeed_isTheNewestFinishedOfTheLastDay() =
+        runTest {
+            val env = TeamBEnv(backgroundScope)
+            val widget = env.widget()
+            val startedAt = env.clock.now()
+            widget.start(FixtureBabyId.value, "left")
+            assertNull(widget.observe().first()!!.lastFeed)
+            env.clock.advanceBy(5.minutes)
+            env.feedingSession.stop(FixtureBabyId)
+
+            assertEquals(LastFeed(startedAt, BreastSide.LEFT), widget.observe().first()!!.lastFeed)
+
+            env.clock.advanceBy(24.hours)
+            assertNull(widget.observe().first()!!.lastFeed)
+        }
+
+    @Test
+    fun observe_theme_followsTheBaby() =
+        runTest {
+            val env = TeamBEnv(backgroundScope)
+            val widget = env.widget()
+            val theme = BabyTheme(VisualDesign.PEARL_POOL, ThemeMode.NIGHT)
+
+            env.settings.update { it.copy(babyThemes = mapOf(FixtureBabyId to theme)) }
+
+            assertEquals(theme, widget.observe().first()!!.theme)
+        }
+
+    private suspend fun TeamBEnv.widget(): DayWidget {
+        settings.update { it.copy(onboardingStep = OnboardingStep.DONE) }
+        return newWidget()
+    }
+
+    private fun TeamBEnv.newWidget() =
+        DayWidget(activeBaby, dailySummary, feedingSession, sleepSession, settings, clock)
+
+    private suspend fun DayWidget.timer() = observe().first()!!.timer
 }

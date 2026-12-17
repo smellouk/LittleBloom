@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Same roles as ColorSchemes.kt: surface, onSurface, primaryContainer, onPrimaryContainer. -->
-<resources>
-    <color name="widget_background">#FAF8F2</color>
-    <color name="widget_text">#242B27</color>
-    <color name="widget_button">#DCEBE0</color>
-    <color name="widget_button_label">#112F24</color>
-</resources>

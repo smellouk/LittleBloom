@@ -1,0 +1,4 @@
+<resources>
+    <!-- android:scaleType fitStart -->
+    <integer name="timer_art_end">2</integer>
+</resources>

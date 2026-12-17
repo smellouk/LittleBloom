@@ -6,9 +6,11 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.AudioAttributes
 import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.text.format.DateFormat
@@ -19,8 +21,6 @@ import io.github.smellouk.littlebloom.core.domain.platform.RunningFeedingTimer
 import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.RecordId
-import io.github.smellouk.littlebloom.core.model.ThemeMode
-import io.github.smellouk.littlebloom.core.model.VisualDesign
 import io.github.smellouk.littlebloom.core.platform.AppIntents
 import io.github.smellouk.littlebloom.core.platform.R
 import java.util.Date
@@ -39,56 +39,23 @@ public class AndroidReminderNotifier internal constructor(
     private val context: Context,
     private val codes: ReminderRequestCodes,
     private val currentDesign: (RecordId) -> BabyTheme = { BabyTheme() },
+    private val card: RunningTimerCard? = null,
     private val showNamesOnLockScreen: () -> Boolean = { true },
 ) : ReminderNotifier {
     public constructor(
         context: Context,
         currentDesign: (RecordId) -> BabyTheme = { BabyTheme() },
+        card: RunningTimerCard? = null,
         showNamesOnLockScreen: () -> Boolean = { true },
-    ) : this(context, ReminderRequestCodes(context), currentDesign, showNamesOnLockScreen)
+    ) : this(context, ReminderRequestCodes(context), currentDesign, card, showNamesOnLockScreen)
 
     private val notificationManager: NotificationManager = context.getSystemService(NotificationManager::class.java)
 
     private fun NotificationCompat.Builder.withArtwork(babyId: RecordId): NotificationCompat.Builder {
         val theme = currentDesign(babyId)
-        val image =
-            when (theme.design) {
-                VisualDesign.OTTER_TIDE ->
-                    if (theme.mode ==
-                        ThemeMode.NIGHT
-                    ) {
-                        R.drawable.alert_otter_tide_night
-                    } else {
-                        R.drawable.alert_otter_tide
-                    }
-                VisualDesign.FELT_COVE ->
-                    if (theme.mode ==
-                        ThemeMode.NIGHT
-                    ) {
-                        R.drawable.alert_felt_cove_night
-                    } else {
-                        R.drawable.alert_felt_cove
-                    }
-                VisualDesign.BIRCH_BAY ->
-                    if (theme.mode ==
-                        ThemeMode.NIGHT
-                    ) {
-                        R.drawable.alert_birch_bay_night
-                    } else {
-                        R.drawable.alert_birch_bay
-                    }
-                VisualDesign.PEARL_POOL ->
-                    if (theme.mode ==
-                        ThemeMode.NIGHT
-                    ) {
-                        R.drawable.alert_pearl_pool_night
-                    } else {
-                        R.drawable.alert_pearl_pool
-                    }
-            }
         return setSmallIcon(R.drawable.lb_ic_notification_reminder)
             .setColor(theme.accentRgb or android.graphics.Color.BLACK)
-            .setLargeIcon(BitmapFactory.decodeResource(context.resources, image))
+            .setLargeIcon(BitmapFactory.decodeResource(context.resources, theme.alertArtwork()))
     }
 
     /** Creates both channels. Idempotent; the user's later changes to a channel are kept by the OS. */
@@ -246,48 +213,70 @@ public class AndroidReminderNotifier internal constructor(
                         codes.action(babyId, openAction),
                         AppIntents.openFeedingTimer(context, timer.sessionId.value),
                     ),
-                ).apply {
-                    if (timer.sleeping || side != null) {
-                        val action = if (paused == null) "pause" else "resume"
-                        val kind = if (timer.sleeping) "sleep" else "feed"
-                        val uri =
-                            android.net.Uri
-                                .Builder()
-                                .scheme("littlebloom")
-                                .authority("timer")
-                                .appendPath(
-                                    babyId.value,
-                                ).appendPath(timer.sessionId.value)
-                                .appendPath(kind)
-                                .appendPath(action)
-                                .build()
-                        val intent =
-                            Intent(
-                                context,
-                                ReminderActionReceiver::class.java,
-                            ).setAction(ReminderActionReceiver.ACTION_TIMER).setData(uri)
-                        val pending = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
-                        addAction(
-                            0,
-                            context.getString(
-                                if (paused ==
-                                    null
-                                ) {
-                                    R.string.lb_timer_pause
-                                } else {
-                                    R.string.lb_timer_resume
-                                },
-                            ),
-                            pending,
-                        )
-                    }
-                }.build()
+                ).withControls(timer, babyName)
+                .build()
         notification.extras.putBoolean("lb_sleep", timer.sleeping)
         applyPrivacy(notification, running = true)
         notifySafely(
             if (timer.sleeping) codes.sleepNotificationId(babyId) else codes.runningNotificationId(babyId),
             notification,
         )
+    }
+
+    /**
+     * With a [card] its own buttons do the work, so the system must not add a second row of them.
+     * The actions are then kept for watches and for the version without names, see [applyPrivacy].
+     */
+    private fun NotificationCompat.Builder.withControls(
+        timer: RunningFeedingTimer,
+        babyName: String?,
+    ): NotificationCompat.Builder {
+        val side = timer.side
+        val actions =
+            listOfNotNull(
+                when (side) {
+                    BreastSide.LEFT -> R.string.lb_side_right to "right"
+                    BreastSide.RIGHT -> R.string.lb_side_left to "left"
+                    null -> null
+                },
+                when {
+                    !timer.sleeping && side == null -> null
+                    timer.pausedDuration == null -> R.string.lb_timer_pause to "pause"
+                    else -> R.string.lb_timer_resume to "resume"
+                },
+                R.string.lb_timer_stop to "stop",
+            ).map { (label, action) ->
+                NotificationCompat.Action
+                    .Builder(0, context.getString(label), timerIntent(timer, action))
+                    .build()
+            }
+        val views = card?.draw(timer, babyName) { timerIntent(timer, it) }
+        if (views == null) {
+            actions.forEach(::addAction)
+            return this
+        }
+        return setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setLargeIcon(null as Bitmap?)
+            .setCustomContentView(views.closed)
+            .setCustomBigContentView(views.opened)
+            .extend(NotificationCompat.WearableExtender().addActions(actions))
+    }
+
+    private fun timerIntent(timer: RunningFeedingTimer, action: String): PendingIntent {
+        val uri =
+            Uri
+                .Builder()
+                .scheme("littlebloom")
+                .authority("timer")
+                .appendPath(timer.babyId.value)
+                .appendPath(timer.sessionId.value)
+                .appendPath(action)
+                .build()
+        val intent =
+            Intent(context, ReminderActionReceiver::class.java)
+                .setAction(ReminderActionReceiver.ACTION_TIMER)
+                .setData(uri)
+        return PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
     }
 
     override fun hideRunningSleep(babyId: RecordId) {
@@ -343,11 +332,11 @@ public class AndroidReminderNotifier internal constructor(
                     .setCategory(notification.category)
                     .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                     .setOngoing(running)
-                    .build()
                     .apply {
                         // Actions contain no names and retain each baby's original routing.
-                        actions = notification.actions
-                    }
+                        NotificationCompat.WearableExtender(notification).actions.forEach(::addAction)
+                    }.build()
+                    .apply { if (notification.actions != null) actions = notification.actions }
         }
     }
 

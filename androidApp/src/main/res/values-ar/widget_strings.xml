@@ -1,10 +1,29 @@
 <resources>
     <string name="widget_title">ليتل بلوم · اليوم</string>
-    <string name="widget_summary">الرضعات: %1$d · الحفاضات: %2$d · النوم: %3$d س %4$d د</string>
-    <string name="widget_feeding_now">رضاعة جارية</string>
-    <string name="widget_sleeping_now">نوم جارٍ</string>
-    <string name="widget_left">رضاعة يسار</string>
-    <string name="widget_right">رضاعة يمين</string>
-    <string name="widget_sleep">بدء النوم</string>
+    <string name="widget_feeds">الرضعات: %1$d</string>
+    <string name="widget_diapers">الحفاضات: %1$d</string>
+    <string name="widget_sleep_total">النوم: %1$s</string>
+    <string name="widget_last_feed">آخر رضعة: %1$s</string>
+    <string name="widget_today">اليوم</string>
+    <string name="widget_feeding">رضاعة</string>
+    <string name="widget_feeding_left">رضاعة · يسار</string>
+    <string name="widget_feeding_right">رضاعة · يمين</string>
+    <string name="widget_feeding_paused">الرضاعة متوقفة مؤقتًا</string>
+    <string name="widget_sleeping">نوم جارٍ</string>
+    <string name="widget_sleep_paused">النوم متوقف مؤقتًا</string>
+    <string name="widget_hours">%1$d س %2$d د</string>
+    <string name="widget_minutes">%1$d د</string>
+    <string name="widget_left">يسار</string>
+    <string name="widget_right">يمين</string>
+    <string name="widget_sleep">نوم</string>
+    <string name="widget_pause">إيقاف مؤقت</string>
+    <string name="widget_resume">استئناف</string>
+    <string name="widget_stop">إنهاء</string>
+    <string name="widget_stop_action">إنهاء وحفظ</string>
+    <string name="widget_left_action">رضاعة يسار</string>
+    <string name="widget_right_action">رضاعة يمين</string>
+    <string name="widget_sleep_action">بدء النوم</string>
     <string name="widget_empty">افتح التطبيق لإضافة طفل.</string>
+    <string name="widget_side_selected">%1$s، محدد</string>
+    <string name="widget_clock_paused">متوقف مؤقتًا عند %1$s</string>
 </resources>

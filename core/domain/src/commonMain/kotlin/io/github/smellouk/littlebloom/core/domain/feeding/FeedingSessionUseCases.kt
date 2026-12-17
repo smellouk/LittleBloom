@@ -41,6 +41,10 @@ public class FeedingSessionUseCases(
     public suspend fun stopAllBabies(): List<Feeding> =
         repository.observeRunningAllBabies().first().mapNotNull { stop(it.babyId) }
 
+    /** The newest finished feeding. */
+    public fun observeLatest(babyId: RecordId): Flow<Feeding?> =
+        repository.observeAll(babyId).map { it.latestFinished() }
+
     /** Suggested next side, informational only (see [suggestedNextSide]). */
     public fun observeSuggestedNextSide(babyId: RecordId): Flow<BreastSide?> =
         repository.observeAll(babyId).map { suggestedNextSide(it.latestFinished()) }
@@ -125,11 +129,12 @@ public class FeedingSessionUseCases(
 
     /**
      * Stops and saves the running session — every session is saved, there is no minimum duration.
-     * The last active side is kept as the finishing side.
+     * The last active side is kept as the finishing side. With [sessionId], only that session stops.
      */
-    public suspend fun stop(babyId: RecordId): Feeding? =
+    public suspend fun stop(babyId: RecordId, sessionId: RecordId? = null): Feeding? =
         careSessionLock.withLock {
             val running = repository.observeRunning(babyId).first() ?: return null
+            if (sessionId != null && running.id != sessionId) return null
             val now = clock.now()
             val stopped = running.accumulate(now).copy(endedAt = maxOf(now, running.startedAt))
             repository.upsert(stopped)

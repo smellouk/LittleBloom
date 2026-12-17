@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One of the two shows: a stopped chronometer would still count on whenever it is drawn again. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+
+    <Chronometer
+        android:id="@+id/widget_clock"
+        style="@style/DayWidgetClock" />
+
+    <TextView
+        android:id="@+id/widget_clock_paused"
+        style="@style/DayWidgetClock"
+        android:visibility="gone" />
+</FrameLayout>

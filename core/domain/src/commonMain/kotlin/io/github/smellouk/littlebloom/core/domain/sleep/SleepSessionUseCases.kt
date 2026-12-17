@@ -53,10 +53,11 @@ public class SleepSessionUseCases(
         }
     }
 
-    /** Stops [babyId]'s running session, if any. */
-    public suspend fun stop(babyId: RecordId): Sleep? =
+    /** Stops [babyId]'s running session, if any. With [sessionId], only that session stops. */
+    public suspend fun stop(babyId: RecordId, sessionId: RecordId? = null): Sleep? =
         careSessionLock.withLock {
             val running = repository.observeRunning(babyId).first() ?: return null
+            if (sessionId != null && running.id != sessionId) return null
             val stopped = running.copy(endedAt = maxOf(clock.now(), running.startedAt))
             repository.upsert(stopped)
             stopped

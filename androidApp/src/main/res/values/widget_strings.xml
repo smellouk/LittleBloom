@@ -1,10 +1,29 @@
 <resources>
     <string name="widget_title">Little Bloom · Today</string>
-    <string name="widget_summary">Feeds: %1$d · Diapers: %2$d · Sleep: %3$d h %4$d min</string>
-    <string name="widget_feeding_now">Feeding now</string>
-    <string name="widget_sleeping_now">Sleeping now</string>
-    <string name="widget_left">Feed left</string>
-    <string name="widget_right">Feed right</string>
-    <string name="widget_sleep">Start sleep</string>
+    <string name="widget_feeds">Feeds: %1$d</string>
+    <string name="widget_diapers">Diapers: %1$d</string>
+    <string name="widget_sleep_total">Sleep: %1$s</string>
+    <string name="widget_last_feed">Last feed: %1$s</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_feeding">Feeding</string>
+    <string name="widget_feeding_left">Feeding · Left</string>
+    <string name="widget_feeding_right">Feeding · Right</string>
+    <string name="widget_feeding_paused">Feeding paused</string>
+    <string name="widget_sleeping">Sleeping</string>
+    <string name="widget_sleep_paused">Sleep paused</string>
+    <string name="widget_hours">%1$d h %2$d min</string>
+    <string name="widget_minutes">%1$d min</string>
+    <string name="widget_left">Left</string>
+    <string name="widget_right">Right</string>
+    <string name="widget_sleep">Sleep</string>
+    <string name="widget_pause">Pause</string>
+    <string name="widget_resume">Resume</string>
+    <string name="widget_stop">Stop</string>
+    <string name="widget_stop_action">Stop and save</string>
+    <string name="widget_left_action">Feed left</string>
+    <string name="widget_right_action">Feed right</string>
+    <string name="widget_sleep_action">Start sleep</string>
     <string name="widget_empty">Open Little Bloom to add a baby.</string>
+    <string name="widget_side_selected">%1$s, selected</string>
+    <string name="widget_clock_paused">Paused at %1$s</string>
 </resources>

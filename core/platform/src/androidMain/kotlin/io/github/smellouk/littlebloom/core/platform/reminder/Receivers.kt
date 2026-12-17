@@ -5,12 +5,11 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
-import io.github.smellouk.littlebloom.core.domain.feeding.FeedingSessionUseCases
 import io.github.smellouk.littlebloom.core.domain.platform.CrashReporter
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderHealthProvider
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderNotifier
 import io.github.smellouk.littlebloom.core.domain.reminder.ReminderActions
-import io.github.smellouk.littlebloom.core.domain.sleep.SleepSessionUseCases
+import io.github.smellouk.littlebloom.core.domain.summary.DayWidget
 import io.github.smellouk.littlebloom.core.model.AlarmSlot
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.RecordId
@@ -92,19 +91,10 @@ public class ReminderActionReceiver :
         }
     }
 
-    private suspend fun handleTimer(intent: Intent) {
+    internal suspend fun handleTimer(intent: Intent) {
         val parts = intent.data?.pathSegments ?: return
-        if (parts.size != 4) return
-        val baby = RecordId(parts[0])
-        val session = RecordId(parts[1])
-        val pause = parts[3] == "pause"
-        if (parts[2] == "sleep") {
-            get<SleepSessionUseCases>().setPaused(baby, session, pause)
-        } else if (pause) {
-            get<FeedingSessionUseCases>().pauseSide(baby, session)
-        } else {
-            get<FeedingSessionUseCases>().resumeSide(baby, sessionId = session)
-        }
+        if (parts.size != 3) return
+        get<DayWidget>().control(parts[0], parts[1], parts[2])
     }
 
     internal suspend fun handle(intent: Intent) {

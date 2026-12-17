@@ -4,10 +4,12 @@ import android.Manifest
 import android.app.Application
 import android.app.Notification
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.media.AudioAttributes
+import android.widget.RemoteViews
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
@@ -256,6 +258,43 @@ class AndroidReminderNotifierTest {
         assertThat(updated.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)).isTrue()
         assertThat(updated.`when`).isEqualTo(resumed.timerStart.toEpochMilliseconds())
     }
+
+    @Test
+    fun showRunningFeeding_feed_offersOtherSidePauseAndStop() {
+        notifier.showRunningFeeding(timer(mila, BreastSide.LEFT), null)
+
+        val actions = running(mila).actions
+        assertThat(actions.map { it.title.toString() }).containsExactly("Right", "Pause", "Stop")
+        assertThat(actions.map { shadowOf(it.actionIntent).savedIntent.data.toString() }).containsExactly(
+            "littlebloom://timer/mila/feed-mila/right",
+            "littlebloom://timer/mila/feed-mila/pause",
+            "littlebloom://timer/mila/feed-mila/stop",
+        )
+    }
+
+    @Test
+    fun showRunningFeeding_card_replacesTheSystemButtonsButKeepsThemWithoutNames() {
+        val views = RemoteViews(context.packageName, android.R.layout.simple_list_item_1)
+        val card =
+            object : RunningTimerCard {
+                override fun draw(timer: RunningFeedingTimer, babyName: String?, control: (String) -> PendingIntent) =
+                    RunningTimerCard.Views(closed = views, opened = views)
+            }
+        val styled = AndroidReminderNotifier(context, card = card) { false }
+        styled.showRunningFeeding(timer(mila, BreastSide.RIGHT).copy(pausedDuration = 7.minutes), "Mila")
+
+        val notification = running(mila)
+        assertThat(notification.bigContentView).isNotNull()
+        assertThat(notification.contentView).isNotNull()
+        assertThat(notification.actions).isNull()
+        assertThat(notification.extras.getString(Notification.EXTRA_TITLE)).isEqualTo("Feeding · Mila · Right")
+        assertThat(notification.publicVersion.bigContentView).isNull()
+        assertThat(notification.publicVersion.actions.map { it.title.toString() })
+            .containsExactly("Left", "Resume", "Stop")
+    }
+
+    private fun running(babyId: RecordId): Notification =
+        shadowOf(notificationManager).getNotification(notifier.runningNotificationId(babyId))
 
     private fun timer(
         babyId: RecordId,

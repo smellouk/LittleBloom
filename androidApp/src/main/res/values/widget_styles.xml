@@ -1,18 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- For the picker's preview; the widget itself is drawn in DayWidgetContent.kt. -->
 <resources>
-    <style name="DayWidgetButton" parent="android:Widget.Material.Button.Borderless">
+    <style name="DayWidgetPill">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_height">52dp</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="android:minWidth">0dp</item>
-        <item name="android:background">@drawable/day_widget_button</item>
-        <item name="android:ellipsize">end</item>
-        <item name="android:maxLines">2</item>
-        <item name="android:paddingStart">6dp</item>
-        <item name="android:paddingEnd">6dp</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:textColor">@color/widget_button_text</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:background">@drawable/day_widget_pill</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">14sp</item>
     </style>
+
+    <!-- The clock of the widget and of the running timer's notification. -->
+    <style name="DayWidgetClock">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">#FFFFFF</item>
+    </style>
+
+    <style name="TimerCardBackground">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="TimerCardTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- android:scaleType fitEnd and fitStart: the picture stays at the end of the text. -->
+    <integer name="timer_art_end">4</integer>
 </resources>

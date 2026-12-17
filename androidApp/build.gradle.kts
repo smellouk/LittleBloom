@@ -111,8 +111,10 @@ dependencies {
     implementation(projects.shared)
     implementation(projects.core.domain)
     implementation(projects.core.platform)
+    implementation(projects.core.designsystem)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.glance.appwidget)
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
 

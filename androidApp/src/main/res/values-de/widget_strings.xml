@@ -1,10 +1,29 @@
 <resources>
     <string name="widget_title">Little Bloom · Heute</string>
-    <string name="widget_summary">Mahlzeiten: %1$d · Windeln: %2$d · Schlaf: %3$d Std. %4$d Min.</string>
-    <string name="widget_feeding_now">Stillen läuft</string>
-    <string name="widget_sleeping_now">Schläft gerade</string>
-    <string name="widget_left">Links stillen</string>
-    <string name="widget_right">Rechts stillen</string>
-    <string name="widget_sleep">Schlaf starten</string>
+    <string name="widget_feeds">Mahlzeiten: %1$d</string>
+    <string name="widget_diapers">Windeln: %1$d</string>
+    <string name="widget_sleep_total">Schlaf: %1$s</string>
+    <string name="widget_last_feed">Letztes Stillen: %1$s</string>
+    <string name="widget_today">Heute</string>
+    <string name="widget_feeding">Stillen</string>
+    <string name="widget_feeding_left">Stillen · Links</string>
+    <string name="widget_feeding_right">Stillen · Rechts</string>
+    <string name="widget_feeding_paused">Stillen pausiert</string>
+    <string name="widget_sleeping">Schläft</string>
+    <string name="widget_sleep_paused">Schlaf pausiert</string>
+    <string name="widget_hours">%1$d Std. %2$d Min.</string>
+    <string name="widget_minutes">%1$d Min.</string>
+    <string name="widget_left">Links</string>
+    <string name="widget_right">Rechts</string>
+    <string name="widget_sleep">Schlaf</string>
+    <string name="widget_pause">Pausieren</string>
+    <string name="widget_resume">Fortsetzen</string>
+    <string name="widget_stop">Beenden</string>
+    <string name="widget_stop_action">Beenden und speichern</string>
+    <string name="widget_left_action">Links stillen</string>
+    <string name="widget_right_action">Rechts stillen</string>
+    <string name="widget_sleep_action">Schlaf starten</string>
     <string name="widget_empty">Öffne Little Bloom, um ein Baby hinzuzufügen.</string>
+    <string name="widget_side_selected">%1$s, ausgewählt</string>
+    <string name="widget_clock_paused">Pausiert bei %1$s</string>
 </resources>
