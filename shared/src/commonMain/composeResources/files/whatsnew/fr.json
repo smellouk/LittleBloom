@@ -4,10 +4,10 @@
     "versionName": "1.1.0",
     "date": "2026-12-17",
     "items": [
-      "Retrouvez la tétée en cours grâce à la barre du minuteur. Les réglages restent dégagés.",
-      "Démarrez une tétée depuis les raccourcis de saisie. Le suivi du sommeil ne peut pas démarrer pendant une tétée. S’il est en cours pour ce bébé, il est arrêté et enregistré.",
+      "Retrouvez la tétée en cours grâce à la barre du minuteur. Elle disparaît dans les réglages et là où le minuteur est déjà affiché.",
+      "Touchez « Repas » sur l’accueil et choisissez gauche ou droite. Le suivi du sommeil ne peut pas démarrer pendant une tétée. S’il est en cours pour ce bébé, il est arrêté et enregistré.",
       "Définissez une plage de silence quotidienne pour les rappels de chaque bébé.",
-      "Le widget affiche les tétées, les couches et le sommeil du jour. Lancez une tétée à gauche ou à droite, ou le sommeil, en un geste. Mettez les minuteurs en pause et reprenez-les depuis les notifications Android ou les activités en direct sur iPhone."
+      "Le widget affiche les tétées, les couches et le sommeil du jour, dans le thème de votre bébé. Lancez une tétée ou le sommeil en un geste, suivez le minuteur, changez de côté, mettez en pause ou arrêtez et enregistrez. Les notifications Android et les activités en direct sur iPhone ont désormais le même aspect et les mêmes boutons."
     ]
   },
   {

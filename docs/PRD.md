@@ -475,9 +475,10 @@ medications or doses.
 call; shown next to the 112 emergency signs. No app-authored medical thresholds.
 
 **FR-22: Faster night logging.** Shipped in 1.1.0: a Home Screen widget with today's feedings,
-diapers and sleep that starts a left feeding, right feeding or sleep in one tap without opening the
-app, and pause / resume for feeding and sleep from the Android notification and the iOS Live
-Activity. Still open: lock-screen controls.
+diapers, sleep and last feeding. It starts a left feeding, right feeding or sleep in one tap without
+opening the app, then shows the timer with side switching, pause / resume and stop. The Android
+notification and the iOS Live Activity of a running timer offer the same buttons. Still open:
+lock-screen controls that start a feeding.
 
 **FR-23: Oximeter reading log** (for families whose doctor prescribed a pulse oximeter).
 Intended purpose: **documentation for later review** — the app records what the parent's own

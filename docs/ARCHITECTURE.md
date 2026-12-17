@@ -268,8 +268,9 @@ Ports live in `core:domain`; implementations in `core:platform` (or in Swift for
 | `CrashReporter` | `foss`: no-op · `play`: Crashlytics | Crashlytics + CrashKiOS |
 
 The Home Screen widget and the running-timer notification / Live Activity are fed by the shared
-`DayWidget` and timer use cases. Android renders the widget in `androidApp` (`DayWidgetProvider`);
-iOS reads an encrypted snapshot in the widget extension (ADR-0009).
+`DayWidget` and timer use cases. Android renders the widget with Jetpack Glance in
+`androidApp` (`DayWidgetProvider`), which takes its artwork and colours from `core:designsystem`;
+iOS uses SwiftUI and reads an encrypted snapshot in the widget extension (ADR-0009).
 
 Swift-only APIs (AlarmKit, Firebase) are implemented in `iosApp` against Kotlin interfaces and
 passed into `Shared` via `KoinIos.start(alarmScheduler:, crashReporter:)`.

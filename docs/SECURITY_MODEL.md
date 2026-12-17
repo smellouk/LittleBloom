@@ -28,7 +28,7 @@ server, the threat surface is the device, exported files, and crash reports.
 | T9 | Supply chain (malicious dependency) | Small dependency set; Renovate with review; Gradle dependency verification (`verification-metadata.xml`); foss build audited for Google classes |
 | T10 | Screenshots / screen recording by other apps | `FLAG_SECURE` optional setting (off by default; it also blocks the user's own screenshots) |
 | T11 | Baby’s name visible on the lock screen in reminder alerts | Settings → Privacy → “Show baby’s name on the lock screen” (default on to distinguish twins). Off: Android uses private notifications with a name-free public version (including ongoing feeds), and hides the full-screen alarm name until unlock; iOS omits the name from notification and AlarmKit titles. Changing the setting refreshes posted Android notifications and reschedules pending iOS alerts; baby ids/actions stay unchanged. |
-| T12 | Home Screen widget exposes data | The widget is added by the parent and shows today’s counts and running state; the name appears only with several babies. Android: rendered by the app, no copy written. iOS: AES-GCM snapshot in the App Group container, key in the Keychain, excluded from backup (ADR-0009) |
+| T12 | Home Screen widget exposes data | The widget is added by the parent and shows today’s counts, the last feed’s time and side, the running timer and the theme artwork; the name appears only with several babies. Android: rendered by the app with Glance, which stores only widget ids and layout structure, no records. iOS: AES-GCM snapshot in the App Group container, key in the Keychain, excluded from backup (ADR-0009) |
 
 Out of scope: a compromised OS, a malicious accessibility service, and someone who knows the device
 passcode.
@@ -66,6 +66,7 @@ Protection remains an additional layer. No plaintext database is copied into cac
 | `USE_FULL_SCREEN_INTENT` | Lock-screen alarm | all |
 | `RECEIVE_BOOT_COMPLETED` | Reschedule after reboot | all |
 | `VIBRATE` | Reminder vibration | all |
+| `WAKE_LOCK`, `FOREGROUND_SERVICE` | Added by WorkManager, which Glance uses to redraw the widget. The app starts no foreground service | all |
 | `CAMERA`, `RECORD_AUDIO` | Symptom attachments (requested in context only) | all |
 | `INTERNET`, `ACCESS_NETWORK_STATE` | Crashlytics upload | **`play` only** |
 

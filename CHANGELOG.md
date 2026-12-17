@@ -11,10 +11,10 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 
 ## [1.1.0] - 2026-12-17
 
-- Return to an ongoing feeding from the timer bar across the app. Settings stays clear.
-- Start feeding from the Home record grid. Finish the current feeding before starting sleep for that baby. Starting a feeding ends and saves that baby's running sleep.
+- Return to an ongoing feeding from the timer bar. It hides in Settings and where the screen already shows the timer.
+- Tap Feeding on Home and choose left or right. Finish the current feeding before starting sleep for that baby. Starting a feeding ends and saves that baby's running sleep.
 - Set daily quiet hours for each baby in Reminders.
-- See today’s feeds, diapers and sleep in the Home Screen widget. Start a left feed, right feed or sleep in one tap. Pause and resume feeding or sleep from Android notifications and iPhone Live Activities.
+- See today’s feeds, diapers and sleep in the Home Screen widget, in the baby's theme. Start a feed or sleep there in one tap, follow the timer, switch sides, pause, or stop and save. Android notifications and iPhone Live Activities show the running timer the same way, with the same buttons.
 
 ## [1.0.0] - 2026-12-14
 

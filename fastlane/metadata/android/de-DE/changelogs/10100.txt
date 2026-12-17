@@ -1,5 +1,5 @@
-Über die Timerleiste kommst du direkt zur laufenden Mahlzeit. Die Einstellungen bleiben frei.
-Starte eine Mahlzeit über die Schnellerfassung. Währenddessen lässt sich der Schlaftimer nicht starten. Läuft er schon, wird er beim Start der Mahlzeit beendet und gespeichert.
+Über die Timerleiste kommst du direkt zur laufenden Mahlzeit.
+Tippe auf der Startseite auf „Stillen“ und wähle links oder rechts. Läuft der Schlaftimer, wird er beendet und gespeichert.
 Lege in den Erinnerungen für jedes Baby eine tägliche Ruhezeit fest.
-Das Widget zeigt den heutigen Tag und startet Mahlzeit oder Schlaf mit einem Tipp.
-Pausiere Timer in der Benachrichtigung.
+Das Widget zeigt den heutigen Tag und den Timer. Starte, pausiere oder beende ihn mit einem Tipp.
+Pausiere oder beende Timer und wechsle die Seite in der Benachrichtigung.

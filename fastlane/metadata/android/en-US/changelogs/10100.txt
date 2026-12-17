@@ -1,5 +1,5 @@
-Return to an ongoing feeding from the timer bar across the app. Settings stays clear.
-Start feeding from the Home record grid. Sleep can’t start during a feeding. Starting a feeding ends and saves that baby’s sleep.
+Return to an ongoing feeding from the timer bar.
+Tap Feeding on Home and choose left or right. Starting a feeding ends and saves that baby’s sleep.
 Set daily quiet hours for each baby in Reminders.
-Use the Home Screen widget to see today’s records and start a feeding or sleep in one tap.
-Pause and resume timers from notifications.
+The Home Screen widget shows today’s records and the running timer. Start, pause or stop it in one tap.
+Pause, stop or switch sides from the notification.

@@ -1093,6 +1093,29 @@ Rendering rules:
 | What's new pending | Inline card on Home (§14a) | dismissible, non-modal |
 
 
+## 17a. Home Screen widget (PRD FR-22, ADR-0009)
+
+Looks like a music player, in the active baby's theme: artwork at the end, fading into a dark theme
+colour behind white text. The artwork follows light and dark mode, and sleep uses the night scene.
+
+| State | Text | Buttons |
+|---|---|---|
+| Nothing running | Today, then lines with icons: feeds and diapers, sleep, last feed with side | Left, Right, Sleep |
+| Feeding | Side and ticking time | Left and Right (current side ringed), Pause, Stop |
+| Sleeping | Sleeping and ticking time | Pause, Stop |
+| Paused | "Feeding paused" / "Sleep paused", time stands still | Resume instead of Pause |
+| No baby | Open Little Bloom to add a baby | none |
+
+- Stop ends and saves. Tapping anywhere else opens the app.
+- Buttons are at least 48 dp high on Android. Icons and summary lines that don't fit at large text
+  sizes or low heights are left out, in that order of need: counts stay longest.
+- No progress bar: a feed has no expected length.
+
+- The running timer's Android notification and iOS Live Activity use the same card. The closed Android
+  notification has one line: time, title and Pause / Resume.
+- Screen readers hear the title, the elapsed time in words, and each button by what it does; artwork and
+  icons are skipped, and the current side is announced as selected.
+
 ## 18. Learn about laryngomalacia (FR-26)
 
 Entry: Settings → **Help & learning** → **Learn about laryngomalacia** (`settings_learn`),

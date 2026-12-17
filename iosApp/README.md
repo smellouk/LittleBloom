@@ -94,16 +94,18 @@ Known limits:
 ## Feeding and sleep Live Activities
 
 The app publishes one ActivityKit activity per ongoing feeding or sleep session. It shows the elapsed
-time, and the side for a feeding, on the Lock Screen and on iPhones with Dynamic Island. Its button
-pauses and resumes the timer through a `LiveActivityIntent`, which runs in the app's process without
-opening the app. Pausing freezes the timer, switching sides updates it, and stopping removes it. A tap
+time, and the side for a feeding, on the Lock Screen and on iPhones with Dynamic Island. It shares its
+design with the Home Screen widget (`CareCard.swift`). Its buttons switch the side, pause, resume, and
+stop through a `LiveActivityIntent`, which runs in the app's process without opening the app. Pausing freezes the timer, switching sides updates it, and stopping removes it. A tap
 opens that baby’s timer. The system’s Live Activities setting controls availability. Scheduled reminders use AlarmKit
 or local notifications independently of the feeding timer.
 
 ## Home Screen widget
 
-`DaySummaryWidget` (in the same extension) shows the active baby's feedings, diapers and sleep for
-today. Its buttons start a left feeding, a right feeding or sleep without opening the app. The app
+`DaySummaryWidget` (in the same extension) shows the active baby's feedings, diapers, sleep and
+last feeding over the baby's theme artwork. Its buttons start a left feeding, a right feeding or sleep
+without opening the app. While a timer exists it shows the time with side switching, pause / resume and
+stop. `project.yml` bundles the artwork from `core:designsystem` into the extension. The app
 hands over the data as an AES-GCM encrypted snapshot (`FeedingActivityShared/DaySnapshot.swift`,
 ADR-0009), so both targets need the App Group entitlement. Only the app target compiles the writing
 part (`LITTLEBLOOM_APP`).
