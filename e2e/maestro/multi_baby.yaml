@@ -64,6 +64,9 @@ name: multi_baby
     id: "nav_home"
 - assertNotVisible: "Turn off Night theme"
 # Start a feed for baby 1.
+- scrollUntilVisible:
+    centerElement: true
+    element: { id: "home_start_feeding" }
 - tapOn:
     id: "home_start_feeding"
 - tapOn:

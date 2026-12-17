@@ -5,6 +5,7 @@ import io.github.smellouk.littlebloom.feature.babies.BabySwitcherViewModel
 import io.github.smellouk.littlebloom.feature.diaper.DiaperEditViewModel
 import io.github.smellouk.littlebloom.feature.diaper.DiaperHistoryViewModel
 import io.github.smellouk.littlebloom.feature.diaper.DiaperLogViewModel
+import io.github.smellouk.littlebloom.feature.feeding.FeedingBarViewModel
 import io.github.smellouk.littlebloom.feature.feeding.FeedingEditViewModel
 import io.github.smellouk.littlebloom.feature.feeding.FeedingHistoryViewModel
 import io.github.smellouk.littlebloom.feature.feeding.FeedingViewModel
@@ -33,6 +34,7 @@ internal object PendingAppIntentAlarmRequests : AlarmScreenRequests {
 /** Koin bindings (ViewModels, UI-layer providers) owned by feature team B. */
 internal val featureBModule: Module =
     module {
+        viewModel { FeedingBarViewModel(get(), get(), get(), get()) }
         single<AlarmScreenRequests> { PendingAppIntentAlarmRequests }
         single { RunningFeedingNotificationSync(get(), get(), get(), get(AppScope), get(), get()) }
         factory { ReminderStatusProvider(get(), get(), get(), get(), get(), get()) }

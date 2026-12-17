@@ -176,40 +176,21 @@ internal fun ValueRow(
 // --- Record something ---------------------------------------------------------------------------
 
 @Composable
-internal fun FeedingShortcut(onAction: (HomeAction) -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        onClick = { onAction(HomeAction.StartFeeding) },
-        modifier = Modifier.fillMaxWidth().testTag(HomeTestTags.START_FEEDING),
-        shape = MaterialTheme.shapes.medium,
-        color = colors.primary,
-        contentColor = colors.onPrimary,
-    ) {
-        Row(
-            Modifier
-                .heightIn(
-                    min = LbSizes.primaryButtonHeight,
-                ).padding(horizontal = LbSpacing.s4, vertical = LbSpacing.s2),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
-        ) {
-            Icon(LbIcons.Feeding, contentDescription = null)
-            Text(
-                stringResource(Res.string.home_start_feeding),
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Icon(LbIcons.Chevron, contentDescription = null)
-        }
-    }
-}
-
-@Composable
 internal fun RecordSomething(state: HomeUiState, onAction: (HomeAction) -> Unit) {
     SectionLabel(stringResource(Res.string.home_record_something))
     state.sleepRunning?.let { SleepRunningBlock(it, onAction) }
     val cells =
         buildList {
+            if (state.running == null) {
+                add(
+                    QuickLog(
+                        Res.string.home_start_feeding,
+                        DesignArt.Family,
+                        HomeTestTags.START_FEEDING,
+                        HomeAction.StartFeeding,
+                    ),
+                )
+            }
             add(
                 QuickLog(
                     Res.string.lake_diaper,
@@ -218,7 +199,7 @@ internal fun RecordSomething(state: HomeUiState, onAction: (HomeAction) -> Unit)
                     HomeAction.OpenDiaperSheet,
                 ),
             )
-            if (state.sleepRunning == null) {
+            if (state.sleepRunning == null && state.running == null) {
                 add(
                     QuickLog(
                         Res.string.lake_sleep,
@@ -238,7 +219,7 @@ internal fun RecordSomething(state: HomeUiState, onAction: (HomeAction) -> Unit)
                 ),
             )
         }
-    QuickLogGrid(cells, onAction)
+    QuickLogGrid(cells, onAction, columns = 3)
 }
 
 @Composable

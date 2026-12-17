@@ -1,7 +1,9 @@
 package io.github.smellouk.littlebloom.navigation
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +29,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.RevealTarget
 import io.github.smellouk.littlebloom.core.designsystem.component.SelectionReveal
 import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.model.StartPage
+import io.github.smellouk.littlebloom.core.platform.PendingAppIntent
 import io.github.smellouk.littlebloom.feature.about.aboutGraph
 import io.github.smellouk.littlebloom.feature.babies.BabySwitcherAction
 import io.github.smellouk.littlebloom.feature.babies.BabySwitcherHandle
@@ -34,11 +37,14 @@ import io.github.smellouk.littlebloom.feature.babies.BabySwitcherSheet
 import io.github.smellouk.littlebloom.feature.babies.BabySwitcherViewModel
 import io.github.smellouk.littlebloom.feature.babies.ProvideBabySwitcher
 import io.github.smellouk.littlebloom.feature.emergency.emergencyGraph
+import io.github.smellouk.littlebloom.feature.feeding.FeedingBarViewModel
 import io.github.smellouk.littlebloom.feature.feeding.FeedingRoute
 import io.github.smellouk.littlebloom.feature.feeding.feedingGraph
 import io.github.smellouk.littlebloom.feature.feeding.navigateToFeedingStart
+import io.github.smellouk.littlebloom.feature.growth.GrowthRoute
 import io.github.smellouk.littlebloom.feature.growth.growthGraph
 import io.github.smellouk.littlebloom.feature.home.HomeRoute
+import io.github.smellouk.littlebloom.feature.home.RunningFeedingBars
 import io.github.smellouk.littlebloom.feature.home.homeGraph
 import io.github.smellouk.littlebloom.feature.legal.legalGraph
 import io.github.smellouk.littlebloom.feature.settings.settingsGraph
@@ -71,6 +77,10 @@ internal fun LittleBloomNavHost(
     onFeedingRequestHandled: () -> Unit = {},
     navController: NavHostController = rememberNavController(),
 ) {
+    val openSleep by PendingAppIntent.openSleepTimer.collectAsStateWithLifecycle()
+    LaunchedEffect(openSleep) {
+        if (openSleep) navController.navigate(GrowthRoute) { launchSingleTop = true }
+    }
     LaunchedEffect(openFeedingRequest) {
         if (openFeedingRequest > 0) {
             navController.navigateToFeedingStart()
@@ -127,7 +137,13 @@ internal fun LittleBloomNavHost(
                 switcherState.active?.id?.let { RevealTarget.Baby(it) },
             )
         SelectionReveal(selected) {
-            MainScaffold(navController, startDestination, currentTab, items)
+            MainScaffold(
+                navController,
+                startDestination,
+                currentTab,
+                items,
+                feedingRunning && currentDestination?.showsFeedingBar() == true,
+            )
             if (switcherState.sheetOpen && switcherState.isMulti) {
                 BabySwitcherSheet(switcherState, switcherHandle.onAction, leavesScreen = currentTab == null)
             }
@@ -141,6 +157,7 @@ private fun MainScaffold(
     startDestination: Any,
     currentTab: TopLevelDestination?,
     items: List<LbNavItem<TopLevelDestination>>,
+    showFeedingBar: Boolean,
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -150,12 +167,24 @@ private fun MainScaffold(
                 WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
             ),
         bottomBar = {
-            if (currentTab != null) {
-                LbNavigationBar(
-                    items = items,
-                    selectedKey = currentTab,
-                    onSelect = { dest -> navController.navigateToTab(dest) },
-                )
+            if (currentTab == null && !showFeedingBar) return@Scaffold
+            Column {
+                if (showFeedingBar) {
+                    val bar = koinViewModel<FeedingBarViewModel>()
+                    val strips by bar.strips.collectAsStateWithLifecycle()
+                    Column(if (currentTab == null) Modifier.navigationBarsPadding() else Modifier) {
+                        RunningFeedingBars(strips) { strip ->
+                            bar.open(strip.babyId) { navController.navigateToFeedingStart() }
+                        }
+                    }
+                }
+                if (currentTab != null) {
+                    LbNavigationBar(
+                        items = items,
+                        selectedKey = currentTab,
+                        onSelect = { dest -> navController.navigateToTab(dest) },
+                    )
+                }
             }
         },
     ) { padding ->

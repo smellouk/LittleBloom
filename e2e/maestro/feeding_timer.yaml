@@ -2,7 +2,19 @@ appId: io.github.smellouk.littlebloom.debug
 name: feeding_timer
 ---
 - runFlow: subflows/fresh_onboarded.yaml
+# Starting a feed ends this baby's running sleep.
+- scrollUntilVisible:
+    centerElement: true
+    element: { id: "home_sleep" }
+- tapOn:
+    id: "home_sleep"
+- extendedWaitUntil:
+    visible: { id: "home_sleep_stop" }
+    timeout: 10000
 # PRD FR-02: starting a feed takes ≤ 2 taps from Home — "Start feeding", then a side.
+- scrollUntilVisible:
+    centerElement: true
+    element: { id: "home_start_feeding" }
 - tapOn:
     id: "home_start_feeding"
 - tapOn:
@@ -19,6 +31,31 @@ name: feeding_timer
     id: "home_running_strip"
 - assertNotVisible:
     id: "home_start_feeding"
+- assertNotVisible:
+    id: "home_sleep_stop"
+- assertNotVisible:
+    id: "home_sleep"
+# The timer bar stays away from Settings and the pages inside it.
+- tapOn:
+    id: "nav_settings"
+- assertVisible:
+    id: "settings_screen"
+- assertNotVisible:
+    id: "home_running_strip"
+- scrollUntilVisible:
+    centerElement: true
+    element: { id: "settings_reminders" }
+- tapOn:
+    id: "settings_reminders"
+- assertVisible:
+    id: "reminder_enable"
+- assertNotVisible:
+    id: "home_running_strip"
+- back
+- tapOn:
+    id: "nav_symptoms"
+- assertVisible:
+    id: "home_running_strip"
 - tapOn:
     id: "home_running_strip"
 - scrollUntilVisible:
@@ -62,6 +99,9 @@ name: feeding_timer
 - back
 - tapOn:
     id: "nav_home"
+- scrollUntilVisible:
+    centerElement: true
+    element: { id: "home_start_feeding" }
 - tapOn:
     id: "home_start_feeding"
 - assertVisible:

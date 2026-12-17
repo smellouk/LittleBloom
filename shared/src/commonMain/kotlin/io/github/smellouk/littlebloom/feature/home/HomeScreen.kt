@@ -131,32 +131,16 @@ fun HomeScreen(
             )
         },
         bottomBar = {
-            if (state.runningStrips.isNotEmpty()) {
-                Column {
-                    state.runningStrips.forEachIndexed { index, strip ->
-                        RunningStrip(
-                            strip,
-                            // The first strip is the active baby's; more babies get numbered tags.
-                            tag =
-                                if (index ==
-                                    0
-                                ) {
-                                    HomeTestTags.RUNNING_STRIP
-                                } else {
-                                    "${HomeTestTags.RUNNING_STRIP}_${index + 1}"
-                                },
-                            onClick = {
-                                onAction(
-                                    if (strip.babyName == null) {
-                                        HomeAction.OpenFeeding
-                                    } else {
-                                        HomeAction.OpenRunningFeeding(strip.babyId)
-                                    },
-                                )
-                            },
-                        )
-                    }
-                }
+            RunningFeedingBars(state.runningStrips) { strip ->
+                onAction(
+                    if (strip.babyName ==
+                        null
+                    ) {
+                        HomeAction.OpenFeeding
+                    } else {
+                        HomeAction.OpenRunningFeeding(strip.babyId)
+                    },
+                )
             }
         },
         snackbarHost = { LbSnackbarHost(snackbarHostState) },
@@ -205,8 +189,6 @@ fun HomeScreen(
             ) {
                 if (state.running != null) {
                     FeedingTimerCard(state.running, onAction = { onAction(HomeAction.Timer(it)) })
-                } else {
-                    FeedingShortcut(onAction)
                 }
                 RecordSomething(state, onAction)
                 HomeReminderRow(state, onAction)
@@ -243,6 +225,17 @@ internal fun ageText(age: BabyAge): String =
  * Switch, pause and stop live on the Feeding timer, which this opens. Content-sized, so it grows
  * at large font scale and Home's content is inset by its measured height.
  */
+@Composable
+internal fun RunningFeedingBars(strips: List<HomeRunningUi>, onOpen: (HomeRunningUi) -> Unit) {
+    if (strips.isEmpty()) return
+    Column {
+        strips.forEachIndexed { index, strip ->
+            val tag = if (index == 0) HomeTestTags.RUNNING_STRIP else "${HomeTestTags.RUNNING_STRIP}_${index + 1}"
+            RunningStrip(strip, tag) { onOpen(strip) }
+        }
+    }
+}
+
 @Composable
 private fun RunningStrip(
     strip: HomeRunningUi,

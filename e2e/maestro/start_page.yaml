@@ -3,6 +3,9 @@ name: start_page
 ---
 - runFlow: subflows/fresh_onboarded.yaml
 # First onboarding completion lands on Home.
+- scrollUntilVisible:
+    centerElement: true
+    element: { id: "home_start_feeding" }
 - assertVisible:
     id: "home_start_feeding"
 - tapOn:

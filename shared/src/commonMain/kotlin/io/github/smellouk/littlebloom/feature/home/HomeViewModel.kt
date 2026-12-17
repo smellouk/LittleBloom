@@ -22,6 +22,7 @@ import io.github.smellouk.littlebloom.core.model.Feeding
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.ReminderIssue
+import io.github.smellouk.littlebloom.core.model.Sleep
 import io.github.smellouk.littlebloom.feature.feeding.FeedingAction
 import io.github.smellouk.littlebloom.feature.feeding.RunningFeedingNotificationSync
 import io.github.smellouk.littlebloom.feature.feeding.RunningFeedingUi
@@ -244,7 +245,7 @@ class HomeViewModel(
             activeBaby.flatMapActive(null) { sleepSession.observeRunning(it) },
             activeBaby.flatMapActive(emptyList()) { observationRepository.observeRecent(it, RECENT_OBSERVATIONS) },
             whatsNew.observeVersionsToShow(),
-        ) { reminder, sleep, observations, versions -> Extras(reminder, sleep?.startedAt, observations, versions) }
+        ) { reminder, sleep, observations, versions -> Extras(reminder, sleep, observations, versions) }
 
     val state: StateFlow<HomeUiState> =
         combine(
@@ -278,7 +279,7 @@ class HomeViewModel(
                 runningStrips = runningStrips(runningAll, babies, baby?.id, now, timeZone),
                 reminder = extras.reminder,
                 stats = summary?.toStats(timeZone) ?: TodayStatsUi(),
-                sleepRunning = extras.sleepStartedAt?.let { (now - it).coerceAtLeast(Duration.ZERO) },
+                sleepRunning = extras.sleep?.duration(now),
                 recentObservations =
                     extras.observations.map {
                         RecentObservationUi(
@@ -326,7 +327,7 @@ class HomeViewModel(
     private suspend fun startSleep() {
         val babyId = activeBaby.activeBabyId() ?: return
         if (sleepSession.observeRunning(babyId).first() != null) return
-        sleepSession.start(babyId)
+        sleepSession.start(babyId) ?: return
         _events.send(SleepMessage(null))
     }
 
@@ -334,31 +335,6 @@ class HomeViewModel(
         val babyId = activeBaby.activeBabyId() ?: return
         val stopped = sleepSession.stop(babyId) ?: return
         _events.send(SleepMessage(stopped.duration(clock.now())))
-    }
-
-    /** Active baby first, then the others in display order; names only with two or more babies. */
-    private fun runningStrips(
-        running: List<Feeding>,
-        babies: List<Baby>,
-        activeId: RecordId?,
-        now: Instant,
-        timeZone: TimeZone,
-    ): List<HomeRunningUi> {
-        val named = babies.size > 1
-        return running
-            .filter { feeding -> babies.any { it.id == feeding.babyId } }
-            .sortedWith(
-                compareBy<Feeding>(
-                    { it.babyId != activeId },
-                    { feeding -> babies.indexOfFirst { it.id == feeding.babyId } },
-                ),
-            ).map { feeding ->
-                HomeRunningUi(
-                    babyId = feeding.babyId.value,
-                    babyName = babies.firstOrNull { it.id == feeding.babyId }?.name?.takeIf { named },
-                    running = RunningFeedingUi.of(feeding, now, timeZone),
-                )
-            }
     }
 
     private fun launchLocked(block: suspend () -> Unit) {
@@ -373,7 +349,7 @@ class HomeViewModel(
 
     private data class Extras(
         val reminder: ReminderStatus,
-        val sleepStartedAt: kotlin.time.Instant?,
+        val sleep: Sleep?,
         val observations: List<io.github.smellouk.littlebloom.core.model.Observation>,
         val whatsNewVersions: List<Int>,
     )
@@ -423,3 +399,28 @@ private fun DailySummary.toStats(timeZone: TimeZone): TodayStatsUi =
         weightGrams = latestWeight?.weightGrams,
         weightDate = latestWeight?.at?.toLocalDateTime(timeZone)?.date,
     )
+
+/** Active baby first, then the others in display order; names only with two or more babies. */
+internal fun runningStrips(
+    running: List<Feeding>,
+    babies: List<Baby>,
+    activeId: RecordId?,
+    now: Instant,
+    timeZone: TimeZone,
+): List<HomeRunningUi> {
+    val named = babies.size > 1
+    return running
+        .filter { feeding -> babies.any { it.id == feeding.babyId } }
+        .sortedWith(
+            compareBy<Feeding>(
+                { it.babyId != activeId },
+                { feeding -> babies.indexOfFirst { it.id == feeding.babyId } },
+            ),
+        ).map { feeding ->
+            HomeRunningUi(
+                babyId = feeding.babyId.value,
+                babyName = babies.firstOrNull { it.id == feeding.babyId }?.name?.takeIf { named },
+                running = RunningFeedingUi.of(feeding, now, timeZone),
+            )
+        }
+}
