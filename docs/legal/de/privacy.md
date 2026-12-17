@@ -1,7 +1,7 @@
 ---
 version: 2
 updated: 2026-12-17
-changes: Erklärt, was Widget, Erinnerungen und Timer auf Home- und Sperrbildschirm zeigen, und ergänzt den Zugriff auf die Fotomediathek und Links, die sich im Browser öffnen.
+changes: Erklärt, was Widget, Erinnerungen und Timer auf Home- und Sperrbildschirm zeigen, und wie sich Links im Browser öffnen. Little Bloom nutzt Kamera und Mikrofon nicht mehr: Fotos, Videos und Audiodateien hängst du stattdessen von deinem Handy an.
 ---
 
 # Datenschutzhinweise
@@ -56,8 +56,12 @@ verschlüsselt auf dem Gerät gespeichert und nicht in Gerätesicherungen übern
 
 - **Benachrichtigungen und Wecker** – für Still-Erinnerungen und um einen laufenden Still- oder
   Schlaftimer anzuzeigen.
-- **Kamera und Mikrofon** – nur wenn du einer Beobachtung ein Foto, Audio oder Video hinzufügst.
-- **Fotomediathek** – nur wenn du ein Foto auswählst, um es einer Beobachtung anzuhängen.
+- **Fotos und Dateien** – keine Berechtigung nötig. Wenn du ein Foto, Video oder eine Audiodatei
+  für eine Beobachtung auswählst, gibt die Auswahl deines Handys Little Bloom nur diese Datei, und
+  die App speichert eine verschlüsselte Kopie. Little Bloom nutzt weder Kamera noch Mikrofon und
+  sieht deine übrigen Fotos und Dateien nicht.
+- **Zu Fotos hinzufügen (iPhone)** – nur wenn du einen Anhang über das Teilen-Menü in deiner
+  Mediathek sicherst. Die App kann damit Fotos hinzufügen, aber nicht lesen.
 
 ## Rechtsgrundlage (DSGVO)
 

@@ -1,7 +1,7 @@
 ---
 version: 2
 updated: 2026-12-17
-changes: Explains what the widget, reminders and timers show on the Home Screen and Lock Screen, and adds photo library access and links that open in your browser.
+changes: Explains what the widget, reminders and timers show on the Home Screen and Lock Screen, and how links open in your browser. Little Bloom no longer uses the camera or microphone: you attach photos, videos and audio files from your phone instead.
 ---
 
 # Privacy Notice
@@ -52,8 +52,12 @@ included in device backups.
 
 - **Notifications and alarms** — for feeding reminders and to show a running feeding or sleep
   timer.
-- **Camera and microphone** — only when you add a photo, audio or video to an observation.
-- **Photo library** — only when you choose a photo to attach to an observation.
+- **Photos and files** — no permission needed. When you choose a photo, video or audio file for an
+  observation, your phone's picker gives Little Bloom only that file, and the app stores an
+  encrypted copy. Little Bloom does not use the camera or the microphone and cannot see your other
+  photos or files.
+- **Adding to Photos (iPhone)** — only if you save an attachment to your photo library from the
+  share sheet. This lets the app add to your library, not read it.
 
 ## Legal basis (GDPR)
 

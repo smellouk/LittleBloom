@@ -1,7 +1,7 @@
 ---
 version: 2
 updated: 2026-12-17
-changes: Précise ce que le widget, les rappels et les minuteurs affichent sur l’écran d’accueil et l’écran verrouillé, et ajoute l’accès à la photothèque et les liens qui s’ouvrent dans votre navigateur.
+changes: Précise ce que le widget, les rappels et les minuteurs affichent sur l’écran d’accueil et l’écran verrouillé, et comment les liens s’ouvrent dans votre navigateur. Little Bloom n’utilise plus l’appareil photo ni le microphone : vous joignez désormais des photos, vidéos et fichiers audio depuis votre téléphone.
 ---
 
 # Notice de confidentialité
@@ -36,8 +36,8 @@ Pour retirer le prénom du bébé des rappels et des minuteurs sur l’écran ve
 ## Autorisations
 
 - **Notifications et alarmes** pour les rappels de repas et pour afficher un minuteur de tétée ou de sommeil en cours.
-- **Appareil photo et microphone** uniquement lorsque vous ajoutez une photo, un son ou une vidéo à une observation.
-- **Photothèque** uniquement lorsque vous choisissez une photo à joindre à une observation.
+- **Photos et fichiers** : aucune autorisation n’est nécessaire. Lorsque vous choisissez une photo, une vidéo ou un fichier audio pour une observation, le sélecteur de votre téléphone ne donne à Little Bloom que ce fichier, et l’app en conserve une copie chiffrée. Little Bloom n’utilise ni l’appareil photo ni le microphone et ne voit pas vos autres photos ou fichiers.
+- **Ajout à Photos (iPhone)** uniquement si vous enregistrez une pièce jointe dans votre photothèque depuis le menu de partage. L’app peut alors y ajouter des éléments, mais pas les lire.
 
 ## Base juridique (RGPD)
 
