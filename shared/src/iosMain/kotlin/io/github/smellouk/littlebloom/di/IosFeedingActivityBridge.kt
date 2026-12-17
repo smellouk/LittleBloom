@@ -1,10 +1,9 @@
 package io.github.smellouk.littlebloom.di
 
-import io.github.smellouk.littlebloom.core.domain.feeding.FeedingSessionUseCases
-import io.github.smellouk.littlebloom.core.domain.sleep.SleepSessionUseCases
+import io.github.smellouk.littlebloom.core.designsystem.theme.widgetCover
 import io.github.smellouk.littlebloom.core.domain.summary.DayWidget
 import io.github.smellouk.littlebloom.core.domain.summary.WidgetDay
-import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.feature.feeding.RunningFeedingNotificationSync
 import kotlinx.coroutines.Job
@@ -27,6 +26,8 @@ data class IosFeedingActivityState(
     val accumulatedMillis: Long,
     val artwork: String,
     val accentRgb: Int,
+    val light: IosWidgetCover,
+    val dark: IosWidgetCover,
 )
 
 data class IosWidgetDay(
@@ -36,8 +37,22 @@ data class IosWidgetDay(
     val feeds: Int,
     val diapers: Int,
     val minutes: Long,
-    val feeding: Boolean,
+    val lastFeedMillis: Long?,
+    val lastFeedSide: String?,
+    val timer: IosWidgetTimer?,
+    val light: IosWidgetCover,
+    val dark: IosWidgetCover,
+)
+
+data class IosWidgetCover(val art: String, val rgb: Int)
+
+data class IosWidgetTimer(
+    val session: String,
     val sleeping: Boolean,
+    val side: String?,
+    val paused: Boolean,
+    val startMillis: Long,
+    val accumulatedMillis: Long,
 )
 
 object IosFeedingActivityBridge {
@@ -61,21 +76,37 @@ object IosFeedingActivityBridge {
             ?.toIos()
 
     private fun WidgetDay.toIos() =
-        IosWidgetDay(babyId, babyName, date, feeds, diapers, sleepMinutes, feeding, sleeping)
-
-    suspend fun perform(baby: String, session: String, action: String) {
-        val koin = KoinPlatform.getKoin()
-        when (action) {
-            "left", "right", "sleep" -> koin.get<DayWidget>().start(baby, action)
-            "pauseFeed" -> koin.get<FeedingSessionUseCases>().pauseSide(RecordId(baby), RecordId(session))
-            "resumeFeed" -> koin.get<FeedingSessionUseCases>().resumeSide(RecordId(baby), sessionId = RecordId(session))
-            "pauseSleep", "resumeSleep" ->
-                koin.get<SleepSessionUseCases>().setPaused(
-                    RecordId(baby),
-                    RecordId(session),
-                    action == "pauseSleep",
+        IosWidgetDay(
+            babyId,
+            babyName,
+            date,
+            feeds,
+            diapers,
+            sleepMinutes,
+            lastFeed?.startedAt?.toEpochMilliseconds(),
+            lastFeed?.side?.name,
+            timer?.let {
+                IosWidgetTimer(
+                    it.sessionId.value,
+                    it.sleeping,
+                    it.side?.name,
+                    it.pausedDuration != null,
+                    it.timerStart.toEpochMilliseconds(),
+                    it.pausedDuration?.inWholeMilliseconds ?: 0,
                 )
-        }
+            },
+            // The widget redraws itself when the system turns dark, so it needs both.
+            light = theme.cover(sleeping, systemDark = false),
+            dark = theme.cover(sleeping, systemDark = true),
+        )
+
+    private fun BabyTheme.cover(sleeping: Boolean, systemDark: Boolean) =
+        widgetCover(sleeping, systemDark).let { IosWidgetCover(it.art, it.color and 0xFFFFFF) }
+
+    /** Without a [session] the action starts a timer. */
+    suspend fun perform(baby: String, session: String, action: String) {
+        val widget = KoinPlatform.getKoin().get<DayWidget>()
+        if (session.isEmpty()) widget.start(baby, action) else widget.control(baby, session, action)
     }
 
     fun observe(onChange: (List<IosFeedingActivityState>) -> Unit) {
@@ -106,6 +137,8 @@ object IosFeedingActivityBridge {
                         timer.pausedDuration?.inWholeMilliseconds ?: 0,
                         "alert_" + theme.design.name.lowercase() + suffix,
                         theme.design.nightAccentRgb,
+                        light = theme.cover(timer.sleeping, systemDark = false),
+                        dark = theme.cover(timer.sleeping, systemDark = true),
                     )
                 }
             }.distinctUntilChanged()

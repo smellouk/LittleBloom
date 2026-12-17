@@ -29,7 +29,9 @@ final class FeedingLiveActivities {
                 side: session.side, paused: session.paused,
                 timerStart: Date(timeIntervalSince1970: Double(session.timerStartMillis) / 1000),
                 accumulatedSeconds: Int(session.accumulatedMillis / 1000),
-                artwork: session.artwork, accentRGB: Int(session.accentRgb)
+                artwork: session.artwork, accentRGB: Int(session.accentRgb),
+                light: DaySnapshot.Cover(art: session.light.art, rgb: Int(session.light.rgb)),
+                dark: DaySnapshot.Cover(art: session.dark.art, rgb: Int(session.dark.rgb))
             ))
         })
     }

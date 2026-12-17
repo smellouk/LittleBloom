@@ -103,6 +103,14 @@ targets:
         includes:
           - "alert_*.png"
         buildPhase: resources
+      # The widget's covers (WidgetCover.kt), from the app's own pictures.
+      - path: ../core/designsystem/src/commonMain/composeResources/drawable
+        name: Covers
+        includes:
+          - "studio_*_family.webp"
+          - "studio_*_sleep.webp"
+          - "studio_*_night.webp"
+        buildPhase: resources
     info:
       path: FeedingActivityWidget/Info.plist
       properties:

@@ -11,8 +11,27 @@ struct DaySnapshot: Codable, Equatable {
     let feeds: Int
     let diapers: Int
     let minutes: Int
-    let feeding: Bool
-    let sleeping: Bool
+    let lastFeed: Date?
+    let lastFeedSide: String?
+    let timer: Timer?
+    let light: Cover
+    let dark: Cover
+
+    /// The running or paused feed or sleep. `start` excludes pauses.
+    struct Timer: Codable, Equatable {
+        let session: String
+        let sleeping: Bool
+        let side: String?
+        let paused: Bool
+        let start: Date
+        let accumulatedSeconds: Int
+    }
+
+    /// The picture behind the widget (WidgetCover.kt) and the colour it fades into.
+    struct Cover: Codable, Hashable, Sendable {
+        let art: String
+        let rgb: Int
+    }
 
     var isToday: Bool {
         let today = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: Date())

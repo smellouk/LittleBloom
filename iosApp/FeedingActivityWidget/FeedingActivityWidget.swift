@@ -5,33 +5,26 @@ import WidgetKit
 struct FeedingActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: FeedingActivityAttributes.self) { context in
-            HStack(spacing: 12) {
-                Artwork(state: context.state, size: 42).accessibilityHidden(true)
-                VStack(alignment: .leading) {
-                    FeedingTitle(state: context.state).font(.headline)
-                    FeedingStatus(state: context.state).font(.subheadline)
-                }
-                Spacer(minLength: 4)
-                ElapsedTime(state: context.state).font(.title2.bold())
-                TimerButton(context: context)
-            }
-            .padding()
-            .widgetURL(timerURL(context.attributes))
+            CareCard(baby: context.state.babyID, name: context.state.babyName, timer: timer(context),
+                     light: context.state.light, dark: context.state.dark)
+                .widgetURL(timerURL(context.attributes))
+                .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    HStack {
-                        Artwork(state: context.state, size: 30).accessibilityHidden(true)
-                        FeedingTitle(state: context.state).font(.headline)
-                    }
+                    Artwork(state: context.state, size: 40).accessibilityHidden(true)
+                }
+                DynamicIslandExpandedRegion(.center) {
+                    CardTitle(babyName: context.state.babyName, timer: timer(context))
+                        .font(.headline).minimumScaleFactor(0.7)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     ElapsedTime(state: context.state).font(.title2.bold())
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack { FeedingStatus(state: context.state); Spacer(); TimerButton(context: context) }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 4)
+                    if let baby = context.state.babyID {
+                        Controls(baby: baby, timer: timer(context), light: context.state.light, dark: context.state.dark)
+                    }
                 }
             } compactLeading: {
                 ActivityMark(state: context.state)
@@ -41,7 +34,7 @@ struct FeedingActivityWidget: Widget {
             } minimal: {
                 ActivityMark(state: context.state)
             }
-            .keylineTint(accent(context.state.accentRGB))
+            .keylineTint(Color(rgb: context.state.accentRGB))
             .widgetURL(timerURL(context.attributes))
         }
     }
@@ -50,9 +43,36 @@ struct FeedingActivityWidget: Widget {
         URL(string: "littlebloom://feeding")?.appendingPathComponent(attributes.sessionID)
     }
 
-    private func accent(_ rgb: Int) -> Color {
-        Color(red: Double((rgb >> 16) & 255) / 255, green: Double((rgb >> 8) & 255) / 255,
-              blue: Double(rgb & 255) / 255)
+    private func timer(_ context: ActivityViewContext<FeedingActivityAttributes>) -> DaySnapshot.Timer {
+        let state = context.state
+        return DaySnapshot.Timer(session: context.attributes.sessionID, sleeping: state.sleeping == true,
+                                 side: state.side, paused: state.paused, start: state.timerStart,
+                                 accumulatedSeconds: state.accumulatedSeconds)
+    }
+}
+
+/// The Lock Screen shows the widget's card. The system gives it at most 160 points of height.
+private struct CareCard: View {
+    let baby: String?
+    let name: String?
+    let timer: DaySnapshot.Timer
+    let light: DaySnapshot.Cover?
+    let dark: DaySnapshot.Cover?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 0) {
+                CardTitle(babyName: name, timer: timer)
+                    .font(.subheadline.weight(.medium)).minimumScaleFactor(0.7)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                TimerClock(timer: timer, size: 40)
+            }
+            .padding(.leading, 4)
+            if let baby { Controls(baby: baby, timer: timer, light: light, dark: dark) }
+        }
+        .foregroundStyle(.white)
+        .padding(14)
+        .background { CoverView(light: light, dark: dark) }
     }
 }
 
@@ -87,38 +107,6 @@ private struct ActivityMark: View {
     }
 }
 
-private struct FeedingTitle: View {
-    let state: FeedState
-    var body: some View {
-        if state.sleeping == true {
-            if let name = state.babyName { Text("Sleep · \(name)").privacySensitive() } else { Text("Sleep") }
-        } else if let name = state.babyName {
-            Text("Feeding · \(name)").privacySensitive()
-        } else {
-            Text("Feeding")
-        }
-    }
-}
-
-private struct FeedingStatus: View {
-    let state: FeedState
-    var body: some View {
-        HStack(spacing: 6) {
-            if state.paused {
-                Text("Paused")
-                if state.side != nil { Text(verbatim: "·").accessibilityHidden(true) }
-            }
-            switch state.side {
-            case "LEFT": Text("Left side")
-            case "RIGHT": Text("Right side")
-            default: if !state.paused { Text("In progress") }
-            }
-        }
-        .lineLimit(1).minimumScaleFactor(0.75)
-        .accessibilityElement(children: .combine)
-    }
-}
-
 private struct ElapsedTime: View {
     let state: FeedState
     private var pausedTime: String {
@@ -138,19 +126,6 @@ private struct ElapsedTime: View {
         .monospacedDigit().lineLimit(1).minimumScaleFactor(0.75).multilineTextAlignment(.trailing)
         .accessibilityLabel(Text("Elapsed time"))
         .accessibilityValue(state.paused ? Text(verbatim: pausedTime) : Text(state.timerStart, style: .timer))
-    }
-}
-
-private struct TimerButton: View {
-    let context: ActivityViewContext<FeedingActivityAttributes>
-    var body: some View {
-        if let baby = context.state.babyID, context.state.sleeping == true || context.state.side != nil {
-            let action = (context.state.paused ? "resume" : "pause") + (context.state.sleeping == true ? "Sleep" : "Feed")
-            Button(intent: CareTimerIntent(baby: baby, session: context.attributes.sessionID, action: action)) {
-                Image(systemName: context.state.paused ? "play.fill" : "pause.fill")
-                    .accessibilityLabel(context.state.paused ? Text("Resume") : Text("Pause"))
-            }.buttonStyle(.bordered).frame(minWidth: 44, minHeight: 44)
-        }
     }
 }
 

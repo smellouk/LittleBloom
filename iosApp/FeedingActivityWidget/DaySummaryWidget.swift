@@ -23,72 +23,87 @@ struct DaySummaryWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "LittleBloomDay", provider: DayProvider()) { entry in
             DaySummaryView(day: entry.snapshot)
-                .containerBackground(.fill.tertiary, for: .widget)
+                .containerBackground(for: .widget) { CoverView(light: entry.snapshot?.light, dark: entry.snapshot?.dark) }
         }
         .configurationDisplayName("Little Bloom · Today")
         .description("See today’s records and start a timer.")
         .supportedFamilies([.systemMedium, .systemLarge])
+        .contentMarginsDisabled()
     }
 }
 
+/// Laid out like a music player: the baby's artwork as the cover, the day or the running timer as the
+/// title, and the controls in one row at the bottom. The Android twin is DayWidgetContent.kt.
 private struct DaySummaryView: View {
     let day: DaySnapshot?
+    @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Little Bloom · Today").font(.headline)
-                Spacer(minLength: 8)
-                if let day {
-                    Group {
-                        if day.feeding { Text("Feeding now") } else if day.sleeping { Text("Sleeping now") }
-                    }
-                    .font(.subheadline).privacySensitive()
+        VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 2) {
+                title.font(day?.timer == nil ? .title3.weight(.semibold) : .subheadline.weight(.medium))
+                if let timer = day?.timer { TimerClock(timer: timer) }
+                if let day, day.isToday, day.timer == nil || family == .systemLarge {
+                    Summary(day: day).font(family == .systemLarge ? .body : .footnote)
                 }
             }
-            .lineLimit(1).minimumScaleFactor(0.75)
-            if let day {
-                VStack(alignment: .leading, spacing: 2) {
-                    if let name = day.babyName { Text(verbatim: name).bold() }
-                    if day.isToday {
-                        Text("Feeds: \(day.feeds) · Diapers: \(day.diapers) · Sleep: \(day.minutes / 60) h \(day.minutes % 60) min")
-                    }
-                }
-                .font(.subheadline).lineLimit(2).minimumScaleFactor(0.75).privacySensitive()
-                HStack {
-                    StartButton(label: "Feed left", baby: day.baby, action: "left").disabled(day.feeding)
-                    StartButton(label: "Feed right", baby: day.baby, action: "right").disabled(day.feeding)
-                    StartButton(label: "Start sleep", baby: day.baby, action: "sleep")
-                        .disabled(day.feeding || day.sleeping)
-                }
-            } else {
-                Text("Open Little Bloom to refresh today’s summary.").font(.subheadline)
-            }
+            .minimumScaleFactor(0.7).privacySensitive()
+            .padding(.leading, 4)
+            Spacer(minLength: 0)
+            if let day { Controls(baby: day.baby, timer: day.timer, light: day.light, dark: day.dark) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(.white)
+        .padding(14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder private var title: some View {
+        if let day {
+            CardTitle(babyName: day.babyName, timer: day.timer)
+        } else {
+            Text("Open Little Bloom to refresh today’s summary.").frame(maxWidth: 200, alignment: .leading)
+        }
     }
 }
 
-private struct StartButton: View {
-    let label: LocalizedStringKey
-    let baby: String
-    let action: String
-    @Environment(\.colorScheme) private var scheme
-
-    /// The app's primary colour (ColorSchemes.kt) in light and dark.
-    private var tint: Color {
-        scheme == .dark
-            ? Color(red: 0xA7 / 255, green: 0xD0 / 255, blue: 0xB9 / 255)
-            : Color(red: 0x31 / 255, green: 0x5F / 255, blue: 0x50 / 255)
-    }
+/// The day in lines: counts, sleep and the last feed.
+private struct Summary: View {
+    let day: DaySnapshot
+    @ScaledMetric(relativeTo: .footnote) private var iconSize = 15
 
     var body: some View {
-        Button(intent: CareTimerIntent(baby: baby, action: action)) {
-            Text(label)
-                .font(.footnote.bold()).multilineTextAlignment(.center)
-                .lineLimit(2).minimumScaleFactor(0.75)
-                .frame(maxWidth: .infinity, minHeight: 36)
+        let hours = day.minutes / 60
+        let minutes = day.minutes % 60
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 12) {
+                line(Icon(name: "widget_feeding", size: iconSize)) { Text("Feeds: \(day.feeds)") }
+                line(Icon(name: "widget_diaper", size: iconSize)) { Text("Diapers: \(day.diapers)") }
+            }
+            line(symbol("moon.fill")) {
+                if hours > 0 { Text("Sleep: \(hours) h \(minutes) min") } else { Text("Sleep: \(minutes) min") }
+            }
+            if let start = day.lastFeed {
+                let time = start.formatted(date: .omitted, time: .shortened)
+                line(symbol("clock")) {
+                    switch day.lastFeedSide {
+                    case "LEFT": Text("Last feed: \(time) · Left")
+                    case "RIGHT": Text("Last feed: \(time) · Right")
+                    default: Text("Last feed: \(time)")
+                    }
+                }
+            }
         }
-        .buttonStyle(.bordered).tint(tint)
+        .lineLimit(1)
+    }
+
+    private func line(_ icon: some View, @ViewBuilder text: () -> some View) -> some View {
+        HStack(spacing: 6) {
+            icon.accessibilityHidden(true)
+            text()
+        }
+    }
+
+    private func symbol(_ name: String) -> some View {
+        Image(systemName: name).resizable().scaledToFit().padding(1).frame(width: iconSize, height: iconSize)
     }
 }

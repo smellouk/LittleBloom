@@ -14,5 +14,8 @@ struct FeedingActivityAttributes: ActivityAttributes {
         let accumulatedSeconds: Int
         let artwork: String
         let accentRGB: Int
+        /// The card behind the timer, as in the Home Screen widget.
+        let light: DaySnapshot.Cover?
+        let dark: DaySnapshot.Cover?
     }
 }
