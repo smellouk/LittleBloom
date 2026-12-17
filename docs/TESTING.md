@@ -14,7 +14,7 @@ suite.
 | 4 | Compose UI behaviour | `runComposeUiTest` (CMP) | `shared/src/commonTest`, `core/designsystem/src/commonTest` | Every PR |
 | 5 | Screenshot | **Roborazzi** (Robolectric) | `*/src/androidHostTest` | Every PR (verify) |
 | 6 | Architecture | **Konsist** | `shared/src/androidHostTest/.../ArchitectureTest.kt` | Every PR |
-| 7 | Platform integration | Robolectric; AndroidX Test on emulator; XCTest | `core/platform/src/androidHostTest`, `androidApp/src/androidTest`, `iosApp/Tests` | Every PR (Robolectric); `main` (emulator) |
+| 7 | Platform integration | Robolectric; AndroidX Test on emulator; XCTest | `core/platform/src/androidHostTest`, `androidApp/src/test` (draws the widget), `androidApp/src/androidTest`, `iosApp/Tests` | Every PR (Robolectric); `main` (emulator) |
 | 8 | End-to-end | **Maestro** | `e2e/maestro/` | `main` + nightly + before release |
 | 9 | Manual | Real devices | [RELEASING.md](RELEASING.md) checklist | Before release |
 

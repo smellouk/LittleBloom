@@ -60,10 +60,21 @@ internal fun DayWidgetContent(day: WidgetDay?, cover: DayWidgetCover, moves: Boo
     val size = LocalSize.current
     val picture = remember(cover, size) { ImageProvider(cover.draw(context, size)) }
     val low = size.height < LOW_HEIGHT
-    Box(GlanceModifier.fillMaxSize().clickable(actionStartActivity(AppIntents.openApp(context)))) {
-        Image(picture, contentDescription = null, GlanceModifier.fillMaxSize(), ContentScale.FillBounds)
-        Column(GlanceModifier.fillMaxSize().padding(12.dp)) {
-            Column(GlanceModifier.fillMaxWidth().defaultWeight().padding(start = 4.dp, top = if (low) 0.dp else 4.dp)) {
+    // The text has to stay last: Glance numbers the views in a moving container from zero again, and
+    // whatever is drawn after it would change the views in there instead of its own. That is also why
+    // the picture opens the app and not the box: Glance adds a ripple after all the box holds.
+    Box(GlanceModifier.fillMaxSize()) {
+        Image(
+            picture,
+            contentDescription = context.getString(R.string.app_name),
+            GlanceModifier.fillMaxSize().clickable(actionStartActivity(AppIntents.openApp(context))),
+            ContentScale.FillBounds,
+        )
+        Box(GlanceModifier.fillMaxSize().padding(12.dp), contentAlignment = Alignment.BottomStart) {
+            if (day != null) Row(GlanceModifier.fillMaxWidth()) { Controls(day, Color(cover.color)) }
+            val top = if (low) 0.dp else 4.dp
+            val bottom = if (day == null) 0.dp else BUTTON_SIZE
+            Column(GlanceModifier.fillMaxSize().padding(start = 4.dp, top = top, bottom = bottom)) {
                 if (moves) {
                     val container = RemoteViews(context.packageName, R.layout.care_card_moving)
                     AndroidRemoteViews(container, R.id.care_card_moving) { Column { Day(day, low) } }
@@ -71,7 +82,6 @@ internal fun DayWidgetContent(day: WidgetDay?, cover: DayWidgetCover, moves: Boo
                     Day(day, low)
                 }
             }
-            if (day != null) Row(GlanceModifier.fillMaxWidth()) { Controls(day, Color(cover.color)) }
         }
     }
 }

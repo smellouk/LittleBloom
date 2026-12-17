@@ -76,6 +76,10 @@ android {
         includeInBundle = false
     }
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
@@ -117,6 +121,10 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
+
+    testImplementation(kotlin("test-junit"))
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
 
     "playImplementation"(platform(libs.firebase.bom))
     "playImplementation"(libs.firebase.crashlytics)
