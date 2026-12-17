@@ -46,6 +46,8 @@ internal class ReminderRequestCodes(
 
     fun reminderNotificationId(babyId: RecordId): Int = NOTIFICATION_BASE + numberOf(babyId) * STRIDE + 1
 
+    fun sleepNotificationId(babyId: RecordId): Int = NOTIFICATION_BASE + numberOf(babyId) * STRIDE + 3
+
     fun runningNotificationId(babyId: RecordId): Int = NOTIFICATION_BASE + numberOf(babyId) * STRIDE + 2
 
     fun action(
@@ -62,6 +64,7 @@ internal class ReminderRequestCodes(
         START_LEFT(4),
         START_RIGHT(5),
         SNOOZE(6),
+        OPEN_SLEEP(7),
     }
 
     companion object {

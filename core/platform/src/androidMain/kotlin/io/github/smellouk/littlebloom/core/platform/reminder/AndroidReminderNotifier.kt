@@ -205,6 +205,11 @@ public class AndroidReminderNotifier internal constructor(
         val side = timer.side
         val title =
             when {
+                timer.sleeping ->
+                    listOfNotNull(
+                        context.getString(R.string.lb_sleep_timer),
+                        babyName,
+                    ).joinToString(" · ")
                 babyName == null && side == null -> context.getString(R.string.lb_running_title)
                 babyName == null ->
                     context.getString(R.string.lb_running_title_side, context.getString(sideLabel(side!!)))
@@ -220,6 +225,8 @@ public class AndroidReminderNotifier internal constructor(
                 val started = DateFormat.getTimeFormat(context).format(Date(timer.startedAt.toEpochMilliseconds()))
                 context.getString(R.string.lb_running_text, started)
             }
+        val openAction =
+            if (timer.sleeping) ReminderRequestCodes.Action.OPEN_SLEEP else ReminderRequestCodes.Action.OPEN_APP
         val notification =
             NotificationCompat
                 .Builder(context, RUNNING_CHANNEL_ID)
@@ -236,12 +243,55 @@ public class AndroidReminderNotifier internal constructor(
                 .setUsesChronometer(paused == null)
                 .setContentIntent(
                     activityPendingIntent(
-                        codes.action(babyId, ReminderRequestCodes.Action.OPEN_APP),
+                        codes.action(babyId, openAction),
                         AppIntents.openFeedingTimer(context, timer.sessionId.value),
                     ),
-                ).build()
+                ).apply {
+                    if (timer.sleeping || side != null) {
+                        val action = if (paused == null) "pause" else "resume"
+                        val kind = if (timer.sleeping) "sleep" else "feed"
+                        val uri =
+                            android.net.Uri
+                                .Builder()
+                                .scheme("littlebloom")
+                                .authority("timer")
+                                .appendPath(
+                                    babyId.value,
+                                ).appendPath(timer.sessionId.value)
+                                .appendPath(kind)
+                                .appendPath(action)
+                                .build()
+                        val intent =
+                            Intent(
+                                context,
+                                ReminderActionReceiver::class.java,
+                            ).setAction(ReminderActionReceiver.ACTION_TIMER).setData(uri)
+                        val pending = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
+                        addAction(
+                            0,
+                            context.getString(
+                                if (paused ==
+                                    null
+                                ) {
+                                    R.string.lb_timer_pause
+                                } else {
+                                    R.string.lb_timer_resume
+                                },
+                            ),
+                            pending,
+                        )
+                    }
+                }.build()
+        notification.extras.putBoolean("lb_sleep", timer.sleeping)
         applyPrivacy(notification, running = true)
-        notifySafely(codes.runningNotificationId(babyId), notification)
+        notifySafely(
+            if (timer.sleeping) codes.sleepNotificationId(babyId) else codes.runningNotificationId(babyId),
+            notification,
+        )
+    }
+
+    override fun hideRunningSleep(babyId: RecordId) {
+        notificationManager.cancel(codes.sleepNotificationId(babyId))
     }
 
     override fun hideRunningFeeding(babyId: RecordId) {
@@ -278,7 +328,17 @@ public class AndroidReminderNotifier internal constructor(
                     .Builder(context, notification.channelId)
                     .setSmallIcon(R.drawable.lb_ic_notification_reminder)
                     .setContentTitle(
-                        context.getString(if (running) R.string.lb_running_title else R.string.lb_reminder_title),
+                        context.getString(
+                            if (running &&
+                                notification.extras.getBoolean("lb_sleep")
+                            ) {
+                                R.string.lb_sleep_timer
+                            } else if (running) {
+                                R.string.lb_running_title
+                            } else {
+                                R.string.lb_reminder_title
+                            },
+                        ),
                     ).setContentIntent(notification.contentIntent)
                     .setCategory(notification.category)
                     .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

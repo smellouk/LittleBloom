@@ -34,7 +34,7 @@ internal object PendingAppIntentAlarmRequests : AlarmScreenRequests {
 internal val featureBModule: Module =
     module {
         single<AlarmScreenRequests> { PendingAppIntentAlarmRequests }
-        single { RunningFeedingNotificationSync(get(), get(), get(), get(AppScope), get()) }
+        single { RunningFeedingNotificationSync(get(), get(), get(), get(AppScope), get(), get()) }
         factory { ReminderStatusProvider(get(), get(), get(), get(), get(), get()) }
 
         viewModel {

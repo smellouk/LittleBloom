@@ -19,6 +19,17 @@ import kotlinx.coroutines.flow.asStateFlow
  *   [alarmScreenClosed]. On Android this also stops showing the app over the lock screen.
  */
 public object PendingAppIntent {
+    private val sleepRequested = MutableStateFlow(false)
+    public val openSleepTimer: StateFlow<Boolean> = sleepRequested.asStateFlow()
+
+    public fun requestSleepTimer() {
+        sleepRequested.value = true
+    }
+
+    public fun sleepTimerOpened() {
+        sleepRequested.value = false
+    }
+
     private val openTimer = MutableStateFlow(false)
     public val openFeedingTimer: StateFlow<Boolean> = openTimer.asStateFlow()
 

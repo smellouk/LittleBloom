@@ -5,6 +5,7 @@ import io.github.smellouk.littlebloom.core.domain.feeding.FeedingSessionUseCases
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderNotifier
 import io.github.smellouk.littlebloom.core.domain.platform.RunningFeedingTimer
 import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
+import io.github.smellouk.littlebloom.core.domain.sleep.SleepSessionUseCases
 import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.platform.PendingAppIntent
@@ -29,6 +30,7 @@ class RunningFeedingNotificationSync(
     private val notifier: ReminderNotifier,
     private val scope: CoroutineScope,
     private val settings: SettingsRepository,
+    private val sleeps: SleepSessionUseCases,
 ) {
     private var job: Job? = null
 
@@ -36,12 +38,14 @@ class RunningFeedingNotificationSync(
         if (job?.isActive == true) return
         job =
             scope.launch {
-                var shown = emptyMap<RecordId, Session>()
+                var shown = emptyMap<Pair<RecordId, Boolean>, Session>()
                 observeSessions()
-                    .map { sessions -> sessions.associateBy { it.timer.babyId } }
+                    .map { sessions -> sessions.associateBy { it.timer.babyId to it.timer.sleeping } }
                     .distinctUntilChanged()
                     .collect { wanted ->
-                        (shown.keys - wanted.keys).forEach { notifier.hideRunningFeeding(it) }
+                        (shown.keys - wanted.keys).forEach { (id, sleeping) ->
+                            if (sleeping) notifier.hideRunningSleep(id) else notifier.hideRunningFeeding(id)
+                        }
                         wanted.forEach { (babyId, item) ->
                             if (shown[babyId] != item) {
                                 notifier.showRunningFeeding(item.timer, item.babyName)
@@ -53,6 +57,12 @@ class RunningFeedingNotificationSync(
     }
 
     suspend fun openTimer(sessionId: String) {
+        val sleep = sleeps.observeRunningAllBabies().first().firstOrNull { it.id.value == sessionId }
+        if (sleep != null) {
+            activeBaby.select(sleep.babyId)
+            PendingAppIntent.requestSleepTimer()
+            return
+        }
         val feeding =
             feedingSession.observeRunningAllBabies().first().firstOrNull { it.id.value == sessionId } ?: return
         activeBaby.select(feeding.babyId)
@@ -62,10 +72,16 @@ class RunningFeedingNotificationSync(
     internal data class Session(val timer: RunningFeedingTimer, val babyName: String?, val theme: BabyTheme)
 
     internal fun observeSessions(forLockScreen: Boolean = false): Flow<List<Session>> =
-        combine(feedingSession.observeRunningAllBabies(), activeBaby.observeBabies(), settings.observeSettings()) {
+        combine(
+            feedingSession.observeRunningAllBabies(),
+            activeBaby.observeBabies(),
+            settings.observeSettings(),
+            sleeps.observeRunningAllBabies(),
+        ) {
             running,
             babies,
             settings,
+            sleeping,
             ->
             running.map { feeding ->
                 val name =
@@ -84,6 +100,28 @@ class RunningFeedingNotificationSync(
                         pausedDuration = accumulated.takeIf { feeding.isPaused },
                     )
                 Session(timer, name, settings.themeFor(feeding.babyId))
-            }
+            } +
+                sleeping.map { sleep ->
+                    val anchor = sleep.pauseChanges.lastOrNull() ?: sleep.startedAt
+                    val elapsed = sleep.duration(anchor)
+                    val timer =
+                        RunningFeedingTimer(
+                            sleep.id,
+                            sleep.babyId,
+                            null,
+                            sleep.startedAt,
+                            anchor - elapsed,
+                            elapsed.takeIf {
+                                sleep.isPaused
+                            },
+                            sleeping = true,
+                        )
+                    val name =
+                        babies.firstOrNull { it.id == sleep.babyId }?.name?.takeIf {
+                            babies.size > 1 &&
+                                (!forLockScreen || settings.showBabyNameOnLockScreen)
+                        }
+                    Session(timer, name, settings.themeFor(sleep.babyId))
+                }
         }
 }

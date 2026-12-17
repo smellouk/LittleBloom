@@ -8,6 +8,7 @@ import io.github.smellouk.littlebloom.core.domain.platform.ReminderNotifier
 import io.github.smellouk.littlebloom.core.domain.reminder.ReminderCoordinator
 import io.github.smellouk.littlebloom.core.domain.repository.AttachmentStore
 import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
+import io.github.smellouk.littlebloom.feature.feeding.RunningFeedingNotificationSync
 import io.github.smellouk.littlebloom.feature.growth.common.TempFiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -49,6 +50,7 @@ object AppStartup {
                 .collect { koin.get<ReminderNotifier>().refreshLockScreenPrivacy() }
         }
         koin.get<ReminderCoordinator>().start()
+        koin.get<RunningFeedingNotificationSync>().start()
         scope.launch {
             runCatching {
                 // First and on its own: plaintext exports and decrypted attachments of a

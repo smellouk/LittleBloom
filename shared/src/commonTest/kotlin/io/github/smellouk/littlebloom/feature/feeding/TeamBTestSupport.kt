@@ -227,7 +227,7 @@ class TeamBEnv(
     val coordinator = ReminderCoordinator(babies, feedings, sleeps, reminders, alarms, clock, timeZone, scope, settings)
     val reminderStatus = ReminderStatusProvider(activeBaby, coordinator, reminders, health, clock, timeZone)
     val notificationSync =
-        RunningFeedingNotificationSync(feedingSession, activeBaby, notifier, scope, settings)
+        RunningFeedingNotificationSync(feedingSession, activeBaby, notifier, scope, settings, sleepSession)
 
     fun whatsNew(
         current: Int = 100,

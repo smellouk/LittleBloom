@@ -1,0 +1,5 @@
+<resources>
+    <string name="lb_sleep_timer">Sommeil</string>
+    <string name="lb_timer_pause">Pause</string>
+    <string name="lb_timer_resume">Reprendre</string>
+</resources>

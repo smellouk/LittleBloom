@@ -5,10 +5,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
+import io.github.smellouk.littlebloom.core.domain.feeding.FeedingSessionUseCases
 import io.github.smellouk.littlebloom.core.domain.platform.CrashReporter
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderHealthProvider
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderNotifier
 import io.github.smellouk.littlebloom.core.domain.reminder.ReminderActions
+import io.github.smellouk.littlebloom.core.domain.sleep.SleepSessionUseCases
 import io.github.smellouk.littlebloom.core.model.AlarmSlot
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.RecordId
@@ -85,7 +87,23 @@ public class ReminderActionReceiver :
     KoinComponent {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
+            ACTION_TIMER -> runAsync { handleTimer(intent) }
             ACTION_START_FEEDING, ACTION_SNOOZE -> runAsync { handle(intent) }
+        }
+    }
+
+    private suspend fun handleTimer(intent: Intent) {
+        val parts = intent.data?.pathSegments ?: return
+        if (parts.size != 4) return
+        val baby = RecordId(parts[0])
+        val session = RecordId(parts[1])
+        val pause = parts[3] == "pause"
+        if (parts[2] == "sleep") {
+            get<SleepSessionUseCases>().setPaused(baby, session, pause)
+        } else if (pause) {
+            get<FeedingSessionUseCases>().pauseSide(baby, session)
+        } else {
+            get<FeedingSessionUseCases>().resumeSide(baby, sessionId = session)
         }
     }
 
@@ -119,6 +137,7 @@ public class ReminderActionReceiver :
     public companion object {
         public const val DEFAULT_SNOOZE_MINUTES: Int = 10
         internal const val MAX_SNOOZE_MINUTES = 120
+        internal const val ACTION_TIMER = "io.github.smellouk.littlebloom.action.TIMER"
         internal const val ACTION_START_FEEDING = "io.github.smellouk.littlebloom.action.START_FEEDING"
         internal const val ACTION_SNOOZE = "io.github.smellouk.littlebloom.action.SNOOZE"
         internal const val EXTRA_SIDE = "io.github.smellouk.littlebloom.extra.SIDE"
