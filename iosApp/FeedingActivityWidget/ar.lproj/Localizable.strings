@@ -25,5 +25,5 @@
 "Sleep: %lld h %lld min" = "النوم: %lld س %lld د";
 "Sleep: %lld min" = "النوم: %lld د";
 "Last feed: %@" = "آخر رضعة: %@";
-"Last feed: %@ · Left" = "آخر رضعة: %@ · يسار";
-"Last feed: %@ · Right" = "آخر رضعة: %@ · يمين";
+"Last feed: %@ · Left" = "آخر رضعة: %@، يسار";
+"Last feed: %@ · Right" = "آخر رضعة: %@، يمين";

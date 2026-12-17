@@ -26,4 +26,5 @@
     <string name="widget_empty">Open Little Bloom to add a baby.</string>
     <string name="widget_side_selected">%1$s, selected</string>
     <string name="widget_clock_paused">Paused at %1$s</string>
+    <string name="widget_separator">" · "</string>
 </resources>

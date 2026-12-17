@@ -26,4 +26,6 @@
     <string name="widget_empty">افتح التطبيق لإضافة طفل.</string>
     <string name="widget_side_selected">%1$s، محدد</string>
     <string name="widget_clock_paused">متوقف مؤقتًا عند %1$s</string>
+    <!-- Not "·": after a number it reads as the Arabic digit zero. -->
+    <string name="widget_separator">"، "</string>
 </resources>

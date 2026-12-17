@@ -116,7 +116,8 @@ private fun SummaryLine(
     modifier: GlanceModifier = GlanceModifier,
 ) {
     if (!roomForIcons()) {
-        Label(items.joinToString(" · ") { it.text }, size, weight, modifier = modifier)
+        val separator = LocalContext.current.getString(R.string.widget_separator)
+        Label(items.joinToString(separator) { it.text }, size, weight, modifier = modifier)
         return
     }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -153,8 +154,8 @@ private fun summary(context: Context, day: WidgetDay): List<List<SummaryItem>> {
                     BreastSide.RIGHT -> context.getString(R.string.widget_right)
                     null -> null
                 }
-            val text = context.getString(R.string.widget_last_feed, listOfNotNull(time, side).joinToString(" · "))
-            listOf(SummaryItem(R.drawable.ic_widget_last_feed, text))
+            val text = listOfNotNull(time, side).joinToString(context.getString(R.string.widget_separator))
+            listOf(SummaryItem(R.drawable.ic_widget_last_feed, context.getString(R.string.widget_last_feed, text)))
         }
     return listOfNotNull(
         listOf(
