@@ -1,6 +1,7 @@
 ---
-version: 1
-updated: 2026-11-25
+version: 2
+updated: 2026-12-17
+changes: Erklärt, was Widget, Erinnerungen und Timer auf Home- und Sperrbildschirm zeigen, und ergänzt den Zugriff auf die Fotomediathek und Links, die sich im Browser öffnen.
 ---
 
 # Datenschutzhinweise
@@ -23,16 +24,40 @@ verschlüsselt gespeichert.
   mit Bedacht.
 - **Absturzberichte** (nur Google-Play- und App-Store-Version, **standardmäßig aus**). Wenn du sie
   aktivierst, werden technische Informationen zu einem Absturz (Gerätemodell,
-  Betriebssystemversion, App-Version, Fehlerdetails) zusammen mit einer zufälligen, von Crashlytics erzeugten Installations-ID an Google Firebase Crashlytics übermittelt. Die ID ist nicht mit dir oder deinem Baby verknüpft.
-  Sie enthalten **niemals** Daten deines Babys, Namen, Notizen oder Einträge. Du kannst sie
+  Betriebssystemversion, App-Version, Fehlerdetails) zusammen mit einer zufälligen, von
+  Crashlytics erzeugten Installations-ID an Google Firebase Crashlytics übermittelt. Die ID ist
+  nicht mit dir oder deinem Baby verknüpft. Die Berichte enthalten **niemals** Daten deines Babys, Namen, Notizen oder Einträge. Du kannst sie
   jederzeit unter Einstellungen → Datenschutz deaktivieren.
 
 Die F-Droid-Version enthält keine Absturzberichte und hat keinen Internetzugriff.
 
+Links zu Websites, etwa in der Wissensbibliothek, öffnen sich nach deiner Bestätigung im Browser.
+Die Website erhält dann die üblichen Verbindungsdaten, zum Beispiel deine IP-Adresse. Little Bloom
+selbst sendet nichts.
+
+## Auf Home- und Sperrbildschirm
+
+Einige Informationen werden außerhalb der App angezeigt. Wer dein Telefon sieht, kann sie lesen,
+auch wenn es gesperrt ist:
+
+- **Erinnerungen** erscheinen als Benachrichtigung oder Wecker.
+- **Laufende Still- oder Schlaftimer** erscheinen als Benachrichtigung mit Tasten zum
+  Seitenwechsel, Pausieren und Beenden. Auf dem iPhone erscheinen sie auch auf dem
+  Sperrbildschirm und in der Dynamic Island.
+- **Das Widget** zeigt, wenn du es hinzufügst, die heutige Zahl der Mahlzeiten und Windeln, die
+  Schlafzeit, Uhrzeit und Seite der letzten Mahlzeit sowie einen laufenden Timer. Den Namen des
+  Babys zeigt es nur, wenn du mehrere Babys angelegt hast.
+
+Unter Einstellungen → Datenschutz kannst du den Namen des Babys aus Erinnerungen und Timern auf
+dem Sperrbildschirm herausnehmen. Auf dem iPhone wird die Kopie der Tagesübersicht für das Widget
+verschlüsselt auf dem Gerät gespeichert und nicht in Gerätesicherungen übernommen.
+
 ## Berechtigungen
 
-- **Benachrichtigungen und Wecker** – für Still-Erinnerungen.
+- **Benachrichtigungen und Wecker** – für Still-Erinnerungen und um einen laufenden Still- oder
+  Schlaftimer anzuzeigen.
 - **Kamera und Mikrofon** – nur wenn du einer Beobachtung ein Foto, Audio oder Video hinzufügst.
+- **Fotomediathek** – nur wenn du ein Foto auswählst, um es einer Beobachtung anzuhängen.
 
 ## Rechtsgrundlage (DSGVO)
 

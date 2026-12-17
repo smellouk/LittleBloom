@@ -1,6 +1,7 @@
 ---
-version: 1
-updated: 2026-12-06
+version: 2
+updated: 2026-12-17
+changes: Précise ce que le widget, les rappels et les minuteurs affichent sur l’écran d’accueil et l’écran verrouillé, et ajoute l’accès à la photothèque et les liens qui s’ouvrent dans votre navigateur.
 ---
 
 # Notice de confidentialité
@@ -20,10 +21,23 @@ Le profil de votre bébé, les tétées, les changes, le sommeil, les mesures de
 
 La version F-Droid n’intègre aucun rapport de plantage et n’a aucun accès à Internet.
 
+Les liens vers des sites web, par exemple dans la bibliothèque, s’ouvrent dans votre navigateur après votre confirmation. Le site reçoit alors les données de connexion habituelles, comme votre adresse IP. Little Bloom n’envoie rien lui-même.
+
+## Sur l’écran d’accueil et l’écran verrouillé
+
+Certaines informations s’affichent en dehors de l’application. Toute personne qui voit votre téléphone peut les lire, même lorsqu’il est verrouillé :
+
+- **Les rappels** s’affichent sous forme de notifications ou d’alarmes.
+- **Les minuteurs de tétée ou de sommeil en cours** s’affichent dans une notification avec des boutons pour changer de côté, mettre en pause et arrêter. Sur iPhone, ils s’affichent aussi sur l’écran verrouillé et dans la Dynamic Island.
+- **Le widget**, si vous l’ajoutez, affiche le nombre de tétées et de changes du jour, la durée de sommeil, l’heure et le côté de la dernière tétée, ainsi qu’un minuteur en cours. Il n’affiche le prénom du bébé que si vous avez plusieurs bébés.
+
+Pour retirer le prénom du bébé des rappels et des minuteurs sur l’écran verrouillé, allez dans Réglages → Confidentialité. Sur iPhone, la copie du résumé du jour destinée au widget est stockée chiffrée sur l’appareil et n’est pas incluse dans les sauvegardes de l’appareil.
+
 ## Autorisations
 
-- **Notifications et alarmes** pour les rappels de repas.
+- **Notifications et alarmes** pour les rappels de repas et pour afficher un minuteur de tétée ou de sommeil en cours.
 - **Appareil photo et microphone** uniquement lorsque vous ajoutez une photo, un son ou une vidéo à une observation.
+- **Photothèque** uniquement lorsque vous choisissez une photo à joindre à une observation.
 
 ## Base juridique (RGPD)
 
