@@ -106,7 +106,7 @@ Each feature package contains:
   migrates schema `<from>` to `<from>+1`), schema snapshots in
   `core/data/src/commonMain/sqldelight/databases/<version>.db` (committed),
   `verifyMigrations = true` (`./gradlew :core:data:verifySqlDelightMigration`). The current
-  schema is version 2; regenerate the snapshot with `generateCommonMainLittleBloomDatabaseSchema`
+  schema is version 3; regenerate the snapshot with `generateCommonMainLittleBloomDatabaseSchema`
   and add a `MigrationTest` case that runs the migration on a copy of the previous snapshot.
 - New columns are **appended** (`ALTER TABLE … ADD COLUMN`) and declared at the end of the
   `CREATE TABLE` in the `.sq` file, so migrated and freshly created tables have the same column
@@ -118,6 +118,7 @@ Each feature package contains:
 |---|---|
 | 1 | First schema (one baby). |
 | 2 | Multiple babies (PRD FR-25, `migrations/1.sqm`): `baby` gets `color`, `archived_at`, `position`; `feeding`, `diaper`, `sleep`, `measurement`, `observation` get `baby_id` (+ `(baby_id, time)` indexes) and every existing row is assigned to the existing baby (the newest live one, like schema 1's "current baby"; rows of a database without any baby keep `''` and are adopted by the first baby saved). `reminder_plan` / `reminder_state` are rebuilt with `baby_id` as primary key (SQLite can't drop the old `CHECK (id = 1)`); the single old row moves to that baby. |
+| 3 | App 1.1.0 (`migrations/2.sqm`): `reminder_plan` gets `quiet_start` / `quiet_end` (local times, both NULL when off); `sleep` gets `pause_changes` (instants at which the sleep was paused or resumed, empty for none). |
 
 ### Conventions (keep future sync possible)
 
@@ -265,6 +266,10 @@ Ports live in `core:domain`; implementations in `core:platform` (or in Swift for
 | `MediaCapture` | Activity Result contracts (camera, `MediaRecorder`) | `UIImagePickerController` / AVFoundation |
 | `FileGateway` | Storage Access Framework | `UIDocumentPickerViewController` |
 | `CrashReporter` | `foss`: no-op · `play`: Crashlytics | Crashlytics + CrashKiOS |
+
+The Home Screen widget and the running-timer notification / Live Activity are fed by the shared
+`DayWidget` and timer use cases. Android renders the widget in `androidApp` (`DayWidgetProvider`);
+iOS reads an encrypted snapshot in the widget extension (ADR-0009).
 
 Swift-only APIs (AlarmKit, Firebase) are implemented in `iosApp` against Kotlin interfaces and
 passed into `Shared` via `KoinIos.start(alarmScheduler:, crashReporter:)`.

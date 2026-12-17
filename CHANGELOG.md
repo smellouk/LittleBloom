@@ -9,6 +9,13 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-17
+
+- Return to an ongoing feeding from the timer bar across the app. Settings stays clear.
+- Start feeding from the Home record grid. Finish the current feeding before starting sleep for that baby. Starting a feeding ends and saves that baby's running sleep.
+- Set daily quiet hours for each baby in Reminders.
+- See today’s feeds, diapers and sleep in the Home Screen widget. Start a left feed, right feed or sleep in one tap. Pause and resume feeding or sleep from Android notifications and iPhone Live Activities.
+
 ## [1.0.0] - 2026-12-14
 
 First public Android release for parents of newborns with laryngomalacia. Download

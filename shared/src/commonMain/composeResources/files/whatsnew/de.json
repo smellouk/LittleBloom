@@ -1,5 +1,16 @@
 [
   {
+    "versionCode": 10100,
+    "versionName": "1.1.0",
+    "date": "2026-12-17",
+    "items": [
+      "Über die Timerleiste kommst du direkt zur laufenden Mahlzeit. Die Einstellungen bleiben frei.",
+      "Starte eine Mahlzeit über die Schnellerfassung. Währenddessen lässt sich der Schlaftimer nicht starten. Läuft er schon, wird er beim Start der Mahlzeit beendet und gespeichert.",
+      "Lege in den Erinnerungen für jedes Baby eine tägliche Ruhezeit fest.",
+      "Das Widget zeigt Mahlzeiten, Windeln und Schlaf für heute. Starte links oder rechts eine Mahlzeit oder den Schlaf mit einem Tipp. Über Android-Benachrichtigungen und iPhone-Live-Aktivitäten kannst du beide Timer pausieren und fortsetzen."
+    ]
+  },
+  {
     "versionCode": 10000,
     "versionName": "1.0.0",
     "date": "2026-12-14",

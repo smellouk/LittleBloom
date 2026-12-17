@@ -19,6 +19,8 @@
 > **v1.4:** Home redesign (FR-02: one Start feeding shortcut, running status strip, no duplicated
 > feeding controls), explicit start opens the Feeding root (FR-03), start page setting (FR-24),
 > app-wide first use (FR-14).
+> **v1.5 (app 1.1.0):** running-feeding bar outside Home, Start feeding in the record grid, a baby
+> either feeds or sleeps, daily quiet hours (FR-04), widget and timer controls (FR-22).
 
 ---
 
@@ -84,16 +86,18 @@ The dashboard must display:
 - At most **one** delivery warning whenever device settings would prevent reminders from firing
   (see FR-04).
 
-While a feeding runs, Home shows a small persistent status strip above the navigation ("Feeding ·
-Left · 7:42 — View timer"; "Feeding paused" when paused). It opens the timer; switching, pausing
-and stopping live on the Feeding tab only.
+While a feeding runs, a small persistent status strip ("Feeding · Left · 7:42 — View timer";
+"Feeding paused" when paused) sits above the navigation on every screen except Settings and the
+pages inside it. It opens the timer.
 
 Quick actions ("Record something"):
-- **Start feeding** — the primary action; opens the Feeding tab's start controls. Starting takes
+- **Start feeding** — the first tile of the record grid, same design as the others; opens the
+  start controls. Starting takes
   **2 taps** from Home (Start feeding → Start left/right), and **1 tap** when the start page is
   Feeding (see Settings, FR-24). Hidden while a feeding runs.
 - Log diaper.
-- Start / stop sleep tracking (stop is a separate control from the running state).
+- Start / stop sleep tracking (stop is a separate control from the running state). Start sleep is
+  hidden while a feeding runs.
 - Add symptom observation.
 
 The daily summary rows open their histories (Feedings → feeding history, Diapers, Sleep); there is
@@ -116,6 +120,8 @@ not fed or slept. Occasional housekeeping (backup tip, What's new) comes after t
 - Add optional notes.
 - Add a feeding manually after the fact (start time + durations).
 - Edit or delete an incorrect record.
+- A baby has at most one running timer. Sleep can't start while that baby's feeding runs. Starting a
+  feeding ends and saves that baby's running sleep, so a feed is never delayed.
 - A running timer must survive the app being closed or killed (state is derived from stored
   timestamps, never from an in-memory counter).
 
@@ -147,6 +153,7 @@ Parents must be able to:
 - Have the next reminder recalculated automatically after a logged feeding (interval mode).
 - See the next scheduled reminder on the dashboard.
 - Pause reminders temporarily (until a chosen time).
+- Set optional daily quiet hours per baby, off by default, with no suggested times.
 - Change reminder settings at any time.
 
 Reminder behaviour rules:
@@ -434,7 +441,6 @@ Five primary sections:
 
 - Shared parent access / device-to-device sync (local network, end-to-end encrypted, no server).
 - Advanced feeding statistics; customizable reminder profiles.
-- Home-screen widgets; iOS Live Activity for running timers.
 - Bottle / pumping tracking.
 
 None of these may introduce automated medical diagnosis or claims of breathing surveillance.
@@ -444,7 +450,7 @@ None of these may introduce automated medical diagnosis or claims of breathing s
 Evidence and sources: [research/PARENT_PAIN_POINTS.md](research/PARENT_PAIN_POINTS.md).
 All items record facts or show the parents' own doctor's instructions — no interpretation.
 
-### v1.1 — "Show the doctor what happens at home"
+### v1.1.x — "Show the doctor what happens at home"
 
 **FR-17: Breathing-episode capture.** One tap (Home, home-screen widget, Android Quick Settings
 tile) starts a video or audio recording immediately — no form first. Afterwards, optional
@@ -468,8 +474,10 @@ medications or doses.
 **FR-21: "When to call" card.** Parents write down their own doctor's instructions on when to
 call; shown next to the 112 emergency signs. No app-authored medical thresholds.
 
-**FR-22: Faster night logging.** Home-screen widgets, lock-screen controls, iOS Live Activity for
-the running timer.
+**FR-22: Faster night logging.** Shipped in 1.1.0: a Home Screen widget with today's feedings,
+diapers and sleep that starts a left feeding, right feeding or sleep in one tap without opening the
+app, and pause / resume for feeding and sleep from the Android notification and the iOS Live
+Activity. Still open: lock-screen controls.
 
 **FR-23: Oximeter reading log** (for families whose doctor prescribed a pulse oximeter).
 Intended purpose: **documentation for later review** — the app records what the parent's own

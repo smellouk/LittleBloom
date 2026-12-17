@@ -58,6 +58,7 @@ androidApp (foss|play) / iosApp (Swift)  →  shared (features, nav, DI)
 - Inject `Clock`, `TimeZoneProvider`, `DispatcherProvider`. Never use `Clock.System`,
   `Dispatchers.*`, or `TimeZone.currentSystemDefault()` outside `di` (Konsist enforces this).
 - Feeding timers use the stored side durations and active-side start time so pauses are excluded.
+  A baby has one running timer at most: starting a feed ends its sleep, and sleep can't start during a feed.
   Android's ongoing notification and the iOS Lock Screen and Dynamic Island share the same session clock.
   Apply the lock-screen name preference to active timers as well as scheduled reminders.
 - Each baby has a saved illustration collection and display mode. Welcome and Settings → Appearance

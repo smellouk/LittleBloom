@@ -121,8 +121,8 @@ live on the Feeding tab; Home has one labelled shortcut into them and never repe
 
 Content hierarchy (top → bottom):
 1. **Illustrated cover.** The active baby's collection fills the width of Home and extends behind the system status bar. The clock and system icons stay visible. The toolbar keeps Emergency visible. Families with multiple babies see the shared profile picker in the wordmark position. The illustrated heading shows the baby’s name above “day” (German “heute”), with age on a separate line.
-2. **Latest feeding.** The record shows when the last feeding started, time on each side and the finishing side. Tapping it opens the record. The full-width feeding button opens the start controls or returns to a running timer.
-3. **Quick record and reminders.** Three illustrated tiles open diaper logging, sleep and observation entry. At large text sizes they stack. An active sleep session shows its elapsed time and stop action. The reminder row opens Reminder settings and shows the scheduling state and any delivery warning.
+2. **Latest feeding.** The record shows when the last feeding started, time on each side and the finishing side. Tapping it opens the record.
+3. **Quick record and reminders.** Five tiles of the same design open the feeding start controls, diaper logging, sleep, weight and note entry. Feeding and sleep are hidden while a feeding runs. At large text sizes they stack. An active sleep session shows its elapsed time and stop action. The reminder row opens Reminder settings and shows the scheduling state and any delivery warning.
 4. **Today:** one surface with divider rows Feedings `6` · Diapers `4 wet · 2 dirty` · Sleep
    `9 h 20 min` (or "Nothing recorded"); each opens its history. No feeding total on Home.
 5. **Latest weight:** "4.21 kg · Yesterday ›" → Growth; empty: "No weight recorded · Add weight ›"
@@ -150,10 +150,8 @@ memory aid; the suggested-next-side explanation stays on the Feeding tab.
 │ │ ⏰ Next reminder: today 14:30  ›│ │
 │ └────────────────────────────────┘ │
 │ Record something                   │
-│ [■ Start feeding                 ] │  ■ = filled primary, 56 dp
-│ [  Log diaper                    ] │  48 dp; one column because
-│ [  Start sleep                   ] │  "Add observation" would wrap
-│ [  Add observation               ] │  at half width (360 dp)
+│ [Feeding] [Diaper] [Sleep]         │  equal illustrated tiles,
+│ [  Weight  ] [   Note   ]          │  three per row
 │ Today                              │
 │ ┌────────────────────────────────┐ │
 │ │ Feedings                   6  ›│ │
@@ -186,9 +184,7 @@ Feed running — a small status strip above the navigation, not a control panel:
 │ │ ⏰ Reminder set after this feeding ends ›│
 │ └────────────────────────────────┘ │
 │ Record something                   │
-│ [ Log diaper                     ] │  Start feeding removed,
-│ [ Start sleep                    ] │  no blank cell
-│ [ Add observation                ] │
+│ [Diaper] [Weight] [Note]           │  feeding and sleep removed
 │ Today …  Latest weight …           │
 ├────────────────────────────────────┤
 │ Feeding · Left · 7:42   View timer ›│  feeding container, content-sized
@@ -199,7 +195,8 @@ Feed running — a small status strip above the navigation, not a control panel:
 
 The strip opens the Feeding timer; switch, pause, notes and stop live there. Paused: "Feeding
 paused · 7:42". At 200 % the strip grows ("View timer ›" moves under the status) and Home's
-content is inset by its measured height. It is not shown on the Feeding tab (the timer is there).
+content is inset by its measured height. Outside Home the same strip sits above the navigation on
+every screen except Settings and the pages inside it (`FeedingBarPlacement.kt`).
 
 First day / empty:
 
@@ -211,10 +208,8 @@ First day / empty:
 │ │ ⏰ Reminders not set up · Set up ›│
 │ └────────────────────────────────┘ │
 │ Record something                   │
-│ [■ Start feeding                 ] │
-│ [  Log diaper                    ] │
-│ [  Start sleep                   ] │
-│ [  Add observation               ] │
+│ [Feeding] [Diaper] [Sleep]         │
+│ [  Weight  ] [   Note   ]          │
 │ Today                              │
 │ │ Feedings                   0  ›│ │
 │ │ Diapers        0 wet · 0 dirty ›│ │
@@ -232,7 +227,7 @@ States:
 | Empty (first day) | As above: "recorded" wording, zeros shown (not hidden). |
 | Loading | Renders from local DB instantly; no spinners. If a query is slow (> 300 ms), show skeleton blocks in `surfaceContainerHigh` (no shimmer animation). |
 | Populated | As wireframe. |
-| Feeding running | Status strip above the nav ("Feeding · Left · 7:42 — View timer ›"); last-feed card shows "Previous feed · 11:45"; Start feeding tile hidden; Feeding tab shows dot. |
+| Feeding running | Status strip above the nav ("Feeding · Left · 7:42 — View timer ›"); last-feed card shows "Previous feed · 11:45"; Start feeding and Start sleep tiles hidden; Feeding tab shows dot. |
 | Feeding paused | Strip says "Feeding paused · 7:42". |
 | Sleep running | Full-width block "Sleeping · 42 min ›" (opens sleep log) with a separate `[Stop & save sleep]`; the other actions follow in the grid. |
 | Reminders off / paused / not set up | One row per the review: "Reminders off ›", "Reminders paused until 06:00 ›", "Reminders not set up · Set up ›" → Reminder settings (no inline buttons on Home). |
@@ -369,7 +364,8 @@ States:
 Android shows a silent ongoing notification with the baby’s artwork, feeding side and elapsed
 time. On iOS, a Live Activity shows the timer on the Lock Screen and on iPhones with Dynamic
 Island. Pausing freezes the displayed duration on both platforms. Tapping the notification or
-Live Activity opens that baby’s feeding timer. Saving the session clears it.
+Live Activity opens that baby’s feeding timer. Saving the session clears it. Both offer Pause and
+Resume, and sleep has the same notification and Live Activity.
 
 The session records the **last active side** at stop time = "finishing side", used for the
 suggested next side.
@@ -468,6 +464,8 @@ healthcare professional (no judgement).
 - Snooze length: 5 / 10 / 15 / 20 min (snooze is one-off, explained in helper text: "Snoozing doesn't
   change later reminders.").
 - Pause: until a chosen time (time picker) with presets "1 h", "Until 06:00", "Until tomorrow".
+- Quiet hours: one button picks the start and then the end time, another clears them. Off by default; parents choose the times. The range
+  can cross midnight.
 - "Send test" fires a notification in 5 s so parents can verify sound/permissions.
 - States: reminders off (fields stay editable so parents can prepare settings before turning on),
   permission missing (banner), paused (chip "Paused until 06:00 · Resume" at top).
@@ -689,7 +687,8 @@ Growth tab with a segmented control at top: `( Growth )( Sleep )` (DE: Wachstum 
 - Page title reads "Sleep" while the Sleep segment is selected. The running timer shows units
   ("42 min 10 sec"); the line below says "Today, including this sleep: …" while one runs. No
   7-day total in this line; the bars and history keep the week.
-- Start/stop from Home tile or here; timer survives kill.
+- Start/stop from Home tile or here; timer survives kill. Sleep can be paused and resumed. It can't
+  start while this baby's feeding runs, and starting a feeding ends and saves it.
 - No sleep-position or safe-sleep advice anywhere (FR-08); Settings → About links to the
   healthcare-professional guidance disclaimer.
 - Weekly bars: one per day, values labelled; "Show as table" for screen readers.
@@ -1077,7 +1076,7 @@ Rendering rules:
 
 | State | Where shown | Pattern |
 |---|---|---|
-| Timer running (feeding) | Home status strip above the nav ("Feeding · Left · 7:42 — View timer ›", not on the Feeding tab), Feeding tab dot, Android ongoing notification | content-sized strip, feeding container |
+| Timer running (feeding) | Status strip above the nav ("Feeding · Left · 7:42 — View timer ›") on every screen except Settings and its pages, Feeding tab dot, Android ongoing notification | content-sized strip, feeding container |
 | Timer running (sleep) | Home "Sleeping · 42 min ›" block with separate `[Stop & save sleep]`, Growth tab dot | full-width block |
 | Reminders off | Home: one row "Reminders off ›"; Feeding: reminder card with inline "Turn on" | neutral text |
 | Reminders not set up | Home: "Reminders not set up · Set up ›"; Feeding: card with "Set up" | one row on Home |

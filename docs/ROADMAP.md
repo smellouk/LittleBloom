@@ -19,13 +19,13 @@ Phase 5 is partial: sleep, growth and summaries are done; app lock is not built 
 
 | Release | Scope | Why |
 |---|---|---|
-| **v1.1** | FR-17 breathing-episode capture, FR-18 feed quick-tags, FR-19 visit report | Parents struggle to show intermittent stridor and feeding issues to doctors; clinicians ask for recordings |
-| **v1.2** | FR-20 medication log & reminders, FR-21 "When to call" card, FR-22 widgets / lock-screen / Live Activity, FR-23 oximeter reading log (snapshots, timed recording sessions, import) | Reflux medication routines; anxiety; 3 am friction; prescribed home oximetry hard to report |
+| **v1.1.0** | FR-22 Home Screen widget and timer controls in notifications / Live Activities, daily quiet hours, running-feeding bar (done, not released) | One-handed logging at night |
+| **v1.1.x** | FR-17 breathing-episode capture, FR-18 feed quick-tags, FR-19 visit report | Parents struggle to show intermittent stridor and feeding issues to doctors; clinicians ask for recordings |
+| **v1.2** | FR-20 medication log & reminders, FR-21 "When to call" card, FR-22 lock-screen controls, FR-23 oximeter reading log (snapshots, timed recording sessions, import) | Reflux medication routines; anxiety; 3 am friction; prescribed home oximetry hard to report |
 | **v2** | Shared parent access (device-to-device sync) | #1 complaint about baby trackers |
 
 Evidence: [research/PARENT_PAIN_POINTS.md](research/PARENT_PAIN_POINTS.md).
 
 ## Later (not planned)
 
-See PRD §9 — shared parent access via device-to-device sync, multiple babies, widgets,
-Live Activities, bottle/pumping tracking.
+See PRD §9 — shared parent access via device-to-device sync, bottle/pumping tracking.

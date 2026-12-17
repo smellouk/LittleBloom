@@ -1,5 +1,16 @@
 [
   {
+    "versionCode": 10100,
+    "versionName": "1.1.0",
+    "date": "2026-12-17",
+    "items": [
+      "Return to an ongoing feeding from the timer bar across the app. Settings stays clear.",
+      "Start feeding from the Home record grid. Sleep can’t start during a feeding. Starting a feeding ends and saves that baby’s sleep.",
+      "Set daily quiet hours for each baby in Reminders.",
+      "See today’s feeds, diapers and sleep in the Home Screen widget. Start a left feed, right feed or sleep in one tap. Pause and resume feeding or sleep from Android notifications and iPhone Live Activities."
+    ]
+  },
+  {
     "versionCode": 10000,
     "versionName": "1.0.0",
     "date": "2026-12-14",
