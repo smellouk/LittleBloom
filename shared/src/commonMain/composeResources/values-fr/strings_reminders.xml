@@ -80,4 +80,11 @@
   <string name="reminders_step_enable">3. Activez les rappels</string>
   <string name="reminders_interval_unsaved">Pas encore enregistré : saisissez des heures ou des minutes.</string>
   <string name="reminders_pause_helper">La suspension arrête tous les rappels jusqu’à l’heure choisie. Le report décale uniquement l’alerte concernée.</string>
+    <string name="quiet_title">Plage de silence quotidienne</string>
+    <string name="quiet_start">Choisir le début de la plage de silence</string>
+    <string name="quiet_end">Quand reprendre les rappels ?</string>
+    <string name="quiet_clear">Désactiver la plage de silence</string>
+    <string name="quiet_same">Choisissez une heure de fin différente du début</string>
+    <string name="quiet_summary">Les rappels sont suspendus chaque jour de %1$s à %2$s.</string>
+    <string name="sleep_during_feed">Terminez la tétée pour démarrer le suivi du sommeil.</string>
 </resources>

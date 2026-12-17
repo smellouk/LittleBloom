@@ -9,6 +9,7 @@ import io.github.smellouk.littlebloom.core.domain.repository.ReminderRepository
 import io.github.smellouk.littlebloom.core.domain.time.atTimeIn
 import io.github.smellouk.littlebloom.core.domain.time.today
 import io.github.smellouk.littlebloom.core.model.IntervalAnchor
+import io.github.smellouk.littlebloom.core.model.QuietHours
 import io.github.smellouk.littlebloom.core.model.ReminderIssue
 import io.github.smellouk.littlebloom.core.model.ReminderPlan
 import io.github.smellouk.littlebloom.feature.feeding.everySecond
@@ -53,6 +54,7 @@ data class ReminderSettingsUiState(
     val intervalInvalid: Boolean = false,
     val anchor: IntervalAnchor = IntervalAnchor.START,
     val fixedTimes: List<LocalTime> = emptyList(),
+    val quietHours: QuietHours? = null,
     val pausedUntil: LocalDateTime? = null,
     val status: ReminderStatus = ReminderStatus.Initial,
     /** Shown after trying to turn reminders on without an interval or time. */
@@ -104,6 +106,8 @@ sealed interface ReminderSettingsAction {
     data class PauseUntil(
         val time: LocalTime,
     ) : ReminderSettingsAction
+
+    data class SetQuietHours(val hours: QuietHours?) : ReminderSettingsAction
 
     data object Resume : ReminderSettingsAction
 
@@ -162,6 +166,7 @@ class ReminderSettingsViewModel(
                 intervalInvalid = d.intervalInvalid,
                 anchor = plan.intervalAnchor,
                 fixedTimes = plan.fixedTimes.sorted(),
+                quietHours = plan.quietHours,
                 pausedUntil = plan.pausedUntil?.takeIf { it > now }?.toLocalDateTime(timeZone),
                 status = status,
                 enableError = d.enableError,
@@ -201,6 +206,7 @@ class ReminderSettingsViewModel(
                 }
             is ReminderSettingsAction.Pause -> updatePlan { it.copy(pausedUntil = pauseEnd(action.preset)) }
             is ReminderSettingsAction.PauseUntil -> updatePlan { it.copy(pausedUntil = nextOccurrence(action.time)) }
+            is ReminderSettingsAction.SetQuietHours -> updatePlan { it.copy(quietHours = action.hours) }
             ReminderSettingsAction.Resume -> updatePlan { it.copy(pausedUntil = null) }
             is ReminderSettingsAction.OpenIssueSettings -> reminderStatus.openSettingsFor(action.issue)
             ReminderSettingsAction.RequestNotifications ->

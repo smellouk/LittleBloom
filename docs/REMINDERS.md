@@ -200,3 +200,7 @@ check those titles too (including iOS notification fallback).
 
 **E2E (Maestro):** debug-only setting "Fire test reminder in 10 s" → assert notification and
 "Start feeding" action.
+
+### Daily quiet hours (1.1)
+
+Each baby can have an optional start and end time in local device time. The start is inclusive and the end is exclusive. A range can cross midnight. Fixed reminders within the range are skipped, including pre-scheduled iOS notifications. An interval or snooze that comes due during quiet hours can fire once when quiet hours end. A one-time pause can be used alongside this daily schedule. Quiet hours affect reminders only.

@@ -87,4 +87,11 @@
     <string name="reminders_step_enable">3. Turn on reminders</string>
     <string name="reminders_interval_unsaved">Not saved yet: enter hours or minutes.</string>
     <string name="reminders_pause_helper">Pausing stops all reminders until then. Snoozing an alert only moves that one alert.</string>
+    <string name="quiet_title">Daily quiet hours</string>
+    <string name="quiet_start">Set quiet hours start</string>
+    <string name="quiet_end">When should reminders resume?</string>
+    <string name="quiet_clear">Turn off quiet hours</string>
+    <string name="quiet_same">Choose an end time different from the start</string>
+    <string name="quiet_summary">Reminders pause daily from %1$s to %2$s.</string>
+    <string name="sleep_during_feed">Finish the feeding to start a sleep timer.</string>
 </resources>

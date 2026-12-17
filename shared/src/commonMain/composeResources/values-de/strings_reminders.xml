@@ -87,4 +87,11 @@
     <string name="reminders_step_enable">3. Erinnerungen einschalten</string>
     <string name="reminders_interval_unsaved">Noch nicht gespeichert: gib Stunden oder Minuten ein.</string>
     <string name="reminders_pause_helper">Pausieren stoppt alle Erinnerungen bis dahin. Schlummern verschiebt nur diese eine Erinnerung.</string>
+    <string name="quiet_title">Tägliche Ruhezeit</string>
+    <string name="quiet_start">Beginn der Ruhezeit festlegen</string>
+    <string name="quiet_end">Wann sollen Erinnerungen wieder aktiv sein?</string>
+    <string name="quiet_clear">Ruhezeit ausschalten</string>
+    <string name="quiet_same">Bitte eine andere Endzeit als die Startzeit wählen</string>
+    <string name="quiet_summary">Erinnerungen pausieren täglich von %1$s bis %2$s.</string>
+    <string name="sleep_during_feed">Beende die Mahlzeit, um den Schlaftimer zu starten.</string>
 </resources>

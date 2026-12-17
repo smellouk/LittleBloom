@@ -84,4 +84,11 @@
   <string name="reminders_step_enable">3. فعّل التذكيرات</string>
   <string name="reminders_interval_unsaved">لم يُحفظ بعد: أدخل الساعات أو الدقائق.</string>
   <string name="reminders_pause_helper">يوقف التعليق كل التذكيرات حتى الوقت المحدد. أما التأجيل فيغيّر وقت تنبيه واحد فقط.</string>
+    <string name="quiet_title">ساعات الهدوء اليومية</string>
+    <string name="quiet_start">تحديد بداية ساعات الهدوء</string>
+    <string name="quiet_end">متى تريد استئناف التذكيرات؟</string>
+    <string name="quiet_clear">إيقاف ساعات الهدوء</string>
+    <string name="quiet_same">اختر وقت نهاية مختلفًا عن وقت البداية</string>
+    <string name="quiet_summary">تتوقف التذكيرات يوميًا من %1$s إلى %2$s.</string>
+    <string name="sleep_during_feed">أنهِ جلسة الرضاعة لبدء مؤقّت النوم.</string>
 </resources>

@@ -44,12 +44,19 @@ import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.model.IntervalAnchor
+import io.github.smellouk.littlebloom.core.model.QuietHours
 import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
 import io.github.smellouk.littlebloom.feature.feeding.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.feeding.TimePickerDialog
 import io.github.smellouk.littlebloom.feature.feeding.durationText
 import io.github.smellouk.littlebloom.feature.feeding.timeText
 import io.github.smellouk.littlebloom.resources.Res
+import io.github.smellouk.littlebloom.resources.quiet_clear
+import io.github.smellouk.littlebloom.resources.quiet_end
+import io.github.smellouk.littlebloom.resources.quiet_same
+import io.github.smellouk.littlebloom.resources.quiet_start
+import io.github.smellouk.littlebloom.resources.quiet_summary
+import io.github.smellouk.littlebloom.resources.quiet_title
 import io.github.smellouk.littlebloom.resources.reminders_action_resume
 import io.github.smellouk.littlebloom.resources.reminders_anchor
 import io.github.smellouk.littlebloom.resources.reminders_anchor_end
@@ -195,6 +202,7 @@ fun ReminderSettingsScreen(
                 onCheckSettings = null,
                 showQualifier = false,
             )
+            QuietHoursSection(state.quietHours, onAction)
             if (state.enabled) {
                 HorizontalDivider()
                 PauseSection(state, onAction, onPick = { pickPauseTime = true })
@@ -225,6 +233,52 @@ fun ReminderSettingsScreen(
             onConfirm = {
                 pickPauseTime = false
                 onAction(ReminderSettingsAction.PauseUntil(it))
+            },
+        )
+    }
+}
+
+@Composable
+private fun QuietHoursSection(hours: QuietHours?, onAction: (ReminderSettingsAction) -> Unit) {
+    var pickingStart by rememberSaveable { mutableStateOf(false) }
+    var startMinutes by rememberSaveable { mutableStateOf<Int?>(null) }
+    var invalid by rememberSaveable { mutableStateOf(false) }
+    SectionTitle(Res.string.quiet_title)
+    if (hours != null) {
+        Text(stringResource(Res.string.quiet_summary, timeText(hours.start), timeText(hours.end)))
+    }
+    PauseButton(stringResource(Res.string.quiet_start), "quiet_hours_set") { pickingStart = true }
+    if (hours != null) {
+        LbTextButton(
+            stringResource(Res.string.quiet_clear),
+            onClick = { onAction(ReminderSettingsAction.SetQuietHours(null)) },
+        )
+    }
+    if (pickingStart) {
+        TimePickerDialog(
+            initial = hours?.start ?: LocalTime(22, 0),
+            title = stringResource(Res.string.quiet_start),
+            onDismiss = { pickingStart = false },
+            onConfirm = {
+                pickingStart = false
+                invalid = false
+                startMinutes = it.hour * 60 + it.minute
+            },
+        )
+    }
+    startMinutes?.let { minutes ->
+        val start = LocalTime(minutes / 60, minutes % 60)
+        TimePickerDialog(
+            initial = hours?.end ?: LocalTime(7, 0),
+            title = stringResource(if (invalid) Res.string.quiet_same else Res.string.quiet_end),
+            onDismiss = { startMinutes = null },
+            onConfirm = { end ->
+                if (start == end) {
+                    invalid = true
+                } else {
+                    startMinutes = null
+                    onAction(ReminderSettingsAction.SetQuietHours(QuietHours(start, end)))
+                }
             },
         )
     }
