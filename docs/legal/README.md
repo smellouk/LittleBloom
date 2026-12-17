@@ -28,4 +28,7 @@ updated: 2026-11-25
 - Fix typos or wording without changing meaning → keep `version`, update `updated`.
 - **Material change** (new data use, changed rights or obligations) → increment `version` in
   **all four languages**. The app then asks the user to review and accept again (PRD FR-14).
-- All four translations must always have the same `version`. A unit test enforces this.
+- With every version above 1, add a one-line `changes:` entry to the front matter in each
+  language, saying what this version changed. The re-acceptance screen shows it; the build fails
+  without it. Replace it at the next version.
+- All four translations must always have the same `version`. The build enforces this.

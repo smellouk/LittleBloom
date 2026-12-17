@@ -89,12 +89,31 @@ val generateBundledContentInfo by tasks.registering {
     outputs.dir(outDir)
     doLast {
         val versionRegex = Regex("""(?m)^version:\s*(\d+)\s*$""")
+        val changesRegex = Regex("""(?m)^changes:(.*)$""")
         val docs = listOf("disclaimer" to "DISCLAIMER", "terms" to "TERMS", "privacy" to "PRIVACY")
         val legal =
             docs.map { (file, enumName) ->
                 val versions =
                     listOf("en", "de", "fr", "ar").map { lang ->
                         val text = legalDir.file("$lang/$file.md").asFile.readText()
+                        // The re-acceptance screen shows `changes:` for every updated document.
+                        val updated =
+                            versionRegex
+                                .find(text)
+                                ?.groupValues
+                                ?.get(1)
+                                ?.toIntOrNull()
+                                ?.let { it > 1 } == true
+                        check(
+                            !updated ||
+                                changesRegex
+                                    .find(text)
+                                    ?.groupValues
+                                    ?.get(1)
+                                    ?.isNotBlank() == true,
+                        ) {
+                            "docs/legal/$lang/$file.md: a version above 1 needs 'changes:' front matter"
+                        }
                         versionRegex
                             .find(text)
                             ?.groupValues

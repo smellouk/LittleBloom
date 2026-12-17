@@ -36,6 +36,7 @@ class FakeBundledContent(
             |---
             |version: $version
             |updated: 2026-11-25
+            |changes: ${document.name} ${language.tag} v$version changes
             |---
             |
             |# ${document.name} ${language.tag}

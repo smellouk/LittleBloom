@@ -84,7 +84,7 @@ class LegalScreenshotTest : LbScreenshotTest() {
         ReacceptanceScreen(
             state =
                 ReacceptanceUiState(
-                    documents = documents.map { ChangedDocument(it, 2) },
+                    documents = documents.map { ChangedDocument(it, 2, ScreenshotFixtures.legalText(it).changes) },
                     showAcceptToContinue = notNow,
                 ),
             onAction = {},

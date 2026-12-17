@@ -943,8 +943,9 @@ header.
 │ Not now — close app                │  text button
 └────────────────────────────────────┘
 ```
-- Lists only the changed documents. Each card: name, new version, "What changed" summary (curated
-  string resource, DE+EN), `Read full text →` (Legal reader).
+- Lists only the changed documents. Each card: name, new version, "What changed" summary (the
+  document's `changes:` front matter in docs/legal, so legal wording stays out of the code; a
+  generic line if missing), `Read full text →` (Legal reader).
 - Primary button label matches the combination of changed texts:
 
 | Changed | EN | DE |

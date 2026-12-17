@@ -158,7 +158,7 @@ private fun ChangedDocumentCard(
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                stringResource(Res.string.legal_reaccept_what_changed),
+                changed.changes ?: stringResource(Res.string.legal_reaccept_what_changed),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

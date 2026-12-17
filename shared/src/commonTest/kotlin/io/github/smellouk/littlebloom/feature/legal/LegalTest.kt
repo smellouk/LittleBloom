@@ -172,7 +172,8 @@ class LegalTest {
                     FixedLanguageProvider(),
                 )
 
-            assertThat(vm.state.value.documents).containsExactly(ChangedDocument(LegalDocument.TERMS, 2))
+            assertThat(vm.state.value.documents)
+                .containsExactly(ChangedDocument(LegalDocument.TERMS, 2, "TERMS en v2 changes"))
 
             vm.onAction(ReacceptanceAction.Accept)
 
@@ -181,6 +182,28 @@ class LegalTest {
                     .first { it.document == LegalDocument.TERMS }
                     .version,
             ).isEqualTo(2)
+        }
+
+    @Test
+    fun reacceptance_privacyV1AcceptedAndV2Bundled_asksForPrivacyOnlyWithItsChanges() =
+        runTest {
+            val consents =
+                FakeLegalConsentRepository(
+                    LegalDocument.entries.map { LegalConsent(it, 1, FixtureNow) },
+                )
+            val bundled = mapOf(LegalDocument.DISCLAIMER to 1, LegalDocument.TERMS to 1, LegalDocument.PRIVACY to 2)
+            val content = FakeBundledContent.withLegalTexts()
+            content.files[LegalMarkdown.path(LegalDocument.PRIVACY, AppLanguage.DE)] =
+                FakeBundledContent.sampleLegalText(LegalDocument.PRIVACY, AppLanguage.DE, version = 2)
+            val vm =
+                ReacceptanceViewModel(
+                    RequiredConsentsUseCase(bundled, consents, TestClock()),
+                    LegalTextLoader(content),
+                    FixedLanguageProvider(AppLanguage.DE),
+                )
+
+            assertThat(vm.state.value.documents)
+                .containsExactly(ChangedDocument(LegalDocument.PRIVACY, 2, "PRIVACY de v2 changes"))
         }
 
     @Test

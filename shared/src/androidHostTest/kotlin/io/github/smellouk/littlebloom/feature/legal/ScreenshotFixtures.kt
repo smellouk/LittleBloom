@@ -25,6 +25,7 @@ object ScreenshotFixtures {
             version = parsed.frontMatter["version"]?.toIntOrNull(),
             updated = LegalMarkdown.parseDate(parsed.frontMatter["updated"]),
             language = language,
+            changes = parsed.frontMatter["changes"],
         )
     }
 

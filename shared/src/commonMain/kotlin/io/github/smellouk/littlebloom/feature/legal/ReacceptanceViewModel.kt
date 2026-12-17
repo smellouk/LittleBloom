@@ -15,6 +15,8 @@ import kotlinx.coroutines.launch
 data class ChangedDocument(
     val document: LegalDocument,
     val version: Int?,
+    /** What changed, from the document's front matter; null shows a generic line. */
+    val changes: String? = null,
 )
 
 data class ReacceptanceUiState(
@@ -46,7 +48,11 @@ class ReacceptanceViewModel(
         viewModelScope.launch {
             val required = requiredConsents().first()
             val language = languageProvider.current()
-            val documents = required.map { ChangedDocument(it, loader.load(it, language)?.version) }
+            val documents =
+                required.map { document ->
+                    val text = loader.load(document, language)
+                    ChangedDocument(document, text?.version, text?.changes)
+                }
             _state.update { it.copy(documents = documents) }
         }
     }

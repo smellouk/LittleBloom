@@ -17,6 +17,8 @@ data class LegalText(
     val version: Int?,
     val updated: LocalDate?,
     val language: AppLanguage,
+    /** The `changes:` front matter: what this version changed, shown on re-acceptance. */
+    val changes: String? = null,
     val requestedLanguage: AppLanguage = language,
 ) {
     val isFallback: Boolean get() = language != requestedLanguage
@@ -199,6 +201,7 @@ class LegalTextLoader(
             updated = LegalMarkdown.parseDate(parsed.frontMatter["updated"]),
             language = loaded,
             requestedLanguage = language,
+            changes = parsed.frontMatter["changes"]?.ifBlank { null },
         )
     }
 }
