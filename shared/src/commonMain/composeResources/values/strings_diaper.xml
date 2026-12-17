@@ -29,6 +29,6 @@
     <string name="diaper_edit_title">Edit diaper</string>
     <string name="diaper_add_title">Add diaper</string>
     <string name="diaper_edit_type">Type</string>
-    <string name="diaper_edit_error_future">The time can\'t be in the future.</string>
+    <string name="diaper_edit_error_future">The time can’t be in the future.</string>
     <string name="diaper_edited">Diaper updated</string>
 </resources>

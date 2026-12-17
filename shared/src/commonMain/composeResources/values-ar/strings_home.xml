@@ -36,6 +36,7 @@
   <string name="home_backup_tip_action">النسخ الاحتياطي الآن</string>
   <string name="home_backup_tip_dismiss">إخفاء</string>
   <string name="home_start_feeding">بدء الرضعة</string>
+  <string name="home_start_feeding_baby">بدء الرضعة · %1$s</string>
   <string name="home_record_something">تسجيل سريع</string>
   <string name="home_last_feed_started_ago">بدأت آخر رضعة منذ %1$s</string>
   <string name="home_last_feed_started_just_now">بدأت آخر رضعة للتو</string>

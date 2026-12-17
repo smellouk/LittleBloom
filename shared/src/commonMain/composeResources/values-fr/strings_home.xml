@@ -36,6 +36,7 @@
   <string name="home_backup_tip_action">Sauvegarder maintenant</string>
   <string name="home_backup_tip_dismiss">Masquer</string>
   <string name="home_start_feeding">Commencer la tétée</string>
+  <string name="home_start_feeding_baby">Commencer la tétée · %1$s</string>
   <string name="home_record_something">Ajout rapide</string>
   <string name="home_last_feed_started_ago">Dernière tétée commencée il y a %1$s</string>
   <string name="home_last_feed_started_just_now">Dernière tétée commencée à l’instant</string>

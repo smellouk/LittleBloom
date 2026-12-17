@@ -55,9 +55,9 @@
     <string name="reminders_pause_pick">Choose time…</string>
     <string name="reminders_paused_chip">Paused until %1$s</string>
     <string name="reminders_next_title">Next reminder</string>
-    <string name="reminders_snooze_helper">Snoozing an alert doesn\'t change later reminders.</string>
+    <string name="reminders_snooze_helper">Snoozing an alert doesn’t change later reminders.</string>
     <string name="reminders_notifications_title">Notifications</string>
-    <string name="reminders_notifications_off">Notifications are off. Reminders can\'t ring without them.</string>
+    <string name="reminders_notifications_off">Notifications are off. Reminders can’t ring without them.</string>
     <string name="reminders_notifications_allow">Allow</string>
     <string name="reminders_pick_time">Choose a time</string>
     <string name="reminders_saved">Reminder settings saved</string>

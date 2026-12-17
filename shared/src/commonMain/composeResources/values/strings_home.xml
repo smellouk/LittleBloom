@@ -32,7 +32,7 @@
     <string name="home_recent_observations">Recent observations</string>
     <string name="home_not_medical_device">Not a medical device</string>
 
-    <string name="home_whats_new_title">What\'s new in %1$s</string>
+    <string name="home_whats_new_title">What’s new in %1$s</string>
     <string name="home_whats_new_all">All updates</string>
     <string name="home_whats_new_got_it">Got it</string>
 
@@ -51,10 +51,11 @@
     <string name="home_tile_sleep_stop">Stop &amp; save sleep</string>
     <string name="home_view_timer">View timer</string>
     <string name="home_backup_tip_title">Keep a spare copy</string>
-    <string name="home_backup_tip_body">Keep a spare copy of your records in case you change or lose your phone. Backups aren\'t automatic.</string>
+    <string name="home_backup_tip_body">Keep a spare copy of your records in case you change or lose your phone. Backups aren’t automatic.</string>
     <string name="home_backup_tip_action">Back up now</string>
     <string name="home_backup_tip_dismiss">Dismiss</string>
     <string name="home_start_feeding">Start feeding</string>
+    <string name="home_start_feeding_baby">Start feeding · %1$s</string>
     <string name="home_record_something">Quick record</string>
     <string name="home_last_feed_started_ago">Last feed started %1$s ago</string>
     <string name="home_last_feed_started_just_now">Last feed started just now</string>

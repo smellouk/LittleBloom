@@ -112,7 +112,7 @@
     <string name="feeding_edit_plus">One minute more</string>
     <string name="feeding_edit_finishing_side">Finishing side</string>
     <string name="feeding_edit_not_sure">Not sure</string>
-    <string name="feeding_edit_error_future">The feeding can\'t end in the future.</string>
+    <string name="feeding_edit_error_future">The feeding can’t end in the future.</string>
     <string name="feeding_edit_error_duration">Enter whole minutes (0 or more).</string>
     <string name="feeding_edit_error_running">Another feeding is running. Stop it first.</string>
     <string name="feeding_edit_error_not_found">This feeding no longer exists.</string>
