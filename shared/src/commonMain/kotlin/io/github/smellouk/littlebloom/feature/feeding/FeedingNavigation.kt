@@ -36,9 +36,9 @@ data object FeedingRoute
 internal const val DELETE_RESULT_KEY = "teamb_delete_record_id"
 
 /**
- * An explicit "start a feeding" request (Home's Start feeding, the running strip, the reminder
- * alarm): the Feeding tab's root — start controls when idle, the timer while one runs — never a
- * restored history or edit screen, so starting stays two taps from Home (PRD FR-02).
+ * An explicit request for the feeding itself (the running bar, the reminder alarm): the Feeding
+ * tab's root — start controls when idle, the timer while one runs — never a restored history or
+ * edit screen.
  */
 fun NavController.navigateToFeedingStart() {
     navigate(FeedingRoute) {

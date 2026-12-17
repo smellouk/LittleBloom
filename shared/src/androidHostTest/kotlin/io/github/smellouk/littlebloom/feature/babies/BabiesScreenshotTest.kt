@@ -1,6 +1,9 @@
 package io.github.smellouk.littlebloom.feature.babies
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LB_SMALL_DEVICE_QUALIFIERS
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotLocale
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotTest
@@ -24,6 +27,7 @@ import io.github.smellouk.littlebloom.feature.home.BabyAge
 import io.github.smellouk.littlebloom.feature.home.HomeFixtures
 import io.github.smellouk.littlebloom.feature.home.HomeRunningUi
 import io.github.smellouk.littlebloom.feature.home.HomeScreen
+import io.github.smellouk.littlebloom.feature.home.RunningFeedingBars
 import io.github.smellouk.littlebloom.feature.legal.ScreenshotFixtures
 import io.github.smellouk.littlebloom.feature.onboarding.OnboardingScreen
 import io.github.smellouk.littlebloom.feature.onboarding.OnboardingUiState
@@ -95,17 +99,23 @@ class BabiesScreenshotTest : LbScreenshotTest() {
     private val homeTwinsTandem =
         HomeFixtures.typical.copy(
             running = running(BreastSide.LEFT, 7.minutes + 42.seconds),
-            runningStrips =
-                listOf(
-                    HomeRunningUi("mila", "Mila", running(BreastSide.LEFT, 7.minutes + 42.seconds)),
-                    HomeRunningUi("leo", "Leo", running(BreastSide.RIGHT, 2.minutes + 5.seconds)),
-                ),
         )
+
+    /** Home with the app-wide bar of the other baby's feed, as the navigation host lays them out. */
+    @Composable
+    private fun HomeWithBar() {
+        Column {
+            Box(Modifier.weight(1f)) { HomeScreen(homeTwinsTandem, onAction = {}) }
+            RunningFeedingBars(
+                listOf(HomeRunningUi("leo", "Leo", running(BreastSide.RIGHT, 2.minutes + 5.seconds))),
+            ) {}
+        }
+    }
 
     @Test
     fun home_twinsTandemFeeding() =
         captureThemed("babies/home_twins_tandem", themes = themes, fontScales = scales, padding = 0) {
-            WithSwitcher(twins) { HomeScreen(homeTwinsTandem, onAction = {}) }
+            WithSwitcher(twins) { HomeWithBar() }
         }
 
     @Test
@@ -118,7 +128,7 @@ class BabiesScreenshotTest : LbScreenshotTest() {
             padding = 0,
             device = LB_SMALL_DEVICE_QUALIFIERS,
         ) {
-            WithSwitcher(twins) { HomeScreen(homeTwinsTandem, onAction = {}) }
+            WithSwitcher(twins) { HomeWithBar() }
         }
 
     @Test

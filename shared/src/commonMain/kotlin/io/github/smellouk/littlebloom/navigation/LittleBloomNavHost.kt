@@ -44,6 +44,7 @@ import io.github.smellouk.littlebloom.feature.feeding.navigateToFeedingStart
 import io.github.smellouk.littlebloom.feature.growth.GrowthRoute
 import io.github.smellouk.littlebloom.feature.growth.growthGraph
 import io.github.smellouk.littlebloom.feature.home.HomeRoute
+import io.github.smellouk.littlebloom.feature.home.HomeRunningUi
 import io.github.smellouk.littlebloom.feature.home.RunningFeedingBars
 import io.github.smellouk.littlebloom.feature.home.homeGraph
 import io.github.smellouk.littlebloom.feature.legal.legalGraph
@@ -143,6 +144,7 @@ internal fun LittleBloomNavHost(
                 currentTab,
                 items,
                 feedingRunning && currentDestination?.showsFeedingBar() == true,
+                { strips -> strips.on(currentDestination, switcherState.activeId) },
             )
             if (switcherState.sheetOpen && switcherState.isMulti) {
                 BabySwitcherSheet(switcherState, switcherHandle.onAction, leavesScreen = currentTab == null)
@@ -158,6 +160,7 @@ private fun MainScaffold(
     currentTab: TopLevelDestination?,
     items: List<LbNavItem<TopLevelDestination>>,
     showFeedingBar: Boolean,
+    stripsHere: (List<HomeRunningUi>) -> List<HomeRunningUi>,
 ) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -173,7 +176,7 @@ private fun MainScaffold(
                     val bar = koinViewModel<FeedingBarViewModel>()
                     val strips by bar.strips.collectAsStateWithLifecycle()
                     Column(if (currentTab == null) Modifier.navigationBarsPadding() else Modifier) {
-                        RunningFeedingBars(strips) { strip ->
+                        RunningFeedingBars(stripsHere(strips)) { strip ->
                             bar.open(strip.babyId) { navController.navigateToFeedingStart() }
                         }
                     }

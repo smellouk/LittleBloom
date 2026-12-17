@@ -76,9 +76,8 @@ name: multi_baby
       id: "feeding_stop"
 - assertVisible:
     id: "feeding_stop"
-- tapOn:
-    id: "nav_home"
-- assertVisible: "Feeding · Mila · Left.*"
+- assertNotVisible:
+    id: "home_running_strip"
 # Switch to baby 2 with the switcher sheet.
 - tapOn:
     id: "baby_switcher"
@@ -129,11 +128,10 @@ name: multi_baby
 - assertNotVisible: "1 wet · 0 dirty"
 - assertNotVisible:
     id: "home_start_feeding"
-- assertVisible: "Feeding · Mila · Left.*"
+- assertNotVisible:
+    id: "home_running_strip"
 - takeScreenshot: multi_baby_mila
 # Clean up the running feed.
-- tapOn:
-    id: "home_running_strip"
 - scrollUntilVisible:
     element:
       id: "feeding_stop"

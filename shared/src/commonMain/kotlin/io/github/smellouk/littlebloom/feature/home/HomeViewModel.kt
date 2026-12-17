@@ -99,8 +99,8 @@ data class RecentObservationUi(
 )
 
 /**
- * A running feed in Home's status strip. Every baby's running feed gets a strip (tandem feeding);
- * [babyName] is null with a single baby, so the strip reads as before.
+ * A running feed in the status bar above the navigation. Every baby's running feed gets a strip
+ * (tandem feeding); [babyName] is null with a single baby.
  */
 data class HomeRunningUi(
     val babyId: String,
@@ -115,8 +115,6 @@ data class HomeUiState(
     val lastFeeding: LastFeedingUi? = null,
     /** The active baby's running feeding (the last-feed card reads it). */
     val running: RunningFeedingUi? = null,
-    /** Running feeds of every baby, active baby first: the status strips above the navigation. */
-    val runningStrips: List<HomeRunningUi> = running?.let { listOf(HomeRunningUi("", null, it)) }.orEmpty(),
     val reminder: ReminderStatus = ReminderStatus.Initial,
     val stats: TodayStatsUi = TodayStatsUi(),
     /** Elapsed time of a running sleep session. */
@@ -148,16 +146,8 @@ sealed interface HomeAction {
     // Navigation and sheet, handled by the route.
     data object OpenDiaperSheet : HomeAction
 
-    /** "Start feeding": opens the Feeding root with its start controls (two taps to a feed). */
-    data object StartFeeding : HomeAction
-
-    /** The running strip: opens the Feeding timer. */
-    data object OpenFeeding : HomeAction
-
-    /** A running strip of [babyId]: shows that baby, then opens the Feeding timer. */
-    data class OpenRunningFeeding(
-        val babyId: String,
-    ) : HomeAction
+    /** The Feeding tile: opens the sheet that asks for the side (two taps to a feed). */
+    data object OpenFeedingSheet : HomeAction
 
     data class OpenLastFeeding(
         val id: String,
@@ -276,7 +266,6 @@ class HomeViewModel(
                         )
                     },
                 running = running?.let { RunningFeedingUi.of(it, now, timeZone) },
-                runningStrips = runningStrips(runningAll, babies, baby?.id, now, timeZone),
                 reminder = extras.reminder,
                 stats = summary?.toStats(timeZone) ?: TodayStatsUi(),
                 sleepRunning = extras.sleep?.duration(now),
@@ -316,7 +305,6 @@ class HomeViewModel(
                 }
             HomeAction.DismissWhatsNew -> viewModelScope.launch { whatsNew.markSeen() }
             HomeAction.Resumed -> reminderStatus.refreshHealth()
-            is HomeAction.OpenRunningFeeding -> viewModelScope.launch { activeBaby.select(RecordId(action.babyId)) }
             else -> Unit
         }
     }

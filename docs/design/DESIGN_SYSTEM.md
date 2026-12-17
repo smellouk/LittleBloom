@@ -357,12 +357,11 @@ labelled dot state. Minimum tab target is 48 dp; the row uses a 56 dp minimum he
 Home is for seeing the day and recording; the Feeding tab owns side choice and the timer
 (2026-11-25 Home review, PRD FR-02).
 
-1. **Home "Quick record"** — `Start feeding` (primary: `feedingContainer` fill, no border) ·
-   `Log diaper` · `Start sleep` · `Add observation` (quiet: `surfaceContainerLow`, raised fill,
-   24 dp icon in `onSurfaceVariant`, no icon bubble). `medium` shape, min 56 high for the
-   primary and 48 for the others. The primary always occupies a full row above the secondary actions; two equal columns with an 8 dp gap only when every label fits
+1. **Home "Quick record"** — `Feeding` · `Log diaper` · `Start sleep` · `Add observation` (quiet: `surfaceContainerLow`, raised fill,
+   24 dp icon in `onSurfaceVariant`, no icon bubble). `medium` shape, min 48 high. Two equal columns with an 8 dp gap only when every label fits
    on one line at half width, otherwise one column (always at font scale ≥ 1.5). A lone last tile takes the full width (never a blank cell).
-   Start feeding navigates to the Feeding root (2 taps to a feed) and is hidden while one runs.
+   Feeding opens a bottom sheet with the two start buttons of the Feeding start row (2 taps to a
+   feed) and is hidden while one runs.
    Running sleep becomes a full-width block "Sleeping · 42 min ›" with a separate
    `[Stop & save sleep]` (`LbSecondaryButton`).
 2. **Feeding start row** (Feeding tab only) — two large buttons side by side, each ≥ 72 high,
@@ -370,7 +369,8 @@ Home is for seeing the day and recording; the Feeding tab owns side choice and t
    "Last finished: Left" line above. Pinned bottom bar directly above the navigation bar,
    content-sized, visible on arrival at any font scale. While a feeding runs the same area holds
    the timer controls (8.6).
-3. **Running status strip** (Home only) — content-sized strip above the navigation,
+3. **Running status strip** (where the timer is not on screen; another baby's feed on Home) —
+   content-sized strip above the navigation,
    `feedingContainer`: "Feeding · Left · 7:42" (`titleMedium`, tabular figures) + "View timer ›";
    "Feeding paused · 7:42" when paused. One tap target (≥ 56 dp) to the timer; no switch/stop
    controls. At font scale ≥ 1.5 "View timer" moves under the status. Not announced per tick.

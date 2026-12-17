@@ -20,9 +20,10 @@ import io.github.smellouk.littlebloom.feature.diaper.DiaperLogSheet
 import io.github.smellouk.littlebloom.feature.diaper.DiaperLogViewModel
 import io.github.smellouk.littlebloom.feature.diaper.diaperDestinations
 import io.github.smellouk.littlebloom.feature.emergency.EmergencyRoute
+import io.github.smellouk.littlebloom.feature.feeding.FeedingAction
+import io.github.smellouk.littlebloom.feature.feeding.FeedingStartSheet
 import io.github.smellouk.littlebloom.feature.feeding.FeedingViewModel
 import io.github.smellouk.littlebloom.feature.feeding.SnackbarEvents
-import io.github.smellouk.littlebloom.feature.feeding.navigateToFeedingStart
 import io.github.smellouk.littlebloom.feature.growth.GrowthRoute
 import io.github.smellouk.littlebloom.feature.reminders.ReminderCardAction
 import io.github.smellouk.littlebloom.feature.symptoms.SymptomsRoute
@@ -57,6 +58,7 @@ private fun HomeDestination(navController: NavController) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val diaperState by diaperViewModel.state.collectAsStateWithLifecycle()
     var showDiaperSheet by rememberSaveable { mutableStateOf(false) }
+    var showFeedingSheet by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarEvents(timer.events, snackbarHostState, onUndo = timer::undo)
     SnackbarEvents(viewModel.events, snackbarHostState, onUndo = {})
@@ -77,12 +79,7 @@ private fun HomeDestination(navController: NavController) {
                     diaperViewModel.onAction(DiaperLogAction.Reset)
                     showDiaperSheet = true
                 }
-                HomeAction.StartFeeding, HomeAction.OpenFeeding -> navController.navigateToFeedingStart()
-                is HomeAction.OpenRunningFeeding -> {
-                    // Shows that baby, then its timer.
-                    viewModel.onAction(action)
-                    navController.navigateToFeedingStart()
-                }
+                HomeAction.OpenFeedingSheet -> showFeedingSheet = true
                 is HomeAction.OpenLastFeeding -> navController.navigate(FeedingEditRoute(action.id))
                 HomeAction.OpenFeedingHistory -> navController.navigate(FeedingHistoryRoute)
                 HomeAction.OpenReminderSettings -> navController.navigate(ReminderSettingsRoute)
@@ -109,6 +106,17 @@ private fun HomeDestination(navController: NavController) {
             }
         },
     )
+    if (showFeedingSheet) {
+        FeedingStartSheet(
+            babyName = diaperState.babyName,
+            lastFinishedSide = state.lastFeeding?.finishingSide,
+            onStart = { side ->
+                showFeedingSheet = false
+                timer.onAction(FeedingAction.Start(side))
+            },
+            onDismiss = { showFeedingSheet = false },
+        )
+    }
     if (showDiaperSheet) {
         DiaperLogSheet(
             state = diaperState,

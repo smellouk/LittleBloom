@@ -3,7 +3,9 @@ package io.github.smellouk.littlebloom.feature.home
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.intl.Locale
@@ -19,6 +21,7 @@ import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.ReminderIssue
 import io.github.smellouk.littlebloom.core.model.VisualDesign
+import io.github.smellouk.littlebloom.feature.feeding.FeedingStartContent
 import io.github.smellouk.littlebloom.feature.feeding.RunningFeedingUi
 import io.github.smellouk.littlebloom.feature.reminders.ReminderLine
 import io.github.smellouk.littlebloom.feature.reminders.ReminderStatus
@@ -233,6 +236,14 @@ class HomeScreenshotTest : LbScreenshotTest() {
     fun runningWithNavigation() =
         captureThemed("home/running_with_navigation", padding = 0, fontScales = listOf(1f, 2f)) {
             WithNavigation { HomeScreen(HomeFixtures.feedingRunning, onAction = {}) }
+        }
+
+    @Test
+    fun feedingSheet() =
+        captureThemed("home/feeding_sheet", padding = 0, fontScales = listOf(1f, 2f)) {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                FeedingStartContent(null, BreastSide.LEFT, onStart = {}, onClose = {})
+            }
         }
 
     @Test

@@ -30,7 +30,7 @@ Tap budget summary (from a cold app launch):
 
 | Task | Taps | Path |
 |---|---|---|
-| Start feeding (start page Home, default) | **2** | Home → `[Start feeding]` → Feeding root `[Start left]` / `[Start right]` |
+| Start feeding (start page Home, default) | **2** | Home → `[Feeding]` → sheet `[Start left]` / `[Start right]` |
 | Start feeding (start page Feeding) | **1** | Feeding root → `[Start left]` / `[Start right]` (pinned, visible at any font scale) |
 | Start feeding (launcher) | 1 | Long-press icon → "Start feeding" shortcut (Android shortcut / iOS Home-Screen quick action) |
 | Start feeding from reminder | 1 | Notification / alarm action "Start feeding" (Android; iOS see §6) |
@@ -173,7 +173,8 @@ memory aid; the suggested-next-side explanation stays on the Feeding tab.
 └────────────────────────────────────┘
 ```
 
-Feed running — a small status strip above the navigation, not a control panel:
+Feed running — Home shows the timer card; a feed of another baby shows as a small status strip
+above the navigation:
 
 ```
 │ ┌────────────────────────────────┐ │
@@ -187,7 +188,7 @@ Feed running — a small status strip above the navigation, not a control panel:
 │ [Diaper] [Weight] [Note]           │  feeding and sleep removed
 │ Today …  Latest weight …           │
 ├────────────────────────────────────┤
-│ Feeding · Left · 7:42   View timer ›│  feeding container, content-sized
+│ Feeding · Leo · Left 7:42       ›  │  feeding container, content-sized
 ├────────────────────────────────────┤
 │ Home Feeding Journal Growth Settings│
 └────────────────────────────────────┘
@@ -195,8 +196,9 @@ Feed running — a small status strip above the navigation, not a control panel:
 
 The strip opens the Feeding timer; switch, pause, notes and stop live there. Paused: "Feeding
 paused · 7:42". At 200 % the strip grows ("View timer ›" moves under the status) and Home's
-content is inset by its measured height. Outside Home the same strip sits above the navigation on
-every screen except Settings and the pages inside it (`FeedingBarPlacement.kt`).
+content is inset by its measured height. Screens that show the timer themselves (Home, Feeding tab)
+leave the shown baby's strip out; the others show it, except Settings and the pages inside it
+(`FeedingBarPlacement.kt`).
 
 First day / empty:
 
@@ -227,8 +229,8 @@ States:
 | Empty (first day) | As above: "recorded" wording, zeros shown (not hidden). |
 | Loading | Renders from local DB instantly; no spinners. If a query is slow (> 300 ms), show skeleton blocks in `surfaceContainerHigh` (no shimmer animation). |
 | Populated | As wireframe. |
-| Feeding running | Status strip above the nav ("Feeding · Left · 7:42 — View timer ›"); last-feed card shows "Previous feed · 11:45"; Start feeding and Start sleep tiles hidden; Feeding tab shows dot. |
-| Feeding paused | Strip says "Feeding paused · 7:42". |
+| Feeding running | Timer card with side selectors, pause and stop; last-feed card shows "Previous feed · 11:45"; Feeding and Start sleep tiles hidden; Feeding tab shows dot. No strip for this baby. |
+| Feeding paused | Timer card says "Paused"; strips elsewhere say "Feeding paused · 7:42". |
 | Sleep running | Full-width block "Sleeping · 42 min ›" (opens sleep log) with a separate `[Stop & save sleep]`; the other actions follow in the grid. |
 | Reminders off / paused / not set up | One row per the review: "Reminders off ›", "Reminders paused until 06:00 ›", "Reminders not set up · Set up ›" → Reminder settings (no inline buttons on Home). |
 | Permission missing | One compact warning inside the last-feed card under the reminder row ("Notifications are off, so it may not show · 2 settings to check `[Check settings]`"). |
@@ -266,8 +268,9 @@ Only with **two or more** non-archived babies; with one baby nothing here appear
   switches and closes. Divider, then `+ Add baby` (`baby_add`) → new-baby form, which becomes the
   shown baby once saved.
 - On a detail screen, the sheet explains that choosing another baby opens their Home and asks parents to save pending edits first.
-- **Running strips:** Home shows one strip per running feed, the shown baby first, each naming
-  the baby: "Feeding · Mila · Left 7:42", "Feeding paused · Leo · 3:10". Tapping another baby's
+- **Running strips:** Home and the Feeding tab show one strip per *other* baby being fed (the shown
+  baby's timer is on the screen); other screens show every running feed, the shown baby first. Each
+  names the baby: "Feeding · Mila · Left 7:42", "Feeding paused · Leo · 3:10". Tapping another baby's
   strip switches to that baby and opens its timer. Tags: `home_running_strip`, then
   `home_running_strip_2`, …
 
@@ -320,7 +323,8 @@ Feeding tab layout when **idle** — the place to choose a side:
 
 In every illustration collection, Home shows the last feeding in a card overlapping the lake illustration. An active session adds the live elapsed time, side selectors, pause or resume and stop with Undo. Home keeps its quick-record shortcuts available during a feed. The Feeding screen opens directly on the timer, with large side buttons, a padded start time, Switch and Pause or Resume, and a full-width Stop & save button. The optional feeding note follows the controls. The shortcut strip also opens the full timer, including another baby’s timer during tandem feeds.
 
-An explicit start request (Home's Start feeding, the running strip, the alarm's Start feeding)
+Home's Feeding tile starts from its own sheet and stays on Home. An explicit request to open the
+timer (the running strip, the alarm's Start feeding)
 always opens this root — never a history or edit screen left open on the tab. When **running**,
 the timer screen occupies the tab:
 
@@ -1076,7 +1080,7 @@ Rendering rules:
 
 | State | Where shown | Pattern |
 |---|---|---|
-| Timer running (feeding) | Status strip above the nav ("Feeding · Left · 7:42 — View timer ›") on every screen except Settings and its pages, Feeding tab dot, Android ongoing notification | content-sized strip, feeding container |
+| Timer running (feeding) | Status strip above the nav ("Feeding · Left · 7:42 — View timer ›") where the timer itself is not on screen (not on Home, the Feeding tab, Settings or its pages), Feeding tab dot, Android ongoing notification | content-sized strip, feeding container |
 | Timer running (sleep) | Home "Sleeping · 42 min ›" block with separate `[Stop & save sleep]`, Growth tab dot | full-width block |
 | Reminders off | Home: one row "Reminders off ›"; Feeding: reminder card with inline "Turn on" | neutral text |
 | Reminders not set up | Home: "Reminders not set up · Set up ›"; Feeding: card with "Set up" | one row on Home |

@@ -11,7 +11,7 @@ name: feeding_timer
 - extendedWaitUntil:
     visible: { id: "home_sleep_stop" }
     timeout: 10000
-# PRD FR-02: starting a feed takes ≤ 2 taps from Home — "Start feeding", then a side.
+# PRD FR-02: starting a feed takes ≤ 2 taps from Home — "Feeding", then a side in the sheet.
 - scrollUntilVisible:
     centerElement: true
     element: { id: "home_start_feeding" }
@@ -24,10 +24,8 @@ name: feeding_timer
       id: "feeding_stop"
 - assertVisible:
     id: "feeding_stop"
-# Home offers the active timer and a shortcut to its details.
-- tapOn:
-    id: "nav_home"
-- assertVisible:
+# Home shows the timer itself, so the bar doesn't repeat it.
+- assertNotVisible:
     id: "home_running_strip"
 - assertNotVisible:
     id: "home_start_feeding"
@@ -58,6 +56,9 @@ name: feeding_timer
     id: "home_running_strip"
 - tapOn:
     id: "home_running_strip"
+- extendedWaitUntil:
+    notVisible: { id: "home_running_strip" }
+    timeout: 10000
 - scrollUntilVisible:
     element:
       id: "feeding_side_inactive"
@@ -95,7 +96,7 @@ name: feeding_timer
 - assertVisible:
     id: "feeding_history_list"
 - takeScreenshot: feeding_history
-# Home's Start feeding always opens the Feeding root with the start controls.
+# The Feeding tile opens the sheet over Home; closing it starts nothing.
 - back
 - tapOn:
     id: "nav_home"
@@ -106,5 +107,8 @@ name: feeding_timer
     id: "home_start_feeding"
 - assertVisible:
     id: "home_start_left"
-- assertNotVisible:
-    id: "feeding_history_list"
+- assertVisible:
+    id: "home_start_right"
+- back
+- assertVisible:
+    id: "home_start_feeding"

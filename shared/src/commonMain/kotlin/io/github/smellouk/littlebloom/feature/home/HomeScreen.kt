@@ -107,9 +107,8 @@ object HomeTestTags {
 }
 
 /**
- * Home (PRD FR-02, SCREENS.md §2): see the day and record the next thing. Feeding controls live on
- * the Feeding tab; Home has one "Start feeding" shortcut and, while a feed runs, a small status
- * strip above the navigation.
+ * Home (PRD FR-02, SCREENS.md §2): see the day and record the next thing. The Feeding tile asks for
+ * the side in a sheet; while a feed runs, its timer card takes the tile's place.
  */
 @Composable
 fun HomeScreen(
@@ -129,19 +128,6 @@ fun HomeScreen(
                 artworkScrollState = scrollState,
                 onEmergency = { onAction(HomeAction.OpenEmergency) },
             )
-        },
-        bottomBar = {
-            RunningFeedingBars(state.runningStrips) { strip ->
-                onAction(
-                    if (strip.babyName ==
-                        null
-                    ) {
-                        HomeAction.OpenFeeding
-                    } else {
-                        HomeAction.OpenRunningFeeding(strip.babyId)
-                    },
-                )
-            }
         },
         snackbarHost = { LbSnackbarHost(snackbarHostState) },
     ) { padding ->
@@ -335,7 +321,7 @@ private fun LastFeed(
             )
             return@Column
         }
-        // While a feed runs the strip describes the present; this card stays the factual past.
+        // While a feed runs the timer card describes the present; this card stays the factual past.
         val headline =
             when {
                 last.sinceStart >= 1.minutes ->

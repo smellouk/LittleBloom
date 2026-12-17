@@ -19,7 +19,7 @@
 > **v1.4:** Home redesign (FR-02: one Start feeding shortcut, running status strip, no duplicated
 > feeding controls), explicit start opens the Feeding root (FR-03), start page setting (FR-24),
 > app-wide first use (FR-14).
-> **v1.5 (app 1.1.0):** running-feeding bar outside Home, Start feeding in the record grid, a baby
+> **v1.5 (app 1.1.0):** running-feeding bar where the timer is out of sight, Feeding in the record grid, a baby
 > either feeds or sleeps, daily quiet hours (FR-04), widget and timer controls (FR-22).
 
 ---
@@ -87,13 +87,14 @@ The dashboard must display:
   (see FR-04).
 
 While a feeding runs, a small persistent status strip ("Feeding · Left · 7:42 — View timer";
-"Feeding paused" when paused) sits above the navigation on every screen except Settings and the
-pages inside it. It opens the timer.
+"Feeding paused" when paused) sits above the navigation and opens the timer. Home and the Feeding tab show
+that timer themselves, so there the strip only appears for another baby's feed. Settings and the
+pages inside it have no strip.
 
 Quick actions ("Record something"):
-- **Start feeding** — the first tile of the record grid, same design as the others; opens the
-  start controls. Starting takes
-  **2 taps** from Home (Start feeding → Start left/right), and **1 tap** when the start page is
+- **Feeding** — the first tile of the record grid, same design as the others; opens a bottom sheet
+  with Start left and Start right. Starting takes
+  **2 taps** from Home (Feeding → Start left/right) and stays on Home, which then shows the timer, and **1 tap** when the start page is
   Feeding (see Settings, FR-24). Hidden while a feeding runs.
 - Log diaper.
 - Start / stop sleep tracking (stop is a separate control from the running state). Start sleep is
@@ -111,8 +112,7 @@ not fed or slept. Occasional housekeeping (backup tip, What's new) comes after t
 - The idle Feeding tab shows the Start left / Start right controls immediately (with "Last
   finished: …"), then the suggested-side explanation and today's summary, the reminder state with
   a single delivery warning, the history entry and "Add past feeding".
-- An explicit start request (Home's Start feeding, the reminder alarm's Start feeding, the running
-  strip) opens the **Feeding root**: the start controls when idle, the timer while a session runs.
+- An explicit request for the timer (the reminder alarm's Start feeding, the running strip) opens the **Feeding root**: the start controls when idle, the timer while a session runs.
   It never restores a previously open history or edit screen.
 - Start and finish a feeding session with a timer.
 - Record left breast, right breast, or both; switch sides during a session.
@@ -343,7 +343,7 @@ Families with twins or more keep each baby's records apart, in one app, before t
   With exactly two babies Home also has a one-tap swap button. Sub-screens show whose data it is
   (not tappable). With one baby none of this appears: a single-baby family sees today's UI.
 - **Tandem feeding.** Running feed and sleep timers are per baby: starting a feed for one baby
-  never stops another's. Home shows one status strip per running feed, naming the baby
+  never stops another's. Home shows one status strip per other baby being fed, naming the baby
   ("Feeding · Mila · Left 7:42"); a strip of another baby switches to that baby and opens the
   timer. The ongoing notification (Android) is per baby and names the baby.
 - **Feeding reminders per baby.** Each baby has its own plan and alarms (FR-04 rules apply per
@@ -388,7 +388,7 @@ Five primary sections:
 
 | Tab | Content |
 |---|---|
-| **Home** | Daily overview, quick recording ("Start feeding" shortcut, diaper, sleep, observation), running-feed status, emergency access |
+| **Home** | Daily overview, quick recording (feeding, diaper, sleep, observation), running-feed status, emergency access |
 | **Feeding** | Timer, history, summary, reminder settings |
 | **Symptoms** | Laryngomalacia journal |
 | **Growth** | Weight, length, head circumference, sleep history |

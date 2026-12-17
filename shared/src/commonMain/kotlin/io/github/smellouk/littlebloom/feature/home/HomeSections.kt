@@ -64,7 +64,6 @@ import io.github.smellouk.littlebloom.resources.home_recent_observations
 import io.github.smellouk.littlebloom.resources.home_record_something
 import io.github.smellouk.littlebloom.resources.home_row_feedings
 import io.github.smellouk.littlebloom.resources.home_row_sleep
-import io.github.smellouk.littlebloom.resources.home_start_feeding
 import io.github.smellouk.littlebloom.resources.home_stat_diapers
 import io.github.smellouk.littlebloom.resources.home_stat_diapers_value
 import io.github.smellouk.littlebloom.resources.home_stat_weight
@@ -81,6 +80,7 @@ import io.github.smellouk.littlebloom.resources.lake_diaper
 import io.github.smellouk.littlebloom.resources.lake_note
 import io.github.smellouk.littlebloom.resources.lake_sleep
 import io.github.smellouk.littlebloom.resources.lake_weight
+import io.github.smellouk.littlebloom.resources.nav_feeding
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
@@ -184,10 +184,10 @@ internal fun RecordSomething(state: HomeUiState, onAction: (HomeAction) -> Unit)
             if (state.running == null) {
                 add(
                     QuickLog(
-                        Res.string.home_start_feeding,
+                        Res.string.nav_feeding,
                         DesignArt.Family,
                         HomeTestTags.START_FEEDING,
-                        HomeAction.StartFeeding,
+                        HomeAction.OpenFeedingSheet,
                     ),
                 )
             }

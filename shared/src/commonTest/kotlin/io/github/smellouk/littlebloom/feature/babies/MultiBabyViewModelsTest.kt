@@ -26,11 +26,11 @@ import io.github.smellouk.littlebloom.feature.feeding.FakeAlarmScreenRequests
 import io.github.smellouk.littlebloom.feature.feeding.FakeReminderActions
 import io.github.smellouk.littlebloom.feature.feeding.FakeReminderNotifier
 import io.github.smellouk.littlebloom.feature.feeding.FeedingAction
+import io.github.smellouk.littlebloom.feature.feeding.FeedingBarViewModel
 import io.github.smellouk.littlebloom.feature.feeding.FeedingViewModel
 import io.github.smellouk.littlebloom.feature.feeding.TeamBEnv
 import io.github.smellouk.littlebloom.feature.feeding.keepCollecting
 import io.github.smellouk.littlebloom.feature.feeding.vmTest
-import io.github.smellouk.littlebloom.feature.home.HomeAction
 import io.github.smellouk.littlebloom.feature.home.HomeViewModel
 import io.github.smellouk.littlebloom.feature.reminders.ReminderAlarmAction
 import io.github.smellouk.littlebloom.feature.reminders.ReminderAlarmViewModel
@@ -71,6 +71,15 @@ class MultiBabyViewModelsTest {
             timeZoneProvider = env.timeZone,
             ticks = env.ticks.ticks,
         ).also { keepCollecting(it.state) }
+
+    private fun TestScope.feedingBar(env: TeamBEnv) =
+        FeedingBarViewModel(
+            env.activeBaby,
+            env.feedings,
+            env.clock,
+            env.timeZone,
+            env.ticks.ticks,
+        ).also { keepCollecting(it.strips) }
 
     private fun TestScope.feeding(env: TeamBEnv) =
         FeedingViewModel(
@@ -173,47 +182,44 @@ class MultiBabyViewModelsTest {
         }
 
     @Test
-    fun home_tandemFeeds_stripPerBabyActiveFirstWithNames() =
+    fun feedingBar_tandemFeeds_stripPerBabyActiveFirstWithNames() =
         vmTest {
             val env = twins()
-            val vm = home(env)
+            val vm = feedingBar(env)
             env.feedingSession.start(SecondBabyId, BreastSide.RIGHT)
             env.feedingSession.start(FixtureBabyId, BreastSide.LEFT)
             runCurrent()
 
-            val strips = vm.state.value.runningStrips
-            assertThat(strips.map { it.babyName }).containsExactly("Mila", "Leo")
-            assertThat(
-                vm.state.value.running
-                    ?.side,
-            ).isEqualTo(BreastSide.LEFT)
+            assertThat(vm.strips.value.map { it.babyName }).containsExactly("Mila", "Leo")
         }
 
     @Test
-    fun home_singleBaby_stripHasNoName() =
+    fun feedingBar_singleBaby_stripHasNoName() =
         vmTest {
             val env = TeamBEnv(backgroundScope)
-            val vm = home(env)
+            val vm = feedingBar(env)
             env.feedingSession.start(FixtureBabyId, BreastSide.RIGHT)
             runCurrent()
 
             assertThat(
-                vm.state.value.runningStrips
+                vm.strips.value
                     .single()
                     .babyName,
             ).isNull()
         }
 
     @Test
-    fun home_openRunningFeedingOfOtherBaby_selectsThatBaby() =
+    fun feedingBar_openOtherBaby_selectsThatBaby() =
         vmTest {
             val env = twins()
-            val vm = home(env)
+            val vm = feedingBar(env)
+            var opened = false
 
-            vm.onAction(HomeAction.OpenRunningFeeding(SecondBabyId.value))
+            vm.open(SecondBabyId.value) { opened = true }
             runCurrent()
 
             assertThat(env.activeBaby.activeBabyId()).isEqualTo(SecondBabyId)
+            assertThat(opened).isTrue()
         }
 
     @Test
