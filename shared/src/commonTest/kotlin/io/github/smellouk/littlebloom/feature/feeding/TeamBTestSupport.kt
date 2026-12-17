@@ -220,13 +220,14 @@ class TeamBEnv(
     val notifier = FakeReminderNotifier()
     val ticks = TestTicks()
 
-    val feedingSession = FeedingSessionUseCases(feedings, clock)
-    val sleepSession = SleepSessionUseCases(sleeps, clock)
+    val feedingSession = FeedingSessionUseCases(feedings, clock, sleeps)
+    val sleepSession = SleepSessionUseCases(sleeps, clock, feedings)
     val dailySummary = ObserveDailySummary(feedings, diapers, sleeps, measurements, clock, timeZone)
     val feedingHistory = ObserveFeedingHistory(feedings, clock, timeZone)
-    val coordinator = ReminderCoordinator(babies, feedings, reminders, alarms, clock, timeZone, scope, settings)
+    val coordinator = ReminderCoordinator(babies, feedings, sleeps, reminders, alarms, clock, timeZone, scope, settings)
     val reminderStatus = ReminderStatusProvider(activeBaby, coordinator, reminders, health, clock, timeZone)
-    val notificationSync = RunningFeedingNotificationSync(feedingSession, activeBaby, notifier, scope, settings)
+    val notificationSync =
+        RunningFeedingNotificationSync(feedingSession, activeBaby, notifier, scope, settings)
 
     fun whatsNew(
         current: Int = 100,

@@ -21,6 +21,7 @@ import io.github.smellouk.littlebloom.core.model.BabyColor
 import io.github.smellouk.littlebloom.core.model.Diaper
 import io.github.smellouk.littlebloom.core.model.DiaperKind
 import io.github.smellouk.littlebloom.core.model.Feeding
+import io.github.smellouk.littlebloom.core.model.QuietHours
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.ReminderPlan
 import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
@@ -31,6 +32,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
@@ -99,7 +101,14 @@ class BackupMultiBabyTest {
                 source,
                 clock,
                 d,
-            ).savePlan(SecondBabyId, ReminderPlan(enabled = false, interval = 2.hours))
+            ).savePlan(
+                SecondBabyId,
+                ReminderPlan(
+                    enabled = false,
+                    interval = 2.hours,
+                    quietHours = QuietHours(LocalTime(22, 0), LocalTime(7, 0)),
+                ),
+            )
             SqlFeedingRepository(source, clock, d).upsert(Feeding(RecordId("f-leo"), SecondBabyId, t0, t0 + 5.minutes))
             val backup = service(source).createBackup(password.toCharArray())
             assertIs<BackupResult.Success>(backup)
@@ -113,7 +122,9 @@ class BackupMultiBabyTest {
             assertEquals(listOf("f-leo"), feedings.observeAll(SecondBabyId).first().map { it.id.value })
             assertEquals(emptyList(), SqlDiaperRepository(target, clock, d).observeAll(FixtureBabyId).first())
             assertEquals(3.hours, SqlReminderRepository(target, clock, d).observePlan(FixtureBabyId).first().interval)
-            assertEquals(2.hours, SqlReminderRepository(target, clock, d).observePlan(SecondBabyId).first().interval)
+            val restored = SqlReminderRepository(target, clock, d).observePlan(SecondBabyId).first()
+            assertEquals(2.hours, restored.interval)
+            assertEquals(QuietHours(LocalTime(22, 0), LocalTime(7, 0)), restored.quietHours)
         }
 
     @Test

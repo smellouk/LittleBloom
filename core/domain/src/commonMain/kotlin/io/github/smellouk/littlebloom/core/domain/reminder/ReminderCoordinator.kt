@@ -8,6 +8,7 @@ import io.github.smellouk.littlebloom.core.domain.repository.BabyRepository
 import io.github.smellouk.littlebloom.core.domain.repository.FeedingRepository
 import io.github.smellouk.littlebloom.core.domain.repository.ReminderRepository
 import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
+import io.github.smellouk.littlebloom.core.domain.repository.SleepRepository
 import io.github.smellouk.littlebloom.core.model.AlarmSlot
 import io.github.smellouk.littlebloom.core.model.Baby
 import io.github.smellouk.littlebloom.core.model.BreastSide
@@ -45,6 +46,7 @@ import kotlin.time.Instant
 public class ReminderCoordinator(
     private val babyRepository: BabyRepository,
     private val feedingRepository: FeedingRepository,
+    sleepRepository: SleepRepository,
     private val reminderRepository: ReminderRepository,
     private val alarmScheduler: AlarmScheduler,
     private val clock: Clock,
@@ -57,7 +59,7 @@ public class ReminderCoordinator(
         baby.name.takeIf { settingsRepository.currentSettings.showBabyNameOnLockScreen }.orEmpty()
 
     private val mutex = Mutex()
-    private val feedingSession = FeedingSessionUseCases(feedingRepository, clock)
+    private val feedingSession = FeedingSessionUseCases(feedingRepository, clock, sleepRepository)
     private var observeJob: Job? = null
     private val reconcileCount = MutableStateFlow(0L)
 
@@ -166,7 +168,16 @@ public class ReminderCoordinator(
                     }
                     AlarmSlot.SNOOZE -> {
                         val snoozeUntil = snapshot.state.snoozeUntil
-                        val valid = snapshot.plan.enabled && snoozeUntil != null && snoozeUntil <= snapshot.now
+                        val valid =
+                            snapshot.plan.enabled &&
+                                snoozeUntil != null &&
+                                snoozeUntil <= snapshot.now &&
+                                ReminderPlanner.afterQuietHours(
+                                    snapshot.now,
+                                    snapshot.plan.quietHours,
+                                    timeZoneProvider.current(),
+                                ) ==
+                                snapshot.now
                         if (valid) reminderRepository.saveState(babyId, snapshot.state.copy(snoozeUntil = null))
                         valid
                     }
@@ -183,7 +194,8 @@ public class ReminderCoordinator(
         require(duration > Duration.ZERO) { "Snooze duration must be positive" }
         mutex.withLock {
             val baby = liveBaby(babyId) ?: return@withLock
-            val until = clock.now() + duration
+            val quiet = reminderRepository.observePlan(babyId).first().quietHours
+            val until = ReminderPlanner.afterQuietHours(clock.now() + duration, quiet, timeZoneProvider.current())
             val state = reminderRepository.observeState(babyId).first()
             reminderRepository.saveState(babyId, state.copy(snoozeUntil = until))
             alarmScheduler.schedule(babyId, alertName(baby), AlarmSlot.SNOOZE, until)
@@ -251,7 +263,16 @@ public class ReminderCoordinator(
             }
             // A snooze missed while the device was off fires as soon as possible, like an overdue interval.
             snoozeUntil != null ->
-                alarmScheduler.schedule(baby.id, alertName(baby), AlarmSlot.SNOOZE, maxOf(snoozeUntil, snapshot.now))
+                alarmScheduler.schedule(
+                    baby.id,
+                    alertName(baby),
+                    AlarmSlot.SNOOZE,
+                    ReminderPlanner.afterQuietHours(
+                        maxOf(snoozeUntil, snapshot.now),
+                        snapshot.plan.quietHours,
+                        timeZoneProvider.current(),
+                    ),
+                )
             else -> alarmScheduler.cancel(baby.id, AlarmSlot.SNOOZE)
         }
     }

@@ -15,6 +15,7 @@ import io.github.smellouk.littlebloom.core.model.IntervalAnchor
 import io.github.smellouk.littlebloom.core.model.LegalConsent
 import io.github.smellouk.littlebloom.core.model.LegalDocument
 import io.github.smellouk.littlebloom.core.model.Measurement
+import io.github.smellouk.littlebloom.core.model.QuietHours
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.ReminderPlan
 import io.github.smellouk.littlebloom.core.model.ReminderState
@@ -351,6 +352,7 @@ class RecordRepositoriesTest {
                     intervalAnchor = IntervalAnchor.END,
                     fixedTimes = listOf(LocalTime(6, 30), LocalTime(22, 0)),
                     pausedUntil = t0,
+                    quietHours = QuietHours(LocalTime(22, 30), LocalTime(7, 0)),
                 )
             repo.observePlan(FixtureBabyId).test {
                 assertEquals(ReminderPlan.Initial, awaitItem())

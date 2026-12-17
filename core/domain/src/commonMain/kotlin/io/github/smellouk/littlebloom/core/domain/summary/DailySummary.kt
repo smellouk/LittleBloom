@@ -78,8 +78,7 @@ public data class DailySummary(
             val dayDiapers = diapers.filter { it.at in day }
             val sleep =
                 sleeps.fold(Duration.ZERO) { acc, s ->
-                    val end = s.endedAt ?: maxOf(now, s.startedAt)
-                    acc + day.overlap(s.startedAt, end)
+                    s.recordedIntervals(now).fold(acc) { total, (start, end) -> total + day.overlap(start, end) }
                 }
             return DailySummary(
                 date = date,

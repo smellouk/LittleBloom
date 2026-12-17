@@ -7,7 +7,9 @@ CREATE TABLE reminder_plan (
     fixed_times TEXT NOT NULL DEFAULT '[]',
     paused_until INTEGER,
     created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL
+    updated_at INTEGER NOT NULL,
+    quiet_start TEXT,
+    quiet_end TEXT
 );
 
 CREATE TABLE reminder_state (
@@ -27,14 +29,16 @@ selectAllPlans:
 SELECT * FROM reminder_plan ORDER BY baby_id;
 
 upsertPlan:
-INSERT INTO reminder_plan (baby_id, enabled, interval_min, interval_anchor, fixed_times, paused_until, created_at, updated_at)
-VALUES (:baby_id, :enabled, :interval_min, :interval_anchor, :fixed_times, :paused_until, :now, :now)
+INSERT INTO reminder_plan (baby_id, enabled, interval_min, interval_anchor, fixed_times, paused_until, created_at, updated_at, quiet_start, quiet_end)
+VALUES (:baby_id, :enabled, :interval_min, :interval_anchor, :fixed_times, :paused_until, :now, :now, :quiet_start, :quiet_end)
 ON CONFLICT(baby_id) DO UPDATE SET
     enabled = excluded.enabled,
     interval_min = excluded.interval_min,
     interval_anchor = excluded.interval_anchor,
     fixed_times = excluded.fixed_times,
     paused_until = excluded.paused_until,
+    quiet_start = excluded.quiet_start,
+    quiet_end = excluded.quiet_end,
     updated_at = excluded.updated_at;
 
 insertPlanRaw:

@@ -71,6 +71,8 @@ internal fun LittleBloomDatabase.upsertPlan(
         interval_min = plan.interval?.inWholeMinutes,
         interval_anchor = plan.intervalAnchor.name,
         fixed_times = encodeFixedTimes(plan.fixedTimes),
+        quiet_start = plan.quietHours?.start?.toString(),
+        quiet_end = plan.quietHours?.end?.toString(),
         paused_until = plan.pausedUntil?.toMillis(),
         now = now,
     )

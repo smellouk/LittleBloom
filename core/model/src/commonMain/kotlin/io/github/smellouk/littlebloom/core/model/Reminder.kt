@@ -4,6 +4,15 @@ import kotlinx.datetime.LocalTime
 import kotlin.time.Duration
 import kotlin.time.Instant
 
+public data class QuietHours(val start: LocalTime, val end: LocalTime) {
+    init {
+        require(start != end)
+    }
+
+    public operator fun contains(time: LocalTime): Boolean =
+        if (start < end) time >= start && time < end else time >= start || time < end
+}
+
 public enum class IntervalAnchor { START, END }
 
 /**
@@ -16,6 +25,7 @@ public data class ReminderPlan(
     val intervalAnchor: IntervalAnchor = IntervalAnchor.START,
     val fixedTimes: List<LocalTime> = emptyList(),
     val pausedUntil: Instant? = null,
+    val quietHours: QuietHours? = null,
 ) {
     public companion object {
         public val Initial: ReminderPlan = ReminderPlan()

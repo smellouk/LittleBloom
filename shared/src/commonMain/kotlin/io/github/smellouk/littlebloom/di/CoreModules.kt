@@ -45,12 +45,24 @@ internal val environmentModule =
 
 internal val domainModule =
     module {
-        single { ReminderCoordinator(get(), get(), get(), get(), get(), get(), get(AppScope), get(), getOrNull()) } bind
-            ReminderActions::class
+        single {
+            ReminderCoordinator(
+                get(),
+                get(),
+                get(),
+                get(),
+                get(),
+                get(),
+                get(),
+                get(AppScope),
+                get(),
+                getOrNull(),
+            )
+        } bind ReminderActions::class
         single { ActiveBabyProvider(get(), get()) }
         single { BabyManager(get(), get(), get()) }
-        single { FeedingSessionUseCases(get(), get()) }
-        single { SleepSessionUseCases(get(), get()) }
+        single { FeedingSessionUseCases(get(), get(), get()) }
+        single { SleepSessionUseCases(get(), get(), get()) }
         factory { ObserveDailySummary(get(), get(), get(), get(), get(), get()) }
         factory { ObserveWeeklyOverview(get(), get(), get(), get(), get(), get()) }
         factory { ObserveFeedingHistory(get(), get(), get()) }

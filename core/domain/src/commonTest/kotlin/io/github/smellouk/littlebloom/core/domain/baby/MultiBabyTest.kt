@@ -180,7 +180,7 @@ class MultiBabyTest {
     fun feedingStart_secondBaby_doesNotStopFirstBabysFeed() =
         runTest {
             val repository = FakeFeedingRepository()
-            val sessions = FeedingSessionUseCases(repository, clock)
+            val sessions = FeedingSessionUseCases(repository, clock, FakeSleepRepository())
             val milaFeed = sessions.start(FixtureBabyId, BreastSide.LEFT)
             clock.advanceBy(2.minutes)
 
@@ -195,7 +195,7 @@ class MultiBabyTest {
     fun feedingStop_oneBaby_leavesOtherRunning() =
         runTest {
             val repository = FakeFeedingRepository()
-            val sessions = FeedingSessionUseCases(repository, clock)
+            val sessions = FeedingSessionUseCases(repository, clock, FakeSleepRepository())
             sessions.start(FixtureBabyId, BreastSide.LEFT)
             sessions.start(SecondBabyId, BreastSide.LEFT)
             clock.advanceBy(5.minutes)
@@ -210,7 +210,7 @@ class MultiBabyTest {
     fun feedingStopAllBabies_stopsEveryRunningFeed() =
         runTest {
             val repository = FakeFeedingRepository()
-            val sessions = FeedingSessionUseCases(repository, clock)
+            val sessions = FeedingSessionUseCases(repository, clock, FakeSleepRepository())
             sessions.start(FixtureBabyId, BreastSide.LEFT)
             sessions.start(SecondBabyId, BreastSide.LEFT)
 
@@ -222,7 +222,7 @@ class MultiBabyTest {
     fun feedingEdit_runningForOtherBaby_isNotAnotherSessionConflict() =
         runTest {
             val repository = FakeFeedingRepository()
-            val sessions = FeedingSessionUseCases(repository, clock)
+            val sessions = FeedingSessionUseCases(repository, clock, FakeSleepRepository())
             sessions.start(FixtureBabyId, BreastSide.LEFT)
             val leo = sessions.start(SecondBabyId, BreastSide.LEFT)
 
@@ -239,7 +239,7 @@ class MultiBabyTest {
     fun feedingEdit_cannotMoveRecordToAnotherBaby() =
         runTest {
             val repository = FakeFeedingRepository()
-            val sessions = FeedingSessionUseCases(repository, clock)
+            val sessions = FeedingSessionUseCases(repository, clock, FakeSleepRepository())
             val feed = sessions.start(FixtureBabyId, BreastSide.LEFT)
 
             val result = sessions.edit(feed.copy(babyId = SecondBabyId))
@@ -256,7 +256,7 @@ class MultiBabyTest {
     fun sleepStart_perBaby_runsIndependently() =
         runTest {
             val repository = FakeSleepRepository()
-            val sessions = SleepSessionUseCases(repository, clock)
+            val sessions = SleepSessionUseCases(repository, clock, FakeFeedingRepository())
 
             sessions.start(FixtureBabyId)
             sessions.start(SecondBabyId)

@@ -55,8 +55,12 @@ class ReviewRegressionTest : ViewModelTest() {
                     FakeBackupService(),
                     undo,
                     FakeSettingsRepository(),
-                    FeedingSessionUseCases(FakeFeedingRepository(listOf(aRunningFeeding())), clock),
-                    SleepSessionUseCases(FakeSleepRepository(), clock),
+                    FeedingSessionUseCases(
+                        FakeFeedingRepository(listOf(aRunningFeeding())),
+                        clock,
+                        FakeSleepRepository(),
+                    ),
+                    SleepSessionUseCases(FakeSleepRepository(), clock, FakeFeedingRepository()),
                     FakeTempFiles(),
                     clock,
                     TestTimeZoneProvider(),
@@ -127,7 +131,14 @@ class ReviewRegressionTest : ViewModelTest() {
                     zone,
                 )
             val vm =
-                SleepViewModel(activeBabyOf(), SleepSessionUseCases(repository, clock), repository, weekly, clock, zone)
+                SleepViewModel(
+                    activeBabyOf(),
+                    SleepSessionUseCases(repository, clock, FakeFeedingRepository()),
+                    repository,
+                    weekly,
+                    clock,
+                    zone,
+                )
             backgroundScope.launch { vm.state.collect {} }
             vm.onAction(SleepAction.Start)
             runCurrent()

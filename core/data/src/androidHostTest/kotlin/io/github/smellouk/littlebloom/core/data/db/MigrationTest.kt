@@ -52,7 +52,7 @@ class MigrationTest {
     }
 
     private fun SqlDriver.migrate(): LittleBloomDatabase {
-        LittleBloomDatabase.Schema.migrate(this, 1, 2)
+        LittleBloomDatabase.Schema.migrate(this, 1, LittleBloomDatabase.Schema.version)
         return LittleBloomDatabase(this)
     }
 

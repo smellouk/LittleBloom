@@ -9,6 +9,7 @@ import io.github.smellouk.littlebloom.core.model.IntervalAnchor
 import io.github.smellouk.littlebloom.core.model.LegalConsent
 import io.github.smellouk.littlebloom.core.model.LegalDocument
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
+import io.github.smellouk.littlebloom.core.model.QuietHours
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.ReminderPlan
 import io.github.smellouk.littlebloom.core.model.ReminderState
@@ -71,6 +72,7 @@ internal fun Diaper.toModel(): DiaperModel =
 
 internal fun Sleep.toModel(): SleepModel =
     SleepModel(
+        pauseChanges = pause_changes.split(",").filter { it.isNotEmpty() }.map { it.toLong().toInstant() },
         id = RecordId(id),
         babyId = RecordId(baby_id),
         startedAt = started_at.toInstant(),
@@ -142,6 +144,14 @@ internal fun Reminder_plan.toModel(): ReminderPlan =
         interval = interval_min?.minutes,
         intervalAnchor = IntervalAnchor.valueOf(interval_anchor),
         fixedTimes = decodeFixedTimes(fixed_times),
+        quietHours =
+            if (quiet_start != null &&
+                quiet_end != null
+            ) {
+                QuietHours(LocalTime.parse(quiet_start), LocalTime.parse(quiet_end))
+            } else {
+                null
+            },
         pausedUntil = paused_until?.toInstant(),
     )
 

@@ -27,6 +27,8 @@ public interface ReminderNotifier {
     /** A silent notification that follows the session across side changes, pauses and resumes. */
     public fun showRunningFeeding(timer: RunningFeedingTimer, babyName: String?)
 
+    public fun hideRunningSleep(babyId: RecordId): Unit = Unit
+
     public fun hideRunningFeeding(babyId: RecordId)
 }
 
@@ -38,4 +40,5 @@ public data class RunningFeedingTimer(
     val startedAt: Instant,
     val timerStart: Instant,
     val pausedDuration: Duration?,
+    val sleeping: Boolean = false,
 )

@@ -9,6 +9,7 @@ import io.github.smellouk.littlebloom.core.testing.FakeBabyRepository
 import io.github.smellouk.littlebloom.core.testing.FakeFeedingRepository
 import io.github.smellouk.littlebloom.core.testing.FakeReminderRepository
 import io.github.smellouk.littlebloom.core.testing.FakeSettingsRepository
+import io.github.smellouk.littlebloom.core.testing.FakeSleepRepository
 import io.github.smellouk.littlebloom.core.testing.FakeUpcomingAlarmScheduler
 import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.SecondBabyId
@@ -55,6 +56,7 @@ class ReminderCoordinatorMultiBabyTest {
         ReminderCoordinator(
             babies,
             feedings,
+            FakeSleepRepository(),
             reminders,
             alarms,
             clock,

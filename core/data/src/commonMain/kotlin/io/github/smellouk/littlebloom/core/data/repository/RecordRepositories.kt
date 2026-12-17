@@ -263,6 +263,7 @@ internal class SqlSleepRepository(
                 started_at = sleep.startedAt.toMillis(),
                 ended_at = sleep.endedAt?.toMillis(),
                 note = sleep.note,
+                pause_changes = sleep.pauseChanges.joinToString(",") { it.toEpochMilliseconds().toString() },
                 now = clock.now().toMillis(),
                 baby_id = sleep.babyId.value,
             )

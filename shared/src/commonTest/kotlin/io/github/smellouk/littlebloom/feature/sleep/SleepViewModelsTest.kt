@@ -51,7 +51,14 @@ class SleepViewModelTest : ViewModelTest() {
                 clock,
                 zone,
             )
-        return SleepViewModel(activeBabyOf(), SleepSessionUseCases(repository, clock), repository, weekly, clock, zone)
+        return SleepViewModel(
+            activeBabyOf(),
+            SleepSessionUseCases(repository, clock, FakeFeedingRepository()),
+            repository,
+            weekly,
+            clock,
+            zone,
+        )
     }
 
     @Test
@@ -131,7 +138,7 @@ class SleepEditViewModelTest : ViewModelTest() {
         SleepEditViewModel(
             id,
             activeBabyOf(),
-            SleepSessionUseCases(repository, clock),
+            SleepSessionUseCases(repository, clock, FakeFeedingRepository()),
             repository,
             clock,
             TestTimeZoneProvider(),

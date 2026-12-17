@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.core.domain.reminder
 
 import io.github.smellouk.littlebloom.core.model.Feeding
 import io.github.smellouk.littlebloom.core.model.IntervalAnchor
+import io.github.smellouk.littlebloom.core.model.QuietHours
 import io.github.smellouk.littlebloom.core.model.ReminderPlan
 import io.github.smellouk.littlebloom.core.testing.aFeeding
 import io.github.smellouk.littlebloom.core.testing.aRunningFeeding
@@ -35,6 +36,21 @@ class ReminderPlannerTest {
         pausedUntil: Instant? = null,
         enabled: Boolean = true,
     ) = ReminderPlan(enabled, interval, anchor, fixed, pausedUntil)
+
+    @Test
+    fun quietHoursSkipNightlyFixedTimesAndResumeIntervalsAtTheEnd() {
+        val quiet = QuietHours(t(22), t(7))
+        val now = berlin("2026-03-28T22:00")
+        val end = berlin("2026-03-29T07:00")
+        val fixed = plan(fixed = listOf(t(22), t(2), t(7))).copy(quietHours = quiet)
+        assertEquals(end, ReminderPlanner.nextReminder(fixed, null, false, now, berlin, null))
+        assertEquals(end, ReminderPlanner.upcomingFixedTimes(fixed, now, berlin).first())
+        assertNull(ReminderPlanner.due(fixed, null, false, now, berlin, null))
+        val interval = plan(interval = 1.hours).copy(quietHours = quiet)
+        val feed = feeding("2026-03-28T21:15")
+        assertEquals(end, ReminderPlanner.nextReminder(interval, feed, false, now, berlin, null))
+        assertEquals(ReminderSource.INTERVAL, ReminderPlanner.due(interval, feed, false, end, berlin, null)?.source)
+    }
 
     private fun feeding(
         start: String,

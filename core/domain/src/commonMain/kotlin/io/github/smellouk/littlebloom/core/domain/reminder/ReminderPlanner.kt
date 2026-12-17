@@ -4,12 +4,16 @@ import io.github.smellouk.littlebloom.core.domain.time.atTimeIn
 import io.github.smellouk.littlebloom.core.domain.time.localDate
 import io.github.smellouk.littlebloom.core.model.Feeding
 import io.github.smellouk.littlebloom.core.model.IntervalAnchor
+import io.github.smellouk.littlebloom.core.model.QuietHours
 import io.github.smellouk.littlebloom.core.model.ReminderPlan
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
+import kotlinx.datetime.offsetAt
 import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -64,6 +68,15 @@ public object ReminderPlanner {
     /** How late a fixed-time alarm may be delivered and still count as that fixed time firing. */
     public val FixedTimeGrace: Duration = 2.hours
 
+    internal fun afterQuietHours(at: Instant, quiet: QuietHours?, zone: TimeZone): Instant {
+        val local = at.toLocalDateTime(zone)
+        if (quiet == null || local.time !in quiet) return at
+        val endDate = if (local.time >= quiet.end) local.date.plus(1, DateTimeUnit.DAY) else local.date
+        val end = endDate.atTimeIn(quiet.end, zone)
+        // During the second occurrence of a repeated hour, resolve the end using the current offset.
+        return if (end > at) end else kotlinx.datetime.LocalDateTime(endDate, quiet.end).toInstant(zone.offsetAt(at))
+    }
+
     /** The exact §2 signature: next reminder instant, or null. */
     public fun nextReminder(
         plan: ReminderPlan,
@@ -98,12 +111,19 @@ public object ReminderPlanner {
                 else -> {
                     // Overdue and not fired yet → fire now.
                     val effective = maxOf(raw, now)
-                    intervalAt = if (activePause != null && effective < activePause) activePause else effective
+                    intervalAt = afterQuietHours(maxOf(effective, activePause ?: effective), plan.quietHours, timeZone)
                 }
             }
         }
 
-        val fixedAt = nextFixedTime(plan.fixedTimes, after = now, notBefore = activePause, timeZone = timeZone)
+        val fixedAt =
+            nextFixedTime(
+                plan.fixedTimes,
+                after = now,
+                notBefore = activePause,
+                timeZone = timeZone,
+                quiet = plan.quietHours,
+            )
 
         return when {
             intervalAt != null && (fixedAt == null || intervalAt <= fixedAt) ->
@@ -137,6 +157,7 @@ public object ReminderPlanner {
         after: Instant,
         notBefore: Instant?,
         timeZone: TimeZone,
+        quiet: QuietHours? = null,
     ): Instant? {
         if (fixedTimes.isEmpty()) return null
         val reference = maxOf(after, notBefore ?: after)
@@ -145,6 +166,7 @@ public object ReminderPlanner {
             .asSequence()
             .map { firstDate.plus(it, DateTimeUnit.DAY) }
             .flatMap { date -> fixedTimes.asSequence().map { date.atTimeIn(it, timeZone) } }
+            .filter { afterQuietHours(it, quiet, timeZone) == it }
             .filter { it > after && (notBefore == null || it >= notBefore) }
             .minOrNull()
     }
@@ -171,6 +193,7 @@ public object ReminderPlanner {
         return generateSequence(firstDate) { it.plus(1, DateTimeUnit.DAY) }
             .takeWhile { it <= lastDate }
             .flatMap { date -> plan.fixedTimes.asSequence().map { date.atTimeIn(it, timeZone) } }
+            .filter { afterQuietHours(it, plan.quietHours, timeZone) == it }
             .filter { it > now && (activePause == null || it >= activePause) && it <= end }
             .distinct()
             .sorted()
@@ -204,7 +227,7 @@ public object ReminderPlanner {
         lastFixedFired: Instant? = null,
         fixedTimeGrace: Duration = FixedTimeGrace,
     ): DueReminder? {
-        if (!plan.enabled) return null
+        if (!plan.enabled || afterQuietHours(now, plan.quietHours, timeZone) != now) return null
         val pausedUntil = plan.pausedUntil
         if (pausedUntil != null && pausedUntil > now) return null
 
@@ -235,7 +258,8 @@ public object ReminderPlanner {
             .map { firstDate.plus(it, DateTimeUnit.DAY) }
             .flatMap { date -> plan.fixedTimes.asSequence().map { date.atTimeIn(it, timeZone) } }
             .filter { at ->
-                at > windowStart &&
+                afterQuietHours(at, plan.quietHours, timeZone) == at &&
+                    at > windowStart &&
                     at <= now &&
                     (pausedUntil == null || at >= pausedUntil) &&
                     (lastFixedFired == null || at > lastFixedFired)

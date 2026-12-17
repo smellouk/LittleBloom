@@ -4,9 +4,12 @@ import io.github.smellouk.littlebloom.core.domain.common.SaveResult
 import io.github.smellouk.littlebloom.core.domain.common.ValidationError
 import io.github.smellouk.littlebloom.core.domain.repository.SleepRepository
 import io.github.smellouk.littlebloom.core.model.Sleep
+import io.github.smellouk.littlebloom.core.testing.FakeFeedingRepository
 import io.github.smellouk.littlebloom.core.testing.FakeSleepRepository
 import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
+import io.github.smellouk.littlebloom.core.testing.SecondBabyId
 import io.github.smellouk.littlebloom.core.testing.TestClock
+import io.github.smellouk.littlebloom.core.testing.aRunningFeeding
 import io.github.smellouk.littlebloom.core.testing.aSleep
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -22,12 +25,40 @@ import kotlin.time.Duration.Companion.minutes
 class SleepSessionUseCasesTest {
     private val clock = TestClock()
     private val repo = FakeSleepRepository()
-    private val useCases = SleepSessionUseCases(repo, clock)
+    private val feedings = FakeFeedingRepository()
+    private val useCases = SleepSessionUseCases(repo, clock, feedings)
+
+    @Test
+    fun feedingBlocksOnlyThatBabysSleepUntilSaved() =
+        runTest {
+            val feed = aRunningFeeding()
+            feedings.upsert(feed)
+            assertNull(useCases.start(FixtureBabyId))
+            assertTrue(useCases.start(SecondBabyId) != null)
+            feedings.upsert(feed.copy(activeSideStartedAt = null))
+            assertNull(useCases.start(FixtureBabyId))
+            feedings.upsert(feed.copy(endedAt = clock.now(), activeSideStartedAt = null))
+            assertTrue(useCases.start(FixtureBabyId) != null)
+        }
+
+    @Test
+    fun sleepPauseResumeIsIdempotentAndExcludesTheBreak() =
+        runTest {
+            val sleep = requireNotNull(useCases.start(FixtureBabyId))
+            clock.advanceBy(10.minutes)
+            useCases.setPaused(FixtureBabyId, sleep.id, true)
+            clock.advanceBy(15.minutes)
+            useCases.setPaused(FixtureBabyId, sleep.id, true)
+            assertEquals(10.minutes, repo.get(sleep.id)!!.duration(clock.now()))
+            useCases.setPaused(FixtureBabyId, sleep.id, false)
+            clock.advanceBy(5.minutes)
+            assertEquals(15.minutes, useCases.stop(FixtureBabyId)!!.duration(clock.now()))
+        }
 
     @Test
     fun start_noneRunning_createsRunningSession() =
         runTest {
-            val sleep = useCases.start(FixtureBabyId)
+            val sleep = requireNotNull(useCases.start(FixtureBabyId))
 
             assertTrue(sleep.isRunning)
             assertEquals(clock.now(), sleep.startedAt)
@@ -55,8 +86,8 @@ class SleepSessionUseCasesTest {
                     }
                 }
 
-            val a = async { SleepSessionUseCases(slowRepo, clock).start(FixtureBabyId) }
-            val b = async { SleepSessionUseCases(slowRepo, clock).start(FixtureBabyId) }
+            val a = async { SleepSessionUseCases(slowRepo, clock, FakeFeedingRepository()).start(FixtureBabyId) }
+            val b = async { SleepSessionUseCases(slowRepo, clock, FakeFeedingRepository()).start(FixtureBabyId) }
 
             assertEquals(a.await(), b.await())
             assertEquals(1, repo.current.size)

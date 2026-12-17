@@ -14,7 +14,9 @@ import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.DiaperKind
 import io.github.smellouk.littlebloom.core.model.IntervalAnchor
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
+import io.github.smellouk.littlebloom.core.model.QuietHours
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.serialization.Serializable
 
 /*
@@ -124,7 +126,15 @@ internal data class BackupData(
             unique(it.id)
             DiaperKind.valueOf(it.kind)
         }
-        sleeps.forEach { unique(it.id) }
+        sleeps.forEach { sleep ->
+            unique(sleep.id)
+            val changes =
+                sleep.pauseChanges
+                    .split(",")
+                    .filter { it.isNotEmpty() }
+                    .map { it.toLong() }
+            require(changes.zipWithNext().all { (a, b) -> a <= b }) { "sleep pauses out of order" }
+        }
         measurements.forEach { unique(it.id) }
         val observationIds = observations.map { it.id }.toSet()
         observations.forEach {
@@ -144,6 +154,10 @@ internal data class BackupData(
             owned(it.babyId)
             IntervalAnchor.valueOf(it.intervalAnchor)
             decodeFixedTimes(it.fixedTimesJson)
+            require((it.quietStart == null) == (it.quietEnd == null)) { "incomplete quiet hours" }
+            if (it.quietStart != null && it.quietEnd != null) {
+                QuietHours(LocalTime.parse(it.quietStart), LocalTime.parse(it.quietEnd))
+            }
         }
     }
 }
@@ -205,6 +219,7 @@ internal data class SleepDto(
     val note: String? = null,
     val createdAt: Long,
     val updatedAt: Long,
+    val pauseChanges: String = "",
 )
 
 @Serializable
@@ -254,6 +269,8 @@ internal data class ReminderPlanDto(
     val intervalMinutes: Long? = null,
     val intervalAnchor: String,
     val fixedTimesJson: String,
+    val quietStart: String? = null,
+    val quietEnd: String? = null,
     val pausedUntil: Long? = null,
     val createdAt: Long,
     val updatedAt: Long,
@@ -333,10 +350,11 @@ internal fun DiaperDto.toRow() =
         baby_id = babyId,
     )
 
-internal fun Sleep.toDto() = SleepDto(id, baby_id, started_at, ended_at, note, created_at, updated_at)
+internal fun Sleep.toDto() = SleepDto(id, baby_id, started_at, ended_at, note, created_at, updated_at, pause_changes)
 
 internal fun SleepDto.toRow() =
     Sleep(
+        pause_changes = pauseChanges,
         id = id,
         started_at = startedAt,
         ended_at = endedAt,
@@ -402,6 +420,8 @@ internal fun Reminder_plan.toDto() =
         intervalMinutes = interval_min,
         intervalAnchor = interval_anchor,
         fixedTimesJson = fixed_times,
+        quietStart = quiet_start,
+        quietEnd = quiet_end,
         pausedUntil = paused_until,
         createdAt = created_at,
         updatedAt = updated_at,
@@ -414,6 +434,8 @@ internal fun ReminderPlanDto.toRow() =
         interval_min = intervalMinutes,
         interval_anchor = intervalAnchor,
         fixed_times = fixedTimesJson,
+        quiet_start = quietStart,
+        quiet_end = quietEnd,
         paused_until = pausedUntil,
         created_at = createdAt,
         updated_at = updatedAt,

@@ -1,0 +1,3 @@
+ALTER TABLE reminder_plan ADD COLUMN quiet_start TEXT;
+ALTER TABLE reminder_plan ADD COLUMN quiet_end TEXT;
+ALTER TABLE sleep ADD COLUMN pause_changes TEXT NOT NULL DEFAULT '';
