@@ -2,7 +2,6 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 
-@main
 struct FeedingActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: FeedingActivityAttributes.self) { context in
@@ -14,6 +13,7 @@ struct FeedingActivityWidget: Widget {
                 }
                 Spacer(minLength: 4)
                 ElapsedTime(state: context.state).font(.title2.bold())
+                TimerButton(context: context)
             }
             .padding()
             .widgetURL(timerURL(context.attributes))
@@ -29,7 +29,7 @@ struct FeedingActivityWidget: Widget {
                     ElapsedTime(state: context.state).font(.title2.bold())
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    FeedingStatus(state: context.state)
+                    HStack { FeedingStatus(state: context.state); Spacer(); TimerButton(context: context) }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 4)
                 }
@@ -80,9 +80,9 @@ private struct ActivityMark: View {
     var body: some View {
         if state.paused {
             Image(systemName: "pause.fill").foregroundStyle(.white)
-                .accessibilityLabel(Text("Feeding paused"))
+                .accessibilityLabel(Text("Paused"))
         } else {
-            Artwork(state: state, size: 21).accessibilityLabel(Text("Feeding"))
+            Artwork(state: state, size: 21).accessibilityLabel(state.sleeping == true ? Text("Sleep") : Text("Feeding"))
         }
     }
 }
@@ -90,7 +90,9 @@ private struct ActivityMark: View {
 private struct FeedingTitle: View {
     let state: FeedState
     var body: some View {
-        if let name = state.babyName {
+        if state.sleeping == true {
+            if let name = state.babyName { Text("Sleep · \(name)").privacySensitive() } else { Text("Sleep") }
+        } else if let name = state.babyName {
             Text("Feeding · \(name)").privacySensitive()
         } else {
             Text("Feeding")
@@ -103,15 +105,16 @@ private struct FeedingStatus: View {
     var body: some View {
         HStack(spacing: 6) {
             if state.paused {
-                Label("Paused", systemImage: "pause.fill")
+                Text("Paused")
                 if state.side != nil { Text(verbatim: "·").accessibilityHidden(true) }
             }
             switch state.side {
             case "LEFT": Text("Left side")
             case "RIGHT": Text("Right side")
-            default: Text("In progress")
+            default: if !state.paused { Text("In progress") }
             }
         }
+        .lineLimit(1).minimumScaleFactor(0.75)
         .accessibilityElement(children: .combine)
     }
 }
@@ -133,7 +136,28 @@ private struct ElapsedTime: View {
             }
         }
         .monospacedDigit().lineLimit(1).minimumScaleFactor(0.75).multilineTextAlignment(.trailing)
-        .accessibilityLabel(Text("Elapsed feeding time"))
+        .accessibilityLabel(Text("Elapsed time"))
         .accessibilityValue(state.paused ? Text(verbatim: pausedTime) : Text(state.timerStart, style: .timer))
+    }
+}
+
+private struct TimerButton: View {
+    let context: ActivityViewContext<FeedingActivityAttributes>
+    var body: some View {
+        if let baby = context.state.babyID, context.state.sleeping == true || context.state.side != nil {
+            let action = (context.state.paused ? "resume" : "pause") + (context.state.sleeping == true ? "Sleep" : "Feed")
+            Button(intent: CareTimerIntent(baby: baby, session: context.attributes.sessionID, action: action)) {
+                Image(systemName: context.state.paused ? "play.fill" : "pause.fill")
+                    .accessibilityLabel(context.state.paused ? Text("Resume") : Text("Pause"))
+            }.buttonStyle(.bordered).frame(minWidth: 44, minHeight: 44)
+        }
+    }
+}
+
+@main
+struct CareWidgets: WidgetBundle {
+    var body: some Widget {
+        FeedingActivityWidget()
+        DaySummaryWidget()
     }
 }

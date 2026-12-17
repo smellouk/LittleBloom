@@ -91,13 +91,22 @@ Known limits:
   infer it: if an alarm is still ringing when the app becomes active, it is stopped and the screen opens.
 - AlarmKit needs a real device for a meaningful test; the simulator only checks that it builds.
 
-## Ongoing feeding Live Activity
+## Feeding and sleep Live Activities
 
-The app publishes one ActivityKit activity per ongoing feeding session. The widget shows elapsed
-feeding time and side on the Lock Screen and on iPhones with Dynamic Island. Pausing freezes the
-timer, switching sides updates it, and stopping removes it. A tap opens the corresponding baby’s
-timer. The system’s Live Activities setting controls availability. Scheduled reminders use AlarmKit
+The app publishes one ActivityKit activity per ongoing feeding or sleep session. It shows the elapsed
+time, and the side for a feeding, on the Lock Screen and on iPhones with Dynamic Island. Its button
+pauses and resumes the timer through a `LiveActivityIntent`, which runs in the app's process without
+opening the app. Pausing freezes the timer, switching sides updates it, and stopping removes it. A tap
+opens that baby’s timer. The system’s Live Activities setting controls availability. Scheduled reminders use AlarmKit
 or local notifications independently of the feeding timer.
+
+## Home Screen widget
+
+`DaySummaryWidget` (in the same extension) shows the active baby's feedings, diapers and sleep for
+today. Its buttons start a left feeding, a right feeding or sleep without opening the app. The app
+hands over the data as an AES-GCM encrypted snapshot (`FeedingActivityShared/DaySnapshot.swift`,
+ADR-0009), so both targets need the App Group entitlement. Only the app target compiles the writing
+part (`LITTLEBLOOM_APP`).
 
 ## Screen security
 

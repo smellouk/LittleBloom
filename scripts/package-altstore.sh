@@ -20,7 +20,7 @@ for bundle in "$widget" "$app"; do
 done
 # Carry the requested entitlements for inspection before personal re-signing.
 find "$app" -depth \( -name '*.framework' -o -name '*.dylib' \) -exec codesign --force --sign - {} \;
-codesign --force --sign - "$widget"
+codesign --force --sign - --entitlements iosApp/Configuration/Widget.entitlements "$widget"
 codesign --force --sign - --entitlements iosApp/iosApp/iosApp.entitlements "$app"
 codesign --verify --deep --strict "$app"
 version=$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")

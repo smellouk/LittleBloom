@@ -18,14 +18,19 @@
 		3FEE14958B1939DF34DDF3E8 /* FeedingActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20753F57ACB1819E5BD07439 /* FeedingActivityAttributes.swift */; };
 		42EEA53D68E012CEE437748C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8D7BC94BA02AB711AA5C0CFE /* Assets.xcassets */; };
 		445C052442747365B7CB2124 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 108F0D6F9A31550A5E7E3D81 /* FirebaseCrashlytics */; };
+		46A87731EC3C96B0C8C05C8F /* CareWidgetUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = D66DD1E02F79638E40FD4A43 /* CareWidgetUpdates.swift */; };
 		49663F83767EF97225964FE0 /* alert_birch_bay_night.png in Resources */ = {isa = PBXBuildFile; fileRef = BA9B466A249E65AA57D35624 /* alert_birch_bay_night.png */; };
 		4F2B7786559BC6B2469A5A1D /* FeedingLiveActivities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F9D0751ED9BDB673A8CF09D /* FeedingLiveActivities.swift */; };
 		554EC41F7859ABC375A9D3A4 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29D3263698045DA87405A951 /* ContentView.swift */; };
+		6174B457FBD88BCC6FFF71A7 /* DaySnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B77418C53C467BC65F25862F /* DaySnapshot.swift */; };
 		631CA911B529C7356E49CC3A /* alert_felt_cove.png in Resources */ = {isa = PBXBuildFile; fileRef = F69EEC03C8BBAC4E126A7C04 /* alert_felt_cove.png */; };
+		63EDA3927FDEA205B77742D3 /* CareTimerIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55982390E31D469A8F0CBCFA /* CareTimerIntent.swift */; };
 		6BB7550B7024902C221E7DC8 /* alert_birch_bay.png in Resources */ = {isa = PBXBuildFile; fileRef = 25D49C9808A95BC282093F42 /* alert_birch_bay.png */; };
 		76E68A165BBEA6775990CB18 /* IosReminderHealthProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61AF36E22AF8605B630AD0CA /* IosReminderHealthProvider.swift */; };
+		86A96D0D6E2893EF53ACFF8A /* CareTimerIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55982390E31D469A8F0CBCFA /* CareTimerIntent.swift */; };
 		8FAFEC0B24682CF5BDDC53AD /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B43EC0E08445403CA0A6D591 /* AppDelegate.swift */; };
 		92D41F774911F5DBEFF71A6F /* ReminderIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1088E2F89E1D3A412670F56D /* ReminderIntents.swift */; };
+		95B71DCF2390E7481085FB0F /* DaySnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B77418C53C467BC65F25862F /* DaySnapshot.swift */; };
 		982DEA1433C70863D4F248E1 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = C5FC2A8D18653C320543FB5A /* Localizable.strings */; };
 		9C027453BFE0EAAA47057994 /* alert_birch_bay.png in Resources */ = {isa = PBXBuildFile; fileRef = 25D49C9808A95BC282093F42 /* alert_birch_bay.png */; };
 		A1D6B4867D01F980F8BB0553 /* ReminderNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5534E4A87D5CF2AC1F2C6FC1 /* ReminderNotifications.swift */; };
@@ -45,6 +50,7 @@
 		E982D613DA951507FD48D45A /* alert_otter_tide.png in Resources */ = {isa = PBXBuildFile; fileRef = 0E08D5CAB2AB74A87010AC9D /* alert_otter_tide.png */; };
 		F8E9679640F8722DA4BF6CB3 /* ReminderBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75CAE61A03D9D2E673BA6AE9 /* ReminderBridge.swift */; };
 		FB5762D726C70A74BD18AB0F /* alert_otter_tide.png in Resources */ = {isa = PBXBuildFile; fileRef = 0E08D5CAB2AB74A87010AC9D /* alert_otter_tide.png */; };
+		FCEE8899B4D44670F95DE99F /* DaySummaryWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 475CC0ADA82162FB54D46AEA /* DaySummaryWidget.swift */; };
 		FD1585EEE8A66279195C0138 /* FeedingActivityWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3E0F186EC84778B98E2CAC1B /* FeedingActivityWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -86,8 +92,10 @@
 		359B139C9E9C39A785DBFFB6 /* ReminderAlarmScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderAlarmScheduler.swift; sourceTree = "<group>"; };
 		35C99624AB28E2C8D6A3CA27 /* CrashReporting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrashReporting.swift; sourceTree = "<group>"; };
 		3E0F186EC84778B98E2CAC1B /* FeedingActivityWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = FeedingActivityWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		475CC0ADA82162FB54D46AEA /* DaySummaryWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaySummaryWidget.swift; sourceTree = "<group>"; };
 		4B4082A7B8C451751476645D /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		5534E4A87D5CF2AC1F2C6FC1 /* ReminderNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderNotifications.swift; sourceTree = "<group>"; };
+		55982390E31D469A8F0CBCFA /* CareTimerIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareTimerIntent.swift; sourceTree = "<group>"; };
 		593DB8C39B72B79B5901ECA0 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		61AF36E22AF8605B630AD0CA /* IosReminderHealthProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosReminderHealthProvider.swift; sourceTree = "<group>"; };
 		61E957F62A14779987E9B4C6 /* alert_pearl_pool.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = alert_pearl_pool.png; sourceTree = "<group>"; };
@@ -106,12 +114,14 @@
 		A78B0DC98CA60DC8EA873FAD /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		B076D2E26CFBD58C524622FD /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/Localizable.strings; sourceTree = "<group>"; };
 		B43EC0E08445403CA0A6D591 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		B77418C53C467BC65F25862F /* DaySnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaySnapshot.swift; sourceTree = "<group>"; };
 		BA9B466A249E65AA57D35624 /* alert_birch_bay_night.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = alert_birch_bay_night.png; sourceTree = "<group>"; };
 		C117AD187833E2513BD2F553 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C49B0B02429FBBC9F867DDE1 /* iosApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = iosApp.entitlements; sourceTree = "<group>"; };
 		C84477E9685EA721F60CDA0C /* IosScreenSecurity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IosScreenSecurity.swift; sourceTree = "<group>"; };
 		CB66A3C28A07F9D43107FB7A /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		CD9382158C5EBB6FA96D55F5 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		D66DD1E02F79638E40FD4A43 /* CareWidgetUpdates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareWidgetUpdates.swift; sourceTree = "<group>"; };
 		E24B05D37137D885C7DAB2F2 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		F69EEC03C8BBAC4E126A7C04 /* alert_felt_cove.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = alert_felt_cove.png; sourceTree = "<group>"; };
 		F6B1B5641A871C5EB7D00BCD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -185,6 +195,7 @@
 			isa = PBXGroup;
 			children = (
 				B43EC0E08445403CA0A6D591 /* AppDelegate.swift */,
+				D66DD1E02F79638E40FD4A43 /* CareWidgetUpdates.swift */,
 				29D3263698045DA87405A951 /* ContentView.swift */,
 				6F9D0751ED9BDB673A8CF09D /* FeedingLiveActivities.swift */,
 				7A1281FD7988A07F5CCC33C4 /* iOSApp.swift */,
@@ -226,6 +237,8 @@
 		D2B85A2D6790AF8AA1B1CBD4 /* FeedingActivityShared */ = {
 			isa = PBXGroup;
 			children = (
+				55982390E31D469A8F0CBCFA /* CareTimerIntent.swift */,
+				B77418C53C467BC65F25862F /* DaySnapshot.swift */,
 				20753F57ACB1819E5BD07439 /* FeedingActivityAttributes.swift */,
 			);
 			path = FeedingActivityShared;
@@ -235,6 +248,7 @@
 			isa = PBXGroup;
 			children = (
 				C5FC2A8D18653C320543FB5A /* Localizable.strings */,
+				475CC0ADA82162FB54D46AEA /* DaySummaryWidget.swift */,
 				323B8C5228F69E7DC6F07809 /* FeedingActivityWidget.swift */,
 				F6B1B5641A871C5EB7D00BCD /* Info.plist */,
 			);
@@ -459,8 +473,11 @@
 			files = (
 				C2D019E852C42D789EE5936E /* AlarmKitReminderBackend.swift in Sources */,
 				8FAFEC0B24682CF5BDDC53AD /* AppDelegate.swift in Sources */,
+				86A96D0D6E2893EF53ACFF8A /* CareTimerIntent.swift in Sources */,
+				46A87731EC3C96B0C8C05C8F /* CareWidgetUpdates.swift in Sources */,
 				554EC41F7859ABC375A9D3A4 /* ContentView.swift in Sources */,
 				C873A50B1D925AC272574118 /* CrashReporting.swift in Sources */,
+				6174B457FBD88BCC6FFF71A7 /* DaySnapshot.swift in Sources */,
 				3FEE14958B1939DF34DDF3E8 /* FeedingActivityAttributes.swift in Sources */,
 				4F2B7786559BC6B2469A5A1D /* FeedingLiveActivities.swift in Sources */,
 				76E68A165BBEA6775990CB18 /* IosReminderHealthProvider.swift in Sources */,
@@ -477,6 +494,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				63EDA3927FDEA205B77742D3 /* CareTimerIntent.swift in Sources */,
+				95B71DCF2390E7481085FB0F /* DaySnapshot.swift in Sources */,
+				FCEE8899B4D44670F95DE99F /* DaySummaryWidget.swift in Sources */,
 				3AEFBD637ACF4D9FCEACE841 /* FeedingActivityAttributes.swift in Sources */,
 				053C861F904BA616FC963608 /* FeedingActivityWidget.swift in Sources */,
 			);
@@ -590,6 +610,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Configuration/Widget.entitlements;
 				INFOPLIST_FILE = FeedingActivityWidget/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -687,6 +708,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.smellouk.littlebloom;
 				PRODUCT_NAME = LittleBloom;
 				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) LITTLEBLOOM_APP";
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
@@ -695,6 +717,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Configuration/Widget.entitlements;
 				INFOPLIST_FILE = FeedingActivityWidget/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -729,6 +752,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = io.github.smellouk.littlebloom;
 				PRODUCT_NAME = LittleBloom;
 				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) LITTLEBLOOM_APP";
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;

@@ -5,6 +5,8 @@ struct FeedingActivityAttributes: ActivityAttributes {
     let sessionID: String
 
     struct ContentState: Codable, Hashable, Sendable {
+        let babyID: String?
+        let sleeping: Bool?
         let babyName: String?
         let side: String?
         let paused: Bool

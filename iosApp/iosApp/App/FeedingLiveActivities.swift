@@ -16,17 +16,29 @@ final class FeedingLiveActivities {
         IosFeedingActivityBridge.shared.observe { [weak self] sessions in
             // The shared observer delivers complete snapshots on its MainScope.
             MainActor.assumeIsolated {
-                self?.desired = Dictionary(uniqueKeysWithValues: sessions.map { session in
-                    (session.sessionId, State(
-                        babyName: session.babyName, side: session.side, paused: session.paused,
-                        timerStart: Date(timeIntervalSince1970: Double(session.timerStartMillis) / 1000),
-                        accumulatedSeconds: Int(session.accumulatedMillis / 1000),
-                        artwork: session.artwork, accentRGB: Int(session.accentRgb)
-                    ))
-                })
+                self?.desired = Self.states(sessions)
                 self?.refresh()
             }
         }
+    }
+
+    private static func states(_ sessions: [IosFeedingActivityState]) -> [String: State] {
+        Dictionary(uniqueKeysWithValues: sessions.map { session in
+            (session.sessionId, State(
+                babyID: session.babyId, sleeping: session.sleeping, babyName: session.babyName,
+                side: session.side, paused: session.paused,
+                timerStart: Date(timeIntervalSince1970: Double(session.timerStartMillis) / 1000),
+                accumulatedSeconds: Int(session.accumulatedMillis / 1000),
+                artwork: session.artwork, accentRGB: Int(session.accentRgb)
+            ))
+        })
+    }
+
+    func updateAfterAction() async {
+        guard let sessions = try? await IosFeedingActivityBridge.shared.currentSessions() else { return }
+        let states = Self.states(sessions)
+        desired = states
+        await reconcile(states, fromIntent: true)
     }
 
     func refresh() {
@@ -42,7 +54,7 @@ final class FeedingLiveActivities {
         }
     }
 
-    private func reconcile(_ sessions: [String: State]) async {
+    private func reconcile(_ sessions: [String: State], fromIntent: Bool = false) async {
         requested.formIntersection(sessions.keys)
         var existing = Set<String>()
         for activity in Feed.activities {
@@ -56,7 +68,7 @@ final class FeedingLiveActivities {
                 await activity.update(ActivityContent(state: state, staleDate: nil))
             }
         }
-        guard UIApplication.shared.applicationState == .active,
+        guard fromIntent || UIApplication.shared.applicationState == .active,
               ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         for (id, state) in sessions where !requested.contains(id) {
             // A manual dismissal lasts for the rest of this session. A stopped session can be undone.

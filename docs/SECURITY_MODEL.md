@@ -28,6 +28,7 @@ server, the threat surface is the device, exported files, and crash reports.
 | T9 | Supply chain (malicious dependency) | Small dependency set; Renovate with review; Gradle dependency verification (`verification-metadata.xml`); foss build audited for Google classes |
 | T10 | Screenshots / screen recording by other apps | `FLAG_SECURE` optional setting (off by default; it also blocks the user's own screenshots) |
 | T11 | Baby’s name visible on the lock screen in reminder alerts | Settings → Privacy → “Show baby’s name on the lock screen” (default on to distinguish twins). Off: Android uses private notifications with a name-free public version (including ongoing feeds), and hides the full-screen alarm name until unlock; iOS omits the name from notification and AlarmKit titles. Changing the setting refreshes posted Android notifications and reschedules pending iOS alerts; baby ids/actions stay unchanged. |
+| T12 | Home Screen widget exposes data | The widget is added by the parent and shows today’s counts and running state; the name appears only with several babies. Android: rendered by the app, no copy written. iOS: AES-GCM snapshot in the App Group container, key in the Keychain, excluded from backup (ADR-0009) |
 
 Out of scope: a compromised OS, a malicious accessibility service, and someone who knows the device
 passcode.
@@ -39,6 +40,7 @@ passcode.
 | DB | SQLCipher 4 defaults (AES-256-CBC + HMAC-SHA512) with a random 256-bit raw key (`x'…'` form, so no passphrase KDF) | SQLCipher |
 | Attachments | AES-256-GCM, 64 KiB chunks, per-file random key wrapped by master key | cryptography-kotlin |
 | Backup | PBKDF2-HMAC-SHA256 → AES-256-GCM | cryptography-kotlin |
+| iOS widget snapshot | AES-256-GCM, random key used only for this file, `AfterFirstUnlockThisDeviceOnly` in the App Group Keychain access group | CryptoKit |
 | Key storage | Android Keystore (AES key wrapping master key) / iOS Keychain | platform |
 
 No custom crypto primitives. Changes to this table require an ADR.

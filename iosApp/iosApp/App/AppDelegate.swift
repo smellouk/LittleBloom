@@ -4,7 +4,7 @@ import UserNotifications
 
 /// Wires the Swift implementations of the Kotlin ports into Koin before the first Compose frame.
 final class AppDelegate: NSObject, UIApplicationDelegate {
-    private let feedingActivities = FeedingLiveActivities()
+    private let feedingActivities = CareWidgetUpdates.activities
     private let healthProvider = IosReminderHealthProvider()
     private let screenSecurity = IosScreenSecurity()
     private var systemTimeObserver: SystemTimeObserver?
@@ -35,7 +35,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             )
         )
         AppStartup.shared.run()
-        feedingActivities.start()
+        CareWidgetUpdates.start()
 
         let healthProvider = self.healthProvider
         systemTimeObserver = SystemTimeObserver {

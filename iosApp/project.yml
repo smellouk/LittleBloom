@@ -49,6 +49,7 @@ targets:
     settings:
       base:
         GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) SQLITE_HAS_CODEC=1"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) LITTLEBLOOM_APP"
         PRODUCT_NAME: LittleBloom
         PRODUCT_BUNDLE_IDENTIFIER: io.github.smellouk.littlebloom
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -116,3 +117,4 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES
+        CODE_SIGN_ENTITLEMENTS: Configuration/Widget.entitlements
