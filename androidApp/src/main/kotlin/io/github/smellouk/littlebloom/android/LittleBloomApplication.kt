@@ -18,5 +18,6 @@ class LittleBloomApplication : Application() {
         // reminder, and so their names follow a language change.
         koin.get<AndroidReminderNotifier>().ensureChannels()
         AppStartup.run()
+        DayWidgetUpdates.observe(this)
     }
 }

@@ -1,0 +1,10 @@
+<resources>
+    <string name="widget_title">Little Bloom · Heute</string>
+    <string name="widget_summary">Mahlzeiten: %1$d · Windeln: %2$d · Schlaf: %3$d Std. %4$d Min.</string>
+    <string name="widget_feeding_now">Stillen läuft</string>
+    <string name="widget_sleeping_now">Schläft gerade</string>
+    <string name="widget_left">Links stillen</string>
+    <string name="widget_right">Rechts stillen</string>
+    <string name="widget_sleep">Schlaf starten</string>
+    <string name="widget_empty">Öffne Little Bloom, um ein Baby hinzuzufügen.</string>
+</resources>

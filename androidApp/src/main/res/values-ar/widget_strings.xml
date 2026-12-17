@@ -1,0 +1,10 @@
+<resources>
+    <string name="widget_title">ليتل بلوم · اليوم</string>
+    <string name="widget_summary">الرضعات: %1$d · الحفاضات: %2$d · النوم: %3$d س %4$d د</string>
+    <string name="widget_feeding_now">رضاعة جارية</string>
+    <string name="widget_sleeping_now">نوم جارٍ</string>
+    <string name="widget_left">رضاعة يسار</string>
+    <string name="widget_right">رضاعة يمين</string>
+    <string name="widget_sleep">بدء النوم</string>
+    <string name="widget_empty">افتح التطبيق لإضافة طفل.</string>
+</resources>

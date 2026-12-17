@@ -1,0 +1,10 @@
+<resources>
+    <string name="widget_title">Little Bloom · Aujourd’hui</string>
+    <string name="widget_summary">Tétées : %1$d · Couches : %2$d · Sommeil : %3$d h %4$d min</string>
+    <string name="widget_feeding_now">Tétée en cours</string>
+    <string name="widget_sleeping_now">Sommeil en cours</string>
+    <string name="widget_left">Tétée gauche</string>
+    <string name="widget_right">Tétée droite</string>
+    <string name="widget_sleep">Démarrer le sommeil</string>
+    <string name="widget_empty">Ouvrez Little Bloom pour ajouter un bébé.</string>
+</resources>

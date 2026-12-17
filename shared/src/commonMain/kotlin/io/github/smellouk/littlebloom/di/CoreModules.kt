@@ -11,6 +11,7 @@ import io.github.smellouk.littlebloom.core.domain.legal.RequiredConsentsUseCase
 import io.github.smellouk.littlebloom.core.domain.reminder.ReminderActions
 import io.github.smellouk.littlebloom.core.domain.reminder.ReminderCoordinator
 import io.github.smellouk.littlebloom.core.domain.sleep.SleepSessionUseCases
+import io.github.smellouk.littlebloom.core.domain.summary.DayWidget
 import io.github.smellouk.littlebloom.core.domain.summary.ObserveDailySummary
 import io.github.smellouk.littlebloom.core.domain.summary.ObserveWeeklyOverview
 import io.github.smellouk.littlebloom.core.domain.whatsnew.WhatsNewUseCase
@@ -64,6 +65,7 @@ internal val domainModule =
         single { FeedingSessionUseCases(get(), get(), get()) }
         single { SleepSessionUseCases(get(), get(), get()) }
         factory { ObserveDailySummary(get(), get(), get(), get(), get(), get()) }
+        single { DayWidget(get(), get(), get(), get(), get()) }
         factory { ObserveWeeklyOverview(get(), get(), get(), get(), get(), get()) }
         factory { ObserveFeedingHistory(get(), get(), get()) }
         single { RequiredConsentsUseCase(BundledContentInfo.legalVersions, get(), get()) }

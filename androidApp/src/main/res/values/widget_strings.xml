@@ -1,0 +1,10 @@
+<resources>
+    <string name="widget_title">Little Bloom · Today</string>
+    <string name="widget_summary">Feeds: %1$d · Diapers: %2$d · Sleep: %3$d h %4$d min</string>
+    <string name="widget_feeding_now">Feeding now</string>
+    <string name="widget_sleeping_now">Sleeping now</string>
+    <string name="widget_left">Feed left</string>
+    <string name="widget_right">Feed right</string>
+    <string name="widget_sleep">Start sleep</string>
+    <string name="widget_empty">Open Little Bloom to add a baby.</string>
+</resources>
