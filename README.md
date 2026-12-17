@@ -46,10 +46,15 @@ When your baby has **laryngomalacia**, it can be hard to recall the details of a
   <img src="website/assets/home.webp" width="38%" alt="Home in the Otter Tide light theme with the baby's daily overview">
   <img src="website/assets/feeding.webp" width="38%" alt="Active feeding in dark mode with elapsed time and side-switch controls">
 </p>
+<p align="center">
+  <img src="website/assets/widget.webp" width="42%" alt="iPhone widget with today's feeds, diapers, sleep and last feed above Left, Right and Sleep buttons">
+  <img src="website/assets/notification.webp" width="36%" alt="Android notification with a running feeding timer and buttons to switch sides, pause and stop">
+</p>
 
 | When you want to… | What you can do |
 | --- | --- |
 | Remember the last feed | Time each side, pause and resume, or look up a past feed. Set a reminder for a fixed time or an interval. |
+| Start a timer without opening the app | Add the Home Screen widget on Android or iPhone and tap Left, Right or Sleep. Switch sides, pause or stop from the widget, the notification or the iPhone Lock Screen. |
 | See how the day went | Review sleep, wet and dirty diapers, and growth measurements for each baby. Each profile remembers its own theme. |
 | Prepare for an appointment | Save observations with photos, audio or video. Export a PDF or CSV to share with your care team. |
 | Learn about laryngomalacia | Browse clinic resources and family experiences with source-language labels. |
