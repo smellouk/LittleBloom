@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.core.designsystem.component
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -145,7 +146,10 @@ public fun LbPrimaryButton(
     }
 }
 
-/** Secondary action: tonal fill, full width, min 56 dp tall; the label wraps. */
+/**
+ * Secondary action: tonal fill, full width, min 56 dp tall; the label wraps. Pass a [border] on a
+ * coloured card, whose container can equal the tonal fill in the dark themes.
+ */
 @Composable
 public fun LbSecondaryButton(
     text: String,
@@ -153,13 +157,14 @@ public fun LbSecondaryButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     enabled: Boolean = true,
+    border: BorderStroke? = null,
 ) {
     FilledTonalButton(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().heightIn(min = LbSizes.primaryButtonHeight),
         enabled = enabled,
         shape = MaterialTheme.shapes.medium,
-        border = null,
+        border = border,
         colors =
             ButtonDefaults.filledTonalButtonColors(
                 containerColor =

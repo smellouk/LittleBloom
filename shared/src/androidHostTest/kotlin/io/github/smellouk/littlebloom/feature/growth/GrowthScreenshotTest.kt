@@ -138,6 +138,23 @@ class GrowthScreenshotTest : LbScreenshotTest() {
         }
 
     @Test
+    fun sleepPaused() =
+        captureThemed("sleep/sleep_paused", padding = 0) {
+            GrowthTabScreen(
+                GrowthTab.SLEEP,
+                {
+                },
+                GrowthFixtures.growthTypical,
+                {},
+                GrowthFixtures.sleepRunning.copy(
+                    paused = true,
+                ),
+                {},
+                GrowthFixtures.navigation,
+            )
+        }
+
+    @Test
     fun sleepIdle() =
         captureThemed("sleep/sleep_idle", padding = 0) {
             GrowthTabScreen(GrowthTab.SLEEP, {

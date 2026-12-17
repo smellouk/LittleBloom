@@ -49,7 +49,9 @@ data class SleepRow(
 data class SleepUiState(
     val loading: Boolean = true,
     val today: LocalDate = LocalDate(1970, 1, 1),
+    val paused: Boolean = false,
     val runningSince: LocalDateTime? = null,
+    val feedingRunning: Boolean = false,
     val runningElapsed: Duration = Duration.ZERO,
     /** Last 7 days ending today, oldest first; overlapping sessions are split by local day. */
     val week: List<SleepDayTotal> = emptyList(),
@@ -65,6 +67,8 @@ data class SleepUiState(
 
 sealed interface SleepAction {
     data object Start : SleepAction
+
+    data class SetPaused(val paused: Boolean) : SleepAction
 
     data object Stop : SleepAction
 
@@ -128,17 +132,24 @@ class SleepViewModel(
 
     val state: StateFlow<SleepUiState> =
         combine(
-            activeBaby.flatMapActive(null) { sessions.observeRunning(it) },
+            activeBaby.flatMapActive(null to false) { id ->
+                combine(sessions.observeRunning(id), sessions.observeFeeding(id)) { sleep, feeding ->
+                    sleep to
+                        feeding
+                }
+            },
             week,
             daySessions,
             lastDeleted,
             seconds,
-        ) { running, week, (day, list), deleted, _ ->
+        ) { (running, feeding), week, (day, list), deleted, _ ->
             val zone = timeZoneProvider.current()
             val now = clock.now()
             SleepUiState(
                 loading = false,
                 today = week.lastOrNull()?.date ?: clock.today(zone),
+                feedingRunning = feeding,
+                paused = running?.isPaused == true,
                 runningSince = running?.startedAt?.toLocalDateTime(zone),
                 runningElapsed = running?.duration(now) ?: Duration.ZERO,
                 week = week,
@@ -151,6 +162,12 @@ class SleepViewModel(
     fun onAction(action: SleepAction) {
         when (action) {
             SleepAction.Start -> viewModelScope.launch { activeBaby.activeBabyId()?.let { sessions.start(it) } }
+            is SleepAction.SetPaused ->
+                viewModelScope.launch {
+                    val id = activeBaby.activeBabyId() ?: return@launch
+                    val sleep = sessions.observeRunning(id).first() ?: return@launch
+                    sessions.setPaused(id, sleep.id, action.paused)
+                }
             SleepAction.Stop -> viewModelScope.launch { activeBaby.activeBabyId()?.let { sessions.stop(it) } }
             is SleepAction.SelectDay -> selected.value = action.date
             is SleepAction.Delete ->

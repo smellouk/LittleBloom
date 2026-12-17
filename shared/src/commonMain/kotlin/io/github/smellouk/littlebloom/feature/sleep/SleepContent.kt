@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.feature.sleep
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.LbDayHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbLoadingState
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
+import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSectionHeader
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTimelineRow
@@ -52,8 +54,11 @@ import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.c_delete
 import io.github.smellouk.littlebloom.resources.c_edit
 import io.github.smellouk.littlebloom.resources.c_more_options_for
+import io.github.smellouk.littlebloom.resources.feeding_pause
+import io.github.smellouk.littlebloom.resources.feeding_resume
 import io.github.smellouk.littlebloom.resources.sleep_bars_caption
 import io.github.smellouk.littlebloom.resources.sleep_day_total
+import io.github.smellouk.littlebloom.resources.sleep_during_feed
 import io.github.smellouk.littlebloom.resources.sleep_elapsed_hms
 import io.github.smellouk.littlebloom.resources.sleep_elapsed_ms
 import io.github.smellouk.littlebloom.resources.sleep_empty_day
@@ -64,6 +69,7 @@ import io.github.smellouk.littlebloom.resources.sleep_sleeping_now
 import io.github.smellouk.littlebloom.resources.sleep_start
 import io.github.smellouk.littlebloom.resources.sleep_stop
 import io.github.smellouk.littlebloom.resources.sleep_timer_description
+import io.github.smellouk.littlebloom.resources.sleep_timer_paused
 import io.github.smellouk.littlebloom.resources.sleep_today
 import io.github.smellouk.littlebloom.resources.sleep_today_running
 import io.github.smellouk.littlebloom.resources.sleep_week_bar_description
@@ -163,7 +169,12 @@ private fun SleepTimerCard(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (since != null) {
-                Text(stringResource(Res.string.sleep_sleeping_now), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(
+                        if (state.paused) Res.string.sleep_timer_paused else Res.string.sleep_sleeping_now,
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                )
                 // Units in words ("42 min 10 sec"), never a bare "42:10" that could mean hours.
                 val elapsed = elapsedWithUnits(state.runningElapsed)
                 Text(
@@ -179,6 +190,14 @@ private fun SleepTimerCard(
                     fill(stringResource(Res.string.sleep_running_since), formats.time(since.time)),
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                LbSecondaryButton(
+                    stringResource(if (state.paused) Res.string.feeding_resume else Res.string.feeding_pause),
+                    onClick = { onAction(SleepAction.SetPaused(!state.paused)) },
+                    icon = if (state.paused) LbIcons.Resume else LbIcons.Pause,
+                    enabled = !state.paused || !state.feedingRunning,
+                    border = BorderStroke(1.dp, role.onContainer),
+                    modifier = Modifier.testTag("sleep_pause_resume"),
+                )
                 LbPrimaryButton(
                     stringResource(Res.string.sleep_stop),
                     onClick = { onAction(SleepAction.Stop) },
@@ -190,8 +209,10 @@ private fun SleepTimerCard(
                     stringResource(Res.string.sleep_start),
                     onClick = { onAction(SleepAction.Start) },
                     icon = LbIcons.Sleep,
+                    enabled = !state.feedingRunning,
                     modifier = Modifier.testTag("sleep_start"),
                 )
+                if (state.feedingRunning) Text(stringResource(Res.string.sleep_during_feed))
             }
         }
     }

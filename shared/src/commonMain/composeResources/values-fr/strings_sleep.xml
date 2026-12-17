@@ -34,4 +34,5 @@
   <string name="sleep_today_running">Aujourd’hui, période en cours comprise : %1$s</string>
   <string name="sleep_elapsed_hms">%1$s h %2$s min %3$s s</string>
   <string name="sleep_elapsed_ms">%1$s min %2$s s</string>
+    <string name="sleep_timer_paused">Suivi du sommeil en pause</string>
 </resources>

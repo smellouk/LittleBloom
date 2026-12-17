@@ -43,9 +43,13 @@ class SleepHistoryViewModel(
             val now = clock.now()
             val totals = mutableMapOf<LocalDate, Duration>()
             all.forEach { sleep ->
-                splitByLocalDay(sleep.startedAt, sleep.endedAt ?: maxOf(now, sleep.startedAt), zone).forEach { slice ->
-                    totals[slice.date] = (totals[slice.date] ?: Duration.ZERO) + slice.duration
-                }
+                sleep
+                    .recordedIntervals(now)
+                    .flatMap { (start, end) ->
+                        splitByLocalDay(start, end, zone)
+                    }.forEach { slice ->
+                        totals[slice.date] = (totals[slice.date] ?: Duration.ZERO) + slice.duration
+                    }
             }
             val rows = all.map { it.toRow(zone, now) }.groupBy { it.start.date }
             val dates = (totals.keys + rows.keys).sortedDescending()

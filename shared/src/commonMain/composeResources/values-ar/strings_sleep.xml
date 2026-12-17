@@ -34,4 +34,5 @@
   <string name="sleep_today_running">اليوم، بما فيه فترة النوم الحالية: %1$s</string>
   <string name="sleep_elapsed_hms">%1$s س %2$s د %3$s ث</string>
   <string name="sleep_elapsed_ms">%1$s د %2$s ث</string>
+    <string name="sleep_timer_paused">مؤقّت النوم متوقف مؤقتًا</string>
 </resources>

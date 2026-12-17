@@ -69,6 +69,7 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.core.platform.PendingAppIntent
 import io.github.smellouk.littlebloom.feature.growth.common.FAB_CLEARANCE
 import io.github.smellouk.littlebloom.feature.growth.common.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.growth.common.InsetListContent
@@ -132,6 +133,13 @@ internal fun GrowthTabRoute(
     sleepViewModel: SleepViewModel = koinViewModel(),
 ) {
     var tab by rememberSaveable { mutableStateOf(GrowthTab.GROWTH) }
+    val openSleep by PendingAppIntent.openSleepTimer.collectAsStateWithLifecycle()
+    LaunchedEffect(openSleep) {
+        if (openSleep) {
+            tab = GrowthTab.SLEEP
+            PendingAppIntent.sleepTimerOpened()
+        }
+    }
     val growth by growthViewModel.state.collectAsStateWithLifecycle()
     val sleep by sleepViewModel.state.collectAsStateWithLifecycle()
     GrowthTabScreen(

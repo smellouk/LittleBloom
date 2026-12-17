@@ -34,4 +34,5 @@
     <string name="sleep_today_running">Heute, inklusive dieses Schlafs: %1$s</string>
     <string name="sleep_elapsed_hms">%1$s Std. %2$s Min. %3$s Sek.</string>
     <string name="sleep_elapsed_ms">%1$s Min. %2$s Sek.</string>
+    <string name="sleep_timer_paused">Schlaftimer pausiert</string>
 </resources>
