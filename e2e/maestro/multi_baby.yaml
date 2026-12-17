@@ -85,7 +85,11 @@ name: multi_baby
     id: "baby_switcher_item_2"
 - tapOn:
     id: "baby_switcher_item_2"
-- assertVisible: "Leo’s\\s+day"
+# Home keeps its scroll position.
+- scrollUntilVisible:
+    element:
+      text: 'Leo’s\s+day'
+    direction: UP
 # Baby 1's feed keeps running (tandem), shown with her name; baby 2 can start their own.
 - assertVisible: "Feeding · Mila · Left.*"
 - scrollUntilVisible:
