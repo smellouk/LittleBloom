@@ -9,7 +9,7 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 
 ## [Unreleased]
 
-## [1.1.0] - 2026-12-17
+## [1.1.0] - 2026-12-18
 
 - Return to an ongoing feeding from the timer bar. It hides in Settings and where the screen already shows the timer.
 - Tap Feeding on Home and choose left or right. Finish the current feeding before starting sleep for that baby. Starting a feeding ends and saves that baby's running sleep.

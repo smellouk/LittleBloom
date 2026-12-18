@@ -4,3 +4,4 @@ Lege in den Erinnerungen für jedes Baby eine tägliche Ruhezeit fest.
 Das Widget zeigt den heutigen Tag und den Timer. Starte, pausiere oder beende ihn mit einem Tipp.
 Pausiere oder beende Timer und wechsle die Seite in der Benachrichtigung.
 Kurze Animationen, abschaltbar in den Einstellungen.
+Hänge Fotos, Videos und Audiodateien vom Handy an. Ohne Kamera- oder Mikrofonberechtigung.
