@@ -610,9 +610,10 @@ Add observation (full screen, not a sheet — longer form, attachments):
 2. Category — labelled field "Category ▾" opening a sheet with the 8 PRD categories (radio rows,
    56 dp), required. "Noisy breathing" shows "Also called stridor" as supporting text.
 3. Date & time — compact pair, defaults now.
-4. Photos, videos and audio — `[Choose photo]` `[Choose video]` `[Choose audio]` open the system
-   pickers (no permission; the app doesn't use the camera or microphone, ADR-0010); rows with
-   remove (×, 48 dp).
+4. Photos, videos and audio — added rows with remove (×, 48 dp), then one row of three equal
+   tiles `Photo` `Video` `Audio` (icon bubble over a short label, min 72 dp; screen readers hear
+   "Choose photo" etc.). They open the system pickers (no permission; the app doesn't use the
+   camera or microphone, ADR-0010).
 5. Note — optional, collapsed behind "+ Add note" (shown open when the observation has one).
 6. `[Save]` sticky at bottom.
 

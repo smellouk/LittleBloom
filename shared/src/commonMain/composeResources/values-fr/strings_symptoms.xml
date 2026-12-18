@@ -30,7 +30,7 @@
   <string name="symptoms_choose_audio">Choisir un fichier audio</string>
   <string name="symptoms_encrypting">Enregistrement sécurisé de la pièce jointe…</string>
   <string name="symptoms_attachment_photo">Photo</string>
-  <string name="symptoms_attachment_audio">Enregistrement audio</string>
+  <string name="symptoms_attachment_audio">Audio</string>
   <string name="symptoms_attachment_video">Vidéo</string>
   <string name="symptoms_attachment_remove">Retirer la pièce jointe</string>
   <string name="symptoms_error_category">Choisissez une catégorie.</string>

@@ -1,12 +1,14 @@
 package io.github.smellouk.littlebloom.feature.symptoms
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -17,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -35,10 +36,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.smellouk.littlebloom.core.designsystem.component.LbConfirmDialog
@@ -47,6 +52,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottom
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
+import io.github.smellouk.littlebloom.core.designsystem.component.lbPressScale
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbRecordType
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
@@ -214,7 +220,6 @@ private val AttachmentKind.defaultExtension: String
             AttachmentKind.AUDIO -> "m4a"
         }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ObservationEditScreen(
     state: ObservationEditUiState,
@@ -341,19 +346,36 @@ internal fun ObservationEditScreen(
             state.attachmentProblem?.let { problem ->
                 ProblemNote(problem) { onAction(ObservationEditAction.DismissAttachmentProblem) }
             }
-            FlowRow(
+            // One row of equal tiles: short labels stay on one line even at 200 % font scale.
+            Row(
+                Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
-                verticalArrangement = Arrangement.spacedBy(LbSpacing.s2),
             ) {
                 val enabled = !state.attachmentBusy
-                AttachButton(stringResource(Res.string.symptoms_choose_photo), LbIcons.Photo, enabled, onChoosePhoto)
-                AttachButton(stringResource(Res.string.symptoms_choose_video), LbIcons.Video, enabled, onChooseVideo)
-                AttachButton(
-                    stringResource(Res.string.symptoms_choose_audio),
-                    LbIcons.Audio,
-                    enabled,
-                    onChooseAudio,
-                    Modifier.testTag("observation_choose_audio"),
+                val tile = Modifier.weight(1f).fillMaxHeight()
+                AttachTile(
+                    label = stringResource(Res.string.symptoms_attachment_photo),
+                    description = stringResource(Res.string.symptoms_choose_photo),
+                    icon = LbIcons.Photo,
+                    enabled = enabled,
+                    onClick = onChoosePhoto,
+                    modifier = tile,
+                )
+                AttachTile(
+                    label = stringResource(Res.string.symptoms_attachment_video),
+                    description = stringResource(Res.string.symptoms_choose_video),
+                    icon = LbIcons.Video,
+                    enabled = enabled,
+                    onClick = onChooseVideo,
+                    modifier = tile,
+                )
+                AttachTile(
+                    label = stringResource(Res.string.symptoms_attachment_audio),
+                    description = stringResource(Res.string.symptoms_choose_audio),
+                    icon = LbIcons.Audio,
+                    enabled = enabled,
+                    onClick = onChooseAudio,
+                    modifier = tile.testTag("observation_choose_audio"),
                 )
             }
             // The model keeps a separate optional note; it stays out of the way until asked for.
@@ -416,23 +438,50 @@ internal fun ErrorText(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
 }
 
+/** Icon over a short label; screen readers hear the full "Choose photo" [description]. */
 @Composable
-private fun AttachButton(
+private fun AttachTile(
     label: String,
+    description: String,
     icon: ImageVector,
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FilledTonalButton(
+    val interactions = remember { MutableInteractionSource() }
+    Surface(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.heightIn(min = LbSizes.minTouchTarget),
+        modifier =
+            modifier
+                .heightIn(min = LbSizes.quickActionTileMinHeight)
+                .lbPressScale(interactions)
+                .semantics { contentDescription = description },
+        interactionSource = interactions,
+        shape = MaterialTheme.shapes.large,
+        shadowElevation = LittleBloomTheme.cardElevation,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-        Text(label, modifier = Modifier.padding(start = LbSpacing.s2))
+        Column(
+            Modifier
+                .padding(horizontal = LbSpacing.s2, vertical = LbSpacing.s3)
+                .alpha(if (enabled) 1f else DISABLED_ALPHA),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(LbSpacing.s2, Alignment.CenterVertically),
+        ) {
+            LbIconBubble(LbRecordType.Symptom, icon = icon)
+            Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.clearAndSetSemantics {},
+            )
+        }
     }
 }
+
+private const val DISABLED_ALPHA = 0.38f
 
 internal val AttachmentKind.labelRes: StringResource
     get() =

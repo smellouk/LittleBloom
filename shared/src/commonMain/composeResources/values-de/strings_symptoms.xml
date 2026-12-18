@@ -32,7 +32,7 @@
     <string name="symptoms_choose_audio">Audio wählen</string>
     <string name="symptoms_encrypting">Anhang wird sicher gespeichert…</string>
     <string name="symptoms_attachment_photo">Foto</string>
-    <string name="symptoms_attachment_audio">Audioaufnahme</string>
+    <string name="symptoms_attachment_audio">Audio</string>
     <string name="symptoms_attachment_video">Video</string>
     <string name="symptoms_attachment_remove">Anhang entfernen</string>
     <string name="symptoms_error_category">Wähle eine Kategorie.</string>

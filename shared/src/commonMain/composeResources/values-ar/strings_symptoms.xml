@@ -30,7 +30,7 @@
   <string name="symptoms_choose_audio">اختيار ملف صوتي</string>
   <string name="symptoms_encrypting">جارٍ حفظ المرفق بأمان…</string>
   <string name="symptoms_attachment_photo">صورة</string>
-  <string name="symptoms_attachment_audio">تسجيل صوتي</string>
+  <string name="symptoms_attachment_audio">صوت</string>
   <string name="symptoms_attachment_video">فيديو</string>
   <string name="symptoms_attachment_remove">إزالة المرفق</string>
   <string name="symptoms_error_category">اختر فئة.</string>
