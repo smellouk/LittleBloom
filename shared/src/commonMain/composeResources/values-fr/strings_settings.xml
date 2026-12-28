@@ -43,4 +43,15 @@
   <string name="settings_keep_screen_on_supporting">Tant que Little Bloom est ouvert et qu’une tétée est chronométrée.</string>
   <string name="settings_animations">Animations</string>
   <string name="settings_animations_supporting">De courts mouvements quand quelque chose change, aussi dans le widget. Toujours désactivées si votre téléphone réduit les animations.</string>
+    <string name="units_title">Unités de mesure</string>
+    <string name="units_metric">Métriques</string>
+    <string name="units_us">Américaines</string>
+    <string name="units_metric_hint">Kilogrammes, centimètres et millilitres</string>
+    <string name="units_us_hint">Livres, pouces et onces liquides américaines</string>
+    <string name="units_lb">lb</string>
+    <string name="units_in">po</string>
+    <string name="units_birth_lb">Poids de naissance (lb)</string>
+    <string name="units_birth_in">Taille à la naissance (po)</string>
+    <string name="units_check">Vérifiez la valeur et l’unité.</string>
+    <string name="units_bottle_total">%1$s %2$s au biberon</string>
 </resources>

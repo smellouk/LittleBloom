@@ -8,6 +8,7 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.testing.FakeBabyRepository
 import io.github.smellouk.littlebloom.core.testing.FakeMeasurementRepository
@@ -102,14 +103,36 @@ class MeasurementEditViewModelTest : ViewModelTest() {
     private val clock = TestClock()
     private val repository = FakeMeasurementRepository()
 
-    private fun viewModel(id: RecordId? = null) =
+    private fun viewModel(id: RecordId? = null, system: MeasurementSystem = MeasurementSystem.METRIC) =
         MeasurementEditViewModel(
             id,
             activeBabyOf(),
             repository,
             clock,
             TestTimeZoneProvider(),
+            system,
         )
+
+    @Test
+    fun usUnits_saveAndReopen_withoutRoundingStoredValues() =
+        runTest(dispatcher) {
+            val vm = viewModel(system = MeasurementSystem.US)
+            advanceUntilIdle()
+            vm.onAction(MeasurementEditAction.SetWeight("8,5"))
+            vm.onAction(MeasurementEditAction.SetLength("20"))
+            vm.onAction(MeasurementEditAction.SetHead("14"))
+            vm.onAction(MeasurementEditAction.Save)
+            advanceUntilIdle()
+            val saved = repository.current.single()
+            assertThat(saved.weightGrams).isEqualTo(3856)
+            assertThat(saved.lengthMm).isEqualTo(508)
+            assertThat(saved.headCircumferenceMm).isEqualTo(356)
+            val edit = viewModel(saved.id, MeasurementSystem.US)
+            advanceUntilIdle()
+            edit.onAction(MeasurementEditAction.Save)
+            advanceUntilIdle()
+            assertThat(repository.current.single()).isEqualTo(saved)
+        }
 
     @Test
     fun save_parsesLocaleDecimals_intoGramsAndMillimetres() =

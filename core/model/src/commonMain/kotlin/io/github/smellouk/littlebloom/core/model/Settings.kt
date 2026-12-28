@@ -82,6 +82,7 @@ public data class AppSettings(
     /** Off removes all motion. The system's reduced-motion setting removes it too, whatever this says. */
     val animationsEnabled: Boolean = true,
     val careCountry: CareCountry = CareCountry.EU,
+    val measurementSystem: MeasurementSystem = MeasurementSystem.METRIC,
 ) {
     public fun themeFor(id: RecordId?): BabyTheme = babyThemes[id] ?: BabyTheme(visualDesign, themeMode)
 

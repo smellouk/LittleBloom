@@ -1,0 +1,1 @@
+Trage Flaschenmahlzeiten in ml oder US-Flüssigunzen ein und bearbeite sie im Verlauf. Die Tagesübersicht zeigt die Anzahl aller Mahlzeiten und die gesamte Flaschenmenge. Wähle auf der Willkommensseite unter dem Design metrische oder US-Einheiten. Du kannst die Auswahl später in den Einstellungen ändern.

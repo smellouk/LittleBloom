@@ -10,9 +10,13 @@ import io.github.smellouk.littlebloom.core.domain.feeding.FeedingSessionUseCases
 import io.github.smellouk.littlebloom.core.domain.repository.FeedingRepository
 import io.github.smellouk.littlebloom.core.domain.time.atTimeIn
 import io.github.smellouk.littlebloom.core.domain.time.today
+import io.github.smellouk.littlebloom.core.model.Bottle
+import io.github.smellouk.littlebloom.core.model.BottleUnit
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.Feeding
+import io.github.smellouk.littlebloom.core.model.MilkType
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.feature.growth.common.parseScaled
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,13 +32,17 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
-enum class FeedingEditError { FUTURE, DURATION, RUNNING, NOT_FOUND }
+enum class FeedingEditError { AMOUNT, FUTURE, DURATION, RUNNING, NOT_FOUND }
 
 data class FeedingEditUiState(
     val isNew: Boolean,
     val today: LocalDate,
     val date: LocalDate,
     val time: LocalTime,
+    val isBottle: Boolean = false,
+    val amount: String = "",
+    val unit: BottleUnit = BottleUnit.ML,
+    val milk: MilkType? = null,
     val leftMinutes: String = "0",
     val rightMinutes: String = "0",
     /** Explicit choice; null with [finishingSideChosen] = "Not sure". */
@@ -65,6 +73,12 @@ data class FeedingEditUiState(
 }
 
 sealed interface FeedingEditAction {
+    data class AmountChanged(val text: String) : FeedingEditAction
+
+    data class UnitChanged(val unit: BottleUnit) : FeedingEditAction
+
+    data class MilkChanged(val milk: MilkType) : FeedingEditAction
+
     data class DateChanged(
         val date: LocalDate,
     ) : FeedingEditAction
@@ -116,6 +130,8 @@ class FeedingEditViewModel(
     private val feedingRepository: FeedingRepository,
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
+    private val newBottle: Boolean = false,
+    private val defaultBottleUnit: BottleUnit = BottleUnit.ML,
 ) : ViewModel() {
     private var original: Feeding? = null
     private val _state = MutableStateFlow(initialState())
@@ -129,6 +145,9 @@ class FeedingEditViewModel(
 
     fun onAction(action: FeedingEditAction) {
         when (action) {
+            is FeedingEditAction.AmountChanged -> edit { copy(amount = action.text) }
+            is FeedingEditAction.UnitChanged -> edit { copy(unit = action.unit) }
+            is FeedingEditAction.MilkChanged -> edit { copy(milk = action.milk.takeUnless { it == milk }) }
             is FeedingEditAction.DateChanged -> edit { copy(date = action.date) }
             is FeedingEditAction.TimeChanged -> edit { copy(time = action.time) }
             is FeedingEditAction.LeftChanged -> edit { copy(leftMinutes = action.text.digitsOnly()) }
@@ -175,6 +194,15 @@ class FeedingEditViewModel(
             _state.value =
                 FeedingEditUiState(
                     isNew = false,
+                    isBottle = feeding.bottle != null,
+                    amount =
+                        feeding.bottle
+                            ?.amount
+                            ?.toString()
+                            ?.removeSuffix(".0")
+                            .orEmpty(),
+                    unit = feeding.bottle?.unit ?: BottleUnit.ML,
+                    milk = feeding.bottle?.milk,
                     today = clock.today(timeZone),
                     date = start.date,
                     time = start.time,
@@ -201,6 +229,7 @@ class FeedingEditViewModel(
         viewModelScope.launch {
             val result =
                 when {
+                    current.isBottle -> saveBottle(current)
                     current.isNew -> addManual(current, left!!.minutes, right!!.minutes)
                     else -> saveExisting(current, left, right)
                 }
@@ -210,6 +239,22 @@ class FeedingEditViewModel(
                 null -> _state.update { it.copy(errors = setOf(FeedingEditError.NOT_FOUND), saving = false) }
             }
         }
+    }
+
+    private suspend fun saveBottle(current: FeedingEditUiState): SaveResult<Feeding>? {
+        val amount = parseScaled(current.amount, 2)?.div(100.0)
+        if (amount == null || amount <= 0.0) {
+            return SaveResult.Invalid(setOf(ValidationError.INVALID_BOTTLE_AMOUNT))
+        }
+        val bottle = Bottle(amount, current.unit, current.milk)
+        val start = current.date.atTimeIn(current.time, timeZoneProvider.current())
+        if (current.isNew) {
+            return feedingSession.addBottle(activeBaby.activeBabyId() ?: return null, start, bottle, current.note)
+        }
+        val existing = original ?: return null
+        return feedingSession.edit(
+            existing.copy(startedAt = start, endedAt = start, bottle = bottle, note = current.note),
+        )
     }
 
     private suspend fun addManual(
@@ -271,6 +316,8 @@ class FeedingEditViewModel(
         val now = clock.now().toLocalDateTime(timeZone)
         return FeedingEditUiState(
             isNew = id == null,
+            isBottle = newBottle,
+            unit = defaultBottleUnit,
             today = now.date,
             date = now.date,
             time = LocalTime(now.hour, now.minute),
@@ -294,6 +341,7 @@ private fun Set<ValidationError>.toUi(): Set<FeedingEditError> =
             ValidationError.NEGATIVE_DURATION, ValidationError.END_BEFORE_START, ValidationError.END_NOT_AFTER_START ->
                 FeedingEditError.DURATION
             ValidationError.ANOTHER_SESSION_RUNNING -> FeedingEditError.RUNNING
+            ValidationError.INVALID_BOTTLE_AMOUNT -> FeedingEditError.AMOUNT
             ValidationError.NOT_FOUND -> FeedingEditError.NOT_FOUND
             else -> null
         }

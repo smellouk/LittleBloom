@@ -1,6 +1,7 @@
 package io.github.smellouk.littlebloom.di
 
 import io.github.smellouk.littlebloom.core.domain.platform.ScreenSecurity
+import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.model.LegalDocument
 import io.github.smellouk.littlebloom.feature.about.AboutLegalViewModel
 import io.github.smellouk.littlebloom.feature.about.BundledAsset
@@ -52,7 +53,16 @@ internal val featureAModule: Module =
         factory<ReminderSummarySource> { ReminderStatusSummarySource(get()) }
         viewModel { SettingsViewModel(get(), get(), get(), screenSecurity(), get(), get(), get()) }
         viewModel { (target: BabyProfileTarget) ->
-            BabyProfileViewModel(target, get(), get(), get(), get(), get(), get())
+            BabyProfileViewModel(
+                target,
+                get(),
+                get(),
+                get(),
+                get(),
+                get(),
+                get(),
+                get<SettingsRepository>().observeSettings().value.measurementSystem,
+            )
         }
         viewModelOf(::BabiesViewModel)
         viewModelOf(::AboutLegalViewModel)

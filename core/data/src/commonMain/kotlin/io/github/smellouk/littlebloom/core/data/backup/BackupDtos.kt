@@ -10,9 +10,12 @@ import io.github.smellouk.littlebloom.core.data.db.Reminder_plan
 import io.github.smellouk.littlebloom.core.data.db.Sleep
 import io.github.smellouk.littlebloom.core.data.db.decodeFixedTimes
 import io.github.smellouk.littlebloom.core.model.AttachmentKind
+import io.github.smellouk.littlebloom.core.model.Bottle
+import io.github.smellouk.littlebloom.core.model.BottleUnit
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.DiaperKind
 import io.github.smellouk.littlebloom.core.model.IntervalAnchor
+import io.github.smellouk.littlebloom.core.model.MilkType
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.QuietHours
 import kotlinx.datetime.LocalDate
@@ -31,7 +34,7 @@ import kotlinx.serialization.Serializable
  *     restore by [BackupData.migrated]: everything goes to its single baby.
  */
 
-internal const val DATA_VERSION: Int = 2
+internal const val DATA_VERSION: Int = 3
 
 @Serializable
 internal data class BackupManifest(
@@ -64,6 +67,7 @@ internal data class BackupData(
      */
     fun migrated(): BackupData {
         if (dataVersion >= DATA_VERSION) return this
+        if (dataVersion == 2) return copy(dataVersion = DATA_VERSION)
         val owner = babies.maxWithOrNull(compareBy<BabyDto>({ it.updatedAt }, { it.createdAt }))?.id
         if (owner == null) {
             val hasRecords =
@@ -119,6 +123,22 @@ internal data class BackupData(
         observations.forEach { owned(it.babyId) }
         feedings.forEach {
             unique(it.id)
+            if (it.bottleAmount != null) {
+                Bottle(
+                    it.bottleAmount,
+                    BottleUnit.valueOf(requireNotNull(it.bottleUnit)),
+                    it.milkType?.let(MilkType::valueOf),
+                )
+                require(
+                    it.endedAt == it.startedAt &&
+                        it.activeSide == null &&
+                        it.activeSideStartedAt == null &&
+                        it.leftSeconds == 0L &&
+                        it.rightSeconds == 0L,
+                )
+            } else {
+                require(it.bottleUnit == null && it.milkType == null)
+            }
             require(it.leftSeconds >= 0 && it.rightSeconds >= 0)
             it.activeSide?.let { s -> BreastSide.valueOf(s) }
         }
@@ -188,6 +208,9 @@ internal data class FeedingDto(
     val babyId: String = "",
     val startedAt: Long,
     val endedAt: Long? = null,
+    val bottleAmount: Double? = null,
+    val bottleUnit: String? = null,
+    val milkType: String? = null,
     val leftSeconds: Long,
     val rightSeconds: Long,
     val activeSide: String? = null,
@@ -311,6 +334,9 @@ internal fun Feeding.toDto() =
         babyId = baby_id,
         startedAt = started_at,
         endedAt = ended_at,
+        bottleAmount = bottle_amount,
+        bottleUnit = bottle_unit,
+        milkType = milk_type,
         leftSeconds = left_sec,
         rightSeconds = right_sec,
         activeSide = active_side,
@@ -325,6 +351,9 @@ internal fun FeedingDto.toRow() =
         id = id,
         started_at = startedAt,
         ended_at = endedAt,
+        bottle_amount = bottleAmount,
+        bottle_unit = bottleUnit,
+        milk_type = milkType,
         left_sec = leftSeconds,
         right_sec = rightSeconds,
         active_side = activeSide,

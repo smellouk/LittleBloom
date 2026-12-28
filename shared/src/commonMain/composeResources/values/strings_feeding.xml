@@ -138,4 +138,16 @@
         <item quantity="one">%1$d second</item>
         <item quantity="other">%1$d seconds</item>
     </plurals>
+    <string name="bottle_log">Log a bottle</string>
+    <string name="bottle_edit">Edit bottle feed</string>
+    <string name="bottle_amount">Amount drunk</string>
+    <string name="bottle_ml">mL</string>
+    <string name="bottle_oz">US fl oz</string>
+    <string name="bottle_milk">Milk type (optional)</string>
+    <string name="bottle_formula">Formula</string>
+    <string name="bottle_expressed">Expressed breast milk</string>
+    <string name="bottle_mixed">Mixed</string>
+    <string name="bottle_name">Bottle</string>
+    <string name="bottle_error">Enter an amount greater than zero, with up to two decimal places.</string>
+    <string name="bottle_total">%1$s mL by bottle</string>
 </resources>

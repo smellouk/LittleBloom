@@ -43,4 +43,15 @@
   <string name="settings_keep_screen_on_supporting">عندما يكون Little Bloom مفتوحًا ومؤقّت الرضعة يعمل.</string>
   <string name="settings_animations">الحركات</string>
   <string name="settings_animations_supporting">حركات قصيرة عند تغيّر شيء ما، وفي الأداة أيضًا. تتوقف دائمًا عندما يكون تقليل الحركة مفعّلًا في هاتفك.</string>
+    <string name="units_title">وحدات القياس</string>
+    <string name="units_metric">مترية</string>
+    <string name="units_us">أمريكية</string>
+    <string name="units_metric_hint">كيلوغرامات وسنتيمترات وملليلترات</string>
+    <string name="units_us_hint">أرطال وبوصات وأونصات سائلة أمريكية</string>
+    <string name="units_lb">رطل</string>
+    <string name="units_in">بوصة</string>
+    <string name="units_birth_lb">وزن الولادة (رطل)</string>
+    <string name="units_birth_in">الطول عند الولادة (بوصة)</string>
+    <string name="units_check">تحقق من القيمة والوحدة.</string>
+    <string name="units_bottle_total">%1$s %2$s بالزجاجة</string>
 </resources>

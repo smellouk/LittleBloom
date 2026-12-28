@@ -1,6 +1,10 @@
 package io.github.smellouk.littlebloom.core.domain.feeding
 
+import io.github.smellouk.littlebloom.core.model.Bottle
+import io.github.smellouk.littlebloom.core.model.BottleUnit
 import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.core.model.Feeding
+import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.testing.FakeFeedingRepository
 import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.TestClock
@@ -90,6 +94,23 @@ class FeedingHistoryTest {
         val history = FeedingHistory.build(all, berlin, now, to = LocalDate(2026, 5, 9))
 
         assertEquals(BreastSide.LEFT, history.suggestedNextSide)
+    }
+
+    @Test
+    fun build_bottleAfterBreastfeed_keepsSuggestedSide() {
+        val bottle =
+            Feeding(RecordId("bottle"), FixtureBabyId, now, endedAt = now, bottle = Bottle(90.0, BottleUnit.ML))
+        val history = FeedingHistory.build(all + bottle, berlin, now)
+        assertEquals(BreastSide.LEFT, history.suggestedNextSide)
+        assertEquals(
+            bottle,
+            history.days
+                .first()
+                .entries
+                .first()
+                .feeding,
+        )
+        assertEquals(now, history.stats.lastFeedingAt)
     }
 
     @Test

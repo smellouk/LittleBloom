@@ -1,6 +1,8 @@
 package io.github.smellouk.littlebloom.core.domain.summary
 
 import app.cash.turbine.test
+import io.github.smellouk.littlebloom.core.model.Bottle
+import io.github.smellouk.littlebloom.core.model.BottleUnit
 import io.github.smellouk.littlebloom.core.model.DiaperKind
 import io.github.smellouk.littlebloom.core.testing.FakeDiaperRepository
 import io.github.smellouk.littlebloom.core.testing.FakeFeedingRepository
@@ -66,6 +68,23 @@ class DailySummaryTest {
             aMeasurement(at = berlin("2026-05-10T10:00"), weightGrams = null, lengthMm = 540),
             aMeasurement(at = berlin("2026-05-11T08:00"), weightGrams = 4_300),
         )
+
+    @Test
+    fun mixedFeedings_combineVolume_andAverageTimedFeedsOnly() {
+        val breast = feedings[1]
+        val bottle =
+            aFeeding(startedAt = now).copy(
+                endedAt = now,
+                leftDuration = Duration.ZERO,
+                rightDuration = Duration.ZERO,
+                bottle = Bottle(2.0, BottleUnit.US_FL_OZ),
+            )
+        val stats = FeedingStats.of(listOf(breast, bottle), now)
+        assertEquals(2, stats.count)
+        assertEquals(59.147059125, stats.bottleMl, 0.000001)
+        assertEquals(breast.leftDuration + breast.rightDuration, stats.averageDuration)
+        assertNull(FeedingStats.of(listOf(bottle), now).averageDuration)
+    }
 
     @Test
     fun compute_fullDay_countsOnlyThatDay() {

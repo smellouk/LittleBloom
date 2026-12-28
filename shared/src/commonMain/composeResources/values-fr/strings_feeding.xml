@@ -129,4 +129,16 @@
     <item quantity="one">%1$d seconde</item>
     <item quantity="other">%1$d secondes</item>
   </plurals>
+    <string name="bottle_log">Enregistrer un biberon</string>
+    <string name="bottle_edit">Modifier le biberon</string>
+    <string name="bottle_amount">Quantité bue</string>
+    <string name="bottle_ml">mL</string>
+    <string name="bottle_oz">oz liq. US</string>
+    <string name="bottle_milk">Type de lait (facultatif)</string>
+    <string name="bottle_formula">Lait infantile</string>
+    <string name="bottle_expressed">Lait maternel tiré</string>
+    <string name="bottle_mixed">Mélange</string>
+    <string name="bottle_name">Biberon</string>
+    <string name="bottle_error">Saisissez une quantité supérieure à zéro avec deux décimales au maximum.</string>
+    <string name="bottle_total">%1$s mL au biberon</string>
 </resources>

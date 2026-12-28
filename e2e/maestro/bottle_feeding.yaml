@@ -1,0 +1,21 @@
+appId: io.github.smellouk.littlebloom.debug
+name: bottle_feeding
+---
+- runFlow: subflows/fresh_onboarded.yaml
+- scrollUntilVisible:
+    element: { id: "home_start_feeding" }
+- tapOn: { id: "home_start_feeding" }
+- tapOn: { id: "feeding_log_bottle" }
+- tapOn: { id: "feeding_bottle_amount" }
+- inputText: "90"
+- hideKeyboard
+- tapOn: "Formula"
+- tapOn: { id: "feeding_edit_save" }
+- assertVisible: ".*Bottle · 90 mL · Formula.*"
+- tapOn: { id: "home_feeding_card" }
+- tapOn: { id: "feeding_bottle_amount" }
+- eraseText: 2
+- inputText: "95"
+- hideKeyboard
+- tapOn: { id: "feeding_edit_save" }
+- assertVisible: ".*Bottle · 95 mL · Formula.*"

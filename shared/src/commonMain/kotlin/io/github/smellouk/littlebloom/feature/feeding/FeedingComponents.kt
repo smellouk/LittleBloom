@@ -119,10 +119,12 @@ internal fun AdaptivePair(
 internal fun FeedingStartBar(
     lastFinishedSide: BreastSide?,
     onStart: (BreastSide) -> Unit,
+    onBottle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LbPinnedBottomBar(modifier) {
         FeedingStartRow(lastFinishedSide, onStart)
+        BottleButton(onBottle)
     }
 }
 
@@ -159,6 +161,7 @@ internal fun FeedingSummaryCard(
     suggestedSide: BreastSide?,
     modifier: Modifier = Modifier,
     lastAtText: String? = lastAt?.let(::timeText),
+    bottleMl: Double = 0.0,
 ) {
     Surface(
         modifier.fillMaxWidth(),
@@ -180,6 +183,7 @@ internal fun FeedingSummaryCard(
                 )
                 SummaryValue(stringResource(Res.string.feeding_summary_last), lastAtText ?: "—")
             }
+            if (bottleMl > 0) Text(bottleTotalText(bottleMl), style = MaterialTheme.typography.bodyLarge)
             if (suggestedSide != null) {
                 Column(Modifier.semantics(mergeDescendants = true) {}) {
                     Text(

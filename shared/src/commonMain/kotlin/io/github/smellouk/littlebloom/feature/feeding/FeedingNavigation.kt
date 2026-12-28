@@ -52,7 +52,7 @@ fun NavGraphBuilder.feedingGraph(navController: NavController) {
     composable<FeedingRoute> { FeedingDestination(navController) }
     composable<FeedingHistoryRoute> { entry -> FeedingHistoryDestination(navController, entry) }
     composable<FeedingEditRoute> { entry ->
-        FeedingEditDestination(navController, entry.toRoute<FeedingEditRoute>().id)
+        FeedingEditDestination(navController, entry.toRoute<FeedingEditRoute>())
     }
     composable<ReminderSettingsRoute> { ReminderSettingsDestination(navController) }
 }
@@ -78,6 +78,7 @@ private fun FeedingDestination(navController: NavController) {
                 FeedingAction.AddWeight -> navController.navigate(MeasurementEditRoute())
                 FeedingAction.AddObservation -> navController.navigate(ObservationEditRoute())
                 FeedingAction.OpenHistory -> navController.navigate(FeedingHistoryRoute)
+                FeedingAction.LogBottle -> navController.navigate(FeedingEditRoute(bottle = true))
                 FeedingAction.AddPastFeeding -> navController.navigate(FeedingEditRoute())
                 FeedingAction.OpenReminderSettings -> navController.navigate(ReminderSettingsRoute)
                 FeedingAction.OpenEmergency -> navController.navigate(EmergencyRoute)
@@ -123,9 +124,10 @@ private fun FeedingHistoryDestination(
 @Composable
 private fun FeedingEditDestination(
     navController: NavController,
-    id: String?,
+    route: FeedingEditRoute,
 ) {
-    val viewModel = koinViewModel<FeedingEditViewModel>(key = "feeding-edit-$id") { parametersOf(id) }
+    val id = route.id
+    val viewModel = koinViewModel<FeedingEditViewModel> { parametersOf(id, route.bottle) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) {
         viewModel.events.collect { navController.popBackStack() }

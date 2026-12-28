@@ -109,7 +109,11 @@ private fun HomeDestination(navController: NavController) {
     if (showFeedingSheet) {
         FeedingStartSheet(
             babyName = diaperState.babyName,
-            lastFinishedSide = state.lastFeeding?.finishingSide,
+            lastFinishedSide = state.lastBreastSide,
+            onBottle = {
+                showFeedingSheet = false
+                navController.navigate(FeedingEditRoute(bottle = true))
+            },
             onStart = { side ->
                 showFeedingSheet = false
                 timer.onAction(FeedingAction.Start(side))

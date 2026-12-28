@@ -1,6 +1,9 @@
 package io.github.smellouk.littlebloom.feature.growth
 
 import androidx.compose.runtime.Composable
+import io.github.smellouk.littlebloom.LocalMeasurementSystem
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
+import io.github.smellouk.littlebloom.core.model.UsMeasure
 import io.github.smellouk.littlebloom.feature.growth.common.LbFormats
 import io.github.smellouk.littlebloom.feature.growth.common.fill
 import io.github.smellouk.littlebloom.resources.Res
@@ -10,6 +13,8 @@ import io.github.smellouk.littlebloom.resources.growth_row_weight
 import io.github.smellouk.littlebloom.resources.growth_unit_cm
 import io.github.smellouk.littlebloom.resources.growth_unit_g
 import io.github.smellouk.littlebloom.resources.growth_unit_kg
+import io.github.smellouk.littlebloom.resources.units_in
+import io.github.smellouk.littlebloom.resources.units_lb
 import org.jetbrains.compose.resources.stringResource
 
 /** Unit labels for one composition. */
@@ -21,11 +26,17 @@ internal data class GrowthUnits(
     val weightRow: String,
     val lengthRow: String,
     val headRow: String,
+    val us: Boolean = false,
+    val lb: String = "",
+    val inch: String = "",
 )
 
 @Composable
 internal fun rememberGrowthUnits(): GrowthUnits =
     GrowthUnits(
+        us = LocalMeasurementSystem.current == MeasurementSystem.US,
+        lb = stringResource(Res.string.units_lb),
+        inch = stringResource(Res.string.units_in),
         kg = stringResource(Res.string.growth_unit_kg),
         g = stringResource(Res.string.growth_unit_g),
         cm = stringResource(Res.string.growth_unit_cm),
@@ -38,16 +49,34 @@ internal fun rememberGrowthUnits(): GrowthUnits =
 internal fun LbFormats.weight(
     grams: Int,
     units: GrowthUnits,
-): String = "${decimal(grams, 3, 2)} ${units.kg}"
+): String =
+    if (units.us) {
+        "${decimal(
+            UsMeasure.POUND.thousandths(grams),
+            3,
+            2,
+        )} ${units.lb}"
+    } else {
+        "${decimal(grams, 3, 2)} ${units.kg}"
+    }
 
 /** "54 cm" or "54,5 cm". */
 internal fun LbFormats.length(
     mm: Int,
     units: GrowthUnits,
-): String = "${decimal(mm, 1, if (mm % 10 == 0) 0 else 1)} ${units.cm}"
+): String =
+    if (units.us) {
+        "${decimal(
+            UsMeasure.INCH.thousandths(mm),
+            3,
+            2,
+        )} ${units.inch}"
+    } else {
+        "${decimal(mm, 1, if (mm % 10 == 0) 0 else 1)} ${units.cm}"
+    }
 
 /** "+160 g" / "−40 g" — a plain difference, no colour, no judgement. */
-internal fun weightDifference(
+internal fun LbFormats.weightDifference(
     grams: Int,
     units: GrowthUnits,
 ): String {
@@ -57,6 +86,7 @@ internal fun weightDifference(
             grams < 0 -> "−"
             else -> "±"
         }
+    if (units.us) return sign + weight(kotlin.math.abs(grams), units)
     return "$sign${kotlin.math.abs(grams)} ${units.g}"
 }
 

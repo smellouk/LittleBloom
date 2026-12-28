@@ -19,6 +19,7 @@ public data class FeedingStats(
     val averageDuration: Duration?,
     /** Start of the most recent session. */
     val lastFeedingAt: Instant?,
+    val bottleMl: Double = 0.0,
 ) {
     public companion object {
         public val Empty: FeedingStats = FeedingStats(0, Duration.ZERO, null, null)
@@ -32,7 +33,8 @@ public data class FeedingStats(
             return FeedingStats(
                 count = feedings.size,
                 totalDuration = total,
-                averageDuration = total / feedings.size,
+                averageDuration = feedings.count { it.bottle == null }.takeIf { it > 0 }?.let { total / it },
+                bottleMl = feedings.sumOf { it.bottle?.milliliters ?: 0.0 },
                 lastFeedingAt = feedings.maxOf { it.startedAt },
             )
         }
@@ -57,6 +59,7 @@ public data class DailySummary(
     val sleepDuration: Duration,
     /** Latest measurement with a weight taken before the end of the day. */
     val latestWeight: Measurement?,
+    val bottleMl: Double = 0.0,
 ) {
     public companion object {
         /**
@@ -83,6 +86,7 @@ public data class DailySummary(
             return DailySummary(
                 date = date,
                 feedingCount = stats.count,
+                bottleMl = stats.bottleMl,
                 totalFeedingDuration = stats.totalDuration,
                 averageFeedingDuration = stats.averageDuration,
                 lastFeedingAt = stats.lastFeedingAt,

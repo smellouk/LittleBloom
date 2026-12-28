@@ -6,8 +6,10 @@ import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.Diaper
 import io.github.smellouk.littlebloom.core.model.Feeding
 import io.github.smellouk.littlebloom.core.model.Measurement
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
 import io.github.smellouk.littlebloom.core.model.Observation
 import io.github.smellouk.littlebloom.core.model.Sleep
+import io.github.smellouk.littlebloom.core.model.UsMeasure
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -50,20 +52,36 @@ internal class ReportTableBuilder(
 
     private fun feedings(items: List<Feeding>) =
         with(strings) {
+            val hasBottles = items.any { it.bottle != null }
             ReportTable(
                 sectionFeeding,
-                listOf(columnDate, columnStart, columnEnd, columnLeft, columnRight, columnTotal, columnNote),
+                listOf(columnDate, columnStart, columnEnd, columnLeft, columnRight, columnTotal, columnNote) +
+                    listOfNotNull(bottleLabel.takeIf { hasBottles }),
                 items.map {
                     val start = local(it.startedAt)
+                    val bottle = it.bottle
                     listOf(
                         date(start),
                         time(start),
-                        endLabel(start, it.endedAt),
-                        duration(it.durationOn(BreastSide.LEFT, now)),
-                        duration(it.durationOn(BreastSide.RIGHT, now)),
-                        duration(it.recordedDuration(now)),
+                        if (bottle == null) endLabel(start, it.endedAt) else "",
+                        if (bottle == null) duration(it.durationOn(BreastSide.LEFT, now)) else "",
+                        if (bottle == null) duration(it.durationOn(BreastSide.RIGHT, now)) else "",
+                        if (bottle == null) duration(it.recordedDuration(now)) else "",
                         it.note.orEmpty(),
-                    )
+                    ) +
+                        if (hasBottles) {
+                            listOf(
+                                bottle
+                                    ?.let { b ->
+                                        listOfNotNull(
+                                            "${b.amount.toString().removeSuffix(".0")} ${bottleUnits.getValue(b.unit)}",
+                                            milkTypes[b.milk],
+                                        ).joinToString(" · ")
+                                    }.orEmpty(),
+                            )
+                        } else {
+                            emptyList()
+                        }
                 },
             )
         }
@@ -98,6 +116,16 @@ internal class ReportTableBuilder(
             )
         }
 
+    private fun exportValue(value: Int?, unit: UsMeasure): String =
+        value
+            ?.let {
+                if (strings.measurementSystem == MeasurementSystem.US) {
+                    (unit.thousandths(it) / 1000.0).toString().removeSuffix(".0")
+                } else {
+                    it.toString()
+                }
+            }.orEmpty()
+
     private fun growth(items: List<Measurement>) =
         with(strings) {
             ReportTable(
@@ -115,9 +143,9 @@ internal class ReportTableBuilder(
                     listOf(
                         date(at),
                         time(at),
-                        it.weightGrams?.toString().orEmpty(),
-                        it.lengthMm?.toString().orEmpty(),
-                        it.headCircumferenceMm?.toString().orEmpty(),
+                        exportValue(it.weightGrams, UsMeasure.POUND),
+                        exportValue(it.lengthMm, UsMeasure.INCH),
+                        exportValue(it.headCircumferenceMm, UsMeasure.INCH),
                         it.note.orEmpty(),
                     )
                 },

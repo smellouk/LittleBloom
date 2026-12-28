@@ -88,7 +88,9 @@ fun FeedingScreen(
         },
         bottomBar = {
             if (running == null) {
-                FeedingStartBar(state.suggestedSide?.opposite, onStart = { onAction(FeedingAction.Start(it)) })
+                FeedingStartBar(state.suggestedSide?.opposite, onStart = {
+                    onAction(FeedingAction.Start(it))
+                }, onBottle = { onAction(FeedingAction.LogBottle) })
             }
         },
         snackbarHost = { LbSnackbarHost(snackbarHostState) },
@@ -277,6 +279,7 @@ private fun IdleContent(
             title = stringResource(Res.string.feeding_summary_today),
             modifier = Modifier.testTag("feeding_summary"),
             count = state.summary.count,
+            bottleMl = state.summary.bottleMl,
             total = state.summary.total,
             average = state.summary.average,
             lastAt = state.summary.lastAt,

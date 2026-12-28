@@ -5,6 +5,7 @@ import com.russhwolf.settings.MapSettings
 import io.github.smellouk.littlebloom.core.data.TestDispatchers
 import io.github.smellouk.littlebloom.core.model.AppSettings
 import io.github.smellouk.littlebloom.core.model.BabyTheme
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.StartPage
@@ -64,6 +65,7 @@ class SettingsRepositoryImplTest {
                     showBabyNameOnLockScreen = false,
                     keepScreenOnWhileFeeding = true,
                     animationsEnabled = false,
+                    measurementSystem = MeasurementSystem.US,
                     firstUseAt = Instant.parse("2026-01-01T08:00:00Z"),
                     backupTipDismissed = true,
                     startPage = StartPage.FEEDING,

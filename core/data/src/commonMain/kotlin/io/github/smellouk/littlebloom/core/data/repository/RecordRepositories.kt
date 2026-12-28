@@ -163,6 +163,9 @@ internal class SqlFeedingRepository(
                 note = feeding.note,
                 now = clock.now().toMillis(),
                 baby_id = feeding.babyId.value,
+                bottle_amount = feeding.bottle?.amount,
+                bottle_unit = feeding.bottle?.unit?.name,
+                milk_type = feeding.bottle?.milk?.name,
             )
         }
 

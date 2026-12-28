@@ -3,11 +3,14 @@ package io.github.smellouk.littlebloom.core.data.db
 import io.github.smellouk.littlebloom.core.model.Attachment
 import io.github.smellouk.littlebloom.core.model.AttachmentKind
 import io.github.smellouk.littlebloom.core.model.BabyColor
+import io.github.smellouk.littlebloom.core.model.Bottle
+import io.github.smellouk.littlebloom.core.model.BottleUnit
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.DiaperKind
 import io.github.smellouk.littlebloom.core.model.IntervalAnchor
 import io.github.smellouk.littlebloom.core.model.LegalConsent
 import io.github.smellouk.littlebloom.core.model.LegalDocument
+import io.github.smellouk.littlebloom.core.model.MilkType
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.QuietHours
 import io.github.smellouk.littlebloom.core.model.RecordId
@@ -54,6 +57,10 @@ internal fun Feeding.toModel(): FeedingModel =
         babyId = RecordId(baby_id),
         startedAt = started_at.toInstant(),
         endedAt = ended_at?.toInstant(),
+        bottle =
+            bottle_amount?.let {
+                Bottle(it, BottleUnit.valueOf(requireNotNull(bottle_unit)), milk_type?.let(MilkType::valueOf))
+            },
         leftDuration = left_sec.seconds,
         rightDuration = right_sec.seconds,
         activeSide = active_side?.let { BreastSide.valueOf(it) },

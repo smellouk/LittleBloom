@@ -44,6 +44,7 @@ data class TodayFeedingSummary(
     val total: Duration = Duration.ZERO,
     val average: Duration? = null,
     val lastAt: LocalTime? = null,
+    val bottleMl: Double = 0.0,
 )
 
 data class FeedingUiState(
@@ -98,6 +99,8 @@ sealed interface FeedingAction {
     data object AddObservation : FeedingAction
 
     data object OpenHistory : FeedingAction
+
+    data object LogBottle : FeedingAction
 
     data object AddPastFeeding : FeedingAction
 
@@ -184,6 +187,7 @@ class FeedingViewModel(
             FeedingAction.AddWeight,
             FeedingAction.AddObservation,
             FeedingAction.OpenHistory,
+            FeedingAction.LogBottle,
             FeedingAction.AddPastFeeding,
             FeedingAction.OpenReminderSettings,
             FeedingAction.OpenEmergency,
@@ -250,6 +254,7 @@ class FeedingViewModel(
 internal fun DailySummary.toUi(timeZone: kotlinx.datetime.TimeZone): TodayFeedingSummary =
     TodayFeedingSummary(
         count = feedingCount,
+        bottleMl = bottleMl,
         total = totalFeedingDuration,
         average = averageFeedingDuration,
         lastAt = lastFeedingAt?.toLocalDateTime(timeZone)?.time,

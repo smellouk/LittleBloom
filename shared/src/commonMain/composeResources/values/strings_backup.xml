@@ -103,8 +103,11 @@
     <string name="report_col_type">Type</string>
     <string name="report_col_note">Note</string>
     <string name="report_col_weight">Weight (g)</string>
+    <string name="report_col_us_weight">Weight (lb)</string>
     <string name="report_col_length">Length (mm)</string>
+    <string name="report_col_us_length">Length (in)</string>
     <string name="report_col_head">Head circumference (mm)</string>
+    <string name="report_col_us_head">Head circumference (in)</string>
     <string name="report_col_category">Category</string>
     <string name="report_col_description">Description</string>
     <string name="report_col_attachments">Attachments</string>

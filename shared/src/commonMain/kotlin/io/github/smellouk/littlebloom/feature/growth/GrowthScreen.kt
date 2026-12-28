@@ -540,7 +540,7 @@ private fun MeasurementListRow(
         formats.measurementLines(row, units) +
             listOfNotNull(
                 row.weightChange?.let {
-                    fill(changeTemplate, weightDifference(it.grams, units), formats.dateShort(it.since))
+                    fill(changeTemplate, formats.weightDifference(it.grams, units), formats.dateShort(it.since))
                 },
             )
     Box {

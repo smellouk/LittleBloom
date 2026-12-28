@@ -42,7 +42,7 @@ shot **was viewed** through a real browser session on 2026-11-25. Dribbble lists
 | Grey-on-grey inactive chip labels (very low contrast) | Fails WCAG AA; all our labels ≥ 4.5:1 |
 | Floating, translucent "glass" bottom bar with 4 items | We need 5 tabs (PRD §5); blur is expensive in CMP and hurts contrast. Use the standard M3 `NavigationBar` |
 | Large hero illustration on Home | A scrollable illustrated heading introduces the baby’s day. The latest feed and feeding shortcut follow immediately. At larger text sizes the heading has the full width. |
-| Bottle / Solid feed types, ml amounts, "%" insights | Out of MVP scope (breastfeeding only) and drifts toward interpretation |
+| Solid food tracking and "%" insights | Outside the current feeding workflow |
 | Saturated violet `#9042EE` | Too vivid for night use; we use a muted violet `#315F50` (light) and amber in Night |
 
 ---
@@ -376,7 +376,7 @@ Home is for seeing the day and recording; the Feeding tab owns side choice and t
    24 dp icon in `onSurfaceVariant`, no icon bubble). `medium` shape, min 48 high. Two equal columns with an 8 dp gap only when every label fits
    on one line at half width, otherwise one column (always at font scale ≥ 1.5). A lone last tile takes the full width (never a blank cell).
    Feeding opens a bottom sheet with the two start buttons of the Feeding start row (2 taps to a
-   feed) and is hidden while one runs.
+   feed) and a secondary **Log a bottle** button. The same bottle action appears below the side buttons on the idle Feeding tab. The shortcut is hidden while a timer runs.
    Running sleep becomes a full-width block "Sleeping · 42 min ›" with a separate
    `[Stop & save sleep]` (`LbSecondaryButton`).
 2. **Feeding start row** (Feeding tab only) — two large buttons side by side, each ≥ 72 high,

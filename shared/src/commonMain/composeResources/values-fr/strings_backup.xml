@@ -100,8 +100,11 @@
   <string name="report_col_type">Type</string>
   <string name="report_col_note">Note</string>
   <string name="report_col_weight">Poids (g)</string>
+    <string name="report_col_us_weight">Poids (lb)</string>
   <string name="report_col_length">Taille (mm)</string>
+    <string name="report_col_us_length">Taille (po)</string>
   <string name="report_col_head">Périmètre crânien (mm)</string>
+    <string name="report_col_us_head">Périmètre crânien (po)</string>
   <string name="report_col_category">Catégorie</string>
   <string name="report_col_description">Description</string>
   <string name="report_col_attachments">Pièces jointes</string>

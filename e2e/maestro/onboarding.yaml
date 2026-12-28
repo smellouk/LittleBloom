@@ -21,6 +21,10 @@ name: onboarding
 - tapOn: "Felt Cove"
 - tapOn:
     id: "theme_done"
+- scrollUntilVisible:
+    element: { id: "measurement_units" }
+- tapOn: { id: "measurement_units" }
+- tapOn: { id: "measurement_units_us" }
 - tapOn:
     id: "onboarding_next"
 - takeScreenshot: m03_disclaimer
@@ -52,6 +56,7 @@ name: onboarding
     id: "onboarding_baby_measurements"
 - assertVisible:
     id: "onboarding_baby_weight"
+- assertVisible: 'Birth weight \(lb\)'
 - takeScreenshot: m06_profile
 - tapOn:
     id: "onboarding_done"

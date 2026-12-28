@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.smellouk.littlebloom.LocalMeasurementSystem
 import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChevron
 import io.github.smellouk.littlebloom.core.designsystem.component.LbExpandable
@@ -44,10 +45,15 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LbResolvedTheme
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
+import io.github.smellouk.littlebloom.feature.feeding.bottleTotalText
 import io.github.smellouk.littlebloom.feature.feeding.dateTimeText
 import io.github.smellouk.littlebloom.feature.feeding.dayText
 import io.github.smellouk.littlebloom.feature.feeding.durationText
+import io.github.smellouk.littlebloom.feature.growth.common.rememberLbFormats
+import io.github.smellouk.littlebloom.feature.growth.rememberGrowthUnits
+import io.github.smellouk.littlebloom.feature.growth.weight
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.home_backup_tip_action
 import io.github.smellouk.littlebloom.resources.home_backup_tip_body
@@ -376,7 +382,13 @@ internal fun TodaySummary(
                 {
                     ValueRow(
                         stringResource(Res.string.home_row_feedings),
-                        stats.feedings.toString(),
+                        if (stats.bottleMl >
+                            0
+                        ) {
+                            "${stats.feedings} · ${bottleTotalText(stats.bottleMl)}"
+                        } else {
+                            stats.feedings.toString()
+                        },
                         onClick = { onAction(HomeAction.OpenFeedingHistory) },
                         modifier = Modifier.testTag(HomeTestTags.FEEDINGS_TODAY),
                         recordType = LbRecordType.Feeding,
@@ -590,6 +602,11 @@ private fun ColumnScope.NoticeText(
 /** "4.21 kg" / "4,21 kg" (rounded to 10 g). */
 @Composable
 private fun weightText(grams: Int): String {
+    if (LocalMeasurementSystem.current ==
+        MeasurementSystem.US
+    ) {
+        return rememberLbFormats().weight(grams, rememberGrowthUnits())
+    }
     val tens = (grams + 5) / 10
     return stringResource(
         Res.string.home_stat_weight_value,

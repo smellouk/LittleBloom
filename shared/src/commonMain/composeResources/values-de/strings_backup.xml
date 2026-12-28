@@ -103,8 +103,11 @@
     <string name="report_col_type">Art</string>
     <string name="report_col_note">Notiz</string>
     <string name="report_col_weight">Gewicht (g)</string>
+    <string name="report_col_us_weight">Gewicht (lb)</string>
     <string name="report_col_length">Länge (mm)</string>
+    <string name="report_col_us_length">Länge (in)</string>
     <string name="report_col_head">Kopfumfang (mm)</string>
+    <string name="report_col_us_head">Kopfumfang (in)</string>
     <string name="report_col_category">Kategorie</string>
     <string name="report_col_description">Beschreibung</string>
     <string name="report_col_attachments">Anhänge</string>

@@ -100,8 +100,11 @@
   <string name="report_col_type">النوع</string>
   <string name="report_col_note">ملاحظة</string>
   <string name="report_col_weight">الوزن (غ)</string>
+    <string name="report_col_us_weight">الوزن (رطل)</string>
   <string name="report_col_length">الطول (مم)</string>
+    <string name="report_col_us_length">الطول (بوصة)</string>
   <string name="report_col_head">محيط الرأس (مم)</string>
+    <string name="report_col_us_head">محيط الرأس (بوصة)</string>
   <string name="report_col_category">الفئة</string>
   <string name="report_col_description">الوصف</string>
   <string name="report_col_attachments">المرفقات</string>

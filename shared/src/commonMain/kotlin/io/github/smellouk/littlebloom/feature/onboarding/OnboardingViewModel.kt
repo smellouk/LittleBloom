@@ -10,6 +10,7 @@ import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.domain.time.today
 import io.github.smellouk.littlebloom.core.domain.whatsnew.WhatsNewUseCase
 import io.github.smellouk.littlebloom.core.model.LegalDocument
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.ThemeMode
@@ -50,6 +51,8 @@ data class OnboardingUiState(
 }
 
 sealed interface OnboardingAction {
+    data class SetUnits(val system: MeasurementSystem) : OnboardingAction
+
     data class SetThemeMode(val mode: ThemeMode) : OnboardingAction
 
     data class SetDesign(val design: VisualDesign) : OnboardingAction
@@ -123,8 +126,14 @@ class OnboardingViewModel(
                 it.copy(
                     step = settings.onboardingStep,
                     profile =
-                        nextColor?.let { color -> BabyProfileFormState(color = color) }
-                            ?: BabyProfileFormState.from(baby, it.language.decimalSeparator()),
+                        nextColor?.let { color ->
+                            BabyProfileFormState(color = color, measurementSystem = settings.measurementSystem)
+                        }
+                            ?: BabyProfileFormState.from(
+                                baby,
+                                it.language.decimalSeparator(),
+                                settings.measurementSystem,
+                            ),
                     addedBabies = babies.filter { b -> b.id != baby?.id }.map { b -> b.name },
                     isLoading = false,
                 )
@@ -151,6 +160,10 @@ class OnboardingViewModel(
             OnboardingAction.Primary -> primary()
             OnboardingAction.Back -> back()
             is OnboardingAction.UpdateProfile -> _state.update { it.copy(profile = action.form) }
+            is OnboardingAction.SetUnits -> {
+                _state.update { it.copy(profile = it.profile.inSystem(action.system, it.language.decimalSeparator())) }
+                viewModelScope.launch { settingsRepository.update { it.copy(measurementSystem = action.system) } }
+            }
             is OnboardingAction.SetThemeMode ->
                 viewModelScope.launch {
                     settingsRepository.update { it.copy(themeMode = action.mode) }
@@ -221,7 +234,7 @@ class OnboardingViewModel(
                 it.copy(
                     isBusy = false,
                     addedBabies = it.addedBabies + baby.name,
-                    profile = BabyProfileFormState(color = nextColor),
+                    profile = BabyProfileFormState(color = nextColor, measurementSystem = it.profile.measurementSystem),
                 )
             }
         }

@@ -9,6 +9,7 @@ import assertk.assertions.isTrue
 import io.github.smellouk.littlebloom.core.domain.common.BuildInfo
 import io.github.smellouk.littlebloom.core.domain.reminder.NoReminderReason
 import io.github.smellouk.littlebloom.core.model.AppSettings
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
 import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.core.model.ThemeMode
@@ -137,6 +138,23 @@ class SettingsViewModelTest {
                             .id,
                     ).mode,
             ).isEqualTo(ThemeMode.NIGHT)
+        }
+
+    @Test
+    fun unitDialog_cancelKeepsPreference_selectCommitsAndCloses() =
+        runTest {
+            val vm = viewModel()
+            vm.state.test {
+                vm.onAction(SettingsAction.OpenUnits)
+                assertThat(expectMostRecentItem().dialog).isEqualTo(SettingsDialog.UNITS)
+                vm.onAction(SettingsAction.DismissDialog)
+                assertThat(expectMostRecentItem().measurementSystem).isEqualTo(MeasurementSystem.METRIC)
+                vm.onAction(SettingsAction.OpenUnits)
+                vm.onAction(SettingsAction.SetUnits(MeasurementSystem.US))
+                val selected = expectMostRecentItem()
+                assertThat(selected.dialog).isEqualTo(SettingsDialog.NONE)
+                assertThat(selected.measurementSystem).isEqualTo(MeasurementSystem.US)
+            }
         }
 
     @Test

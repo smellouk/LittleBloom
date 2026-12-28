@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.feeding.FeedingSessionUseCases
+import io.github.smellouk.littlebloom.core.domain.feeding.latestBreastfeed
 import io.github.smellouk.littlebloom.core.domain.feeding.latestFinished
 import io.github.smellouk.littlebloom.core.domain.feeding.recordedDuration
 import io.github.smellouk.littlebloom.core.domain.repository.FeedingRepository
@@ -17,6 +18,7 @@ import io.github.smellouk.littlebloom.core.domain.time.today
 import io.github.smellouk.littlebloom.core.domain.whatsnew.WhatsNewUseCase
 import io.github.smellouk.littlebloom.core.model.AppSettings
 import io.github.smellouk.littlebloom.core.model.Baby
+import io.github.smellouk.littlebloom.core.model.Bottle
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.Feeding
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
@@ -79,6 +81,7 @@ data class LastFeedingUi(
     val total: Duration,
     /** The side the feeding ended on, if known. */
     val finishingSide: BreastSide? = null,
+    val bottle: Bottle? = null,
 )
 
 data class TodayStatsUi(
@@ -89,6 +92,7 @@ data class TodayStatsUi(
     val weightGrams: Int? = null,
     /** Day of the latest weight (it may be older than today). */
     val weightDate: LocalDate? = null,
+    val bottleMl: Double = 0.0,
 )
 
 data class RecentObservationUi(
@@ -113,6 +117,7 @@ data class HomeUiState(
     val babyName: String? = null,
     val babyAge: BabyAge? = null,
     val lastFeeding: LastFeedingUi? = null,
+    val lastBreastSide: BreastSide? = null,
     /** The active baby's running feeding (the last-feed card reads it). */
     val running: RunningFeedingUi? = null,
     val reminder: ReminderStatus = ReminderStatus.Initial,
@@ -226,7 +231,7 @@ class HomeViewModel(
     private val feeding =
         combine(
             feedingSession.observeRunningAllBabies(),
-            activeBaby.flatMapActive(null) { id -> feedingRepository.observeAll(id).map { it.latestFinished() } },
+            activeBaby.flatMapActive(emptyList()) { id -> feedingRepository.observeAll(id) },
         ) { running, last -> running to last }
 
     private val extras =
@@ -244,7 +249,7 @@ class HomeViewModel(
             activeBaby.flatMapActive(null) { observeDailySummary.today(it, minuteTicks) },
             extras,
             ticks.onStart { emit(Unit) },
-        ) { (baby, babies, settings), (runningAll, last), summary, extras, _ ->
+        ) { (baby, babies, settings), (runningAll, feedings), summary, extras, _ ->
             val now = clock.now()
             val timeZone = timeZoneProvider.current()
             val today = clock.today(timeZone)
@@ -253,8 +258,9 @@ class HomeViewModel(
                 today = today,
                 babyName = baby?.name,
                 babyAge = baby?.age(today),
+                lastBreastSide = feedings.latestBreastfeed()?.finishingSide,
                 lastFeeding =
-                    last?.let {
+                    feedings.latestFinished()?.let {
                         LastFeedingUi(
                             id = it.id.value,
                             startedAt = it.startedAt.toLocalDateTime(timeZone),
@@ -263,6 +269,7 @@ class HomeViewModel(
                             right = it.durationOn(BreastSide.RIGHT, now),
                             total = it.recordedDuration(now),
                             finishingSide = it.finishingSide,
+                            bottle = it.bottle,
                         )
                     },
                 running = running?.let { RunningFeedingUi.of(it, now, timeZone) },
@@ -381,6 +388,7 @@ internal fun AppSettings.shouldShowBackupTip(now: Instant): Boolean {
 private fun DailySummary.toStats(timeZone: TimeZone): TodayStatsUi =
     TodayStatsUi(
         feedings = feedingCount,
+        bottleMl = bottleMl,
         wet = wetCount,
         dirty = dirtyCount,
         sleep = sleepDuration,

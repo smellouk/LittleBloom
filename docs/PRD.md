@@ -106,7 +106,7 @@ no separate "Feeding history" action. Emergency stays one labelled tap away in t
 Empty states say "recorded" ("No feedings recorded yet"): an empty log does not mean the baby has
 not fed or slept. Occasional housekeeping (backup tip, What's new) comes after the care content.
 
-### FR-03: Breastfeeding tracker
+### FR-03: Feeding tracker
 
 **Record a feeding**
 - The idle Feeding tab shows the Start left / Start right controls immediately (with "Last
@@ -117,6 +117,7 @@ not fed or slept. Occasional housekeeping (backup tip, What's new) comes after t
 - Start and finish a feeding session with a timer.
 - Record left breast, right breast, or both; switch sides during a session.
 - Record duration for each breast.
+- Log a bottle with the amount consumed in mL or US fl oz, an editable date and time, and an optional milk type. Daily counts include both feeding methods. Bottle volume is totaled in mL. Duration averages and next-side suggestions use breastfeeding sessions.
 - Add optional notes.
 - Add a feeding manually after the fact (start time + durations).
 - Edit or delete an incorrect record.
@@ -442,7 +443,7 @@ Five primary sections:
 
 - Shared parent access / device-to-device sync (local network, end-to-end encrypted, no server).
 - Advanced feeding statistics; customizable reminder profiles.
-- Bottle / pumping tracking.
+- Pumping tracking.
 
 None of these may introduce automated medical diagnosis or claims of breathing surveillance.
 

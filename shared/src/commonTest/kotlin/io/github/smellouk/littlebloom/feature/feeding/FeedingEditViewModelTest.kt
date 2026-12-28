@@ -7,7 +7,10 @@ import assertk.assertions.hasSize
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNull
+import io.github.smellouk.littlebloom.core.model.Bottle
+import io.github.smellouk.littlebloom.core.model.BottleUnit
 import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.core.model.MilkType
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.testing.aFeeding
 import kotlinx.coroutines.launch
@@ -30,6 +33,42 @@ class FeedingEditViewModelTest {
         runCurrent()
         return viewModel
     }
+
+    @Test
+    fun bottleEntry_rejectsEmptyAmount_andEditsSavedBottle() =
+        vmTest {
+            val env = TeamBEnv(backgroundScope)
+            val add =
+                FeedingEditViewModel(
+                    null,
+                    env.activeBaby,
+                    env.feedingSession,
+                    env.feedings,
+                    env.clock,
+                    env.timeZone,
+                    true,
+                )
+            add.onAction(FeedingEditAction.Save)
+            runCurrent()
+            assertThat(add.state.value.errors).containsOnly(FeedingEditError.AMOUNT)
+            add.onAction(FeedingEditAction.AmountChanged("2,5"))
+            add.onAction(FeedingEditAction.UnitChanged(BottleUnit.US_FL_OZ))
+            add.onAction(FeedingEditAction.MilkChanged(MilkType.FORMULA))
+            add.onAction(FeedingEditAction.Save)
+            runCurrent()
+            val saved = env.feedings.current.single()
+            assertThat(saved.bottle).isEqualTo(Bottle(2.5, BottleUnit.US_FL_OZ, MilkType.FORMULA))
+            val edit = viewModel(env, saved.id.value)
+            edit.onAction(FeedingEditAction.AmountChanged("3"))
+            edit.onAction(FeedingEditAction.MilkChanged(MilkType.FORMULA))
+            edit.onAction(FeedingEditAction.Save)
+            runCurrent()
+            assertThat(
+                env.feedings.current
+                    .single()
+                    .bottle,
+            ).isEqualTo(Bottle(3.0, BottleUnit.US_FL_OZ))
+        }
 
     @Test
     fun addPast_validInput_savesManualFeedingWithDerivedFinishingSide() =

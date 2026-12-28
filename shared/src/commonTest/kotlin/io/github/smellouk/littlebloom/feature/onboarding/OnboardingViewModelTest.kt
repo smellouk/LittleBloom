@@ -15,6 +15,7 @@ import io.github.smellouk.littlebloom.core.domain.whatsnew.WhatsNewUseCase
 import io.github.smellouk.littlebloom.core.model.AppSettings
 import io.github.smellouk.littlebloom.core.model.BabyTheme
 import io.github.smellouk.littlebloom.core.model.LegalDocument
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
 import io.github.smellouk.littlebloom.core.model.OnboardingStep
 import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.core.model.VisualDesign
@@ -72,6 +73,32 @@ class OnboardingViewModelTest {
         )
 
     private val persistedStep get() = settings.settings.value.onboardingStep
+
+    @Test
+    fun unitChoice_preservesDraftMeasurements_andResumesInSelectedSystem() {
+        val vm = viewModel()
+        vm.onAction(
+            OnboardingAction.UpdateProfile(
+                vm.state.value.profile
+                    .copy(weight = "3.421", length = "51.5"),
+            ),
+        )
+        vm.onAction(OnboardingAction.SetUnits(MeasurementSystem.US))
+        assertThat(
+            vm.state.value.profile
+                .parseWeightGrams(),
+        ).isEqualTo(3421)
+        assertThat(
+            vm.state.value.profile
+                .parseLengthMm(),
+        ).isEqualTo(515)
+        assertThat(
+            viewModel()
+                .state.value.profile.measurementSystem,
+        ).isEqualTo(MeasurementSystem.US)
+        vm.onAction(OnboardingAction.SetUnits(MeasurementSystem.METRIC))
+        assertThat(vm.state.value.profile.weight).isEqualTo("3.421")
+    }
 
     @Test
     fun steps_areWelcomeDisclaimerTermsProfile() =

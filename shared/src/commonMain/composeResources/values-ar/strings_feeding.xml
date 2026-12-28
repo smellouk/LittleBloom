@@ -141,4 +141,16 @@
     <item quantity="many">%1$d ثانية</item>
     <item quantity="other">%1$d ثانية</item>
   </plurals>
+    <string name="bottle_log">تسجيل رضعة بالزجاجة</string>
+    <string name="bottle_edit">تعديل رضعة الزجاجة</string>
+    <string name="bottle_amount">الكمية المشروبة</string>
+    <string name="bottle_ml">مل</string>
+    <string name="bottle_oz">أونصة سائلة أمريكية</string>
+    <string name="bottle_milk">نوع الحليب (اختياري)</string>
+    <string name="bottle_formula">حليب صناعي</string>
+    <string name="bottle_expressed">حليب الأم المسحوب</string>
+    <string name="bottle_mixed">مختلط</string>
+    <string name="bottle_name">زجاجة</string>
+    <string name="bottle_error">أدخل كمية أكبر من صفر بمنزلتين عشريتين كحد أقصى.</string>
+    <string name="bottle_total">%1$s مل بالزجاجة</string>
 </resources>

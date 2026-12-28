@@ -2,6 +2,7 @@ package io.github.smellouk.littlebloom.feature.settings
 
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotTest
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.captureThemed
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
 import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.core.testing.aBaby
@@ -59,6 +60,12 @@ class SettingsScreenshotTest : LbScreenshotTest() {
                 onAction = {},
                 navigation = SettingsNavigation(),
             )
+        }
+
+    @Test
+    fun measurementUnitsDialog() =
+        captureThemed("settings/measurement_units_dialog", fontScales = listOf(1f, 2f)) {
+            MeasurementUnitDialogContent(MeasurementSystem.US, onSelect = {}, onDismiss = {})
         }
 
     @Test

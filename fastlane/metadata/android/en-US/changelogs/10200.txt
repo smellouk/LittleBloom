@@ -1,0 +1,1 @@
+Log bottle feeds in mL or US fl oz and edit them in feeding history. Daily summaries include bottle volume alongside the total number of feeds. Choose metric or US customary units below Theme on the Welcome screen or change them later in Settings.

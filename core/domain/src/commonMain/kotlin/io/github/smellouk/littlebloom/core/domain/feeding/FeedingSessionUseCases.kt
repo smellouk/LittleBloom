@@ -5,6 +5,7 @@ import io.github.smellouk.littlebloom.core.domain.common.ValidationError
 import io.github.smellouk.littlebloom.core.domain.common.careSessionLock
 import io.github.smellouk.littlebloom.core.domain.repository.FeedingRepository
 import io.github.smellouk.littlebloom.core.domain.repository.SleepRepository
+import io.github.smellouk.littlebloom.core.model.Bottle
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.Feeding
 import io.github.smellouk.littlebloom.core.model.FeedingSides
@@ -47,11 +48,11 @@ public class FeedingSessionUseCases(
 
     /** Suggested next side, informational only (see [suggestedNextSide]). */
     public fun observeSuggestedNextSide(babyId: RecordId): Flow<BreastSide?> =
-        repository.observeAll(babyId).map { suggestedNextSide(it.latestFinished()) }
+        repository.observeAll(babyId).map { suggestedNextSide(it.latestBreastfeed()) }
 
     public suspend fun suggestedNextSide(babyId: RecordId): BreastSide? =
         suggestedNextSide(
-            repository.observeAll(babyId).first().latestFinished(),
+            repository.observeAll(babyId).first().latestBreastfeed(),
         )
 
     /**
@@ -176,6 +177,26 @@ public class FeedingSessionUseCases(
         return SaveResult.Saved(feeding)
     }
 
+    public suspend fun addBottle(
+        babyId: RecordId,
+        startedAt: Instant,
+        bottle: Bottle,
+        note: String?,
+    ): SaveResult<Feeding> {
+        if (startedAt > clock.now()) return SaveResult.Invalid(setOf(ValidationError.START_IN_FUTURE))
+        val feeding =
+            Feeding(
+                newId(),
+                babyId,
+                startedAt,
+                endedAt = startedAt,
+                bottle = bottle,
+                note = note?.takeIf { it.isNotBlank() },
+            )
+        repository.upsert(feeding)
+        return SaveResult.Saved(feeding)
+    }
+
     /** Saves a corrected feeding (times, durations, finishing side, note). Its baby never changes. */
     public suspend fun edit(feeding: Feeding): SaveResult<Feeding> = careSessionLock.withLock { editLocked(feeding) }
 
@@ -264,6 +285,8 @@ public fun Feeding.recordedDuration(now: Instant): Duration {
     if (perSide > Duration.ZERO || activeSide != null) return perSide
     return ((endedAt ?: now) - startedAt).coerceAtLeast(Duration.ZERO)
 }
+
+public fun List<Feeding>.latestBreastfeed(): Feeding? = filter { it.bottle == null }.latestFinished()
 
 /** The newest finished feeding by start time. */
 public fun List<Feeding>.latestFinished(): Feeding? = filter { !it.isRunning }.maxByOrNull { it.startedAt }

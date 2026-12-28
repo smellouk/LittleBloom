@@ -42,6 +42,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
 import io.github.smellouk.littlebloom.core.designsystem.component.lbDatePickerColors
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
 import io.github.smellouk.littlebloom.feature.legal.AppLanguage
 import io.github.smellouk.littlebloom.feature.legal.formatDate
 import io.github.smellouk.littlebloom.resources.Res
@@ -63,6 +64,9 @@ import io.github.smellouk.littlebloom.resources.profile_name
 import io.github.smellouk.littlebloom.resources.profile_optional
 import io.github.smellouk.littlebloom.resources.profile_unit_g
 import io.github.smellouk.littlebloom.resources.profile_unit_kg
+import io.github.smellouk.littlebloom.resources.units_birth_in
+import io.github.smellouk.littlebloom.resources.units_birth_lb
+import io.github.smellouk.littlebloom.resources.units_check
 import io.github.smellouk.littlebloom.testTagsAsResourceIds
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -181,7 +185,9 @@ fun BabyProfileFields(
             onValueChange = { onChange(form.copy(weight = it)) },
             label =
                 stringResource(
-                    if (form.weightUnit == WeightUnit.KG) {
+                    if (form.measurementSystem == MeasurementSystem.US) {
+                        Res.string.units_birth_lb
+                    } else if (form.weightUnit == WeightUnit.KG) {
                         Res.string.profile_birth_weight_kg
                     } else {
                         Res.string.profile_birth_weight_g
@@ -193,25 +199,44 @@ fun BabyProfileFields(
                 if (BabyFormError.WEIGHT_INVALID in
                     errors
                 ) {
-                    stringResource(Res.string.profile_error_weight)
+                    stringResource(
+                        if (form.measurementSystem ==
+                            MeasurementSystem.US
+                        ) {
+                            Res.string.units_check
+                        } else {
+                            Res.string.profile_error_weight
+                        },
+                    )
                 } else {
                     null
                 },
             modifier = Modifier.testTag(BabyProfileTags.WEIGHT),
         )
-        LbChipSet(
-            options =
-                listOf(
-                    LbChipOption(WeightUnit.KG, stringResource(Res.string.profile_unit_kg)),
-                    LbChipOption(WeightUnit.G, stringResource(Res.string.profile_unit_g)),
-                ),
-            selected = setOf(form.weightUnit),
-            onToggle = { onChange(form.copy(weightUnit = it)) },
-        )
+        if (form.measurementSystem == MeasurementSystem.METRIC) {
+            LbChipSet(
+                options =
+                    listOf(
+                        LbChipOption(WeightUnit.KG, stringResource(Res.string.profile_unit_kg)),
+                        LbChipOption(WeightUnit.G, stringResource(Res.string.profile_unit_g)),
+                    ),
+                selected = setOf(form.weightUnit),
+                onToggle = { onChange(form.copy(weightUnit = it)) },
+            )
+        }
         LbTextField(
             value = form.length,
             onValueChange = { onChange(form.copy(length = it)) },
-            label = stringResource(Res.string.profile_birth_length),
+            label =
+                stringResource(
+                    if (form.measurementSystem ==
+                        MeasurementSystem.US
+                    ) {
+                        Res.string.units_birth_in
+                    } else {
+                        Res.string.profile_birth_length
+                    },
+                ),
             supportingText = if (collapseMeasurements) null else stringResource(Res.string.profile_optional),
             keyboardType = KeyboardType.Decimal,
             errorMessage =

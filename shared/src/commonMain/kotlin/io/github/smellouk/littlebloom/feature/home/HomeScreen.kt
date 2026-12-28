@@ -48,6 +48,7 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.feature.feeding.FeatureTopBar
 import io.github.smellouk.littlebloom.feature.feeding.FeedingTimerCard
+import io.github.smellouk.littlebloom.feature.feeding.bottleText
 import io.github.smellouk.littlebloom.feature.feeding.dateTimeText
 import io.github.smellouk.littlebloom.feature.feeding.durationText
 import io.github.smellouk.littlebloom.feature.feeding.lastFinishedText
@@ -348,7 +349,9 @@ private fun LastFeed(
             LbChevron()
         }
         Text(
-            if (running) {
+            if (last.bottle != null) {
+                bottleText(last.bottle)
+            } else if (running) {
                 sidesText(last.left, last.right)
             } else {
                 stringResource(

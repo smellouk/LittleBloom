@@ -242,7 +242,7 @@ class HomeScreenshotTest : LbScreenshotTest() {
     fun feedingSheet() =
         captureThemed("home/feeding_sheet", padding = 0, fontScales = listOf(1f, 2f)) {
             Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                FeedingStartContent(null, BreastSide.LEFT, onStart = {}, onClose = {})
+                FeedingStartContent(null, BreastSide.LEFT, onStart = {}, onClose = {}, onBottle = {})
             }
         }
 

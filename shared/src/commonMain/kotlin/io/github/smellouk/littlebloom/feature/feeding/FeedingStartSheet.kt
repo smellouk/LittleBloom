@@ -29,6 +29,7 @@ internal fun FeedingStartSheet(
     lastFinishedSide: BreastSide?,
     onStart: (BreastSide) -> Unit,
     onDismiss: () -> Unit,
+    onBottle: () -> Unit,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -36,7 +37,7 @@ internal fun FeedingStartSheet(
         // Sheets render in their own window; expose test tags there too (Maestro).
         modifier = Modifier.testTagsAsResourceIds(),
     ) {
-        FeedingStartContent(babyName, lastFinishedSide, onStart, onClose = onDismiss)
+        FeedingStartContent(babyName, lastFinishedSide, onStart, onClose = onDismiss, onBottle = onBottle)
     }
 }
 
@@ -47,6 +48,7 @@ internal fun FeedingStartContent(
     lastFinishedSide: BreastSide?,
     onStart: (BreastSide) -> Unit,
     onClose: () -> Unit,
+    onBottle: () -> Unit,
 ) {
     Column(
         Modifier
@@ -63,5 +65,6 @@ internal fun FeedingStartContent(
             onClose = onClose,
         )
         FeedingStartRow(lastFinishedSide, onStart, Modifier.padding(horizontal = LbSpacing.s4))
+        BottleButton(onBottle, Modifier.padding(horizontal = LbSpacing.s4))
     }
 }

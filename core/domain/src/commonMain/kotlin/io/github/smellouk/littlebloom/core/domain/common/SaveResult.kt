@@ -16,6 +16,7 @@ public sealed interface SaveResult<out T> {
  * express a medical judgement.
  */
 public enum class ValidationError {
+    INVALID_BOTTLE_AMOUNT,
     START_IN_FUTURE,
     END_IN_FUTURE,
     END_BEFORE_START,

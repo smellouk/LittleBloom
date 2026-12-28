@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
 import io.github.smellouk.littlebloom.core.designsystem.component.DesignImage
 import io.github.smellouk.littlebloom.core.designsystem.component.LbIconBubble
+import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNightModeToggle
 import io.github.smellouk.littlebloom.core.designsystem.component.LbOnboardingScaffold
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
@@ -43,8 +44,10 @@ import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.feature.legal.LegalLoadFailed
 import io.github.smellouk.littlebloom.feature.legal.LegalMarkdownBody
 import io.github.smellouk.littlebloom.feature.settings.BabyProfileFields
+import io.github.smellouk.littlebloom.feature.settings.MeasurementUnitDialog
 import io.github.smellouk.littlebloom.feature.settings.ThemeDialog
 import io.github.smellouk.littlebloom.feature.settings.ThemePreferenceRow
+import io.github.smellouk.littlebloom.feature.settings.label
 import io.github.smellouk.littlebloom.navigation.EmergencyTopBarAction
 import io.github.smellouk.littlebloom.navigation.nightThemeToggleLabel
 import io.github.smellouk.littlebloom.resources.Res
@@ -72,6 +75,7 @@ import io.github.smellouk.littlebloom.resources.onboarding_terms_title_short
 import io.github.smellouk.littlebloom.resources.onboarding_welcome_body
 import io.github.smellouk.littlebloom.resources.onboarding_welcome_offline
 import io.github.smellouk.littlebloom.resources.onboarding_welcome_title
+import io.github.smellouk.littlebloom.resources.units_title
 import org.jetbrains.compose.resources.StringArrayResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringArrayResource
@@ -132,7 +136,7 @@ fun OnboardingScreen(
         ) {
             if (!state.isLoading) {
                 when (step) {
-                    OnboardingStep.WELCOME -> WelcomeStep(state.themeMode, onAction)
+                    OnboardingStep.WELCOME -> WelcomeStep(state, onAction)
                     OnboardingStep.DISCLAIMER -> DisclaimerStep(state, onLink)
                     OnboardingStep.TERMS_PRIVACY -> TermsStep(onReadDocument)
                     // DONE is never rendered: the app root switches to the main app.
@@ -152,7 +156,7 @@ private fun primaryButton(step: OnboardingStep): Pair<StringResource, String> =
     }
 
 @Composable
-private fun WelcomeStep(mode: ThemeMode, onAction: (OnboardingAction) -> Unit) {
+private fun WelcomeStep(state: OnboardingUiState, onAction: (OnboardingAction) -> Unit) {
     if (!lbIsLargeFontScale()) DesignImage(DesignArt.Family, Modifier.fillMaxWidth().aspectRatio(2.6f))
     StepTitle(stringResource(Res.string.onboarding_welcome_title))
     BodyText(stringResource(Res.string.onboarding_welcome_body))
@@ -165,7 +169,25 @@ private fun WelcomeStep(mode: ThemeMode, onAction: (OnboardingAction) -> Unit) {
         )
         BodyText(stringResource(Res.string.onboarding_welcome_offline))
     }
-    OnboardingTheme(mode, onAction)
+    OnboardingTheme(state.themeMode, onAction)
+    var choosingUnits by rememberSaveable { mutableStateOf(false) }
+    LbNavigationRow(
+        label = stringResource(Res.string.units_title),
+        supportingText = stringResource(state.profile.measurementSystem.label),
+        icon = LbIcons.Length,
+        onClick = { choosingUnits = true },
+        modifier = Modifier.testTag("measurement_units"),
+    )
+    if (choosingUnits) {
+        MeasurementUnitDialog(
+            selected = state.profile.measurementSystem,
+            onSelect = {
+                onAction(OnboardingAction.SetUnits(it))
+                choosingUnits = false
+            },
+            onDismiss = { choosingUnits = false },
+        )
+    }
 }
 
 @Composable

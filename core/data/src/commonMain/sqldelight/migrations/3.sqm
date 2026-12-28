@@ -1,0 +1,3 @@
+ALTER TABLE feeding ADD COLUMN bottle_amount REAL;
+ALTER TABLE feeding ADD COLUMN bottle_unit TEXT;
+ALTER TABLE feeding ADD COLUMN milk_type TEXT;

@@ -138,4 +138,16 @@
         <item quantity="one">%1$d Sekunde</item>
         <item quantity="other">%1$d Sekunden</item>
     </plurals>
+    <string name="bottle_log">Flasche eintragen</string>
+    <string name="bottle_edit">Flaschenmahlzeit bearbeiten</string>
+    <string name="bottle_amount">Getrunkene Menge</string>
+    <string name="bottle_ml">ml</string>
+    <string name="bottle_oz">US-fl oz</string>
+    <string name="bottle_milk">Milchart (optional)</string>
+    <string name="bottle_formula">Säuglingsnahrung</string>
+    <string name="bottle_expressed">Abgepumpte Muttermilch</string>
+    <string name="bottle_mixed">Gemischt</string>
+    <string name="bottle_name">Flasche</string>
+    <string name="bottle_error">Gib eine Menge größer als null mit bis zu zwei Nachkommastellen ein.</string>
+    <string name="bottle_total">%1$s ml per Flasche</string>
 </resources>

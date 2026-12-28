@@ -5,7 +5,11 @@ import io.github.smellouk.littlebloom.core.data.export.ReportStrings
 import io.github.smellouk.littlebloom.core.data.export.ReportStringsProvider
 import io.github.smellouk.littlebloom.core.data.io.DataDirectories
 import io.github.smellouk.littlebloom.core.domain.backup.RestoreResult
+import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
+import io.github.smellouk.littlebloom.core.model.BottleUnit
 import io.github.smellouk.littlebloom.core.model.DiaperKind
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
+import io.github.smellouk.littlebloom.core.model.MilkType
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.feature.backup.BackupViewModel
@@ -24,6 +28,12 @@ import io.github.smellouk.littlebloom.feature.symptoms.SymptomsListViewModel
 import io.github.smellouk.littlebloom.feature.symptoms.label
 import io.github.smellouk.littlebloom.feature.symptoms.media.symptomsMediaModule
 import io.github.smellouk.littlebloom.resources.Res
+import io.github.smellouk.littlebloom.resources.bottle_expressed
+import io.github.smellouk.littlebloom.resources.bottle_formula
+import io.github.smellouk.littlebloom.resources.bottle_mixed
+import io.github.smellouk.littlebloom.resources.bottle_ml
+import io.github.smellouk.littlebloom.resources.bottle_name
+import io.github.smellouk.littlebloom.resources.bottle_oz
 import io.github.smellouk.littlebloom.resources.report_col_attachments
 import io.github.smellouk.littlebloom.resources.report_col_category
 import io.github.smellouk.littlebloom.resources.report_col_date
@@ -39,6 +49,9 @@ import io.github.smellouk.littlebloom.resources.report_col_start
 import io.github.smellouk.littlebloom.resources.report_col_time
 import io.github.smellouk.littlebloom.resources.report_col_total
 import io.github.smellouk.littlebloom.resources.report_col_type
+import io.github.smellouk.littlebloom.resources.report_col_us_head
+import io.github.smellouk.littlebloom.resources.report_col_us_length
+import io.github.smellouk.littlebloom.resources.report_col_us_weight
 import io.github.smellouk.littlebloom.resources.report_col_weight
 import io.github.smellouk.littlebloom.resources.report_diaper_both
 import io.github.smellouk.littlebloom.resources.report_diaper_dirty
@@ -71,7 +84,7 @@ internal val featureCModule: Module =
         // Adapters from core:data to the feature-level ports (ViewModels only see core:domain + these).
         single<TempFiles> { get<DataDirectories>().let { CacheTempFiles(it.cacheDir, it.importCache) } }
         single<RestoreUndo> { RecoveryRestoreUndo(get()) }
-        single<ReportStringsProvider> { ResourceReportStrings }
+        single<ReportStringsProvider> { ResourceReportStrings(get()) }
 
         single { ObservationInfoNotice() }
         viewModel { SymptomsListViewModel(get(), get(), get(), get(), get()) }
@@ -81,7 +94,16 @@ internal val featureCModule: Module =
         viewModel { (id: RecordId) -> ObservationDetailViewModel(id, get(), get(), get(), get(), get(), get()) }
 
         viewModel { GrowthViewModel(get(), get(), get()) }
-        viewModel { (id: RecordId?) -> MeasurementEditViewModel(id, get(), get(), get(), get()) }
+        viewModel { (id: RecordId?) ->
+            MeasurementEditViewModel(
+                id,
+                get(),
+                get(),
+                get(),
+                get(),
+                get<SettingsRepository>().observeSettings().value.measurementSystem,
+            )
+        }
 
         viewModel { SleepViewModel(get(), get(), get(), get(), get(), get()) }
         viewModel { (id: RecordId?) -> SleepEditViewModel(id, get(), get(), get(), get(), get()) }
@@ -137,9 +159,11 @@ private class RecoveryRestoreUndo(
 }
 
 /** Export labels in the current app language, from strings_backup.xml / strings_symptoms.xml. */
-private object ResourceReportStrings : ReportStringsProvider {
-    override suspend fun current(): ReportStrings =
-        ReportStrings(
+private class ResourceReportStrings(private val settings: SettingsRepository) : ReportStringsProvider {
+    override suspend fun current(): ReportStrings {
+        val system = settings.observeSettings().value.measurementSystem
+        return ReportStrings(
+            measurementSystem = system,
             disclaimerLine = getString(Res.string.report_disclaimer),
             reportTitle = getString(Res.string.report_title),
             periodLabel = getString(Res.string.report_period),
@@ -151,6 +175,18 @@ private object ResourceReportStrings : ReportStringsProvider {
             sectionSleep = getString(Res.string.report_section_sleep),
             sectionGrowth = getString(Res.string.report_section_growth),
             sectionSymptoms = getString(Res.string.report_section_symptoms),
+            bottleLabel = getString(Res.string.bottle_name),
+            bottleUnits =
+                mapOf(
+                    BottleUnit.ML to getString(Res.string.bottle_ml),
+                    BottleUnit.US_FL_OZ to getString(Res.string.bottle_oz),
+                ),
+            milkTypes =
+                mapOf(
+                    MilkType.FORMULA to getString(Res.string.bottle_formula),
+                    MilkType.EXPRESSED to getString(Res.string.bottle_expressed),
+                    MilkType.MIXED to getString(Res.string.bottle_mixed),
+                ),
             columnDate = getString(Res.string.report_col_date),
             columnTime = getString(Res.string.report_col_time),
             columnStart = getString(Res.string.report_col_start),
@@ -161,9 +197,36 @@ private object ResourceReportStrings : ReportStringsProvider {
             columnDuration = getString(Res.string.report_col_duration),
             columnType = getString(Res.string.report_col_type),
             columnNote = getString(Res.string.report_col_note),
-            columnWeightGrams = getString(Res.string.report_col_weight),
-            columnLengthMm = getString(Res.string.report_col_length),
-            columnHeadCircumferenceMm = getString(Res.string.report_col_head),
+            columnWeightGrams =
+                getString(
+                    if (system ==
+                        MeasurementSystem.US
+                    ) {
+                        Res.string.report_col_us_weight
+                    } else {
+                        Res.string.report_col_weight
+                    },
+                ),
+            columnLengthMm =
+                getString(
+                    if (system ==
+                        MeasurementSystem.US
+                    ) {
+                        Res.string.report_col_us_length
+                    } else {
+                        Res.string.report_col_length
+                    },
+                ),
+            columnHeadCircumferenceMm =
+                getString(
+                    if (system ==
+                        MeasurementSystem.US
+                    ) {
+                        Res.string.report_col_us_head
+                    } else {
+                        Res.string.report_col_head
+                    },
+                ),
             columnCategory = getString(Res.string.report_col_category),
             columnDescription = getString(Res.string.report_col_description),
             columnAttachments = getString(Res.string.report_col_attachments),
@@ -175,4 +238,5 @@ private object ResourceReportStrings : ReportStringsProvider {
                 ),
             observationCategories = ObservationCategory.entries.associateWith { getString(it.label) },
         )
+    }
 }

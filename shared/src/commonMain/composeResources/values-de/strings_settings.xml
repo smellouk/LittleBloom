@@ -73,4 +73,15 @@
     <string name="settings_keep_screen_on_supporting">Solange Little Bloom geöffnet ist und ein Still-Timer läuft.</string>
     <string name="settings_animations">Animationen</string>
     <string name="settings_animations_supporting">Kurze Bewegungen, wenn sich etwas ändert, auch im Widget. Immer aus, wenn dein Telefon Bewegungen reduziert.</string>
+    <string name="units_title">Maßeinheiten</string>
+    <string name="units_metric">Metrisch</string>
+    <string name="units_us">US-Einheiten</string>
+    <string name="units_metric_hint">Kilogramm, Zentimeter und Milliliter</string>
+    <string name="units_us_hint">Pfund, Zoll und US-Flüssigunzen</string>
+    <string name="units_lb">lb</string>
+    <string name="units_in">in</string>
+    <string name="units_birth_lb">Geburtsgewicht (lb)</string>
+    <string name="units_birth_in">Geburtsgröße (in)</string>
+    <string name="units_check">Bitte prüfe Wert und Einheit.</string>
+    <string name="units_bottle_total">%1$s %2$s per Flasche</string>
 </resources>

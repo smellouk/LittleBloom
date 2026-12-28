@@ -50,6 +50,7 @@ internal class SettingsRepositoryImpl(
     private fun read(): AppSettings {
         val defaults = AppSettings()
         return AppSettings(
+            measurementSystem = enumOrDefault(settings.getStringOrNull(MEASUREMENT_SYSTEM), defaults.measurementSystem),
             babyThemes = readBabyThemes(),
             visualDesign = enumOrDefault(settings.getStringOrNull(VISUAL_DESIGN), defaults.visualDesign),
             themeMode = enumOrDefault(settings.getStringOrNull(THEME), defaults.themeMode),
@@ -116,6 +117,7 @@ internal class SettingsRepositoryImpl(
         value.lastSeenVersionCode?.let { settings.putInt(LAST_SEEN_VERSION, it) } ?: settings.remove(LAST_SEEN_VERSION)
         settings.putBoolean(APP_LOCK, value.appLockEnabled)
         settings.putBoolean(SECURE_SCREEN, value.secureScreenEnabled)
+        settings.putString(MEASUREMENT_SYSTEM, value.measurementSystem.name)
         settings.putBoolean(KEEP_SCREEN_ON_WHILE_FEEDING, value.keepScreenOnWhileFeeding)
         settings.putBoolean(ANIMATIONS, value.animationsEnabled)
         settings.putString(CARE_COUNTRY, value.careCountry.name)
@@ -144,6 +146,7 @@ internal class SettingsRepositoryImpl(
 
     private companion object {
         const val BABY_THEME_PREFIX = "baby_theme."
+        const val MEASUREMENT_SYSTEM = "measurement_system"
         const val VISUAL_DESIGN = "visual_design"
         const val THEME = "theme_mode"
         const val ONBOARDING_STEP = "onboarding_step"

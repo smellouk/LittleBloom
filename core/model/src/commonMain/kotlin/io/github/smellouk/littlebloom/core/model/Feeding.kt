@@ -3,6 +3,18 @@ package io.github.smellouk.littlebloom.core.model
 import kotlin.time.Duration
 import kotlin.time.Instant
 
+public enum class BottleUnit(public val mlPerUnit: Double) { ML(1.0), US_FL_OZ(29.5735295625) }
+
+public enum class MilkType { FORMULA, EXPRESSED, MIXED }
+
+public data class Bottle(val amount: Double, val unit: BottleUnit, val milk: MilkType? = null) {
+    init {
+        require(amount.isFinite() && amount > 0 && (amount * unit.mlPerUnit).isFinite())
+    }
+
+    public val milliliters: Double get() = amount * unit.mlPerUnit
+}
+
 public enum class BreastSide {
     LEFT,
     RIGHT,
@@ -41,6 +53,7 @@ public data class Feeding(
     val activeSide: BreastSide? = null,
     val activeSideStartedAt: Instant? = null,
     val note: String? = null,
+    val bottle: Bottle? = null,
 ) {
     public val isRunning: Boolean get() = endedAt == null
 

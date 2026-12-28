@@ -11,7 +11,10 @@ CREATE TABLE feeding (
     updated_at INTEGER NOT NULL,
     deleted_at INTEGER,
     -- Added in schema 2: the baby the session belongs to. Always set by the app.
-    baby_id TEXT NOT NULL DEFAULT ''
+    baby_id TEXT NOT NULL DEFAULT '',
+    bottle_amount REAL,
+    bottle_unit TEXT,
+    milk_type TEXT
 );
 
 CREATE INDEX feeding_started_at ON feeding(started_at);
@@ -51,8 +54,8 @@ SELECT * FROM feeding WHERE id = :id AND deleted_at IS NULL;
 
 -- The baby of an existing row never changes.
 upsert:
-INSERT INTO feeding (id, started_at, ended_at, left_sec, right_sec, active_side, side_started_at, note, created_at, updated_at, deleted_at, baby_id)
-VALUES (:id, :started_at, :ended_at, :left_sec, :right_sec, :active_side, :side_started_at, :note, :now, :now, NULL, :baby_id)
+INSERT INTO feeding (id, started_at, ended_at, left_sec, right_sec, active_side, side_started_at, note, created_at, updated_at, deleted_at, baby_id, bottle_amount, bottle_unit, milk_type)
+VALUES (:id, :started_at, :ended_at, :left_sec, :right_sec, :active_side, :side_started_at, :note, :now, :now, NULL, :baby_id, :bottle_amount, :bottle_unit, :milk_type)
 ON CONFLICT(id) DO UPDATE SET
     started_at = excluded.started_at,
     ended_at = excluded.ended_at,
@@ -61,6 +64,9 @@ ON CONFLICT(id) DO UPDATE SET
     active_side = excluded.active_side,
     side_started_at = excluded.side_started_at,
     note = excluded.note,
+    bottle_amount = excluded.bottle_amount,
+    bottle_unit = excluded.bottle_unit,
+    milk_type = excluded.milk_type,
     updated_at = excluded.updated_at,
     deleted_at = NULL;
 

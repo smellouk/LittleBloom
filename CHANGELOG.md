@@ -9,6 +9,12 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-28
+
+- Log and edit bottle feeds with an amount in mL or US fl oz and an optional milk type. Feeding history, backups and exports include bottle entries.
+- Daily summaries count breastfeeds and bottles together and show the total bottle volume. Breastfeeding duration averages and next-side suggestions use breastfeeding sessions.
+- Choose metric or US customary units directly below Theme on the Welcome screen or in Settings. The choice applies to birth measurements, growth records, and bottle volumes.
+
 ## [1.1.0] - 2026-12-18
 
 - Return to an ongoing feeding from the timer bar. It hides in Settings and where the screen already shows the timer.

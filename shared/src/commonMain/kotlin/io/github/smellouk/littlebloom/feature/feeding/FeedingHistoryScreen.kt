@@ -156,6 +156,7 @@ fun FeedingHistoryScreen(
                     lastAtText = state.lastAt?.let { dateTimeText(it, state.today) },
                     // The suggested side lives on the Feeding tab only; history just records.
                     suggestedSide = null,
+                    bottleMl = state.bottleMl,
                 )
             }
             if (state.loading) item { LbLoadingState() }
@@ -202,7 +203,14 @@ fun FeedingHistoryScreen(
 }
 
 @Composable
-private fun dayTotals(day: FeedingHistoryDayUi): String = "${day.count} · ${durationText(day.total)}"
+private fun dayTotals(day: FeedingHistoryDayUi): String {
+    val ml = day.entries.sumOf { it.bottle?.milliliters ?: 0.0 }
+    return buildList {
+        add(day.count.toString())
+        if (day.entries.any { it.bottle == null }) add(durationText(day.total))
+        if (ml > 0) add(bottleTotalText(ml))
+    }.joinToString(" · ")
+}
 
 @Composable
 private fun periodText(state: FeedingHistoryUiState): String =
@@ -250,7 +258,9 @@ private fun FeedingHistoryRow(
     val supporting =
         buildList {
             add(
-                if (entry.running) {
+                if (entry.bottle != null) {
+                    bottleText(entry.bottle)
+                } else if (entry.running) {
                     stringResource(
                         Res.string.feeding_row_in_progress,
                     )

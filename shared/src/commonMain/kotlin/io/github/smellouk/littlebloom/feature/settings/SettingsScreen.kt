@@ -123,6 +123,7 @@ import io.github.smellouk.littlebloom.resources.settings_theme_system
 import io.github.smellouk.littlebloom.resources.settings_title
 import io.github.smellouk.littlebloom.resources.studio_mode
 import io.github.smellouk.littlebloom.resources.studio_profile_theme
+import io.github.smellouk.littlebloom.resources.units_title
 import io.github.smellouk.littlebloom.testTagsAsResourceIds
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -216,6 +217,13 @@ fun SettingsScreen(
                 modifier = Modifier.testTag(SettingsTags.START_PAGE),
             )
 
+            SettingsNavRow(
+                title = stringResource(Res.string.units_title),
+                supporting = stringResource(state.measurementSystem.label),
+                icon = LbIcons.Length,
+                onClick = { onAction(SettingsAction.OpenUnits) },
+                modifier = Modifier.testTag("measurement_units"),
+            )
             SettingsSwitchRow(
                 title = stringResource(Res.string.settings_keep_screen_on),
                 supporting = stringResource(Res.string.settings_keep_screen_on_supporting),
@@ -329,6 +337,12 @@ fun SettingsScreen(
                 onSelect = { onAction(SettingsAction.SetThemeMode(it)) },
                 onDismiss = { onAction(SettingsAction.DismissDialog) },
             )
+        SettingsDialog.UNITS ->
+            MeasurementUnitDialog(
+                selected = state.measurementSystem,
+                onSelect = { onAction(SettingsAction.SetUnits(it)) },
+                onDismiss = { onAction(SettingsAction.DismissDialog) },
+            )
         SettingsDialog.START_PAGE ->
             ChoiceDialog(onDismiss = { onAction(SettingsAction.DismissDialog) }) {
                 StartPageDialogContent(
@@ -414,7 +428,7 @@ internal fun ThemeDialog(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ChoiceDialog(
+internal fun ChoiceDialog(
     onDismiss: () -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -503,7 +517,7 @@ fun StartPageDialogContent(
 }
 
 @Composable
-private fun <T> ChoiceDialogContent(
+internal fun <T> ChoiceDialogContent(
     title: String,
     options: List<T>,
     selected: T,
@@ -513,6 +527,7 @@ private fun <T> ChoiceDialogContent(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     footnote: String? = null,
+    supporting: (@Composable (T) -> String)? = null,
 ) {
     Surface(
         modifier = modifier.testTagsAsResourceIds().widthIn(min = 280.dp, max = 560.dp),
@@ -534,7 +549,15 @@ private fun <T> ChoiceDialogContent(
                     modifier = Modifier.padding(start = LbSpacing.s6, end = LbSpacing.s6, top = LbSpacing.s2),
                 )
             }
-            Column(Modifier.padding(vertical = LbSpacing.s3).selectableGroup()) {
+            Column(
+                Modifier
+                    .weight(
+                        1f,
+                        fill = false,
+                    ).verticalScroll(rememberScrollState())
+                    .padding(vertical = LbSpacing.s3)
+                    .selectableGroup(),
+            ) {
                 options.forEach { option ->
                     Row(
                         Modifier
@@ -547,7 +570,16 @@ private fun <T> ChoiceDialogContent(
                         horizontalArrangement = Arrangement.spacedBy(LbSpacing.s3),
                     ) {
                         RadioButton(selected = option == selected, onClick = null)
-                        Text(label(option), style = MaterialTheme.typography.bodyLarge)
+                        Column(Modifier.padding(vertical = LbSpacing.s1)) {
+                            Text(label(option), style = MaterialTheme.typography.bodyLarge)
+                            supporting?.let {
+                                Text(
+                                    it(option),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     }
                 }
             }

@@ -72,7 +72,7 @@ public data class FeedingHistory(
             return FeedingHistory(
                 days = days,
                 stats = FeedingStats.of(days.flatMap { day -> day.entries.map { it.feeding } }, now),
-                suggestedNextSide = suggestedNextSide(feedings.latestFinished()),
+                suggestedNextSide = suggestedNextSide(feedings.latestBreastfeed()),
             )
         }
     }

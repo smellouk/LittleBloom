@@ -28,4 +28,4 @@ Evidence: [research/PARENT_PAIN_POINTS.md](research/PARENT_PAIN_POINTS.md).
 
 ## Later (not planned)
 
-See PRD §9 — shared parent access via device-to-device sync, bottle/pumping tracking.
+See PRD §9 — shared parent access via device-to-device sync, pumping tracking.

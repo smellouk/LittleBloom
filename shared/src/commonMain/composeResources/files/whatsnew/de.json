@@ -1,5 +1,15 @@
 [
   {
+    "versionCode": 10200,
+    "versionName": "1.2.0",
+    "date": "2026-12-28",
+    "items": [
+      "Trage eine Flasche auf der Startseite oder unter Stillen ein. Gib die getrunkene Menge an und wähle auf Wunsch Säuglingsnahrung, abgepumpte Muttermilch oder eine Mischung. Im Verlauf kannst du den Eintrag bearbeiten.",
+      "Die Tagesübersicht zählt Still- und Flaschenmahlzeiten zusammen und zeigt die gesamte Flaschenmenge. Der Hinweis zur nächsten Seite richtet sich nach dem letzten Stillen.",
+      "Wähle auf der Willkommensseite unter dem Design zwischen metrischen und US-Einheiten. Du kannst die Auswahl in den Einstellungen ändern. Sie gilt für Gewicht, Länge und Flaschenmenge."
+    ]
+  },
+  {
     "versionCode": 10100,
     "versionName": "1.1.0",
     "date": "2026-12-18",

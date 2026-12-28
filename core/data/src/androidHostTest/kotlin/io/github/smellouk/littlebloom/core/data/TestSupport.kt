@@ -7,7 +7,9 @@ import io.github.smellouk.littlebloom.core.data.export.ReportStrings
 import io.github.smellouk.littlebloom.core.data.io.DataDirectories
 import io.github.smellouk.littlebloom.core.domain.common.DispatcherProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
+import io.github.smellouk.littlebloom.core.model.BottleUnit
 import io.github.smellouk.littlebloom.core.model.DiaperKind
+import io.github.smellouk.littlebloom.core.model.MilkType
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.datetime.TimeZone
@@ -67,6 +69,9 @@ val englishReportStrings =
         sectionSleep = "Sleep",
         sectionGrowth = "Growth",
         sectionSymptoms = "Symptoms",
+        bottleLabel = "Bottle",
+        bottleUnits = mapOf(BottleUnit.ML to "mL", BottleUnit.US_FL_OZ to "US fl oz"),
+        milkTypes = mapOf(MilkType.FORMULA to "Formula"),
         columnDate = "Date",
         columnTime = "Time",
         columnStart = "Start",

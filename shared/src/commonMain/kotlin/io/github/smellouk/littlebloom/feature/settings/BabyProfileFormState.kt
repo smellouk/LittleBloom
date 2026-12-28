@@ -4,8 +4,11 @@ import io.github.smellouk.littlebloom.core.domain.common.ValidationError
 import io.github.smellouk.littlebloom.core.domain.validation.BabyProfileValidator
 import io.github.smellouk.littlebloom.core.model.Baby
 import io.github.smellouk.littlebloom.core.model.BabyColor
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.core.model.UsMeasure
 import io.github.smellouk.littlebloom.feature.growth.common.normalizedDecimal
+import io.github.smellouk.littlebloom.feature.growth.formatInput
 import kotlinx.datetime.LocalDate
 import kotlin.math.roundToInt
 
@@ -35,6 +38,7 @@ data class BabyProfileFormState(
     val color: BabyColor = BabyColor.LAVENDER,
     val nameTouched: Boolean = false,
     val showAllErrors: Boolean = false,
+    val measurementSystem: MeasurementSystem = MeasurementSystem.METRIC,
 ) {
     /** Nothing typed or picked yet. */
     fun isBlank(): Boolean = name.isBlank() && birthDate == null && weight.isBlank() && length.isBlank()
@@ -99,13 +103,45 @@ data class BabyProfileFormState(
 
     fun parseWeightGrams(): Int? {
         val value = weight.toDecimalOrNull() ?: return null
+        if (measurementSystem == MeasurementSystem.US) return (value * UsMeasure.POUND.baseUnits).roundToInt()
         return when (weightUnit) {
             WeightUnit.KG -> (value * GRAMS_PER_KG).roundToInt()
             WeightUnit.G -> value.roundToInt()
         }
     }
 
-    fun parseLengthMm(): Int? = length.toDecimalOrNull()?.let { (it * MM_PER_CM).roundToInt() }
+    fun parseLengthMm(): Int? =
+        length.toDecimalOrNull()?.let {
+            (
+                it *
+                    (
+                        if (measurementSystem ==
+                            MeasurementSystem.US
+                        ) {
+                            UsMeasure.INCH.baseUnits
+                        } else {
+                            MM_PER_CM.toDouble()
+                        }
+                    )
+            ).roundToInt()
+        }
+
+    fun inSystem(system: MeasurementSystem, separator: Char): BabyProfileFormState {
+        if (system == measurementSystem) return this
+
+        fun converted(value: Int, us: UsMeasure, scale: Int): String =
+            if (system == MeasurementSystem.US) {
+                formatInput(us.thousandths(value), 3).replace('.', separator)
+            } else {
+                formatInput(value, scale).replace('.', separator)
+            }
+        return copy(
+            measurementSystem = system,
+            weightUnit = WeightUnit.KG,
+            weight = parseWeightGrams()?.let { converted(it, UsMeasure.POUND, 3) } ?: weight,
+            length = parseLengthMm()?.let { converted(it, UsMeasure.INCH, 1) } ?: length,
+        )
+    }
 
     companion object {
         private const val GRAMS_PER_KG = 1000
@@ -115,9 +151,10 @@ data class BabyProfileFormState(
         fun from(
             baby: Baby?,
             decimalSeparator: Char,
+            system: MeasurementSystem = MeasurementSystem.METRIC,
         ): BabyProfileFormState =
             if (baby == null) {
-                BabyProfileFormState()
+                BabyProfileFormState(measurementSystem = system)
             } else {
                 BabyProfileFormState(
                     name = baby.name,
@@ -126,7 +163,7 @@ data class BabyProfileFormState(
                     weightUnit = WeightUnit.KG,
                     length = baby.birthLengthMm?.let { formatDecimal(it, MM_PER_CM, decimalSeparator) }.orEmpty(),
                     color = baby.color,
-                )
+                ).inSystem(system, decimalSeparator)
             }
 
         private fun formatDecimal(

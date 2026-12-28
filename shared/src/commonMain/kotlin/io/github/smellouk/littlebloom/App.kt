@@ -21,6 +21,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.RevealTarget
 import io.github.smellouk.littlebloom.core.designsystem.component.SelectionReveal
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.model.BabyTheme
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
 import io.github.smellouk.littlebloom.core.platform.PendingAppIntent
 import io.github.smellouk.littlebloom.feature.legal.ReacceptanceFlow
 import io.github.smellouk.littlebloom.feature.onboarding.AppAction
@@ -30,6 +31,8 @@ import io.github.smellouk.littlebloom.feature.onboarding.OnboardingFlow
 import io.github.smellouk.littlebloom.feature.reminders.ReminderAlarmGate
 import io.github.smellouk.littlebloom.navigation.LittleBloomNavHost
 import org.koin.compose.viewmodel.koinViewModel
+
+internal val LocalMeasurementSystem = staticCompositionLocalOf { MeasurementSystem.METRIC }
 
 internal val LocalScreenKeptOn = staticCompositionLocalOf { false }
 
@@ -54,7 +57,10 @@ fun App(onSystemBarAppearance: (Boolean?) -> Unit = {}) {
         visualDesign = state.visualDesign,
         reducedMotion = !state.animationsEnabled,
     ) {
-        CompositionLocalProvider(LocalScreenKeptOn provides keepAwake) {
+        CompositionLocalProvider(
+            LocalScreenKeptOn provides keepAwake,
+            LocalMeasurementSystem provides state.measurementSystem,
+        ) {
             Box(
                 Modifier
                     .fillMaxSize()

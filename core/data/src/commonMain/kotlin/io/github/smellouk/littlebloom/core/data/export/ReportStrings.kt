@@ -1,6 +1,9 @@
 package io.github.smellouk.littlebloom.core.data.export
 
+import io.github.smellouk.littlebloom.core.model.BottleUnit
 import io.github.smellouk.littlebloom.core.model.DiaperKind
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
+import io.github.smellouk.littlebloom.core.model.MilkType
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 
 /**
@@ -22,6 +25,9 @@ public data class ReportStrings(
     val sectionSleep: String,
     val sectionGrowth: String,
     val sectionSymptoms: String,
+    val bottleLabel: String,
+    val bottleUnits: Map<BottleUnit, String>,
+    val milkTypes: Map<MilkType, String>,
     val columnDate: String,
     val columnTime: String,
     val columnStart: String,
@@ -40,6 +46,7 @@ public data class ReportStrings(
     val columnAttachments: String,
     val diaperKinds: Map<DiaperKind, String>,
     val observationCategories: Map<ObservationCategory, String>,
+    val measurementSystem: MeasurementSystem = MeasurementSystem.METRIC,
 )
 
 /** Supplies [ReportStrings] in the current app language. Bound by the UI layer's DI module. */

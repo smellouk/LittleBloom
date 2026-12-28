@@ -32,6 +32,9 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
 import io.github.smellouk.littlebloom.resources.Res
+import io.github.smellouk.littlebloom.resources.bottle_edit
+import io.github.smellouk.littlebloom.resources.bottle_error
+import io.github.smellouk.littlebloom.resources.bottle_log
 import io.github.smellouk.littlebloom.resources.feeding_add_title
 import io.github.smellouk.littlebloom.resources.feeding_common_delete
 import io.github.smellouk.littlebloom.resources.feeding_common_note
@@ -64,7 +67,11 @@ fun FeedingEditScreen(
             FeatureTopBar(
                 title =
                     stringResource(
-                        if (state.isNew) Res.string.feeding_add_title else Res.string.feeding_edit_title,
+                        when {
+                            state.isBottle -> if (state.isNew) Res.string.bottle_log else Res.string.bottle_edit
+                            state.isNew -> Res.string.feeding_add_title
+                            else -> Res.string.feeding_edit_title
+                        },
                     ),
                 onEmergency = { onAction(FeedingEditAction.OpenEmergency) },
                 onBack = { onAction(FeedingEditAction.Back) },
@@ -107,42 +114,49 @@ fun FeedingEditScreen(
                 onTimeChange = { onAction(FeedingEditAction.TimeChanged(it)) },
                 enabled = editable,
             )
-            MinutesStepper(
-                label = Res.string.feeding_edit_duration_left,
-                value = state.leftMinutes,
-                enabled = editable,
-                onValueChange = { onAction(FeedingEditAction.LeftChanged(it)) },
-                onStep = { onAction(FeedingEditAction.Step(BreastSide.LEFT, it)) },
-            )
-            MinutesStepper(
-                label = Res.string.feeding_edit_duration_right,
-                value = state.rightMinutes,
-                enabled = editable,
-                onValueChange = { onAction(FeedingEditAction.RightChanged(it)) },
-                onStep = { onAction(FeedingEditAction.Step(BreastSide.RIGHT, it)) },
-            )
-            if (editable) {
-                Text(
-                    stringResource(Res.string.feeding_edit_finishing_side),
-                    style = MaterialTheme.typography.titleMedium,
+            if (state.isBottle) {
+                BottleFields(state, onAction)
+            } else {
+                MinutesStepper(
+                    label = Res.string.feeding_edit_duration_left,
+                    value = state.leftMinutes,
+                    enabled = editable,
+                    onValueChange = { onAction(FeedingEditAction.LeftChanged(it)) },
+                    onStep = { onAction(FeedingEditAction.Step(BreastSide.LEFT, it)) },
                 )
-                LbChipSet(
-                    options =
-                        listOf(
-                            LbChipOption(FinishingChoice.LEFT, sideText(BreastSide.LEFT)),
-                            LbChipOption(FinishingChoice.RIGHT, sideText(BreastSide.RIGHT)),
-                            LbChipOption(FinishingChoice.NOT_SURE, stringResource(Res.string.feeding_edit_not_sure)),
-                        ),
-                    selected =
-                        setOf(
-                            when (state.shownFinishingSide) {
-                                BreastSide.LEFT -> FinishingChoice.LEFT
-                                BreastSide.RIGHT -> FinishingChoice.RIGHT
-                                null -> FinishingChoice.NOT_SURE
-                            },
-                        ),
-                    onToggle = { choice -> onAction(FeedingEditAction.FinishingSideChanged(choice.side)) },
+                MinutesStepper(
+                    label = Res.string.feeding_edit_duration_right,
+                    value = state.rightMinutes,
+                    enabled = editable,
+                    onValueChange = { onAction(FeedingEditAction.RightChanged(it)) },
+                    onStep = { onAction(FeedingEditAction.Step(BreastSide.RIGHT, it)) },
                 )
+                if (editable) {
+                    Text(
+                        stringResource(Res.string.feeding_edit_finishing_side),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    LbChipSet(
+                        options =
+                            listOf(
+                                LbChipOption(FinishingChoice.LEFT, sideText(BreastSide.LEFT)),
+                                LbChipOption(FinishingChoice.RIGHT, sideText(BreastSide.RIGHT)),
+                                LbChipOption(
+                                    FinishingChoice.NOT_SURE,
+                                    stringResource(Res.string.feeding_edit_not_sure),
+                                ),
+                            ),
+                        selected =
+                            setOf(
+                                when (state.shownFinishingSide) {
+                                    BreastSide.LEFT -> FinishingChoice.LEFT
+                                    BreastSide.RIGHT -> FinishingChoice.RIGHT
+                                    null -> FinishingChoice.NOT_SURE
+                                },
+                            ),
+                        onToggle = { choice -> onAction(FeedingEditAction.FinishingSideChanged(choice.side)) },
+                    )
+                }
             }
             LbTextField(
                 value = state.note,
@@ -179,6 +193,7 @@ private enum class FinishingChoice(
 
 private fun FeedingEditError.message(): StringResource =
     when (this) {
+        FeedingEditError.AMOUNT -> Res.string.bottle_error
         FeedingEditError.FUTURE -> Res.string.feeding_edit_error_future
         FeedingEditError.DURATION -> Res.string.feeding_edit_error_duration
         FeedingEditError.RUNNING -> Res.string.feeding_edit_error_running

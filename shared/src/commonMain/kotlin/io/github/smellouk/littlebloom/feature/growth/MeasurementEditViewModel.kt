@@ -10,7 +10,9 @@ import io.github.smellouk.littlebloom.core.domain.time.atTimeIn
 import io.github.smellouk.littlebloom.core.domain.time.today
 import io.github.smellouk.littlebloom.core.domain.validation.MeasurementValidator
 import io.github.smellouk.littlebloom.core.model.Measurement
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
 import io.github.smellouk.littlebloom.core.model.RecordId
+import io.github.smellouk.littlebloom.core.model.UsMeasure
 import io.github.smellouk.littlebloom.feature.growth.common.parseScaled
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -47,6 +49,7 @@ data class MeasurementEditUiState(
     val noValue: Boolean = false,
     val dateInFuture: Boolean = false,
     val showDeleteDialog: Boolean = false,
+    val measurementSystem: MeasurementSystem = MeasurementSystem.METRIC,
 )
 
 sealed interface MeasurementEditAction {
@@ -88,6 +91,7 @@ class MeasurementEditViewModel(
     private val repository: MeasurementRepository,
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
+    private val measurementSystem: MeasurementSystem = MeasurementSystem.METRIC,
 ) : ViewModel() {
     private val _state = MutableStateFlow(MeasurementEditUiState(isNew = measurementId == null))
     val state: StateFlow<MeasurementEditUiState> = _state.asStateFlow()
@@ -103,6 +107,12 @@ class MeasurementEditViewModel(
 
     init {
         viewModelScope.launch {
+            fun input(value: Int, measure: UsMeasure, scale: Int): String =
+                if (measurementSystem == MeasurementSystem.US) {
+                    formatInput(measure.thousandths(value), 3).localized()
+                } else {
+                    formatInput(value, scale).localized()
+                }
             val zone = timeZoneProvider.current()
             val m = measurementId?.let { repository.get(it) }
             existing = m
@@ -110,15 +120,21 @@ class MeasurementEditViewModel(
                 if (m != null) {
                     MeasurementEditUiState(
                         isNew = false,
+                        measurementSystem = measurementSystem,
                         loading = false,
                         date = m.at.toLocalDateTime(zone).date,
-                        weight = m.weightGrams?.let { formatInput(it, 3).localized() }.orEmpty(),
-                        length = m.lengthMm?.let { formatInput(it, 1).localized() }.orEmpty(),
-                        head = m.headCircumferenceMm?.let { formatInput(it, 1).localized() }.orEmpty(),
+                        weight = m.weightGrams?.let { input(it, UsMeasure.POUND, 3) }.orEmpty(),
+                        length = m.lengthMm?.let { input(it, UsMeasure.INCH, 1) }.orEmpty(),
+                        head = m.headCircumferenceMm?.let { input(it, UsMeasure.INCH, 1) }.orEmpty(),
                         note = m.note.orEmpty(),
                     )
                 } else {
-                    MeasurementEditUiState(isNew = true, loading = false, date = clock.today(zone))
+                    MeasurementEditUiState(
+                        isNew = true,
+                        loading = false,
+                        measurementSystem = measurementSystem,
+                        date = clock.today(zone),
+                    )
                 }
         }
     }
@@ -184,7 +200,14 @@ class MeasurementEditViewModel(
             scale: Int,
         ): Int? {
             if (text.isBlank()) return null
-            return parseScaled(text, scale).also { if (it == null) fieldErrors[field] = MeasurementError.NOT_A_NUMBER }
+            val parsed =
+                if (measurementSystem == MeasurementSystem.US) {
+                    val measure = if (field == MeasurementField.WEIGHT) UsMeasure.POUND else UsMeasure.INCH
+                    parseScaled(text, 3)?.let(measure::toBase)
+                } else {
+                    parseScaled(text, scale)
+                }
+            return parsed.also { if (it == null) fieldErrors[field] = MeasurementError.NOT_A_NUMBER }
         }
         val weight = parse(MeasurementField.WEIGHT, s.weight, if (s.weightUnit == WeightUnit.KG) 3 else 0)
         val length = parse(MeasurementField.LENGTH, s.length, 1)

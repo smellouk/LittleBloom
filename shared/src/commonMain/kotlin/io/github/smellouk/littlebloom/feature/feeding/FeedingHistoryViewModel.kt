@@ -10,6 +10,7 @@ import io.github.smellouk.littlebloom.core.domain.feeding.ObserveFeedingHistory
 import io.github.smellouk.littlebloom.core.domain.feeding.recordedDuration
 import io.github.smellouk.littlebloom.core.domain.repository.FeedingRepository
 import io.github.smellouk.littlebloom.core.domain.time.today
+import io.github.smellouk.littlebloom.core.model.Bottle
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.Feeding
 import io.github.smellouk.littlebloom.core.model.RecordId
@@ -53,6 +54,7 @@ data class FeedingHistoryEntryUi(
     val sincePrevious: Duration?,
     val running: Boolean,
     val note: String? = null,
+    val bottle: Bottle? = null,
 )
 
 data class FeedingHistoryDayUi(
@@ -74,6 +76,7 @@ data class FeedingHistoryUiState(
     val lastAt: LocalDateTime? = null,
     val suggestedSide: BreastSide? = null,
     val loading: Boolean = true,
+    val bottleMl: Double = 0.0,
 )
 
 sealed interface FeedingHistoryAction {
@@ -205,6 +208,7 @@ class FeedingHistoryViewModel(
                     )
                 },
             count = stats.count,
+            bottleMl = stats.bottleMl,
             total = stats.totalDuration,
             average = stats.averageDuration,
             lastAt = stats.lastFeedingAt?.toLocalDateTime(timeZone),
@@ -245,4 +249,5 @@ internal fun Feeding.toEntryUi(
         sincePrevious = sincePrevious,
         running = isRunning,
         note = note,
+        bottle = bottle,
     )

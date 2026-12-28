@@ -26,6 +26,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButto
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.feature.babies.BabyHeaderMode
 import io.github.smellouk.littlebloom.feature.growth.common.DatePickerDialogFor
@@ -58,6 +59,9 @@ import io.github.smellouk.littlebloom.resources.growth_hint_one_value
 import io.github.smellouk.littlebloom.resources.growth_unit_cm
 import io.github.smellouk.littlebloom.resources.growth_unit_g
 import io.github.smellouk.littlebloom.resources.growth_unit_kg
+import io.github.smellouk.littlebloom.resources.units_check
+import io.github.smellouk.littlebloom.resources.units_in
+import io.github.smellouk.littlebloom.resources.units_lb
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -126,22 +130,27 @@ internal fun MeasurementEditScreen(
             )
             if (state.dateInFuture) ErrorText(stringResource(Res.string.growth_error_future))
             ErrorOrHint(state)
-            LbChipSet(
-                options =
-                    listOf(
-                        LbChipOption(WeightUnit.KG, stringResource(Res.string.growth_unit_kg)),
-                        LbChipOption(WeightUnit.G, stringResource(Res.string.growth_unit_g)),
-                    ),
-                selected = setOf(state.weightUnit),
-                onToggle = { onAction(MeasurementEditAction.SetWeightUnit(it)) },
-            )
+            val us = state.measurementSystem == MeasurementSystem.US
+            if (!us) {
+                LbChipSet(
+                    options =
+                        listOf(
+                            LbChipOption(WeightUnit.KG, stringResource(Res.string.growth_unit_kg)),
+                            LbChipOption(WeightUnit.G, stringResource(Res.string.growth_unit_g)),
+                        ),
+                    selected = setOf(state.weightUnit),
+                    onToggle = { onAction(MeasurementEditAction.SetWeightUnit(it)) },
+                )
+            }
             LbTextField(
                 value = state.weight,
                 onValueChange = { onAction(MeasurementEditAction.SetWeight(it)) },
                 label = stringResource(Res.string.growth_field_weight),
                 suffix =
                     stringResource(
-                        if (state.weightUnit ==
+                        if (us) {
+                            Res.string.units_lb
+                        } else if (state.weightUnit ==
                             WeightUnit.KG
                         ) {
                             Res.string.growth_unit_kg
@@ -149,7 +158,14 @@ internal fun MeasurementEditScreen(
                             Res.string.growth_unit_g
                         },
                     ),
-                keyboardType = if (state.weightUnit == WeightUnit.KG) KeyboardType.Decimal else KeyboardType.Number,
+                keyboardType =
+                    if (us ||
+                        state.weightUnit == WeightUnit.KG
+                    ) {
+                        KeyboardType.Decimal
+                    } else {
+                        KeyboardType.Number
+                    },
                 errorMessage = fieldError(state, MeasurementField.WEIGHT),
                 modifier = Modifier.testTag("measurement_weight"),
             )
@@ -157,7 +173,7 @@ internal fun MeasurementEditScreen(
                 value = state.length,
                 onValueChange = { onAction(MeasurementEditAction.SetLength(it)) },
                 label = stringResource(Res.string.growth_field_length),
-                suffix = stringResource(Res.string.growth_unit_cm),
+                suffix = stringResource(if (us) Res.string.units_in else Res.string.growth_unit_cm),
                 keyboardType = KeyboardType.Decimal,
                 errorMessage = fieldError(state, MeasurementField.LENGTH),
                 modifier = Modifier.testTag("measurement_length"),
@@ -166,7 +182,7 @@ internal fun MeasurementEditScreen(
                 value = state.head,
                 onValueChange = { onAction(MeasurementEditAction.SetHead(it)) },
                 label = stringResource(Res.string.growth_field_head),
-                suffix = stringResource(Res.string.growth_unit_cm),
+                suffix = stringResource(if (us) Res.string.units_in else Res.string.growth_unit_cm),
                 keyboardType = KeyboardType.Decimal,
                 errorMessage = fieldError(state, MeasurementField.HEAD),
                 modifier = Modifier.testTag("measurement_head"),
@@ -221,10 +237,14 @@ private fun fieldError(
         MeasurementError.NOT_A_NUMBER -> stringResource(Res.string.growth_error_number)
         MeasurementError.OUT_OF_RANGE ->
             stringResource(
-                when (field) {
-                    MeasurementField.WEIGHT -> Res.string.growth_error_range_weight
-                    MeasurementField.LENGTH -> Res.string.growth_error_range_length
-                    MeasurementField.HEAD -> Res.string.growth_error_range_head
+                if (state.measurementSystem == MeasurementSystem.US) {
+                    Res.string.units_check
+                } else {
+                    when (field) {
+                        MeasurementField.WEIGHT -> Res.string.growth_error_range_weight
+                        MeasurementField.LENGTH -> Res.string.growth_error_range_length
+                        MeasurementField.HEAD -> Res.string.growth_error_range_head
+                    }
                 },
             )
     }

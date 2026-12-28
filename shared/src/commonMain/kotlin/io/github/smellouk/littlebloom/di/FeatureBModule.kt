@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.di
 
+import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.platform.PendingAppIntent
 import io.github.smellouk.littlebloom.feature.babies.BabySwitcherViewModel
 import io.github.smellouk.littlebloom.feature.diaper.DiaperEditViewModel
@@ -57,7 +58,20 @@ internal val featureBModule: Module =
         }
         viewModel { FeedingViewModel(get(), get(), get(), get(), get(), get(), get()) }
         viewModel { FeedingHistoryViewModel(get(), get(), get(), get(), get(), get()) }
-        viewModel { params -> FeedingEditViewModel(params.getOrNull(), get(), get(), get(), get(), get()) }
+        viewModel { params ->
+            FeedingEditViewModel(
+                params.getOrNull<String>(),
+                get(),
+                get(),
+                get(),
+                get(),
+                get(),
+                params.getOrNull<Boolean>() ?: false,
+                get<SettingsRepository>()
+                    .observeSettings()
+                    .value.measurementSystem.bottleUnit,
+            )
+        }
         viewModel { ReminderSettingsViewModel(get(), get(), get(), get(), get(), get()) }
         viewModel { ReminderAlarmViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
         viewModel { BabySwitcherViewModel(get(), get(), get(), get(), get()) }

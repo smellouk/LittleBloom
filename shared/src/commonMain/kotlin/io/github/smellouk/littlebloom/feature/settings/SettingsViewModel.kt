@@ -10,6 +10,7 @@ import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.model.AppSettings
 import io.github.smellouk.littlebloom.core.model.Baby
 import io.github.smellouk.littlebloom.core.model.BabyTheme
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
 import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.core.model.VisualDesign
@@ -23,7 +24,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class SettingsDialog { NONE, THEME, START_PAGE, CRASH_REPORTS_EXPLAINER, DELETE_ALL }
+enum class SettingsDialog { NONE, THEME, START_PAGE, UNITS, CRASH_REPORTS_EXPLAINER, DELETE_ALL }
 
 data class SettingsUiState(
     /** The active baby. */
@@ -37,6 +38,7 @@ data class SettingsUiState(
     val reminderSummary: ReminderSummary? = null,
     val hasCrashReporting: Boolean = false,
     val crashReportingEnabled: Boolean = false,
+    val measurementSystem: MeasurementSystem = MeasurementSystem.METRIC,
     val keepScreenOnWhileFeeding: Boolean = false,
     val animationsEnabled: Boolean = true,
     val secureScreenEnabled: Boolean = false,
@@ -59,6 +61,8 @@ sealed interface SettingsAction {
     data object OpenTheme : SettingsAction
 
     /** "Start page: Home" row → Home / Feeding. */
+    data object OpenUnits : SettingsAction
+
     data object OpenStartPage : SettingsAction
 
     data class SetStartPage(
@@ -68,6 +72,8 @@ sealed interface SettingsAction {
     data class SetThemeMode(
         val mode: ThemeMode,
     ) : SettingsAction
+
+    data class SetUnits(val system: MeasurementSystem) : SettingsAction
 
     data class SetKeepScreenOnWhileFeeding(val enabled: Boolean) : SettingsAction
 
@@ -132,6 +138,7 @@ class SettingsViewModel(
                 startPage = settings.startPage,
                 reminderSummary = reminders,
                 crashReportingEnabled = settings.crashReportingEnabled,
+                measurementSystem = settings.measurementSystem,
                 keepScreenOnWhileFeeding = settings.keepScreenOnWhileFeeding,
                 animationsEnabled = settings.animationsEnabled,
                 secureScreenEnabled = settings.secureScreenEnabled,
@@ -147,10 +154,15 @@ class SettingsViewModel(
             SettingsAction.OpenTheme -> ui.update { it.copy(dialog = SettingsDialog.THEME) }
             is SettingsAction.SetDesign -> updateTheme { it.copy(design = action.design) }
             is SettingsAction.SetThemeMode -> updateTheme { it.copy(mode = action.mode) }
+            SettingsAction.OpenUnits -> ui.update { it.copy(dialog = SettingsDialog.UNITS) }
             SettingsAction.OpenStartPage -> ui.update { it.copy(dialog = SettingsDialog.START_PAGE) }
             is SettingsAction.SetStartPage -> {
                 ui.update { it.copy(dialog = SettingsDialog.NONE) }
                 updateSettings { it.copy(startPage = action.page) }
+            }
+            is SettingsAction.SetUnits -> {
+                ui.update { it.copy(dialog = SettingsDialog.NONE) }
+                updateSettings { it.copy(measurementSystem = action.system) }
             }
             is SettingsAction.SetKeepScreenOnWhileFeeding ->
                 updateSettings { it.copy(keepScreenOnWhileFeeding = action.enabled) }

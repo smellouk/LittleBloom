@@ -8,6 +8,7 @@ import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.repository.BabyRepository
 import io.github.smellouk.littlebloom.core.domain.time.today
 import io.github.smellouk.littlebloom.core.model.Baby
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.feature.legal.AppLanguage
 import io.github.smellouk.littlebloom.feature.legal.AppLanguageProvider
@@ -63,6 +64,7 @@ class BabyProfileViewModel(
     private val clock: Clock,
     private val timeZoneProvider: TimeZoneProvider,
     languageProvider: AppLanguageProvider,
+    private val measurementSystem: MeasurementSystem = MeasurementSystem.METRIC,
 ) : ViewModel() {
     private val language = languageProvider.current()
     private var existing: Baby? = null
@@ -85,9 +87,9 @@ class BabyProfileViewModel(
             val babies = babyRepository.observeBabies().first()
             val form =
                 if (baby == null) {
-                    BabyProfileFormState(color = babyManager.suggestedColor())
+                    BabyProfileFormState(color = babyManager.suggestedColor(), measurementSystem = measurementSystem)
                 } else {
-                    BabyProfileFormState.from(baby, language.decimalSeparator())
+                    BabyProfileFormState.from(baby, language.decimalSeparator(), measurementSystem)
                 }
             _state.update {
                 it.copy(

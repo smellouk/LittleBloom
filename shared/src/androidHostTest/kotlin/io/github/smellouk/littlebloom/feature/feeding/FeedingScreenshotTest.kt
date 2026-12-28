@@ -156,6 +156,15 @@ object FeedingFixtures {
 
 class FeedingScreenshotTest : LbScreenshotTest() {
     @Test
+    fun bottleEntry() =
+        captureThemed("feeding/bottle_entry", padding = 0, fontScales = listOf(1f, 2f)) {
+            FeedingEditScreen(
+                FeedingFixtures.edit.copy(isNew = true, isBottle = true, amount = "90", note = ""),
+                onAction = {},
+            )
+        }
+
+    @Test
     fun timerRunning() =
         captureThemed("feeding/timer_running", padding = 0, fontScales = listOf(1f, 2f)) {
             FeedingScreen(FeedingFixtures.running, onAction = {})

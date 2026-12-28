@@ -9,6 +9,7 @@ import io.github.smellouk.littlebloom.core.domain.repository.FeedingRepository
 import io.github.smellouk.littlebloom.core.domain.repository.SettingsRepository
 import io.github.smellouk.littlebloom.core.domain.repository.SleepRepository
 import io.github.smellouk.littlebloom.core.model.AppSettings
+import io.github.smellouk.littlebloom.core.model.MeasurementSystem
 import io.github.smellouk.littlebloom.core.model.StartPage
 import io.github.smellouk.littlebloom.core.model.ThemeMode
 import io.github.smellouk.littlebloom.core.model.VisualDesign
@@ -37,6 +38,7 @@ data class AppUiState(
     /** Dot badges on the Feeding / Growth tabs while a timer runs (DESIGN_SYSTEM.md §8.2). */
     val feedingRunning: Boolean = false,
     val sleepRunning: Boolean = false,
+    val measurementSystem: MeasurementSystem = MeasurementSystem.METRIC,
     val keepScreenOn: Boolean = false,
     val animationsEnabled: Boolean = true,
 )
@@ -114,6 +116,7 @@ class AppGateViewModel(
                 startPage = mainStartPage(settings, deferred, sawOnboarding),
                 feedingRunning = isRunning,
                 sleepRunning = isSleeping,
+                measurementSystem = settings.measurementSystem,
                 keepScreenOn = settings.keepScreenOnWhileFeeding && feeds.any { !it.isPaused },
                 animationsEnabled = settings.animationsEnabled,
             )

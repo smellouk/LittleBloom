@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
 // --- Feeding & reminders (feature.home / feature.feeding / feature.diaper / feature.reminders)
 @Serializable data object FeedingHistoryRoute
 
-@Serializable data class FeedingEditRoute(val id: String? = null)
+@Serializable data class FeedingEditRoute(val id: String? = null, val bottle: Boolean = false)
 
 @Serializable data object ReminderSettingsRoute
 
