@@ -5,5 +5,5 @@ import platform.UIKit.UIViewController
 
 @Suppress("FunctionName", "unused") // Called from Swift.
 fun MainViewController(
-    onSystemBarAppearance: (Boolean?) -> Unit,
+    onSystemBarAppearance: (dark: Boolean?, darkCover: Boolean) -> Unit,
 ): UIViewController = ComposeUIViewController { App(onSystemBarAppearance) }

@@ -2,11 +2,12 @@
   {
     "versionCode": 10300,
     "versionName": "1.3.0",
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "items": [
       "Retrouvez les tétées et les biberons des 7 derniers jours dans Repas → Aperçu des repas : chaque jour, la durée des tétées, le volume des biberons, le temps entre les repas, le jour et la nuit.",
       "Enregistrez à nouveau le même biberon en un geste. Le bouton indique la quantité et le type de lait, et vous pouvez annuler.",
-      "Les résumés affichent désormais séparément la durée des tétées et le volume des biberons."
+      "Les résumés affichent désormais séparément la durée des tétées et le volume des biberons.",
+      "En mode clair, les titres et l’heure sont de nouveau bien lisibles sur les images d’en-tête sombres, par exemple dans l’onglet Repas."
     ]
   },
   {

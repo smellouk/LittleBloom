@@ -94,12 +94,12 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            App { dark ->
+            App { dark, darkCover ->
                 val systemDark =
                     resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
                         Configuration.UI_MODE_NIGHT_YES
                 WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars =
-                    !(dark ?: systemDark)
+                    !(darkCover || (dark ?: systemDark))
             }
         }
     }

@@ -9,11 +9,12 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 
 ## [Unreleased]
 
-## [1.3.0] - 2026-12-28
+## [1.3.0] - 2026-12-29
 
 - Feeding overview: the last seven days of breastfeeds and bottles, day by day, with breastfeeding time and bottle volume kept apart, the median and longest time between feeds, a day/night split, milk types, and the feed count of the same period a week earlier.
 - Log the last bottle again in one tap from the Feeding tab or Home's feeding sheet, with Undo.
 - Summaries with bottles label the times as breastfeeding, and leave them out when only bottles were recorded.
+- In light mode, the title, wordmark and status bar icons turn white where the header picture is dark, such as the Feeding tab in Felt Cove, Birch Bay and Pearl Pool.
 
 ## [1.2.0] - 2026-12-28
 

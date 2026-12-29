@@ -66,9 +66,9 @@ public fun DesignMasthead(
     val ground = studioCoverColor()
     val ink =
         when {
-            prominent && !large && LocalVisualDesign.current == VisualDesign.FELT_COVE -> Color.White
-            mode == LbResolvedTheme.Light -> Color(0xFF251E34)
-            else -> MaterialTheme.colorScheme.onPrimaryContainer
+            mode != LbResolvedTheme.Light -> MaterialTheme.colorScheme.onPrimaryContainer
+            !large && art.isDarkInDaylight(LocalVisualDesign.current) -> Color.White
+            else -> coverInk
         }
     BoxWithConstraints(modifier.fillMaxWidth().background(ground), contentAlignment = Alignment.CenterStart) {
         val wide = maxWidth.coerceAtMost(480.dp)
@@ -119,6 +119,9 @@ public fun DesignMasthead(
         }
     }
 }
+
+/** Text on a light daylight cover. */
+internal val coverInk: Color = Color(0xFF251E34)
 
 private val coverToolbarHeight = LbSizes.minTouchTarget + LbSpacing.s2 * 2
 

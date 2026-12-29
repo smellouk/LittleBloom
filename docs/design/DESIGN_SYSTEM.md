@@ -86,7 +86,7 @@ The main tab and library covers extend behind the status bar. Forms use a compac
 
 Every illustration collection uses paper cards with a 2 dp daylight shadow, rounded icon tiles, and
 two-line record rows across Home, history, Learn, and Settings. Care and navigation icons use the active collection’s accent. Secondary actions use its tinted fill. In Dark and Night, raised cards use the active collection’s dim surface palette. Quick-record tiles use an accent fill with at least 3:1 contrast against the page and 4.5:1 for their labels.
-Illustrated headers show the artwork edge to edge behind the title and status bar. The toolbar fades to a solid surface as the page scrolls.
+Illustrated headers show the artwork edge to edge behind the title and status bar. The toolbar fades to a solid surface as the page scrolls. Where the picture is dark in light mode (Feeding in Felt Cove, Birch Bay and Pearl Pool, and Home in Felt Cove), the title, wordmark and status bar icons are white, and turn dark again as the toolbar fades.
 Keep warning icons, explanatory text, and settings actions together inside the reminder card.
 At large text sizes, decorative timeline icons give way to the record text.
 

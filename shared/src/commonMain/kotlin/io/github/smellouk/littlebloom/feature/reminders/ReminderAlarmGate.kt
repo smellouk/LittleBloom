@@ -33,19 +33,23 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun ReminderAlarmGate(
     appMode: ThemeMode,
-    onSystemBarAppearance: (Boolean?) -> Unit,
+    darkCover: Boolean,
+    onSystemBarAppearance: (dark: Boolean?, darkCover: Boolean) -> Unit,
     onFeedingStarted: () -> Unit = {},
 ) {
     val viewModel = koinViewModel<ReminderAlarmViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val mode = if (state.open) state.theme.mode else appMode
-    LaunchedEffect(mode, onSystemBarAppearance) {
+    // The alarm hides the screen below, and its own background follows its theme.
+    val coverShown = darkCover && !state.open
+    LaunchedEffect(mode, coverShown, onSystemBarAppearance) {
         onSystemBarAppearance(
             when (mode) {
                 ThemeMode.SYSTEM -> null
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK, ThemeMode.NIGHT -> true
             },
+            coverShown,
         )
     }
     val snackbarHostState = remember { SnackbarHostState() }

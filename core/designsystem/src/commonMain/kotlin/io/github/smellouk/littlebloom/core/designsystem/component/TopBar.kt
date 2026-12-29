@@ -24,11 +24,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -36,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.smellouk.littlebloom.core.designsystem.icon.LbIcons
@@ -45,6 +50,7 @@ import io.github.smellouk.littlebloom.core.designsystem.theme.LbResolvedTheme
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSizes
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.core.designsystem.theme.LocalVisualDesign
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -139,24 +145,21 @@ public fun LbTopAppBar(
     artworkScrollState: ScrollableState? = null,
 ) {
     val ground = studioCoverColor()
+    val showArtwork = artwork != null && !lbIsLargeFontScale()
+    val density = LocalDensity.current
+    val daylight = LittleBloomTheme.resolvedTheme == LbResolvedTheme.Light
+    val darkArtwork = showArtwork && daylight && artwork.isDarkInDaylight(LocalVisualDesign.current)
+    // The artwork fades to the light ground on scroll, so the text turns dark again on the way.
+    val onDarkCover by remember(darkArtwork, artworkScrollState, density) {
+        derivedStateOf { darkArtwork && density.artworkAlpha(artworkScrollState) > DARK_COVER_MIN_ALPHA }
+    }
+    if (onDarkCover) ReportDarkCover()
     // Content-sized in every theme and locale: no fixed Material toolbar heights or hidden title.
     Box(modifier.fillMaxWidth().background(ground)) {
-        if (artwork != null && !lbIsLargeFontScale()) {
+        if (showArtwork) {
             CoverArtwork(
                 artwork,
-                Modifier.matchParentSize().graphicsLayer {
-                    val indicator = artworkScrollState?.scrollIndicatorState
-                    alpha =
-                        when {
-                            indicator == null -> 1f
-                            artworkScrollState is LazyListState && artworkScrollState.firstVisibleItemIndex > 0 -> 0f
-                            else -> {
-                                val range = (indicator.contentSize - indicator.viewportSize).coerceAtLeast(1)
-                                val fadeDistance = minOf(64.dp.toPx(), range.toFloat())
-                                1f - (indicator.scrollOffset / fadeDistance).coerceIn(0f, 1f)
-                            }
-                        }
-                },
+                Modifier.matchParentSize().graphicsLayer { alpha = artworkAlpha(artworkScrollState) },
                 toolbar = true,
             )
         }
@@ -176,12 +179,14 @@ public fun LbTopAppBar(
                         horizontalArrangement = Arrangement.spacedBy(LbSpacing.s2),
                     ) {
                         val ink =
-                            if (LittleBloomTheme.resolvedTheme == LbResolvedTheme.Light) {
-                                Color(0xFF251E34)
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
+                            when {
+                                !daylight -> MaterialTheme.colorScheme.onSurface
+                                onDarkCover -> Color.White
+                                else -> coverInk
                             }
-                        val petal = MaterialTheme.colorScheme.primary
+                        val accent = MaterialTheme.colorScheme.primary
+                        val petal = if (onDarkCover) ink else accent
+                        val centre = if (onDarkCover) accent else ground
                         Canvas(Modifier.size(21.dp)) {
                             val radius = size.minDimension * 0.21f
                             repeat(5) { index ->
@@ -190,7 +195,7 @@ public fun LbTopAppBar(
                                 ) { drawCircle(petal, radius, center.copy(y = center.y - radius * 1.35f)) }
                             }
                             drawCircle(petal, radius * 1.05f)
-                            drawCircle(ground, radius * 0.56f)
+                            drawCircle(centre, radius * 0.56f)
                         }
                         if (!lbIsLargeFontScale()) {
                             Text(
@@ -221,6 +226,17 @@ public fun LbTopAppBar(
             }
         }
     }
+}
+
+private const val DARK_COVER_MIN_ALPHA = 0.55f
+
+/** How much of the toolbar artwork shows: it fades out over the first 64 dp of scrolling. */
+private fun Density.artworkAlpha(scroll: ScrollableState?): Float {
+    val indicator = scroll?.scrollIndicatorState ?: return 1f
+    if (scroll is LazyListState && scroll.firstVisibleItemIndex > 0) return 0f
+    val range = (indicator.contentSize - indicator.viewportSize).coerceAtLeast(1)
+    val fadeDistance = minOf(64.dp.toPx(), range.toFloat())
+    return 1f - (indicator.scrollOffset / fadeDistance).coerceIn(0f, 1f)
 }
 
 @Preview

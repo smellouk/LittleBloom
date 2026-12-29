@@ -17,6 +17,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
+import io.github.smellouk.littlebloom.core.designsystem.component.DarkCovers
+import io.github.smellouk.littlebloom.core.designsystem.component.LocalDarkCovers
 import io.github.smellouk.littlebloom.core.designsystem.component.RevealTarget
 import io.github.smellouk.littlebloom.core.designsystem.component.SelectionReveal
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
@@ -40,9 +42,13 @@ internal val LocalScreenKeptOn = staticCompositionLocalOf { false }
  * App root: applies the theme from settings and gates the content — onboarding until it is done,
  * then legal re-acceptance if a bundled text is newer than the accepted one, then the main app.
  * The reminder alarm (team B) is rendered above everything.
+ *
+ * @param onSystemBarAppearance `dark` is the theme (null follows the system); `darkCover` asks for
+ *   light status bar icons although the theme is light.
  */
 @Composable
-fun App(onSystemBarAppearance: (Boolean?) -> Unit = {}) {
+fun App(onSystemBarAppearance: (dark: Boolean?, darkCover: Boolean) -> Unit = { _, _ -> }) {
+    val darkCovers = remember { DarkCovers() }
     val viewModel = koinViewModel<AppGateViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
@@ -59,6 +65,7 @@ fun App(onSystemBarAppearance: (Boolean?) -> Unit = {}) {
     ) {
         CompositionLocalProvider(
             LocalScreenKeptOn provides keepAwake,
+            LocalDarkCovers provides darkCovers,
             LocalMeasurementSystem provides state.measurementSystem,
         ) {
             Box(
@@ -94,6 +101,7 @@ fun App(onSystemBarAppearance: (Boolean?) -> Unit = {}) {
                 }
                 ReminderAlarmGate(
                     appMode = state.themeMode,
+                    darkCover = darkCovers.visible,
                     onSystemBarAppearance = onSystemBarAppearance,
                     onFeedingStarted = {
                         // Outside main (re-acceptance) the running feeding opens main on the Feeding tab.

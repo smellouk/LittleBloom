@@ -134,6 +134,14 @@ public enum class DesignArt(internal val image: (VisualDesign) -> DrawableResour
     }),
 }
 
+/** Whether the daylight picture is dark where a header's title, wordmark and status bar sit. */
+internal fun DesignArt.isDarkInDaylight(design: VisualDesign): Boolean =
+    when (this) {
+        DesignArt.Night -> design != VisualDesign.OTTER_TIDE
+        DesignArt.Family -> design == VisualDesign.FELT_COVE
+        else -> false
+    }
+
 internal fun DesignArt.lakeImage(moonlit: Boolean): DrawableResource =
     when (this) {
         DesignArt.Family, DesignArt.Night -> if (moonlit) Res.drawable.lake_family_moon else Res.drawable.lake_family

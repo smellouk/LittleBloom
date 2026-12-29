@@ -1,5 +1,6 @@
 package io.github.smellouk.littlebloom.feature.feeding
 
+import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotLocale
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotTest
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.captureThemed
 import io.github.smellouk.littlebloom.core.domain.feeding.FeedingOverview
@@ -10,6 +11,7 @@ import io.github.smellouk.littlebloom.core.model.BottleUnit
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.MilkType
 import io.github.smellouk.littlebloom.core.model.ReminderIssue
+import io.github.smellouk.littlebloom.core.model.VisualDesign
 import io.github.smellouk.littlebloom.feature.reminders.ReminderLine
 import io.github.smellouk.littlebloom.feature.reminders.ReminderStatus
 import kotlinx.datetime.LocalDate
@@ -260,6 +262,20 @@ class FeedingScreenshotTest : LbScreenshotTest() {
     fun idle() =
         captureThemed("feeding/idle", padding = 0) {
             FeedingScreen(FeedingFixtures.idle, onAction = {})
+        }
+
+    @Test
+    fun idle_everyCollection_headerIsReadable() =
+        VisualDesign.entries.filter { it != VisualDesign.OTTER_TIDE }.forEach { design ->
+            captureThemed(
+                "feeding/idle_${design.name.lowercase()}",
+                padding = 0,
+                fontScales = listOf(1f),
+                locales = listOf(LbScreenshotLocale.EN),
+                visualDesign = design,
+            ) {
+                FeedingScreen(FeedingFixtures.idle, onAction = {})
+            }
         }
 
     @Test

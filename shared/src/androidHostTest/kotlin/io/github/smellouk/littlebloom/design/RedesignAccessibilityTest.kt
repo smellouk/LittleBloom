@@ -1,6 +1,7 @@
 package io.github.smellouk.littlebloom.design
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
@@ -27,16 +28,19 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import io.github.smellouk.littlebloom.core.designsystem.component.DarkCovers
 import io.github.smellouk.littlebloom.core.designsystem.component.LbEmergencyAction
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNavIcons
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNavItem
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationBar
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTopAppBar
+import io.github.smellouk.littlebloom.core.designsystem.component.LocalDarkCovers
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotTest
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
 import io.github.smellouk.littlebloom.core.model.BabyColor
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.ThemeMode
+import io.github.smellouk.littlebloom.core.model.VisualDesign
 import io.github.smellouk.littlebloom.feature.babies.BabyItemUi
 import io.github.smellouk.littlebloom.feature.babies.BabySwitcherAction
 import io.github.smellouk.littlebloom.feature.babies.BabySwitcherHandle
@@ -57,6 +61,7 @@ import org.junit.Rule
 import org.junit.Test
 import kotlin.math.abs
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class RedesignAccessibilityTest : LbScreenshotTest() {
@@ -87,6 +92,37 @@ class RedesignAccessibilityTest : LbScreenshotTest() {
             val bounds = node.getUnclippedBoundsInRoot()
             assertTrue(bounds.right - bounds.left >= 48.dp && bounds.bottom - bounds.top >= 48.dp)
         }
+    }
+
+    @Test
+    fun darkCover_feedingInLightMode_lastsUntilTheArtworkScrollsAway() {
+        val covers = DarkCovers()
+        var design by mutableStateOf(VisualDesign.PEARL_POOL)
+        var mode by mutableStateOf(ThemeMode.LIGHT)
+        compose.setContent {
+            LittleBloomTheme(mode, reducedMotion = true, visualDesign = design) {
+                CompositionLocalProvider(LocalDarkCovers provides covers) {
+                    Box(
+                        Modifier.height(500.dp),
+                    ) { FeedingScreen(FeedingUiState(today = LocalDate(2026, 7, 25)), onAction = {}) }
+                }
+            }
+        }
+        val page = compose.onNode(hasScrollAction())
+        compose.runOnIdle { assertTrue(covers.visible) }
+
+        page.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 1_000f) }
+        compose.runOnIdle { assertFalse(covers.visible) }
+
+        page.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -1_000f) }
+        compose.runOnIdle { assertTrue(covers.visible) }
+
+        design = VisualDesign.OTTER_TIDE
+        compose.runOnIdle { assertFalse(covers.visible) }
+
+        design = VisualDesign.PEARL_POOL
+        mode = ThemeMode.NIGHT
+        compose.runOnIdle { assertFalse(covers.visible) }
     }
 
     @Test
