@@ -9,6 +9,8 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-29
+
 - Arabic learning resources start with the safe sleep article; the swallowing PDF moves to second because its site sometimes blocks visitors.
 
 ## [1.3.0] - 2026-12-29

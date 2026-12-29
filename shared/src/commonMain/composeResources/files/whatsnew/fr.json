@@ -1,5 +1,13 @@
 [
   {
+    "versionCode": 10301,
+    "versionName": "1.3.1",
+    "date": "2026-12-29",
+    "items": [
+      "Les ressources en arabe commencent maintenant par l’article sur le sommeil en sécurité. Le PDF sur la déglutition passe en deuxième, car son site bloque parfois les visiteurs."
+    ]
+  },
+  {
     "versionCode": 10300,
     "versionName": "1.3.0",
     "date": "2026-12-29",
