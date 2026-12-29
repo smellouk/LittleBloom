@@ -55,6 +55,8 @@ the same password for the key and keystore. Keep an encrypted backup of the orig
 Use **Actions → Mobile release → Run workflow** on `main` to build a signed test artifact.
 For a public release, complete the checklist above, set the version in Gradle, add a
 `## [X.Y.Z]` section to CHANGELOG.md, and push the matching `vX.Y.Z` tag.
+CI opens the signed, minified APK on a clean emulator (`scripts/check-apk-launch.sh`) and publishes
+nothing if the Welcome screen does not appear.
 CI verifies the APK against the README certificate fingerprint and attaches the APK and
 `SHA256SUMS` to the GitHub Release with that version’s changelog.
 

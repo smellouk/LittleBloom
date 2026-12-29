@@ -171,7 +171,7 @@ maestro test e2e/maestro/
 | `ci.yml` | PR, push to `main` | ubuntu: `./gradlew check assembleFossDebug assemblePlayDebug` + foss dependency audit · macOS (`main` only): iOS tests + framework build |
 | `pr-title.yml` | PR opened/edited | Checks the PR title against Conventional Commits (`amannn/action-semantic-pull-request`) |
 | `e2e.yml` | push to `main`, nightly | Android emulator + Maestro |
-| `release.yml` | tag `v*` | signed AAB (`play`), APK (`foss`), GitHub Release |
+| `release.yml` | tag `v*` | signed AAB (`play`), APK (`foss`), launch check of the signed APK on an emulator, GitHub Release |
 
 ## 9. iOS database encryption upgrades
 
