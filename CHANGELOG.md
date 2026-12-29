@@ -9,6 +9,8 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 
 ## [Unreleased]
 
+- Arabic learning resources start with the safe sleep article; the swallowing PDF moves to second because its site sometimes blocks visitors.
+
 ## [1.3.0] - 2026-12-29
 
 - Fix the Android release build closing at launch. 1.1.0 and 1.2.0 were affected: R8 removed constructors that the widget library and its WorkManager database need. Updating keeps records saved in 1.0.0.

@@ -6,17 +6,17 @@
       "type": "Article",
       "items": [
         {
-          "title": "البلع عند الأطفال (PDF)",
-          "summary": "كتيّب مصوّر للأهل يشرح صعوبات البلع والفحوص التي قد يناقشها الفريق معهم، ويذكر تليّن الحنجرة ضمن الأسباب المحتملة.",
-          "url": "https://www.rc2.med.sa/ar/HealthEducation/ChildHealth/Documents/HEM1.25.0001758%20Swallowing%20in%20children%20AR.pdf",
-          "publisher": "تجمع الرياض الصحي الثاني",
-          "language": "ar"
-        },
-        {
           "title": "تهيئة مكان آمن لنوم الرضيع",
           "summary": "يشرح فريق التمريض في سدرة للطب أساسيات بيئة النوم الآمنة. تتناول هذه المعلومات نوم الرضّع عمومًا.",
           "url": "https://www.sidra.org/ar/media/news/2021/sidra-medicine-launches-safe-sleep-week/",
           "publisher": "سدرة للطب",
+          "language": "ar"
+        },
+        {
+          "title": "البلع عند الأطفال (PDF)",
+          "summary": "كتيّب مصوّر للأهل يشرح صعوبات البلع والفحوص التي قد يناقشها الفريق معهم، ويذكر تليّن الحنجرة ضمن الأسباب المحتملة.",
+          "url": "https://www.rc2.med.sa/ar/HealthEducation/ChildHealth/Documents/HEM1.25.0001758%20Swallowing%20in%20children%20AR.pdf",
+          "publisher": "تجمع الرياض الصحي الثاني",
           "language": "ar"
         },
         {
