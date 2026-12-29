@@ -13,8 +13,7 @@ struct ContentView: View {
             darkCover = cover.boolValue
         }
         .ignoresSafeArea()
-        // SwiftUI derives the status bar colour from the colour scheme: dark means light icons.
-        .preferredColorScheme(darkCover ? .dark : appearance)
+        .preferredColorScheme(appearance)
         .onOpenURL { url in
             guard url.scheme == "littlebloom", url.host == "feeding", url.pathComponents.count == 2 else { return }
             IosFeedingActivityBridge.shared.openTimer(sessionId: url.lastPathComponent)
@@ -31,8 +30,38 @@ private struct ComposeView: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {
-        // A dark cover only occurs in the light theme. Pin the content to light, or "follow system"
-        // would take the dark status bar for a dark system and switch the whole app.
-        uiViewController.overrideUserInterfaceStyle = darkCover ? .light : .unspecified
+        context.coordinator.setVisible(darkCover, in: uiViewController.viewIfLoaded?.window?.windowScene)
+    }
+
+    func makeCoordinator() -> LightStatusBar { LightStatusBar() }
+}
+
+/// Light status bar icons over dark artwork in the light theme.
+///
+/// SwiftUI only offers `preferredColorScheme`, which also changes the system theme Compose reads and
+/// would turn a "follow system" app dark. iOS asks the topmost window for the status bar style, so
+/// an empty window that ignores touches sets it without affecting the content.
+@MainActor
+private final class LightStatusBar {
+    private var window: UIWindow?
+
+    func setVisible(_ visible: Bool, in scene: UIWindowScene?) {
+        guard visible, let scene else {
+            window?.isHidden = true
+            window = nil
+            return
+        }
+        guard window == nil else { return }
+        let overlay = UIWindow(windowScene: scene)
+        overlay.rootViewController = Controller()
+        overlay.backgroundColor = .clear
+        overlay.isUserInteractionEnabled = false
+        overlay.windowLevel = .normal + 1
+        overlay.isHidden = false
+        window = overlay
+    }
+
+    private final class Controller: UIViewController {
+        override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
     }
 }
