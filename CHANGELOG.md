@@ -11,6 +11,7 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 
 ## [1.3.0] - 2026-12-29
 
+- Fix the Android release build closing at launch. 1.1.0 and 1.2.0 were affected: R8 removed constructors that the widget library and its WorkManager database need. Updating keeps records saved in 1.0.0.
 - Feeding overview: the last seven days of breastfeeds and bottles, day by day, with breastfeeding time and bottle volume kept apart, the median and longest time between feeds, a day/night split, milk types, and the feed count of the same period a week earlier.
 - Log the last bottle again in one tap from the Feeding tab or Home's feeding sheet, with Undo.
 - Summaries with bottles label the times as breastfeeding, and leave them out when only bottles were recorded.
