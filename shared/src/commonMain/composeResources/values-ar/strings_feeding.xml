@@ -153,4 +153,58 @@
     <string name="bottle_name">زجاجة</string>
     <string name="bottle_error">أدخل كمية أكبر من صفر بمنزلتين عشريتين كحد أقصى.</string>
     <string name="bottle_total">%1$s مل بالزجاجة</string>
+    <string name="bottle_repeat">تكرار: %1$s</string>
+    <string name="bottle_saved">تم حفظ رضعة الزجاجة</string>
+
+    <!-- Overview -->
+    <string name="feeding_overview_title">نظرة عامة على الرضعات</string>
+    <string name="feeding_overview_period">آخر 7 أيام مع اليوم</string>
+    <string name="feeding_overview_breastfeeds">الرضعات الطبيعية</string>
+    <string name="feeding_overview_breast_time">مدة الرضاعة الطبيعية</string>
+    <string name="feeding_overview_average">متوسط الرضعة الطبيعية</string>
+    <string name="feeding_overview_bottles">رضعات الزجاجة</string>
+    <string name="feeding_overview_bottle_volume">بالزجاجة</string>
+    <string name="feeding_overview_by_day">يومًا بيوم</string>
+    <string name="feeding_overview_none">لا توجد رضعات مسجلة</string>
+    <string name="feeding_overview_gaps">الوقت بين الرضعات</string>
+    <string name="feeding_overview_gap_median">الوسيط</string>
+    <string name="feeding_overview_gap_longest">الأطول</string>
+    <string name="feeding_overview_gap_hint">من بداية رضعة إلى بداية الرضعة التالية.</string>
+    <string name="feeding_overview_day_night">النهار والليل</string>
+    <string name="feeding_overview_milk">الحليب في الزجاجة</string>
+    <string name="feeding_overview_milk_unknown">النوع غير مسجل</string>
+    <string name="feeding_overview_empty">لا توجد رضعات مسجلة في آخر 7 أيام.</string>
+    <string name="feeding_overview_recorded_only">تُعرض الرضعات المسجلة فقط.</string>
+    <plurals name="feeding_overview_breastfeed_count">
+        <item quantity="zero">%1$d رضعة طبيعية</item>
+        <item quantity="one">رضعة طبيعية واحدة</item>
+        <item quantity="two">رضعتان طبيعيتان</item>
+        <item quantity="few">%1$d رضعات طبيعية</item>
+        <item quantity="many">%1$d رضعة طبيعية</item>
+        <item quantity="other">%1$d رضعة طبيعية</item>
+    </plurals>
+    <plurals name="feeding_overview_bottle_count">
+        <item quantity="zero">%1$d زجاجة</item>
+        <item quantity="one">زجاجة واحدة</item>
+        <item quantity="two">زجاجتان</item>
+        <item quantity="few">%1$d زجاجات</item>
+        <item quantity="many">%1$d زجاجة</item>
+        <item quantity="other">%1$d زجاجة</item>
+    </plurals>
+    <plurals name="feeding_overview_feed_count">
+        <item quantity="zero">%1$d رضعة</item>
+        <item quantity="one">رضعة واحدة</item>
+        <item quantity="two">رضعتان</item>
+        <item quantity="few">%1$d رضعات</item>
+        <item quantity="many">%1$d رضعة</item>
+        <item quantity="other">%1$d رضعة</item>
+    </plurals>
+    <plurals name="feeding_overview_previous">
+        <item quantity="zero">قبل أسبوع حتى الوقت نفسه: %1$d رضعة</item>
+        <item quantity="one">قبل أسبوع حتى الوقت نفسه: رضعة واحدة</item>
+        <item quantity="two">قبل أسبوع حتى الوقت نفسه: رضعتان</item>
+        <item quantity="few">قبل أسبوع حتى الوقت نفسه: %1$d رضعات</item>
+        <item quantity="many">قبل أسبوع حتى الوقت نفسه: %1$d رضعة</item>
+        <item quantity="other">قبل أسبوع حتى الوقت نفسه: %1$d رضعة</item>
+    </plurals>
 </resources>

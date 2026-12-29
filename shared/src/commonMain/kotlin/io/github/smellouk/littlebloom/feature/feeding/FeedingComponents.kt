@@ -34,9 +34,13 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbPinnedBottom
 import io.github.smellouk.littlebloom.core.designsystem.component.formatTimer
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.designsystem.theme.LittleBloomTheme
+import io.github.smellouk.littlebloom.core.model.Bottle
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.feeding_active
+import io.github.smellouk.littlebloom.resources.feeding_overview_average
+import io.github.smellouk.littlebloom.resources.feeding_overview_bottle_volume
+import io.github.smellouk.littlebloom.resources.feeding_overview_breast_time
 import io.github.smellouk.littlebloom.resources.feeding_side_active_description
 import io.github.smellouk.littlebloom.resources.feeding_start_left
 import io.github.smellouk.littlebloom.resources.feeding_start_right
@@ -73,6 +77,9 @@ object FeedingTestTags {
     const val EDIT_DELETE = "feeding_edit_delete"
     const val OPEN_HISTORY = "feeding_open_history"
     const val ADD_PAST = "feeding_add_past"
+    const val OPEN_OVERVIEW = "feeding_open_overview"
+    const val OVERVIEW_LIST = "feeding_overview_list"
+    const val REPEAT_BOTTLE = "feeding_repeat_bottle"
 }
 
 /**
@@ -120,11 +127,13 @@ internal fun FeedingStartBar(
     lastFinishedSide: BreastSide?,
     onStart: (BreastSide) -> Unit,
     onBottle: () -> Unit,
+    lastBottle: Bottle?,
+    onRepeatBottle: (Bottle) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LbPinnedBottomBar(modifier) {
         FeedingStartRow(lastFinishedSide, onStart)
-        BottleButton(onBottle)
+        BottleActions(lastBottle, onBottle, onRepeatBottle)
     }
 }
 
@@ -176,14 +185,28 @@ internal fun FeedingSummaryCard(
                 verticalArrangement = Arrangement.spacedBy(LbSpacing.s3),
             ) {
                 SummaryValue(stringResource(Res.string.feeding_summary_sessions), count.toString())
-                SummaryValue(stringResource(Res.string.feeding_summary_total), durationText(total))
-                SummaryValue(
-                    stringResource(Res.string.feeding_summary_average),
-                    average?.let { durationText(it) } ?: "—",
-                )
+                // Times describe breastfeeding only: say so beside bottles, and leave them out when
+                // there were only bottles.
+                val bottles = bottleMl > 0
+                if (average != null || !bottles) {
+                    SummaryValue(
+                        stringResource(
+                            if (bottles) Res.string.feeding_overview_breast_time else Res.string.feeding_summary_total,
+                        ),
+                        durationText(total),
+                    )
+                    SummaryValue(
+                        stringResource(
+                            if (bottles) Res.string.feeding_overview_average else Res.string.feeding_summary_average,
+                        ),
+                        average?.let { durationText(it) } ?: "—",
+                    )
+                }
+                if (bottles) {
+                    SummaryValue(stringResource(Res.string.feeding_overview_bottle_volume), volumeText(bottleMl))
+                }
                 SummaryValue(stringResource(Res.string.feeding_summary_last), lastAtText ?: "—")
             }
-            if (bottleMl > 0) Text(bottleTotalText(bottleMl), style = MaterialTheme.typography.bodyLarge)
             if (suggestedSide != null) {
                 Column(Modifier.semantics(mergeDescendants = true) {}) {
                     Text(
@@ -202,7 +225,7 @@ internal fun FeedingSummaryCard(
 }
 
 @Composable
-private fun SummaryValue(
+internal fun SummaryValue(
     label: String,
     value: String,
 ) {

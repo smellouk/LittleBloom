@@ -150,4 +150,42 @@
     <string name="bottle_name">Bottle</string>
     <string name="bottle_error">Enter an amount greater than zero, with up to two decimal places.</string>
     <string name="bottle_total">%1$s mL by bottle</string>
+    <string name="bottle_repeat">Log again: %1$s</string>
+    <string name="bottle_saved">Bottle saved</string>
+
+    <!-- Overview -->
+    <string name="feeding_overview_title">Feeding overview</string>
+    <string name="feeding_overview_period">Last 7 days, including today</string>
+    <string name="feeding_overview_breastfeeds">Breastfeeds</string>
+    <string name="feeding_overview_breast_time">Time breastfeeding</string>
+    <string name="feeding_overview_average">Average breastfeed</string>
+    <string name="feeding_overview_bottles">Bottles</string>
+    <string name="feeding_overview_bottle_volume">By bottle</string>
+    <string name="feeding_overview_by_day">Day by day</string>
+    <string name="feeding_overview_none">No feeds recorded</string>
+    <string name="feeding_overview_gaps">Time between feeds</string>
+    <string name="feeding_overview_gap_median">Median</string>
+    <string name="feeding_overview_gap_longest">Longest</string>
+    <string name="feeding_overview_gap_hint">From the start of one feed to the start of the next.</string>
+    <string name="feeding_overview_day_night">Day and night</string>
+    <string name="feeding_overview_milk">Milk in bottles</string>
+    <string name="feeding_overview_milk_unknown">Type not recorded</string>
+    <string name="feeding_overview_empty">No feeds recorded in the last 7 days.</string>
+    <string name="feeding_overview_recorded_only">Shows recorded feeds only.</string>
+    <plurals name="feeding_overview_breastfeed_count">
+        <item quantity="one">%1$d breastfeed</item>
+        <item quantity="other">%1$d breastfeeds</item>
+    </plurals>
+    <plurals name="feeding_overview_bottle_count">
+        <item quantity="one">%1$d bottle</item>
+        <item quantity="other">%1$d bottles</item>
+    </plurals>
+    <plurals name="feeding_overview_feed_count">
+        <item quantity="one">%1$d feed</item>
+        <item quantity="other">%1$d feeds</item>
+    </plurals>
+    <plurals name="feeding_overview_previous">
+        <item quantity="one">A week earlier, up to the same time: %1$d feed</item>
+        <item quantity="other">A week earlier, up to the same time: %1$d feeds</item>
+    </plurals>
 </resources>

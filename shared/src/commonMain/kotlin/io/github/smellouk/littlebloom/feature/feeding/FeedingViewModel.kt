@@ -3,11 +3,13 @@ package io.github.smellouk.littlebloom.feature.feeding
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
+import io.github.smellouk.littlebloom.core.domain.common.SaveResult
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.feeding.FeedingSessionUseCases
 import io.github.smellouk.littlebloom.core.domain.summary.DailySummary
 import io.github.smellouk.littlebloom.core.domain.summary.ObserveDailySummary
 import io.github.smellouk.littlebloom.core.domain.time.today
+import io.github.smellouk.littlebloom.core.model.Bottle
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.model.ReminderIssue
@@ -37,6 +39,8 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 /** Today's feeding numbers for the idle Feeding tab. */
 data class TodayFeedingSummary(
@@ -55,6 +59,8 @@ data class FeedingUiState(
     val suggestedSide: BreastSide? = null,
     val summary: TodayFeedingSummary = TodayFeedingSummary(),
     val reminder: ReminderStatus = ReminderStatus.Initial,
+    /** The most recent bottle, offered as a one-tap repeat. */
+    val lastBottle: Bottle? = null,
 )
 
 sealed interface FeedingAction {
@@ -87,6 +93,11 @@ sealed interface FeedingAction {
 
     data object Resumed : FeedingAction
 
+    /** Logs [bottle] (the one the button shows) as drunk now. */
+    data class RepeatBottle(
+        val bottle: Bottle,
+    ) : FeedingAction
+
     // Navigation, handled by the route.
     data object OpenLearn : FeedingAction
 
@@ -99,6 +110,8 @@ sealed interface FeedingAction {
     data object AddObservation : FeedingAction
 
     data object OpenHistory : FeedingAction
+
+    data object OpenOverview : FeedingAction
 
     data object LogBottle : FeedingAction
 
@@ -123,17 +136,23 @@ class FeedingViewModel(
     private val noteDraft = MutableStateFlow<NoteDraft?>(null)
     private val mutex = Mutex()
     private var noteJob: Job? = null
-    private val _events = Channel<FeedingSaved>(Channel.BUFFERED)
-    val events: Flow<FeedingSaved> = _events.receiveAsFlow()
+    private var lastRepeatAt: Instant? = null
+    private val _events = Channel<FeedingEvent>(Channel.BUFFERED)
+    val events: Flow<FeedingEvent> = _events.receiveAsFlow()
 
     private val minuteTicks = ticks.map { clock.now().epochSeconds / SECONDS_PER_MINUTE }.distinctUntilChanged().map { }
+
+    /** On its own for Home's feeding sheet, which must not redraw with every timer tick. */
+    val lastBottle: Flow<Bottle?> = activeBaby.flatMapActive(null) { feedingSession.observeLatestBottle(it) }
 
     private val idle =
         combine(
             activeBaby.flatMapActive(null) { observeDailySummary.today(it, minuteTicks) },
             activeBaby.flatMapActive(null) { feedingSession.observeSuggestedNextSide(it) },
             reminderStatus.observe(minuteTicks),
-        ) { summary, suggested, reminder -> Triple(summary, suggested, reminder) }
+            lastBottle,
+            ::Idle,
+        )
 
     val state: StateFlow<FeedingUiState> =
         combine(
@@ -141,7 +160,7 @@ class FeedingViewModel(
             idle,
             noteDraft,
             ticks.onStart { emit(Unit) },
-        ) { running, (summary, suggested, reminder), draft, _ ->
+        ) { running, idle, draft, _ ->
             val now = clock.now()
             val timeZone = timeZoneProvider.current()
             FeedingUiState(
@@ -155,9 +174,10 @@ class FeedingViewModel(
                     } else {
                         running?.note.orEmpty()
                     },
-                suggestedSide = suggested,
-                summary = summary?.toUi(timeZone) ?: TodayFeedingSummary(),
-                reminder = reminder,
+                suggestedSide = idle.suggestedSide,
+                summary = idle.summary?.toUi(timeZone) ?: TodayFeedingSummary(),
+                reminder = idle.reminder,
+                lastBottle = idle.lastBottle,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialState())
 
@@ -172,6 +192,7 @@ class FeedingViewModel(
             FeedingAction.SwitchSide -> launchForBaby { feedingSession.switchOrSelect(it) }
             FeedingAction.PauseResume -> launchForBaby { pauseOrResume(it) }
             FeedingAction.Stop -> stop()
+            is FeedingAction.RepeatBottle -> repeatBottle(action.bottle)
             is FeedingAction.NoteChanged -> onNoteChanged(action.text)
             is FeedingAction.Reminder ->
                 when (action.action) {
@@ -187,6 +208,7 @@ class FeedingViewModel(
             FeedingAction.AddWeight,
             FeedingAction.AddObservation,
             FeedingAction.OpenHistory,
+            FeedingAction.OpenOverview,
             FeedingAction.LogBottle,
             FeedingAction.AddPastFeeding,
             FeedingAction.OpenReminderSettings,
@@ -195,8 +217,24 @@ class FeedingViewModel(
         }
     }
 
-    fun undo(event: FeedingSaved) {
-        launchLocked { feedingSession.undoStop(event) }
+    fun undo(event: FeedingEvent) {
+        launchLocked {
+            when (event) {
+                is FeedingSaved -> feedingSession.undoStop(event)
+                is BottleSaved -> feedingSession.delete(event.feeding.id)
+            }
+        }
+    }
+
+    private fun repeatBottle(bottle: Bottle) {
+        val now = clock.now()
+        // A double tap in the dark must not record two bottles.
+        if (lastRepeatAt?.let { (now - it).absoluteValue < REPEAT_GUARD } == true) return
+        lastRepeatAt = now
+        launchForBaby { babyId ->
+            val result = feedingSession.addBottle(babyId, now, bottle, note = null)
+            if (result is SaveResult.Saved) _events.send(BottleSaved(result.value))
+        }
     }
 
     private suspend fun pauseOrResume(babyId: RecordId) {
@@ -239,6 +277,13 @@ class FeedingViewModel(
 
     private fun initialState(): FeedingUiState = FeedingUiState(today = clock.today(timeZoneProvider.current()))
 
+    private data class Idle(
+        val summary: DailySummary?,
+        val suggestedSide: BreastSide?,
+        val reminder: ReminderStatus,
+        val lastBottle: Bottle?,
+    )
+
     private data class NoteDraft(
         val feedingId: String,
         val text: String,
@@ -248,6 +293,7 @@ class FeedingViewModel(
         const val STOP_TIMEOUT_MILLIS = 5_000L
         const val SECONDS_PER_MINUTE = 60
         val NOTE_SAVE_DEBOUNCE = 800.milliseconds
+        val REPEAT_GUARD = 2.seconds
     }
 }
 

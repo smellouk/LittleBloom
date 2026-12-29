@@ -2,13 +2,21 @@ package io.github.smellouk.littlebloom.feature.feeding
 
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotTest
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.captureThemed
+import io.github.smellouk.littlebloom.core.domain.feeding.FeedingOverview
+import io.github.smellouk.littlebloom.core.domain.feeding.FeedingOverviewDay
+import io.github.smellouk.littlebloom.core.domain.feeding.MilkTotal
+import io.github.smellouk.littlebloom.core.model.Bottle
+import io.github.smellouk.littlebloom.core.model.BottleUnit
 import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.core.model.MilkType
 import io.github.smellouk.littlebloom.core.model.ReminderIssue
 import io.github.smellouk.littlebloom.feature.reminders.ReminderLine
 import io.github.smellouk.littlebloom.feature.reminders.ReminderStatus
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import org.junit.Test
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -128,7 +136,77 @@ object FeedingFixtures {
             loading = false,
         )
 
+    val idleWithBottle =
+        idle.copy(
+            summary = TodayFeedingSummary(6, 1.hours + 12.minutes, 18.minutes, LocalTime(11, 45), bottleMl = 180.0),
+            lastBottle = Bottle(90.0, BottleUnit.ML, MilkType.FORMULA),
+        )
+
+    val overview =
+        FeedingOverviewUiState(
+            today = today,
+            overview =
+                FeedingOverview(
+                    days =
+                        listOf(
+                            FeedingOverviewDay(LocalDate(2026, 11, 19), 8, 2.hours + 20.minutes),
+                            FeedingOverviewDay(LocalDate(2026, 11, 20), 7, 2.hours + 5.minutes, 1, 60.0),
+                            FeedingOverviewDay(LocalDate(2026, 11, 21), 5, 1.hours + 30.minutes, 3, 240.0),
+                            FeedingOverviewDay(LocalDate(2026, 11, 22)),
+                            FeedingOverviewDay(LocalDate(2026, 11, 23), 0, 0.minutes, 6, 520.0),
+                            FeedingOverviewDay(LocalDate(2026, 11, 24), 6, 1.hours + 52.minutes, 2, 170.0),
+                            FeedingOverviewDay(today, 3, 52.minutes, 1, 90.0),
+                        ),
+                    milk =
+                        listOf(
+                            MilkTotal(MilkType.FORMULA, 8, 690.0),
+                            MilkTotal(MilkType.EXPRESSED, 4, 330.0),
+                            MilkTotal(null, 1, 60.0),
+                        ),
+                    typicalGap = 2.hours + 50.minutes,
+                    longestGap = 5.hours + 10.minutes,
+                    daytimeCount = 30,
+                    nighttimeCount = 12,
+                    previousCount = 44,
+                ),
+        )
+
+    val overviewEmpty =
+        FeedingOverviewUiState(
+            today = today,
+            overview = FeedingOverview.compute(today, TimeZone.UTC, today.atStartOfDayIn(TimeZone.UTC), emptyList()),
+        )
+
     val historyEmpty = FeedingHistoryUiState(today = today, loading = false)
+
+    val historyBottlesOnly =
+        FeedingHistoryUiState(
+            today = today,
+            days =
+                listOf(
+                    FeedingHistoryDayUi(
+                        today,
+                        1,
+                        0.minutes,
+                        listOf(
+                            FeedingHistoryEntryUi(
+                                "b",
+                                LocalTime(9, 5),
+                                0.minutes,
+                                0.minutes,
+                                0.minutes,
+                                null,
+                                false,
+                                bottle = Bottle(90.0, BottleUnit.ML, MilkType.FORMULA),
+                            ),
+                        ),
+                    ),
+                ),
+            count = 1,
+            lastAt = LocalDateTime(2026, 11, 25, 9, 5),
+            bottleMl = 90.0,
+            loading = false,
+        )
 
     val edit =
         FeedingEditUiState(
@@ -153,6 +231,8 @@ object FeedingFixtures {
             errors = setOf(FeedingEditError.FUTURE),
         )
 }
+
+private const val OVERVIEW_DEVICE = "w411dp-h1700dp-xxhdpi"
 
 class FeedingScreenshotTest : LbScreenshotTest() {
     @Test
@@ -180,6 +260,36 @@ class FeedingScreenshotTest : LbScreenshotTest() {
     fun idle() =
         captureThemed("feeding/idle", padding = 0) {
             FeedingScreen(FeedingFixtures.idle, onAction = {})
+        }
+
+    @Test
+    fun idleRepeatBottle() =
+        captureThemed("feeding/idle_repeat_bottle", padding = 0, fontScales = listOf(1f, 2f)) {
+            FeedingScreen(FeedingFixtures.idleWithBottle, onAction = {})
+        }
+
+    @Test
+    fun overview() =
+        captureThemed("feeding/overview", padding = 0, fontScales = listOf(1f, 2f), device = OVERVIEW_DEVICE) {
+            FeedingOverviewScreen(FeedingFixtures.overview, onAction = {})
+        }
+
+    @Test
+    fun overviewEmpty() =
+        captureThemed("feeding/overview_empty", padding = 0) {
+            FeedingOverviewScreen(FeedingFixtures.overviewEmpty, onAction = {})
+        }
+
+    @Test
+    fun historyMixedSummary() =
+        captureThemed("feeding/history_mixed", padding = 0) {
+            FeedingHistoryScreen(FeedingFixtures.history.copy(count = 7, bottleMl = 180.0), onAction = {})
+        }
+
+    @Test
+    fun historyBottlesOnlySummary() =
+        captureThemed("feeding/history_bottles_only", padding = 0) {
+            FeedingHistoryScreen(FeedingFixtures.historyBottlesOnly, onAction = {})
         }
 
     @Test

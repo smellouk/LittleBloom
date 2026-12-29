@@ -21,6 +21,7 @@
 > app-wide first use (FR-14).
 > **v1.5 (app 1.1.0):** running-feeding bar where the timer is out of sight, Feeding in the record grid, a baby
 > either feeds or sleeps, daily quiet hours (FR-04), widget and timer controls (FR-22).
+> **v1.6 (app 1.3.0):** feeding overview and one-tap repeat of the last bottle (FR-03).
 
 ---
 
@@ -118,6 +119,8 @@ not fed or slept. Occasional housekeeping (backup tip, What's new) comes after t
 - Record left breast, right breast, or both; switch sides during a session.
 - Record duration for each breast.
 - Log a bottle with the amount consumed in mL or US fl oz, an editable date and time, and an optional milk type. Daily counts include both feeding methods. Bottle volume is totaled in mL. Duration averages and next-side suggestions use breastfeeding sessions.
+- Log the last bottle again in one tap, from the Feeding tab or Home's feeding sheet. The button names
+  the amount and milk type; Undo removes the entry, and a double tap logs once.
 - Add optional notes.
 - Add a feeding manually after the fact (start time + durations).
 - Edit or delete an incorrect record.
@@ -132,6 +135,15 @@ not fed or slept. Occasional housekeeping (backup tip, What's new) comes after t
 - Daily totals.
 - Interval between consecutive sessions.
 - Filter by day or date range.
+
+**Feeding overview**
+- The last seven days including today, breastfeeds and bottles together: feeds per day, breastfeeding
+  time, bottle volume, and milk types. Breastfeeding time and bottle volume are never combined or
+  converted into each other.
+- Median and longest time between feeds (start to start), and feeds by day (06:00–22:00) and night.
+- The feed count of the same period a week earlier, up to the same time of day; hidden unless that
+  period was recorded from its first day.
+- Recorded facts only: no targets, ratings, alerts, or suggestions about when or how much to feed.
 
 **Feeding summary**
 - Total feeding sessions.

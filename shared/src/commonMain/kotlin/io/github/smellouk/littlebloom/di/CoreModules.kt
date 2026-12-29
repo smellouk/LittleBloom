@@ -7,6 +7,7 @@ import io.github.smellouk.littlebloom.core.domain.common.DispatcherProvider
 import io.github.smellouk.littlebloom.core.domain.common.TimeZoneProvider
 import io.github.smellouk.littlebloom.core.domain.feeding.FeedingSessionUseCases
 import io.github.smellouk.littlebloom.core.domain.feeding.ObserveFeedingHistory
+import io.github.smellouk.littlebloom.core.domain.feeding.ObserveFeedingOverview
 import io.github.smellouk.littlebloom.core.domain.legal.RequiredConsentsUseCase
 import io.github.smellouk.littlebloom.core.domain.reminder.ReminderActions
 import io.github.smellouk.littlebloom.core.domain.reminder.ReminderCoordinator
@@ -68,6 +69,7 @@ internal val domainModule =
         single { DayWidget(get(), get(), get(), get(), get(), get()) }
         factory { ObserveWeeklyOverview(get(), get(), get(), get(), get(), get()) }
         factory { ObserveFeedingHistory(get(), get(), get()) }
+        factory { ObserveFeedingOverview(get(), get(), get()) }
         single { RequiredConsentsUseCase(BundledContentInfo.legalVersions, get(), get()) }
         single { WhatsNewUseCase(get<BuildInfo>().versionCode, BundledContentInfo.whatsNewVersionCodes, get()) }
     }

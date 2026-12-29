@@ -9,6 +9,12 @@ This is the **developer** changelog. User-facing "What's new" texts shown in the
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-28
+
+- Feeding overview: the last seven days of breastfeeds and bottles, day by day, with breastfeeding time and bottle volume kept apart, the median and longest time between feeds, a day/night split, milk types, and the feed count of the same period a week earlier.
+- Log the last bottle again in one tap from the Feeding tab or Home's feeding sheet, with Undo.
+- Summaries with bottles label the times as breastfeeding, and leave them out when only bottles were recorded.
+
 ## [1.2.0] - 2026-12-28
 
 - Log and edit bottle feeds with an amount in mL or US fl oz and an optional milk type. Feeding history, backups and exports include bottle entries.

@@ -107,12 +107,18 @@ private fun HomeDestination(navController: NavController) {
         },
     )
     if (showFeedingSheet) {
+        val lastBottle by timer.lastBottle.collectAsStateWithLifecycle(null)
         FeedingStartSheet(
             babyName = diaperState.babyName,
             lastFinishedSide = state.lastBreastSide,
             onBottle = {
                 showFeedingSheet = false
                 navController.navigate(FeedingEditRoute(bottle = true))
+            },
+            lastBottle = lastBottle,
+            onRepeatBottle = { bottle ->
+                showFeedingSheet = false
+                timer.onAction(FeedingAction.RepeatBottle(bottle))
             },
             onStart = { side ->
                 showFeedingSheet = false

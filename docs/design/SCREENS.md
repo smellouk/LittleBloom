@@ -311,15 +311,22 @@ Feeding tab layout when **idle** — the place to choose a side:
 │ ⚠ Reminders may not ring           │  only if a problem: the ONE warning
 │   Notifications are off. [Open settings]
 │ [⏰ Next reminder: today 14:30   ›] │  no second qualifier
+│ [📈 Feeding overview            ›] │
 │ [⏱ Feeding history              ›] │
 │ [✎ Add past feeding             ›] │
 ├────────────────────────────────────┤
 │ Last finished: Left                │  PINNED start controls,
 │ [ L Start left ] [ R Start right ] │  visible on arrival
+│ [Log a bottle] [Log again: 90 mL ] │  repeat: once a bottle exists
 ├────────────────────────────────────┤
 │ nav bar                            │
 └────────────────────────────────────┘
 ```
+
+**Log again** saves a new bottle with the amount and milk type of the latest one, at the current
+time, in one tap. The label names what it logs, the snackbar "Bottle saved" offers Undo, and a second
+tap within two seconds is ignored. The Home feeding sheet has the same button. From 150 % font scale
+it moves from the pinned bar to the top of the scrolling content on the Feeding tab.
 
 In every illustration collection, Home shows the last feeding in a card overlapping the lake illustration. An active session adds the live elapsed time, side selectors, pause or resume and stop with Undo. Home keeps its quick-record shortcuts available during a feed. The Feeding screen opens directly on the timer, with large side buttons, a padded start time, Switch and Pause or Resume, and a full-width Stop & save button. The optional feeding note follows the controls. The shortcut strip also opens the full timer, including another baby’s timer during tandem feeds.
 
@@ -416,6 +423,24 @@ healthcare professional (no judgement).
   soft delete + Undo).
 - States: empty ("No feedings in this period."), loading (skeleton), error (row-level: "Couldn't
   load. [Retry]"), long lists paginated by day (lazy).
+- With bottles in the period, the breastfeeding times are labelled as such, and are left out when
+  there were only bottles.
+
+### Feeding overview
+
+**Purpose:** the last 7 days of breastfeeds and bottles on one page. Opened from the Feeding tab.
+
+Cards, top to bottom:
+1. **Last 7 days, including today** — breastfeeds, time breastfeeding, average, bottles, bottle
+   volume. "A week earlier, up to the same time: 44 feeds" appears only if records go back that far.
+2. **Day by day** — newest first, one bar per day (DESIGN_SYSTEM §8.19) with its numbers as text.
+   A day without records says "No feeds recorded".
+3. **Time between feeds** — median and longest, start to start.
+4. **Day and night** — feeds from 06:00 to 22:00 and from 22:00 to 06:00.
+5. **Milk in bottles** — count and volume per milk type.
+
+The page ends with "Shows recorded feeds only." It never adds targets, judgements, forecasts or a
+suggested next time. Empty state: "No feeds recorded in the last 7 days."
 
 ---
 

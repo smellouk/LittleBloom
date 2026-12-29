@@ -23,12 +23,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.smellouk.littlebloom.LocalScreenKeptOn
 import io.github.smellouk.littlebloom.core.designsystem.component.DesignArt
 import io.github.smellouk.littlebloom.core.designsystem.component.DesignMasthead
+import io.github.smellouk.littlebloom.core.designsystem.component.LB_LARGE_FONT_SCALE
 import io.github.smellouk.littlebloom.core.designsystem.component.LbNavigationRow
 import io.github.smellouk.littlebloom.core.designsystem.component.LbPrimaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
@@ -50,6 +52,7 @@ import io.github.smellouk.littlebloom.resources.feeding_common_note
 import io.github.smellouk.littlebloom.resources.feeding_long_running
 import io.github.smellouk.littlebloom.resources.feeding_note_saved_hint
 import io.github.smellouk.littlebloom.resources.feeding_open_history
+import io.github.smellouk.littlebloom.resources.feeding_overview_title
 import io.github.smellouk.littlebloom.resources.feeding_pause
 import io.github.smellouk.littlebloom.resources.feeding_resume
 import io.github.smellouk.littlebloom.resources.feeding_started_at
@@ -76,6 +79,8 @@ fun FeedingScreen(
 ) {
     val running = state.running
     val scrollState = rememberScrollState()
+    // Large text makes the pinned bar tall; the repeat then scrolls so the page keeps its room.
+    val repeatScrolls = LocalDensity.current.fontScale >= LB_LARGE_FONT_SCALE
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -88,9 +93,13 @@ fun FeedingScreen(
         },
         bottomBar = {
             if (running == null) {
-                FeedingStartBar(state.suggestedSide?.opposite, onStart = {
-                    onAction(FeedingAction.Start(it))
-                }, onBottle = { onAction(FeedingAction.LogBottle) })
+                FeedingStartBar(
+                    lastFinishedSide = state.suggestedSide?.opposite,
+                    onStart = { onAction(FeedingAction.Start(it)) },
+                    onBottle = { onAction(FeedingAction.LogBottle) },
+                    lastBottle = state.lastBottle.takeUnless { repeatScrolls },
+                    onRepeatBottle = { onAction(FeedingAction.RepeatBottle(it)) },
+                )
             }
         },
         snackbarHost = { LbSnackbarHost(snackbarHostState) },
@@ -118,6 +127,13 @@ fun FeedingScreen(
                     RunningTimerContent(running, state.note, onAction)
                 } else {
                     Text(stringResource(Res.string.redesign_feeding_intro), style = MaterialTheme.typography.bodyLarge)
+                    state.lastBottle?.takeIf { repeatScrolls }?.let { bottle ->
+                        RepeatBottleButton(
+                            bottle,
+                            { onAction(FeedingAction.RepeatBottle(it)) },
+                            Modifier.fillMaxWidth(),
+                        )
+                    }
                     IdleContent(state, onAction)
                 }
             }
@@ -265,7 +281,7 @@ internal fun FeedingTimerCard(
 /**
  * Idle Feeding tab (SCREENS.md §3). The Start left / Start right controls with "Last finished" are
  * pinned at the bottom, visible on arrival; above them: the suggested-side explanation with
- * today's numbers, the reminder state with exactly one delivery warning, then history and
+ * today's numbers, the reminder state with exactly one delivery warning, then overview, history and
  * "Add past feeding".
  */
 @Composable
@@ -304,6 +320,12 @@ private fun IdleContent(
         onAction = { onAction(FeedingAction.Reminder(it)) },
         onOpenSettings = { onAction(FeedingAction.OpenReminderSettings) },
         showQualifier = false,
+    )
+    LbNavigationRow(
+        label = stringResource(Res.string.feeding_overview_title),
+        icon = LbIcons.Chart,
+        onClick = { onAction(FeedingAction.OpenOverview) },
+        modifier = Modifier.testTag(FeedingTestTags.OPEN_OVERVIEW),
     )
     LbNavigationRow(
         label = stringResource(Res.string.feeding_open_history),

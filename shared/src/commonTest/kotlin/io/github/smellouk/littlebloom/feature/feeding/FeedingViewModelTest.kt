@@ -8,7 +8,11 @@ import assertk.assertions.isFalse
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import io.github.smellouk.littlebloom.core.model.Bottle
+import io.github.smellouk.littlebloom.core.model.BottleUnit
 import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.core.model.MilkType
+import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.core.testing.FixtureBabyId
 import io.github.smellouk.littlebloom.core.testing.aFeeding
 import kotlinx.coroutines.flow.first
@@ -159,7 +163,7 @@ class FeedingViewModelTest {
     fun stop_savesSessionAndEmitsUndoableEvent() =
         vmTest {
             val (env, viewModel) = setup()
-            val events = mutableListOf<FeedingSaved>()
+            val events = mutableListOf<FeedingEvent>()
             backgroundScope.launch { viewModel.events.collect { events += it } }
             viewModel.onAction(FeedingAction.Start(BreastSide.LEFT))
             runCurrent()
@@ -181,7 +185,7 @@ class FeedingViewModelTest {
     fun undoStop_restoresRunningSessionWithoutLosingTime() =
         vmTest {
             val (env, viewModel) = setup()
-            val events = mutableListOf<FeedingSaved>()
+            val events = mutableListOf<FeedingEvent>()
             backgroundScope.launch { viewModel.events.collect { events += it } }
             viewModel.onAction(FeedingAction.Start(BreastSide.LEFT))
             runCurrent()
@@ -295,5 +299,70 @@ class FeedingViewModelTest {
             runCurrent()
             assertThat(env.feedings.current).hasSize(0)
             assertThat(env.notifier.calls.filterIsInstance<FakeReminderNotifier.Call.ShowRunning>()).containsExactly()
+        }
+
+    @Test
+    fun lastBottle_isTheMostRecentOneEvenAfterABreastfeed() =
+        vmTest {
+            val (env, viewModel) = setup()
+            val now = env.clock.now()
+            val older = Bottle(60.0, BottleUnit.ML, MilkType.EXPRESSED)
+            val newer = Bottle(90.0, BottleUnit.ML, MilkType.FORMULA)
+            env.feedings.setAll(
+                listOf(
+                    aFeeding(
+                        id = RecordId("new"),
+                        startedAt = now - 5.hours,
+                        endedAt = now - 5.hours,
+                    ).copy(bottle = newer),
+                    aFeeding(
+                        id = RecordId("old"),
+                        startedAt = now - 9.hours,
+                        endedAt = now - 9.hours,
+                    ).copy(bottle = older),
+                    aFeeding(id = RecordId("breast"), startedAt = now - 2.hours),
+                ),
+            )
+            runCurrent()
+
+            assertThat(viewModel.state.value.lastBottle).isEqualTo(newer)
+        }
+
+    @Test
+    fun repeatBottle_logsItNowAndUndoRemovesIt() =
+        vmTest {
+            val (env, viewModel) = setup()
+            val events = mutableListOf<FeedingEvent>()
+            backgroundScope.launch { viewModel.events.collect { events += it } }
+            val bottle = Bottle(90.0, BottleUnit.ML, MilkType.FORMULA)
+
+            viewModel.onAction(FeedingAction.RepeatBottle(bottle))
+            runCurrent()
+
+            val saved = env.feedings.current.single()
+            assertThat(saved.bottle).isEqualTo(bottle)
+            assertThat(saved.startedAt).isEqualTo(env.clock.now())
+            assertThat(events).hasSize(1)
+
+            viewModel.undo(events.single())
+            runCurrent()
+            assertThat(env.feedings.current).hasSize(0)
+        }
+
+    @Test
+    fun repeatBottle_doubleTap_logsOnce_butLaterTapLogsAgain() =
+        vmTest {
+            val (env, viewModel) = setup()
+            val bottle = Bottle(90.0, BottleUnit.ML, null)
+
+            viewModel.onAction(FeedingAction.RepeatBottle(bottle))
+            viewModel.onAction(FeedingAction.RepeatBottle(bottle))
+            runCurrent()
+            assertThat(env.feedings.current).hasSize(1)
+
+            advance(env, 3)
+            viewModel.onAction(FeedingAction.RepeatBottle(bottle))
+            runCurrent()
+            assertThat(env.feedings.current).hasSize(2)
         }
 }

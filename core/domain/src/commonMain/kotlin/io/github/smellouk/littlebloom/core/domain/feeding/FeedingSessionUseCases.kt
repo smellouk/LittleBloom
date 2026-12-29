@@ -46,6 +46,12 @@ public class FeedingSessionUseCases(
     public fun observeLatest(babyId: RecordId): Flow<Feeding?> =
         repository.observeAll(babyId).map { it.latestFinished() }
 
+    /** The most recent bottle, offered as a one-tap repeat. */
+    public fun observeLatestBottle(babyId: RecordId): Flow<Bottle?> =
+        repository.observeAll(babyId).map { all ->
+            all.filter { it.bottle != null }.maxByOrNull { it.startedAt }?.bottle
+        }
+
     /** Suggested next side, informational only (see [suggestedNextSide]). */
     public fun observeSuggestedNextSide(babyId: RecordId): Flow<BreastSide?> =
         repository.observeAll(babyId).map { suggestedNextSide(it.latestBreastfeed()) }

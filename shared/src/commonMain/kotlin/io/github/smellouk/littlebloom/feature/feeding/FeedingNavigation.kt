@@ -19,6 +19,7 @@ import io.github.smellouk.littlebloom.feature.reminders.ReminderCardAction
 import io.github.smellouk.littlebloom.feature.reminders.ReminderSettingsDestination
 import io.github.smellouk.littlebloom.navigation.FeedingEditRoute
 import io.github.smellouk.littlebloom.navigation.FeedingHistoryRoute
+import io.github.smellouk.littlebloom.navigation.FeedingOverviewRoute
 import io.github.smellouk.littlebloom.navigation.LearnRoute
 import io.github.smellouk.littlebloom.navigation.MeasurementEditRoute
 import io.github.smellouk.littlebloom.navigation.ObservationEditRoute
@@ -51,6 +52,7 @@ fun NavController.navigateToFeedingStart() {
 fun NavGraphBuilder.feedingGraph(navController: NavController) {
     composable<FeedingRoute> { FeedingDestination(navController) }
     composable<FeedingHistoryRoute> { entry -> FeedingHistoryDestination(navController, entry) }
+    composable<FeedingOverviewRoute> { FeedingOverviewDestination(navController) }
     composable<FeedingEditRoute> { entry ->
         FeedingEditDestination(navController, entry.toRoute<FeedingEditRoute>())
     }
@@ -78,6 +80,7 @@ private fun FeedingDestination(navController: NavController) {
                 FeedingAction.AddWeight -> navController.navigate(MeasurementEditRoute())
                 FeedingAction.AddObservation -> navController.navigate(ObservationEditRoute())
                 FeedingAction.OpenHistory -> navController.navigate(FeedingHistoryRoute)
+                FeedingAction.OpenOverview -> navController.navigate(FeedingOverviewRoute)
                 FeedingAction.LogBottle -> navController.navigate(FeedingEditRoute(bottle = true))
                 FeedingAction.AddPastFeeding -> navController.navigate(FeedingEditRoute())
                 FeedingAction.OpenReminderSettings -> navController.navigate(ReminderSettingsRoute)
@@ -116,6 +119,21 @@ private fun FeedingHistoryDestination(
                 FeedingHistoryAction.Back -> navController.popBackStack()
                 FeedingHistoryAction.OpenEmergency -> navController.navigate(EmergencyRoute)
                 else -> viewModel.onAction(action)
+            }
+        },
+    )
+}
+
+@Composable
+private fun FeedingOverviewDestination(navController: NavController) {
+    val viewModel = koinViewModel<FeedingOverviewViewModel>()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    FeedingOverviewScreen(
+        state = state,
+        onAction = { action ->
+            when (action) {
+                FeedingOverviewAction.Back -> navController.popBackStack()
+                FeedingOverviewAction.OpenEmergency -> navController.navigate(EmergencyRoute)
             }
         },
     )

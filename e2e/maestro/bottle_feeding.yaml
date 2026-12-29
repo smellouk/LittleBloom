@@ -19,3 +19,12 @@ name: bottle_feeding
 - hideKeyboard
 - tapOn: { id: "feeding_edit_save" }
 - assertVisible: ".*Bottle · 95 mL · Formula.*"
+# One tap logs the same bottle again; the overview counts both.
+- tapOn: { id: "home_start_feeding" }
+- tapOn: { id: "feeding_repeat_bottle" }
+- assertVisible: "Bottle saved"
+- tapOn: { id: "nav_feeding" }
+- scrollUntilVisible:
+    element: { id: "feeding_open_overview" }
+- tapOn: { id: "feeding_open_overview" }
+- assertVisible: ".*2 bottles · 190 mL.*"

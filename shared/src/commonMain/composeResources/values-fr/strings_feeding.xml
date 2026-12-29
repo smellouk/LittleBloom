@@ -141,4 +141,42 @@
     <string name="bottle_name">Biberon</string>
     <string name="bottle_error">Saisissez une quantité supérieure à zéro avec deux décimales au maximum.</string>
     <string name="bottle_total">%1$s mL au biberon</string>
+    <string name="bottle_repeat">À nouveau : %1$s</string>
+    <string name="bottle_saved">Biberon enregistré</string>
+
+    <!-- Overview -->
+    <string name="feeding_overview_title">Aperçu des repas</string>
+    <string name="feeding_overview_period">7 derniers jours, aujourd’hui compris</string>
+    <string name="feeding_overview_breastfeeds">Tétées</string>
+    <string name="feeding_overview_breast_time">Durée des tétées</string>
+    <string name="feeding_overview_average">Moyenne par tétée</string>
+    <string name="feeding_overview_bottles">Biberons</string>
+    <string name="feeding_overview_bottle_volume">Au biberon</string>
+    <string name="feeding_overview_by_day">Jour par jour</string>
+    <string name="feeding_overview_none">Aucun repas enregistré</string>
+    <string name="feeding_overview_gaps">Temps entre les repas</string>
+    <string name="feeding_overview_gap_median">Médiane</string>
+    <string name="feeding_overview_gap_longest">Le plus long</string>
+    <string name="feeding_overview_gap_hint">Du début d’un repas au début du suivant.</string>
+    <string name="feeding_overview_day_night">Jour et nuit</string>
+    <string name="feeding_overview_milk">Lait des biberons</string>
+    <string name="feeding_overview_milk_unknown">Type non indiqué</string>
+    <string name="feeding_overview_empty">Aucun repas enregistré ces 7 derniers jours.</string>
+    <string name="feeding_overview_recorded_only">Affiche uniquement les repas enregistrés.</string>
+    <plurals name="feeding_overview_breastfeed_count">
+        <item quantity="one">%1$d tétée</item>
+        <item quantity="other">%1$d tétées</item>
+    </plurals>
+    <plurals name="feeding_overview_bottle_count">
+        <item quantity="one">%1$d biberon</item>
+        <item quantity="other">%1$d biberons</item>
+    </plurals>
+    <plurals name="feeding_overview_feed_count">
+        <item quantity="one">%1$d repas</item>
+        <item quantity="other">%1$d repas</item>
+    </plurals>
+    <plurals name="feeding_overview_previous">
+        <item quantity="one">Une semaine plus tôt, jusqu’à la même heure : %1$d repas</item>
+        <item quantity="other">Une semaine plus tôt, jusqu’à la même heure : %1$d repas</item>
+    </plurals>
 </resources>

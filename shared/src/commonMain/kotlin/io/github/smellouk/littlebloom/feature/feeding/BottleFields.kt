@@ -11,6 +11,7 @@ import io.github.smellouk.littlebloom.core.designsystem.component.LbChipOption
 import io.github.smellouk.littlebloom.core.designsystem.component.LbChipSet
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSecondaryButton
 import io.github.smellouk.littlebloom.core.designsystem.component.LbTextField
+import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
 import io.github.smellouk.littlebloom.core.model.Bottle
 import io.github.smellouk.littlebloom.core.model.BottleUnit
 import io.github.smellouk.littlebloom.core.model.MilkType
@@ -24,6 +25,7 @@ import io.github.smellouk.littlebloom.resources.bottle_mixed
 import io.github.smellouk.littlebloom.resources.bottle_ml
 import io.github.smellouk.littlebloom.resources.bottle_name
 import io.github.smellouk.littlebloom.resources.bottle_oz
+import io.github.smellouk.littlebloom.resources.bottle_repeat
 import io.github.smellouk.littlebloom.resources.c_decimal_separator
 import io.github.smellouk.littlebloom.resources.units_bottle_total
 import org.jetbrains.compose.resources.stringResource
@@ -32,6 +34,40 @@ import kotlin.math.round
 @Composable
 internal fun BottleButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     LbSecondaryButton(stringResource(Res.string.bottle_log), onClick, modifier.testTag("feeding_log_bottle"))
+}
+
+/**
+ * "Log a bottle", with a one-tap repeat of [lastBottle] beside it once a bottle was recorded. The
+ * button names what it will log.
+ */
+@Composable
+internal fun BottleActions(
+    lastBottle: Bottle?,
+    onBottle: () -> Unit,
+    onRepeat: (Bottle) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (lastBottle == null) {
+        BottleButton(onBottle, modifier)
+        return
+    }
+    val repeat = stringResource(Res.string.bottle_repeat, bottleDetails(lastBottle))
+    AdaptivePair(
+        texts = listOf(stringResource(Res.string.bottle_log), repeat).map { it to MaterialTheme.typography.labelLarge },
+        chrome = LbSpacing.s6 * 2,
+        modifier = modifier,
+        first = { BottleButton(onBottle, it) },
+        second = { RepeatBottleButton(lastBottle, onRepeat, it) },
+    )
+}
+
+@Composable
+internal fun RepeatBottleButton(bottle: Bottle, onRepeat: (Bottle) -> Unit, modifier: Modifier = Modifier) {
+    LbSecondaryButton(
+        stringResource(Res.string.bottle_repeat, bottleDetails(bottle)),
+        { onRepeat(bottle) },
+        modifier.testTag(FeedingTestTags.REPEAT_BOTTLE),
+    )
 }
 
 @Composable
@@ -61,7 +97,7 @@ private fun unitText(unit: BottleUnit): String =
     stringResource(if (unit == BottleUnit.ML) Res.string.bottle_ml else Res.string.bottle_oz)
 
 @Composable
-private fun milkText(milk: MilkType): String =
+internal fun milkText(milk: MilkType): String =
     stringResource(
         when (milk) {
             MilkType.FORMULA -> Res.string.bottle_formula
@@ -84,12 +120,23 @@ internal fun bottleTotalText(ml: Double): String =
         )
     }
 
+/** "240 mL" in the chosen unit. */
 @Composable
-internal fun bottleText(bottle: Bottle): String {
+internal fun volumeText(ml: Double): String {
+    val unit = LocalMeasurementSystem.current.bottleUnit
+    return "${numberText(round(ml / unit.mlPerUnit * 100) / 100)} ${unitText(unit)}"
+}
+
+@Composable
+internal fun bottleText(bottle: Bottle): String =
+    "${stringResource(Res.string.bottle_name)} · ${bottleDetails(bottle)}"
+
+/** "90 mL · Formula". */
+@Composable
+private fun bottleDetails(bottle: Bottle): String {
     val unit = LocalMeasurementSystem.current.bottleUnit
     val amount = if (bottle.unit == unit) bottle.amount else round(bottle.milliliters / unit.mlPerUnit * 100) / 100
     return listOfNotNull(
-        stringResource(Res.string.bottle_name),
         "${numberText(amount)} ${unitText(unit)}",
         bottle.milk?.let { milkText(it) },
     ).joinToString(" · ")

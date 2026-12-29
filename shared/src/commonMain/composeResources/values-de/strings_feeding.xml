@@ -150,4 +150,42 @@
     <string name="bottle_name">Flasche</string>
     <string name="bottle_error">Gib eine Menge größer als null mit bis zu zwei Nachkommastellen ein.</string>
     <string name="bottle_total">%1$s ml per Flasche</string>
+    <string name="bottle_repeat">Nochmal: %1$s</string>
+    <string name="bottle_saved">Flasche gespeichert</string>
+
+    <!-- Overview -->
+    <string name="feeding_overview_title">Mahlzeiten im Überblick</string>
+    <string name="feeding_overview_period">Letzte 7 Tage mit heute</string>
+    <string name="feeding_overview_breastfeeds">Stillmahlzeiten</string>
+    <string name="feeding_overview_breast_time">Stillzeit</string>
+    <string name="feeding_overview_average">Ø pro Stillen</string>
+    <string name="feeding_overview_bottles">Flaschen</string>
+    <string name="feeding_overview_bottle_volume">Per Flasche</string>
+    <string name="feeding_overview_by_day">Tag für Tag</string>
+    <string name="feeding_overview_none">Keine Mahlzeiten eingetragen</string>
+    <string name="feeding_overview_gaps">Zeit zwischen Mahlzeiten</string>
+    <string name="feeding_overview_gap_median">Median</string>
+    <string name="feeding_overview_gap_longest">Längste</string>
+    <string name="feeding_overview_gap_hint">Vom Beginn einer Mahlzeit bis zum Beginn der nächsten.</string>
+    <string name="feeding_overview_day_night">Tag und Nacht</string>
+    <string name="feeding_overview_milk">Milch in der Flasche</string>
+    <string name="feeding_overview_milk_unknown">Art nicht eingetragen</string>
+    <string name="feeding_overview_empty">In den letzten 7 Tagen sind keine Mahlzeiten eingetragen.</string>
+    <string name="feeding_overview_recorded_only">Zeigt nur eingetragene Mahlzeiten.</string>
+    <plurals name="feeding_overview_breastfeed_count">
+        <item quantity="one">%1$d-mal gestillt</item>
+        <item quantity="other">%1$d-mal gestillt</item>
+    </plurals>
+    <plurals name="feeding_overview_bottle_count">
+        <item quantity="one">%1$d Flasche</item>
+        <item quantity="other">%1$d Flaschen</item>
+    </plurals>
+    <plurals name="feeding_overview_feed_count">
+        <item quantity="one">%1$d Mahlzeit</item>
+        <item quantity="other">%1$d Mahlzeiten</item>
+    </plurals>
+    <plurals name="feeding_overview_previous">
+        <item quantity="one">Eine Woche zuvor, bis zur gleichen Uhrzeit: %1$d Mahlzeit</item>
+        <item quantity="other">Eine Woche zuvor, bis zur gleichen Uhrzeit: %1$d Mahlzeiten</item>
+    </plurals>
 </resources>

@@ -3,6 +3,7 @@ package io.github.smellouk.littlebloom.feature.feeding
 import io.github.smellouk.littlebloom.core.domain.baby.ActiveBabyProvider
 import io.github.smellouk.littlebloom.core.domain.feeding.FeedingSessionUseCases
 import io.github.smellouk.littlebloom.core.domain.feeding.ObserveFeedingHistory
+import io.github.smellouk.littlebloom.core.domain.feeding.ObserveFeedingOverview
 import io.github.smellouk.littlebloom.core.domain.platform.NotificationPermissionRequester
 import io.github.smellouk.littlebloom.core.domain.platform.ReminderNotifier
 import io.github.smellouk.littlebloom.core.domain.platform.RunningFeedingTimer
@@ -224,6 +225,7 @@ class TeamBEnv(
     val sleepSession = SleepSessionUseCases(sleeps, clock, feedings)
     val dailySummary = ObserveDailySummary(feedings, diapers, sleeps, measurements, clock, timeZone)
     val feedingHistory = ObserveFeedingHistory(feedings, clock, timeZone)
+    val feedingOverview = ObserveFeedingOverview(feedings, clock, timeZone)
     val coordinator = ReminderCoordinator(babies, feedings, sleeps, reminders, alarms, clock, timeZone, scope, settings)
     val reminderStatus = ReminderStatusProvider(activeBaby, coordinator, reminders, health, clock, timeZone)
     val notificationSync =

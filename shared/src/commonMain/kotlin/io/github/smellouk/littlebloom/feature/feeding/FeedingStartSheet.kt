@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import io.github.smellouk.littlebloom.core.designsystem.component.LbSheetHeader
 import io.github.smellouk.littlebloom.core.designsystem.theme.LbSpacing
+import io.github.smellouk.littlebloom.core.model.Bottle
 import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.resources.Res
 import io.github.smellouk.littlebloom.resources.feeding_common_close
@@ -30,6 +31,8 @@ internal fun FeedingStartSheet(
     onStart: (BreastSide) -> Unit,
     onDismiss: () -> Unit,
     onBottle: () -> Unit,
+    lastBottle: Bottle?,
+    onRepeatBottle: (Bottle) -> Unit,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -37,7 +40,15 @@ internal fun FeedingStartSheet(
         // Sheets render in their own window; expose test tags there too (Maestro).
         modifier = Modifier.testTagsAsResourceIds(),
     ) {
-        FeedingStartContent(babyName, lastFinishedSide, onStart, onClose = onDismiss, onBottle = onBottle)
+        FeedingStartContent(
+            babyName = babyName,
+            lastFinishedSide = lastFinishedSide,
+            onStart = onStart,
+            onClose = onDismiss,
+            onBottle = onBottle,
+            lastBottle = lastBottle,
+            onRepeatBottle = onRepeatBottle,
+        )
     }
 }
 
@@ -49,6 +60,8 @@ internal fun FeedingStartContent(
     onStart: (BreastSide) -> Unit,
     onClose: () -> Unit,
     onBottle: () -> Unit,
+    lastBottle: Bottle?,
+    onRepeatBottle: (Bottle) -> Unit,
 ) {
     Column(
         Modifier
@@ -65,6 +78,6 @@ internal fun FeedingStartContent(
             onClose = onClose,
         )
         FeedingStartRow(lastFinishedSide, onStart, Modifier.padding(horizontal = LbSpacing.s4))
-        BottleButton(onBottle, Modifier.padding(horizontal = LbSpacing.s4))
+        BottleActions(lastBottle, onBottle, onRepeatBottle, Modifier.padding(horizontal = LbSpacing.s4))
     }
 }

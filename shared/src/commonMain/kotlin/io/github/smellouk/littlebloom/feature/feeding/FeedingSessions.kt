@@ -7,6 +7,7 @@ import io.github.smellouk.littlebloom.core.model.BreastSide
 import io.github.smellouk.littlebloom.core.model.Feeding
 import io.github.smellouk.littlebloom.core.model.RecordId
 import io.github.smellouk.littlebloom.resources.Res
+import io.github.smellouk.littlebloom.resources.bottle_saved
 import io.github.smellouk.littlebloom.resources.feeding_saved
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.TimeZone
@@ -53,13 +54,23 @@ data class RunningFeedingUi(
     }
 }
 
+/** Something the Feeding view model saved in one tap, with Undo. */
+sealed interface FeedingEvent : SnackbarMessage {
+    override val undoable: Boolean get() = true
+}
+
+/** "Bottle saved [Undo]": the last bottle was logged again. Undo removes the new record. */
+data class BottleSaved(
+    val feeding: Feeding,
+) : FeedingEvent {
+    override suspend fun text(): String = getString(Res.string.bottle_saved)
+}
+
 /** "Feeding saved · 20 min [Undo]". Undo puts the session back to running as it was. */
 data class FeedingSaved(
     val stopped: Feeding,
     val beforeStop: Feeding,
-) : SnackbarMessage {
-    override val undoable: Boolean get() = true
-
+) : FeedingEvent {
     override suspend fun text(): String =
         getString(
             Res.string.feeding_saved,

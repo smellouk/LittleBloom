@@ -9,6 +9,7 @@ import io.github.smellouk.littlebloom.feature.diaper.DiaperLogViewModel
 import io.github.smellouk.littlebloom.feature.feeding.FeedingBarViewModel
 import io.github.smellouk.littlebloom.feature.feeding.FeedingEditViewModel
 import io.github.smellouk.littlebloom.feature.feeding.FeedingHistoryViewModel
+import io.github.smellouk.littlebloom.feature.feeding.FeedingOverviewViewModel
 import io.github.smellouk.littlebloom.feature.feeding.FeedingViewModel
 import io.github.smellouk.littlebloom.feature.feeding.RunningFeedingNotificationSync
 import io.github.smellouk.littlebloom.feature.home.HomeViewModel
@@ -58,6 +59,7 @@ internal val featureBModule: Module =
         }
         viewModel { FeedingViewModel(get(), get(), get(), get(), get(), get(), get()) }
         viewModel { FeedingHistoryViewModel(get(), get(), get(), get(), get(), get()) }
+        viewModel { FeedingOverviewViewModel(get(), get(), get(), get()) }
         viewModel { params ->
             FeedingEditViewModel(
                 params.getOrNull<String>(),

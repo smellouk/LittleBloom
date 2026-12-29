@@ -17,7 +17,10 @@ import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotT
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.LbScreenshotTheme
 import io.github.smellouk.littlebloom.core.designsystem.screenshot.captureThemed
 import io.github.smellouk.littlebloom.core.domain.reminder.NoReminderReason
+import io.github.smellouk.littlebloom.core.model.Bottle
+import io.github.smellouk.littlebloom.core.model.BottleUnit
 import io.github.smellouk.littlebloom.core.model.BreastSide
+import io.github.smellouk.littlebloom.core.model.MilkType
 import io.github.smellouk.littlebloom.core.model.ObservationCategory
 import io.github.smellouk.littlebloom.core.model.ReminderIssue
 import io.github.smellouk.littlebloom.core.model.VisualDesign
@@ -242,7 +245,23 @@ class HomeScreenshotTest : LbScreenshotTest() {
     fun feedingSheet() =
         captureThemed("home/feeding_sheet", padding = 0, fontScales = listOf(1f, 2f)) {
             Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                FeedingStartContent(null, BreastSide.LEFT, onStart = {}, onClose = {}, onBottle = {})
+                FeedingStartContent(null, BreastSide.LEFT, {}, {}, {}, lastBottle = null, onRepeatBottle = {})
+            }
+        }
+
+    @Test
+    fun feedingSheetRepeatBottle() =
+        captureThemed("home/feeding_sheet_repeat_bottle", padding = 0, fontScales = listOf(1f, 2f)) {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                FeedingStartContent(
+                    babyName = null,
+                    lastFinishedSide = BreastSide.LEFT,
+                    onStart = {},
+                    onClose = {},
+                    onBottle = {},
+                    lastBottle = Bottle(90.0, BottleUnit.ML, MilkType.EXPRESSED),
+                    onRepeatBottle = {},
+                )
             }
         }
 

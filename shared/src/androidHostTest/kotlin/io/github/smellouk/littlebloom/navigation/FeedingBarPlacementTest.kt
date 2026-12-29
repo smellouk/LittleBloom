@@ -66,6 +66,7 @@ class FeedingBarPlacementTest : LbScreenshotTest() {
                 "HomeRoute",
                 "FeedingRoute",
                 "FeedingHistoryRoute",
+                "FeedingOverviewRoute",
                 "FeedingEditRoute",
                 "DiaperHistoryRoute",
                 "DiaperEditRoute",
