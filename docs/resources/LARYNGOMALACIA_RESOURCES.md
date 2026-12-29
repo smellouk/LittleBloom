@@ -186,4 +186,4 @@ The list is deliberately below the suggested video count: no unverified filler. 
 
 ## Release review
 
-A clinician must review the selection, translations, introduction and safety note. Full video playback screening remains required before release. External sites can change and may use cookies or show advertising. The weekly link check detects transport failures only; it does not assess clinical quality.
+A clinician must review the selection, translations, introduction and safety note. Full video playback screening remains required before release. External sites can change and may use cookies or show advertising. The weekly link check detects transport failures only; it does not assess clinical quality. It lists HTTP 403 links as blocked instead of broken, because some sites refuse automated visits; open those by hand.

@@ -27,7 +27,10 @@ def check(url):
     body, _, raw_status = result.stdout.rpartition(b'\n')
     status = raw_status.decode('ascii')
     record = {'url': url, 'checkedVia': target, 'status': status}
-    if result.returncode or status != '200':
+    if not result.returncode and status == '403' and not youtube:
+        # Sites often refuse GitHub's servers while the page still opens for parents.
+        record['blocked'] = 'HTTP 403, check by hand'
+    elif result.returncode or status != '200':
         record['error'] = result.stderr.decode(errors='replace').strip() or 'HTTP ' + status
     elif youtube:
         try:
@@ -53,7 +56,9 @@ def main():
     if args.report:
         args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
     for item in results:
-        print(('FAIL' if 'error' in item else 'OK') + ' ' + item['url'] + (' — ' + item['error'] if 'error' in item else ''))
+        label = 'FAIL' if 'error' in item else 'BLOCKED' if 'blocked' in item else 'OK'
+        reason = item.get('error') or item.get('blocked')
+        print(label + ' ' + item['url'] + (' — ' + reason if reason else ''))
     return int(any('error' in item for item in results))
 
 
